@@ -18,6 +18,28 @@ Each entry: the date and a title, the commits, **What changed**, and
 in the commit that makes such a change, naming the earlier commits it
 completes.
 
+## 2026-12-06: Logging in with Apple, Google and GitHub (in progress)
+
+Commits: this one.
+
+- **What changed**. The first step of logging in with another
+  service's account, see `docs/design/accounts-sign-in-providers.md`.
+  A new server-only table, `accounts_users_identities`, and
+  `app_core::accounts::identities`: an identity a provider proved signs
+  in to its account, connects to the confirmed account with its
+  verified email (mailing it, a new `identity_connected` mail), or signs
+  up, confirmed at once. An account's delete deletes its identities.
+  Four new remote backend operations, `accounts/identities/*`, see
+  `docs/design/backend-protocol.md`. No page or route uses it yet.
+- **What an app does**.
+  - Required, only for an app with a remote backend: nothing yet. Its
+    backend answers the new operations `not_implemented` until it has
+    them, and nothing calls them until a provider is enabled.
+  - Required, only for an app with its own `core/translations/<locale>.po`
+    beyond `es`: translate the two new messages of `identity_connected`
+    (`pnpm translations:update` in `svelte/`).
+  - Otherwise nothing.
+
 ## 2026-12-05: Setup guide, Next goes to the step right after
 
 Commits: e35be4a and this one.

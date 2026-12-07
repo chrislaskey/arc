@@ -15,6 +15,7 @@ pub const NO_ACCOUNT: &str = "no_account";
 pub const DELETE_CODE: &str = "delete_code";
 pub const ACCOUNT_DELETED: &str = "account_deleted";
 pub const PASSWORD_CHANGED: &str = "password_changed";
+pub const IDENTITY_CONNECTED: &str = "identity_connected";
 pub const INVITE: &str = "invite";
 pub const FEED_DIGEST: &str = "feed_digest";
 
@@ -108,6 +109,30 @@ pub fn password_changed(locale: &str, to: &str) -> Mail {
              If this was not you, log in with a code sent to this email and \
              change it, then check who else can read your email.",
             app = APP_NAME,
+        ),
+        list_unsubscribe: None,
+    }
+}
+
+/// To an account another service's sign-in was connected to, such as
+/// Google's, `provider` its name, see `accounts::identities`.
+pub fn identity_connected(locale: &str, to: &str, provider: &str) -> Mail {
+    Mail {
+        kind: IDENTITY_CONNECTED,
+        to: to.to_string(),
+        subject: t!(
+            locale,
+            "{provider} was connected to your account",
+            provider = provider
+        ),
+        text: t!(
+            locale,
+            "You can now log in to {app} with {provider}.\n\n\
+             If this was not you, log in with a code sent to this email and \
+             disconnect it in Account settings, then check who else can read \
+             your email.",
+            app = APP_NAME,
+            provider = provider,
         ),
         list_unsubscribe: None,
     }

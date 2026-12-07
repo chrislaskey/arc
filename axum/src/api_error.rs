@@ -554,7 +554,13 @@ impl From<AccountError> for ApiError {
             | AccountError::CodeDoesNotMatch
             | AccountError::EmailOrPasswordDoesNotMatch
             | AccountError::UnknownDeviceCode => StatusCode::UNAUTHORIZED,
-            AccountError::NotATrial => StatusCode::UNPROCESSABLE_ENTITY,
+            AccountError::NotATrial
+            | AccountError::ProviderEmailNotVerified { .. }
+            | AccountError::IdentityNeedsAccount
+            | AccountError::IdentityInvalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            AccountError::SignUpsClosed => StatusCode::FORBIDDEN,
+            AccountError::IdentityTaken | AccountError::IdentityLastWayIn => StatusCode::CONFLICT,
+            AccountError::IdentityNotFound => StatusCode::NOT_FOUND,
             AccountError::NoAccount { .. } => StatusCode::NOT_FOUND,
             AccountError::EmailBlocked { .. } => StatusCode::FORBIDDEN,
             AccountError::TrialsFull => StatusCode::SERVICE_UNAVAILABLE,

@@ -23,6 +23,7 @@ pub mod accounts_subscriptions;
 pub mod accounts_suspensions;
 pub mod accounts_tokens;
 pub mod accounts_users;
+pub mod accounts_users_identities;
 pub mod accounts_users_product_grants;
 pub mod accounts_users_roles;
 pub mod app_comments;

@@ -856,6 +856,8 @@ only, with the association files served by the web server.
 
 ## OAuth later, what this leaves ready
 
+Being planned since 2026-12-06, see `accounts-sign-in-providers.md`.
+
 - The device flow: a provider's callback lands on the server with the
   challenge carried in the OAuth `state`, proves the user from the
   provider's answer, and calls `finish_in` with `Device { challenge }`

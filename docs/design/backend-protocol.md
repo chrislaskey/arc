@@ -32,11 +32,11 @@ them `501 not_implemented`.
 | --- | --- |
 | 400 | `invalid` (with `fields`), `invalid_continuation` |
 | 401 | `unauthorized` (a wrong service token), `unknown_token` |
-| 403 | `not_a_member`, `grant_missing`, `permission_missing`, `account_suspended` |
+| 403 | `not_a_member`, `grant_missing`, `permission_missing`, `account_suspended`, `sign_ups_closed` |
 | 404 | `not_found` |
-| 409 | `exists`, `full`, `last_admin` |
+| 409 | `exists`, `full`, `last_admin`, `identity_taken`, `identity_last_way_in` |
 | 410 | `account_deleted` |
-| 422 | `sign_in_expired`, `wrong_code`, `unknown_device_code` |
+| 422 | `sign_in_expired`, `wrong_code`, `unknown_device_code`, `identity_needs_account` |
 | 429 | `limit_reached` (a limit of `core/limits.toml`, see `limits.md`) |
 | 501 | `not_implemented` |
 
@@ -276,6 +276,62 @@ signs up, as `accounts::sign_in_from_trial` does.
   one makes the last step `wrong_code`.
 - The address of another trial gets a pending that matches nothing.
 - `not_a_trial` (422) when the user is not a trial.
+
+**`accounts/identities/sign_in`**. Logs in with another service's
+account, Apple's, Google's or GitHub's, as `accounts::identities::sign_in`
+does, see `accounts-sign-in-providers.md`. Rust has talked to the
+provider; what it proved arrives here.
+
+```json
+{"provider": "google", "subject": "…", "email": "…", "email_verified": true,
+ "name": "…" | null, "refresh_token": "…" | null, "sign_up_enabled": true,
+ "trial_user_id": "…" | null, "challenge": "…" | null,
+ "terms_version": "…", "locale": "en"}
+→ {"finished": Session | {"code": "…"}, "mail": Mail | null}
+```
+
+- The identity is found by `provider` and `subject`, never the email.
+  A known one signs its account in and records the time and any new
+  `refresh_token`.
+- An unknown one with `email_verified` false: `invalid`, "{Provider}
+  didn't share a verified email".
+- An unknown one whose email a confirmed account has is connected to
+  it, and `mail` is `identity_connected` to that account, with
+  `"provider"` beside its other keys.
+- Otherwise a sign-up: `sign_ups_closed` (403) when `sign_up_enabled`
+  is false or a suspension blocks the email. With `trial_user_id`, the
+  trial becomes the account, as `sign_in_confirm` does for a trial.
+  Otherwise a new account, confirmed at once, its user named from
+  `name` (numbered when taken) or the email, and its first community.
+  An unconfirmed account with the email is deleted first.
+- Then as `sign_in_confirm`: the terms recorded, a suspended user
+  refused, a session or, with `challenge`, a device code.
+
+**`accounts/identities/list`**. `{"user_id"} → [Identity]`, oldest
+first: `{"id", "user_id", "provider", "subject", "email",
+"inserted_at", "updated_at", "last_signed_in_at"}`. Never the refresh
+token.
+
+**`accounts/identities/connect`**. From the account page.
+
+```json
+{"user_id": "…", "provider": "…", "subject": "…", "email": "…",
+ "refresh_token": "…" | null, "locale": "en"}
+→ {"identity": Identity, "mail": Mail | null}
+```
+
+- `identity_taken` (409) when another account has it; the identity as
+  it is when this account has it, with no mail.
+- `identity_needs_account` (422) from a trial or an unconfirmed account.
+- Otherwise connected, and `mail` is `identity_connected`.
+
+**`accounts/identities/delete`**.
+`{"user_id", "id", "sign_in_code_enabled"} → Identity`, the one deleted,
+so Rust can revoke it at the provider. `not_found` when it isn't the
+user's. With `sign_in_code_enabled` false, `identity_last_way_in` (409)
+when the account has no password and no other identity.
+
+An account's delete deletes its identities too.
 
 **`accounts/preferences/get`** (sample). `{"user_id"} → Preferences`:
 `{"locale": "es" | null, "theme": "dark" | null}`. A row whose value no

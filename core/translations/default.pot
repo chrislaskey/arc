@@ -40,66 +40,77 @@ msgstr ""
 msgid "{name} reacted to your post"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:26
+#: core/src/services/mailer/mails.rs:27
 msgid "Your {app} code"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:27
+#: core/src/services/mailer/mails.rs:28
 msgid ""
 "Your code is {code}. It expires in ten minutes.\n"
 "\n"
 "If you did not ask for it, ignore this email."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:44
+#: core/src/services/mailer/mails.rs:45
 msgid "No {app} account for this email"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:45
+#: core/src/services/mailer/mails.rs:46
 msgid ""
 "Someone, likely you, tried to log in to {app} with this email. There is no account for it, and {app} is not taking new sign-ups right now: log in with the email you signed up with.\n"
 "\n"
 "If this was not you, ignore this email."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:63
+#: core/src/services/mailer/mails.rs:64
 msgid "Your code to delete your {app} account"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:68
+#: core/src/services/mailer/mails.rs:69
 msgid ""
 "Your code is {code}. It expires in ten minutes. Entering it deletes your account and everything in it, and cannot be undone.\n"
 "\n"
 "If you did not ask for it, someone is logged in to your account: log in and change your password."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:85
+#: core/src/services/mailer/mails.rs:86
 msgid "Your {app} account was deleted"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:86
+#: core/src/services/mailer/mails.rs:87
 msgid ""
 "Your {app} account and everything in it were deleted, as you asked. A plan bought in the App Store is billed by Apple until you cancel it in your Apple ID's subscriptions.\n"
 "\n"
 "You can sign up again with this email at any time."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:104
+#: core/src/services/mailer/mails.rs:105
 msgid "Your password was changed"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:105
+#: core/src/services/mailer/mails.rs:106
 msgid ""
 "The password of your {app} account was just set.\n"
 "\n"
 "If this was not you, log in with a code sent to this email and change it, then check who else can read your email."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:122
+#: core/src/services/mailer/mails.rs:123
+msgid "{provider} was connected to your account"
+msgstr ""
+
+#: core/src/services/mailer/mails.rs:124
+msgid ""
+"You can now log in to {app} with {provider}.\n"
+"\n"
+"If this was not you, log in with a code sent to this email and disconnect it in Account settings, then check who else can read your email."
+msgstr ""
+
+#: core/src/services/mailer/mails.rs:143
 msgid "{inviter} invited you to {community} on {app}"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:129
+#: core/src/services/mailer/mails.rs:150
 msgid ""
 "{inviter} invited you to join {community} on {app}. To accept, open this link, then log in or sign up with this email:\n"
 "\n"
@@ -108,15 +119,15 @@ msgid ""
 "The link works for seven days. If you do not want to join, ignore this email."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:167
+#: core/src/services/mailer/mails.rs:188
 msgid "And more."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:172
+#: core/src/services/mailer/mails.rs:193
 msgid "What you missed on {app}"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:173
+#: core/src/services/mailer/mails.rs:194
 msgid ""
 "While you were away:\n"
 "\n"

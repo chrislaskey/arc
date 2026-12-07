@@ -38,6 +38,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
+use crate::accounts::identities;
 use crate::accounts::preferences;
 use crate::accounts::suspensions;
 use crate::accounts::trial_users;
@@ -310,7 +311,7 @@ async fn delete_and_commit(
 
 /// Steps 1 to 5 of the design's "What the delete does": everything of
 /// the user's soft-deleted, `user_content::delete_in`, then the user,
-/// the user roles and the account.
+/// the user roles, the identities and the account.
 async fn delete_in(
     tx: &mut Transaction,
     user: &User,
@@ -322,6 +323,7 @@ async fn delete_in(
     feeds_viewed::delete_of_user_in(tx, user.id).await?;
     user_roles::delete_of_user_in(tx, user.id).await?;
     user_product_grants::delete_of_user_in(tx, user.id).await?;
+    identities::delete_of_user_in(tx, user.id).await?;
     accounts_users::delete(tx, user.id).await?;
     Ok(())
 }

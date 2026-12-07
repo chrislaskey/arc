@@ -578,6 +578,30 @@ pub(crate) async fn name_from_email_in(
     id: Uuid,
 ) -> Result<String, UserError> {
     let before_at = email.split_once('@').map_or(email, |(before, _)| before);
+    name_numbered_in(tx, before_at, id).await
+}
+
+/// A sign-up's name, from the name another service gave, such as
+/// Apple's: `name`, or `name1`, `name2` and on when another user has
+/// it; from the email when it is blank.
+pub(crate) async fn name_given_in(
+    tx: &mut Transaction,
+    name: &str,
+    email: &str,
+    id: Uuid,
+) -> Result<String, UserError> {
+    if name.trim().is_empty() {
+        return name_from_email_in(tx, email, id).await;
+    }
+    name_numbered_in(tx, name.trim(), id).await
+}
+
+/// The start, cut to fit, numbered until no other user has the name.
+async fn name_numbered_in(
+    tx: &mut Transaction,
+    start: &str,
+    id: Uuid,
+) -> Result<String, UserError> {
     let mut number = 0_u32;
     loop {
         let suffix = if number == 0 {
@@ -585,10 +609,7 @@ pub(crate) async fn name_from_email_in(
         } else {
             number.to_string()
         };
-        let start: String = before_at
-            .chars()
-            .take(MAX_NAME_LENGTH - suffix.len())
-            .collect();
+        let start: String = start.chars().take(MAX_NAME_LENGTH - suffix.len()).collect();
         let name = app_users::checked_name(&format!("{start}{suffix}"))?;
         if !app_users::exists_by_name(&mut *tx, &name, id).await? {
             return Ok(name);

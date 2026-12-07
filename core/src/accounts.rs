@@ -31,6 +31,7 @@ pub mod app_store_reconcile;
 #[cfg(feature = "stripe")]
 pub mod checkouts;
 pub mod deletions;
+pub mod identities;
 pub mod online;
 pub mod password;
 #[cfg(feature = "stripe")]
@@ -157,6 +158,26 @@ pub enum AccountError {
     EmailBlocked { email: String },
     #[error("no account has the email {email}")]
     NoAccount { email: String },
+    /// A provider's sign-in gave no email it had verified, see
+    /// `identities`.
+    #[error("{provider} didn't share a verified email")]
+    ProviderEmailNotVerified { provider: String },
+    /// A provider's sign-in of someone with no account, on a server
+    /// that takes no sign-ups.
+    #[error("Sign-ups are closed on this server")]
+    SignUpsClosed,
+    #[error("That account is connected to another account")]
+    IdentityTaken,
+    #[error("That way to log in is not connected to your account")]
+    IdentityNotFound,
+    #[error("Sign up first, then connect another way to log in")]
+    IdentityNeedsAccount,
+    /// Disconnecting it would leave no way in, on a server that takes no
+    /// codes.
+    #[error("That is your only way to log in")]
+    IdentityLastWayIn,
+    #[error(transparent)]
+    IdentityInvalid(#[from] crate::data::accounts_users_identities::IdentityInvalid),
     #[error(transparent)]
     User(#[from] UserError),
     #[error(transparent)]
@@ -779,7 +800,7 @@ async fn count_attempt_in(tx: &mut Transaction, id: Uuid) -> Result<(), AccountE
 /// `docs/design/backend-protocol.md`. Rust sends the mail the backend
 /// answers, as the Rust server does after its transaction.
 #[cfg(feature = "remote-backend")]
-mod from_backend {
+pub(crate) mod from_backend {
     use serde_json::json;
 
     use super::*;
@@ -788,11 +809,14 @@ mod from_backend {
 
     /// The mail a sign-in answers for Rust to send.
     #[derive(Deserialize)]
-    struct MailToSend {
+    pub(in crate::accounts) struct MailToSend {
         kind: String,
         to: String,
         locale: String,
         code: Option<String>,
+        /// The provider an `identity_connected` mail names.
+        #[serde(default)]
+        provider: Option<String>,
     }
 
     #[derive(Deserialize)]
@@ -991,7 +1015,7 @@ mod from_backend {
 
     /// Logs the mail on the backend, see `notifications`, and sends it
     /// unless a limit held it back.
-    async fn send_logged(
+    pub(in crate::accounts) async fn send_logged(
         backend: &RemoteBackend,
         mailer: &Mailer,
         mail: MailToSend,
@@ -1011,6 +1035,14 @@ mod from_backend {
             (mails::SIGN_IN_CODE, Some(code)) => Ok(mails::sign_in_code(locale, &mail.to, &code)),
             (mails::NO_ACCOUNT, _) => Ok(mails::no_account(locale, &mail.to)),
             (mails::PASSWORD_CHANGED, _) => Ok(mails::password_changed(locale, &mail.to)),
+            (mails::IDENTITY_CONNECTED, _) => {
+                let provider = mail.provider.unwrap_or_default();
+                Ok(mails::identity_connected(
+                    locale,
+                    &mail.to,
+                    identities::provider_name(&provider),
+                ))
+            }
             (kind, _) => Err(BackendError::Malformed(format!("a mail of kind {kind}")).into()),
         }
     }
@@ -1022,6 +1054,10 @@ mod from_backend {
             Some("sign_in_expired") => AccountError::SignInExpired,
             Some("unknown_device_code") => AccountError::UnknownDeviceCode,
             Some("not_a_trial") => AccountError::NotATrial,
+            Some("sign_ups_closed") => AccountError::SignUpsClosed,
+            Some("identity_taken") => AccountError::IdentityTaken,
+            Some("identity_needs_account") => AccountError::IdentityNeedsAccount,
+            Some("identity_last_way_in") => AccountError::IdentityLastWayIn,
             Some("account_deleted") => AccountError::User(UserError::AccountDeleted),
             _ => error.into(),
         }

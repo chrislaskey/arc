@@ -66,6 +66,9 @@ code.
 
 ## 3. Sign in with Apple
 
+Being planned with Google and GitHub since 2026-12-06, see
+`docs/design/accounts-sign-in-providers.md`.
+
 One tap on an iPhone. The design left the way ready: a provider proves
 the user and calls the same private finish, with the device's
 challenge carried in the OAuth `state`, so the apps change nothing.

@@ -41,11 +41,11 @@ msgstr "{name}, en «{about}»"
 msgid "{name} reacted to your post"
 msgstr "{name} reaccionó a tu publicación"
 
-#: core/src/services/mailer/mails.rs:26
+#: core/src/services/mailer/mails.rs:27
 msgid "Your {app} code"
 msgstr "Tu código de {app}"
 
-#: core/src/services/mailer/mails.rs:27
+#: core/src/services/mailer/mails.rs:28
 msgid ""
 "Your code is {code}. It expires in ten minutes.\n"
 "\n"
@@ -55,11 +55,11 @@ msgstr ""
 "\n"
 "Si no lo pediste, ignora este correo."
 
-#: core/src/services/mailer/mails.rs:44
+#: core/src/services/mailer/mails.rs:45
 msgid "No {app} account for this email"
 msgstr "No hay ninguna cuenta de {app} con este correo"
 
-#: core/src/services/mailer/mails.rs:45
+#: core/src/services/mailer/mails.rs:46
 msgid ""
 "Someone, likely you, tried to log in to {app} with this email. There is no "
 "account for it, and {app} is not taking new sign-ups right now: log in with "
@@ -73,11 +73,11 @@ msgstr ""
 "\n"
 "Si no fuiste tú, ignora este correo."
 
-#: core/src/services/mailer/mails.rs:63
+#: core/src/services/mailer/mails.rs:64
 msgid "Your code to delete your {app} account"
 msgstr "Tu código para eliminar tu cuenta de {app}"
 
-#: core/src/services/mailer/mails.rs:68
+#: core/src/services/mailer/mails.rs:69
 msgid ""
 "Your code is {code}. It expires in ten minutes. Entering it deletes your "
 "account and everything in it, and cannot be undone.\n"
@@ -91,11 +91,11 @@ msgstr ""
 "Si no lo pediste, alguien tiene la sesión iniciada en tu cuenta: inicia "
 "sesión y cambia tu contraseña."
 
-#: core/src/services/mailer/mails.rs:85
+#: core/src/services/mailer/mails.rs:86
 msgid "Your {app} account was deleted"
 msgstr "Tu cuenta de {app} se eliminó"
 
-#: core/src/services/mailer/mails.rs:86
+#: core/src/services/mailer/mails.rs:87
 msgid ""
 "Your {app} account and everything in it were deleted, as you asked. A plan "
 "bought in the App Store is billed by Apple until you cancel it in your Apple "
@@ -109,11 +109,11 @@ msgstr ""
 "\n"
 "Puedes volver a registrarte con este correo cuando quieras."
 
-#: core/src/services/mailer/mails.rs:104
+#: core/src/services/mailer/mails.rs:105
 msgid "Your password was changed"
 msgstr "Tu contraseña se cambió"
 
-#: core/src/services/mailer/mails.rs:105
+#: core/src/services/mailer/mails.rs:106
 msgid ""
 "The password of your {app} account was just set.\n"
 "\n"
@@ -125,11 +125,28 @@ msgstr ""
 "Si no fuiste tú, inicia sesión con un código enviado a este correo y "
 "cámbiala; después revisa quién más puede leer tu correo."
 
-#: core/src/services/mailer/mails.rs:122
+#: core/src/services/mailer/mails.rs:123
+msgid "{provider} was connected to your account"
+msgstr "{provider} se conectó a tu cuenta"
+
+#: core/src/services/mailer/mails.rs:124
+msgid ""
+"You can now log in to {app} with {provider}.\n"
+"\n"
+"If this was not you, log in with a code sent to this email and disconnect it "
+"in Account settings, then check who else can read your email."
+msgstr ""
+"Ya puedes iniciar sesión en {app} con {provider}.\n"
+"\n"
+"Si no fuiste tú, inicia sesión con un código enviado a este correo y "
+"desconéctalo en la configuración de la cuenta; después revisa quién más "
+"puede leer tu correo."
+
+#: core/src/services/mailer/mails.rs:143
 msgid "{inviter} invited you to {community} on {app}"
 msgstr "{inviter} te invitó a {community} en {app}"
 
-#: core/src/services/mailer/mails.rs:129
+#: core/src/services/mailer/mails.rs:150
 msgid ""
 "{inviter} invited you to join {community} on {app}. To accept, open this "
 "link, then log in or sign up with this email:\n"
@@ -146,15 +163,15 @@ msgstr ""
 "El enlace funciona durante siete días. Si no quieres unirte, ignora este "
 "correo."
 
-#: core/src/services/mailer/mails.rs:167
+#: core/src/services/mailer/mails.rs:188
 msgid "And more."
 msgstr "Y más."
 
-#: core/src/services/mailer/mails.rs:172
+#: core/src/services/mailer/mails.rs:193
 msgid "What you missed on {app}"
 msgstr "Lo que te perdiste en {app}"
 
-#: core/src/services/mailer/mails.rs:173
+#: core/src/services/mailer/mails.rs:194
 msgid ""
 "While you were away:\n"
 "\n"
