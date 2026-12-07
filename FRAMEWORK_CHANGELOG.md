@@ -18,9 +18,9 @@ Each entry: the date and a title, the commits, **What changed**, and
 in the commit that makes such a change, naming the earlier commits it
 completes.
 
-## 2026-12-06: Logging in with Apple, Google and GitHub (in progress)
+## 2026-12-07: Logging in with Apple, Google and GitHub
 
-Commits: 4a47abc, 469ef29, 5ad578a, dce5522 and this one.
+Commits: 4a47abc, 469ef29, 5ad578a, dce5522, 551a97e and this one.
 
 - **What changed**. Logging in with another service's account, see
   `docs/design/accounts-sign-in-providers.md`.

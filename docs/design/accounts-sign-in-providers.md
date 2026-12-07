@@ -1,8 +1,9 @@
 # Signing in with Apple, Google and GitHub
 
-**Status: planned and agreed 2026-12-06 on `arc-Oauthlogins`; the
-migration and the `openidconnect` crate approved the same day. Nothing
-is built yet.** This is template work (`starter_pack`). Each decision
+**Status: built 2026-12-06 and 2026-12-07 on `arc-Oauthlogins`,
+phases 2 to 9, one commit each; tested against fake providers, not yet
+against the real ones. What is left needs a person: see "Hands-on
+checklist" at the end.** This is template work (`starter_pack`). Each decision
 under "To decide" has a recommendation. It is **Open** until the user
 agrees, then **Agreed** with the date. "Progress" at the end says
 where the work stands, so a new session can continue from it.
@@ -745,3 +746,59 @@ Written to `docs/suggestions/sign-in.md` when this is built:
   Elixir backend has no suspensions yet, so it does not refuse a
   suspended person's provider sign-in, as it does not for codes.
   Next: phase 9, the README and the changelog.
+- **2026-12-07, phase 9 done**: the README's "Who the user is" names
+  the providers, and "Logging in with Apple, Google and GitHub", under
+  Fly.io, gives each console's steps, the secrets and the setting. The
+  changelog entry is complete. Phases 5 and 6 (Google and Apple) are
+  built and tested against fakes; what they still need is the hands-on
+  part below.
+
+## Hands-on checklist
+
+What the build could not do without a person, in order. Each `fly`
+command is asked for first.
+
+1. **GitHub in `bin/dev`.** Register an OAuth App with the callback
+   `http://localhost:<bin/dev's port>/api/accounts/sign-in/providers/github/callback`.
+   Run `bin/dev` with `SIGN_IN_GITHUB_CLIENT_ID`,
+   `SIGN_IN_GITHUB_CLIENT_SECRET` and
+   `SERVER_SETTINGS='{"accounts_sign_in_github": true}'`. Try: sign up
+   with GitHub; log out and in again; Ways to log in shows it;
+   Disconnect; Connect again; the desktop app's Sign in through GitHub
+   (the loopback return).
+2. **Google in `bin/dev`.** A Web application client with the
+   `localhost` return URL, the consent screen in Testing with your
+   accounts as test users. The same tries, and a Google account whose
+   email matches an existing account (connects, and the account gets
+   the "Google was connected" email in the log).
+3. **On `starter-pack.fly.dev`.** A second GitHub OAuth App for the
+   fly.dev callback, Google's fly.dev return URL, and Apple's Services
+   ID, key and team id. Secrets staged, `SERVER_SETTINGS` in
+   `fly.toml`, deploy. If the Services ID refuses the `fly.dev` domain,
+   or Apple answers "Invalid web redirect url", Apple waits for a
+   domain of our own.
+4. **Apple on fly.dev.** Web: the first sign-in brings the name;
+   "Share My Email" while the mail domain isn't registered with Apple.
+   Then the desktop app, and the iPhone's sign-in sheet: note whether
+   the sheet offers Face ID or asks for the Apple ID password (which
+   decides whether native Sign in with Apple comes sooner). Delete a
+   test account signed up with Apple and check, at
+   appleid.apple.com, Sign in with Apple, that the app is gone (the
+   revoke).
+5. **Spot checks**: a GitHub account with no verified email answers
+   "didn't share a verified email"; `accounts_sign_up` off answers
+   "takes no new sign-ups" for a new person and still signs in a
+   connected one; cancelling at the provider comes back with
+   "cancelled".
+
+Things noticed while building, to look at during the checks:
+
+- The provider buttons use `Button`'s new `outline` variant for all
+  three. Apple's and Google's rules allow a white button with a
+  border; check them in the dark theme, where daisyUI's outline button
+  is dark.
+- The Google "G" and the Apple and GitHub marks are hand-copied SVG
+  paths (`svelte/src/lib/components/logos.js`); they render right in
+  Chrome, worth comparing against the providers' own assets.
+- Each Apple or Google sign-in fetches the provider's keys; no cache
+  yet (`docs/suggestions/sign-in.md`).

@@ -149,6 +149,16 @@ as a new one, its owner emailed instead. Where the email goes is
 `MAILER`: unset or `log`, the server logs it in full, which is how a dev
 reads the code; `resend`, it goes through [Resend](https://resend.com)
 with `RESEND_API_KEY` and `MAIL_FROM` (`axum/src/config/mailer.rs`).
+A person may also log in with Apple, Google or GitHub, each one the
+server's settings enable (`accounts_sign_in_apple`,
+`accounts_sign_in_google`, `accounts_sign_in_github`, off by default)
+with its credentials, see [Apple, Google and
+GitHub](#logging-in-with-apple-google-and-github). The provider proves
+who they are, `core/src/services/sign_in_providers/`, and
+`core/src/accounts/identities.rs` finds or makes the account; an
+identity is kept in `accounts_users_identities`, found by the
+provider's id for the person, never the email. The design is
+`docs/design/accounts-sign-in-providers.md`.
 Pushes to iPhones go through Apple with `APPLE_PUSH_KEY`,
 `APPLE_PUSH_KEY_ID`, `APPLE_PUSH_TEAM_ID` and `APPLE_PUSH_TOPIC`
 (`axum/src/config/push.rs`); with none set the server pushes nothing,
@@ -906,6 +916,48 @@ Resend sends only from a domain verified with it, which `fly.dev` can't
 be: until there is one, `MAIL_FROM` is `onboarding@resend.dev`, which
 Resend delivers only to the Resend account's own email. A refused email
 is logged as `email not sent:` with Resend's reason.
+
+#### Logging in with Apple, Google and GitHub
+
+Each provider is registered once per server, in its own console, with
+the server's return URL, `SERVER_URL` and
+`/api/accounts/sign-in/providers/<provider>/callback`; then its
+credentials are secrets, and its key in `SERVER_SETTINGS` turns it on.
+The server won't start with a provider turned on and its credentials
+missing. See `docs/design/accounts-sign-in-providers.md`, "What each
+provider needs".
+
+- **GitHub**: Settings, Developer settings, OAuth Apps, New OAuth App,
+  with the callback URL. An OAuth App has one callback URL, so `bin/dev`
+  needs a second app with `http://localhost:<port>/...`. Then
+  `SIGN_IN_GITHUB_CLIENT_ID` and `SIGN_IN_GITHUB_CLIENT_SECRET`.
+- **Google**: in the Google Cloud console, APIs & Services, an OAuth
+  consent screen, then Credentials, an OAuth client ID of type "Web
+  application" with each return URL, `localhost` included. Then
+  `SIGN_IN_GOOGLE_CLIENT_ID` and `SIGN_IN_GOOGLE_CLIENT_SECRET`. The
+  consent screen stays in "Testing", with its test users, until the app
+  is published.
+- **Apple**: in Certificates, Identifiers & Profiles, Sign in with
+  Apple on the app's App ID; a Services ID for the web (its identifier
+  is `SIGN_IN_APPLE_CLIENT_ID`), configured with the domain and the
+  return URL, which must be HTTPS on a real domain; and a key with Sign
+  in with Apple, its `.p8` (`SIGN_IN_APPLE_PRIVATE_KEY`, downloadable
+  once) and its id (`SIGN_IN_APPLE_KEY_ID`), with the team id
+  (`SIGN_IN_APPLE_TEAM_ID`). Apple can't be tried on `localhost`. For
+  mail to reach people who hide their email, register the sending
+  domain under "Sign in with Apple for Email Communication".
+
+```sh
+fly secrets set --stage SIGN_IN_GITHUB_CLIENT_ID=... SIGN_IN_GITHUB_CLIENT_SECRET=... --app starter-pack
+fly secrets set --stage SIGN_IN_GOOGLE_CLIENT_ID=... SIGN_IN_GOOGLE_CLIENT_SECRET=... --app starter-pack
+fly secrets set --stage SIGN_IN_APPLE_CLIENT_ID=... SIGN_IN_APPLE_TEAM_ID=... SIGN_IN_APPLE_KEY_ID=... \
+  SIGN_IN_APPLE_PRIVATE_KEY="$(cat AuthKey_XXXXXXXXXX.p8)" --app starter-pack
+```
+
+and in `fly.toml`, `SERVER_SETTINGS = '{"accounts_sign_in_github": true}'`
+with each provider set up, then a deploy. An iPhone app on the App
+Store that offers Google or GitHub must offer Apple too; the server
+logs a warning when it doesn't.
 
 #### Storage, Tigris
 
