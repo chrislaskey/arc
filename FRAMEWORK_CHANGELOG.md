@@ -20,10 +20,10 @@ completes.
 
 ## 2026-12-06: Logging in with Apple, Google and GitHub (in progress)
 
-Commits: 4a47abc and this one.
+Commits: 4a47abc, 469ef29 and this one.
 
 - **What changed**. Logging in with another service's account, see
-  `docs/design/accounts-sign-in-providers.md`; the pages come next.
+  `docs/design/accounts-sign-in-providers.md`.
   - A new server-only table, `accounts_users_identities`, and
     `app_core::accounts::identities`: an identity a provider proved
     signs in to its account, connects to the confirmed account with
@@ -42,6 +42,11 @@ Commits: 4a47abc and this one.
     `/callback`, GET and POST.
   - Four new remote backend operations, `accounts/identities/*`, see
     `docs/design/backend-protocol.md`.
+  - The sign-in page shows a "Continue with …" button for each enabled
+    provider, and reads the provider's return (`signed_in`,
+    `device_code`, `sign_in_error`). `Button` has an `outline`
+    variant, and `Icon` draws `logo-apple`, `logo-google` and
+    `logo-github`.
 - **What an app does**.
   - Required, only for an app with a remote backend: nothing yet. Its
     backend answers the new operations `not_implemented` until it has
@@ -52,7 +57,15 @@ Commits: 4a47abc and this one.
   - Required, only for an app whose tests list every key of
     `ServerSettings` (as `axum/src/tests/servers.rs` does): add the
     three new keys.
-  - Otherwise nothing until the pages come.
+  - Optional: to offer a provider, register it (see the design's
+    "What each provider needs" and "Trying it on starter-pack.fly.dev"),
+    set its `SIGN_IN_*` secrets, and turn on its key in
+    `SERVER_SETTINGS`.
+  - Required, only for an app with a `[[divergence]]` for
+    `svelte/src/accounts/AccountsSignInPage.svelte`,
+    `svelte/src/lib/components/Button.svelte` or `Icon.svelte`: merge the
+    changes by hand.
+  - Otherwise nothing.
 
 ## 2026-12-05: Setup guide, Next goes to the step right after
 

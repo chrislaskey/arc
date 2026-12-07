@@ -99,18 +99,18 @@ msgstr ""
 msgid "{provider} was connected to your account"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:124
+#: core/src/services/mailer/mails.rs:128
 msgid ""
 "You can now log in to {app} with {provider}.\n"
 "\n"
 "If this was not you, log in with a code sent to this email and disconnect it in Account settings, then check who else can read your email."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:143
+#: core/src/services/mailer/mails.rs:147
 msgid "{inviter} invited you to {community} on {app}"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:150
+#: core/src/services/mailer/mails.rs:154
 msgid ""
 "{inviter} invited you to join {community} on {app}. To accept, open this link, then log in or sign up with this email:\n"
 "\n"
@@ -119,15 +119,15 @@ msgid ""
 "The link works for seven days. If you do not want to join, ignore this email."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:188
+#: core/src/services/mailer/mails.rs:192
 msgid "And more."
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:193
+#: core/src/services/mailer/mails.rs:197
 msgid "What you missed on {app}"
 msgstr ""
 
-#: core/src/services/mailer/mails.rs:194
+#: core/src/services/mailer/mails.rs:198
 msgid ""
 "While you were away:\n"
 "\n"

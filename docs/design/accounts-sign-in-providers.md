@@ -691,4 +691,23 @@ Written to `docs/suggestions/sign-in.md` when this is built:
   Tests in `axum/src/tests/accounts_identities.rs` drive the real
   routes against fake providers on this machine, every provider and
   every failure. Not done, needing a person: an OAuth App on GitHub
-  and a try in `bin/dev`. Next: phase 4.
+  and a try in `bin/dev`.
+- **2026-12-06, phase 4 done**: the sign-in page shows "or" and a
+  full-width outlined button per enabled provider under "Use my
+  password" (hidden once "Use my password" is chosen),
+  `svelte/src/accounts/components/AccountsProviderButtons.svelte`; the
+  link is `accountsSignInProviderUrl` in `routes.js`, with
+  `target="_self"` since the router takes over same-site links
+  otherwise. The page reads `?signed_in=1` (moves on as after a code,
+  showing "Logging in…"), `?device_code=` (the device's code screen)
+  and `?sign_in_error=` (`svelte/src/accounts/sign_in_providers.js`
+  has the messages). Decision 10 as built: `Button` gained an
+  `outline` variant, used for all three (Apple's and Google's rules
+  both allow a white button with a border), and `Icon` draws
+  `logo-apple`, `logo-google` (its four colors) and `logo-github` from
+  `svelte/src/lib/components/logos.js`. Spanish translations added.
+  Checked in headless Chrome against a local server with Google and
+  GitHub enabled (placeholder credentials): the buttons, an error, the
+  device's code; the start routes answer 303 to the providers with
+  PKCE and the state. Next: phase 5, Google, which needs its OAuth
+  client; then phase 7 can go ahead without a person.

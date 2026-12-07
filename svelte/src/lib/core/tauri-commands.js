@@ -303,7 +303,7 @@ export function deviceAccountsRemove(id, losingChanges) {
  * The server the pages are on: the active account's, else the app's own.
  * `default` is whether it is the app's own, the only one that sells;
  * `settings` what it offers, as the device last fetched them.
- * @returns {Promise<{display_name: string, host: string, default: boolean, settings: {accounts_sign_up: boolean, accounts_sign_in_code: boolean, accounts_purchasing: boolean, support: boolean, forum: boolean, communities: "multiple" | "single", feature_flags: Record<string, {user_ids: string[], community_ids: string[], percent: number, everyone: boolean}>}}>}
+ * @returns {Promise<{display_name: string, host: string, default: boolean, settings: {accounts_sign_up: boolean, accounts_sign_in_code: boolean, accounts_sign_in_apple: boolean, accounts_sign_in_google: boolean, accounts_sign_in_github: boolean, accounts_purchasing: boolean, support: boolean, forum: boolean, communities: "multiple" | "single", feature_flags: Record<string, {user_ids: string[], community_ids: string[], percent: number, everyone: boolean}>}}>}
  */
 export function serversCurrentGet() {
   return invoke("servers_current_get");

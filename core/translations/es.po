@@ -129,7 +129,7 @@ msgstr ""
 msgid "{provider} was connected to your account"
 msgstr "{provider} se conectó a tu cuenta"
 
-#: core/src/services/mailer/mails.rs:124
+#: core/src/services/mailer/mails.rs:128
 msgid ""
 "You can now log in to {app} with {provider}.\n"
 "\n"
@@ -142,11 +142,11 @@ msgstr ""
 "desconéctalo en la configuración de la cuenta; después revisa quién más "
 "puede leer tu correo."
 
-#: core/src/services/mailer/mails.rs:143
+#: core/src/services/mailer/mails.rs:147
 msgid "{inviter} invited you to {community} on {app}"
 msgstr "{inviter} te invitó a {community} en {app}"
 
-#: core/src/services/mailer/mails.rs:150
+#: core/src/services/mailer/mails.rs:154
 msgid ""
 "{inviter} invited you to join {community} on {app}. To accept, open this "
 "link, then log in or sign up with this email:\n"
@@ -163,15 +163,15 @@ msgstr ""
 "El enlace funciona durante siete días. Si no quieres unirte, ignora este "
 "correo."
 
-#: core/src/services/mailer/mails.rs:188
+#: core/src/services/mailer/mails.rs:192
 msgid "And more."
 msgstr "Y más."
 
-#: core/src/services/mailer/mails.rs:193
+#: core/src/services/mailer/mails.rs:197
 msgid "What you missed on {app}"
 msgstr "Lo que te perdiste en {app}"
 
-#: core/src/services/mailer/mails.rs:194
+#: core/src/services/mailer/mails.rs:198
 msgid ""
 "While you were away:\n"
 "\n"

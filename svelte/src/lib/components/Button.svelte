@@ -4,7 +4,7 @@
 <script>
   /**
    * @typedef {Object} Props
-   * @property {"default" | "primary" | "ghost" | "danger"} [variant]
+   * @property {"default" | "primary" | "outline" | "ghost" | "danger"} [variant] `outline` is a light button with a border, as the sign-in providers' buttons are
    * @property {"md" | "sm" | "xs"} [size]
    * @property {string} [href] makes it a link
    * @property {"button" | "submit"} [type]
@@ -15,7 +15,7 @@
   /** @type {Props & Record<string, any>} */
   let { variant = "default", size = "md", href, type = "button", class: class_, children, ...attributes } = $props();
 
-  const VARIANT_CLASSES = { default: "", primary: "btn-primary", ghost: "btn-ghost", danger: "btn-error" };
+  const VARIANT_CLASSES = { default: "", primary: "btn-primary", outline: "btn-outline", ghost: "btn-ghost", danger: "btn-error" };
   const SIZE_CLASSES = { md: "", sm: "btn-sm", xs: "btn-xs" };
 
   let classes = $derived(["btn", VARIANT_CLASSES[variant], SIZE_CLASSES[size], class_]);

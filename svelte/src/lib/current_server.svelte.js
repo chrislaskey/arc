@@ -7,7 +7,7 @@
 import { onServersCurrentChanged, serversCurrentGet } from "./core/index.js";
 
 /**
- * @typedef {{accounts_sign_up: boolean, accounts_sign_in_code: boolean, accounts_purchasing: boolean, support: boolean, forum: boolean, communities: "multiple" | "single", feature_flags: Record<string, {user_ids: string[], community_ids: string[], percent: number, everyone: boolean}>}} ServerSettings
+ * @typedef {{accounts_sign_up: boolean, accounts_sign_in_code: boolean, accounts_sign_in_apple: boolean, accounts_sign_in_google: boolean, accounts_sign_in_github: boolean, accounts_purchasing: boolean, support: boolean, forum: boolean, communities: "multiple" | "single", feature_flags: Record<string, {user_ids: string[], community_ids: string[], percent: number, everyone: boolean}>}} ServerSettings
  * @typedef {{display_name: string, host: string, default: boolean, settings: ServerSettings}} Server
  */
 

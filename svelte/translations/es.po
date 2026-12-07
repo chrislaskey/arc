@@ -21,36 +21,36 @@ msgstr "Todavía no hay nada aquí."
 #: src/lib/components/Dialog.svelte:25
 #: src/lib/layouts/CurrentCommunityMenu.svelte:65
 #: src/lib/layouts/FlashMessages.svelte:10
-#: src/lib/layouts/FlashMessages.svelte:11 src/setup/SetupShowPage.svelte:126
+#: src/lib/layouts/FlashMessages.svelte:11 src/setup/SetupShowPage.svelte:125
 msgid "Close"
 msgstr "Cerrar"
 
-#: src/setup/SetupShowPage.svelte:129
+#: src/setup/SetupShowPage.svelte:128
 #, javascript-format
 msgid "This step has no page: ${ key }"
 msgstr "Este paso no tiene página: ${ key }"
 
 #: src/lib/layouts/AppHeader.svelte:21 src/lib/layouts/AppHeader.svelte:22
-#: src/lib/layouts/BottomBar.svelte:52 src/setup/SetupShowPage.svelte:133
+#: src/lib/layouts/BottomBar.svelte:52 src/setup/SetupShowPage.svelte:132
 msgid "Back"
 msgstr "Atrás"
 
-#: src/setup/SetupShowPage.svelte:136
+#: src/setup/SetupShowPage.svelte:135
 msgid "Skip all"
 msgstr "Omitir todo"
 
 #: src/accounts/AccountsIndexPage.svelte:246
 #: src/files/components/FilesNewRow.svelte:25
-#: src/setup/SetupShowPage.svelte:139
+#: src/setup/SetupShowPage.svelte:138
 msgid "Skip"
 msgstr "Omitir"
 
-#: src/setup/SetupShowPage.svelte:142
+#: src/setup/SetupShowPage.svelte:141
 msgid "Next"
 msgstr "Siguiente"
 
 #: src/accounts/components/AccountsSignInDialog.svelte:52
-#: src/setup/SetupShowPage.svelte:142
+#: src/setup/SetupShowPage.svelte:141
 msgid "Finish"
 msgstr "Terminar"
 
@@ -726,8 +726,8 @@ msgstr "Cuenta, como invitado"
 
 #: src/accounts/AccountsIndexPage.svelte:54
 #: src/accounts/AccountsIndexPage.svelte:237
-#: src/accounts/AccountsSignInPage.svelte:90
-#: src/accounts/AccountsSignInPage.svelte:100
+#: src/accounts/AccountsSignInPage.svelte:104
+#: src/accounts/AccountsSignInPage.svelte:114
 #: src/accounts/components/AccountsSignInSteps.svelte:30
 #: src/lib/layouts/AccountMenu.svelte:42
 msgid "Log in"
@@ -1439,9 +1439,9 @@ msgstr "Invitación de ${ inviter }"
 msgid "Invite someone"
 msgstr "Invitar a alguien"
 
-#: src/accounts/AccountsSignInPage.svelte:96
-#: src/accounts/AccountsSignInPage.svelte:107
-#: src/accounts/AccountsSignInPage.svelte:108
+#: src/accounts/AccountsSignInPage.svelte:110
+#: src/accounts/AccountsSignInPage.svelte:121
+#: src/accounts/AccountsSignInPage.svelte:122
 #: src/communities/components/CommunitiesInviteForm.svelte:35
 msgid "Email"
 msgstr "Correo electrónico"
@@ -1508,6 +1508,54 @@ msgstr "en Google Play de tu dispositivo Android"
 msgid "on the web"
 msgstr "en la web"
 
+#: src/accounts/sign_in_providers.js:32
+msgid "Continue with Apple"
+msgstr "Continuar con Apple"
+
+#: src/accounts/sign_in_providers.js:33
+msgid "Continue with Google"
+msgstr "Continuar con Google"
+
+#: src/accounts/sign_in_providers.js:34
+msgid "Continue with GitHub"
+msgstr "Continuar con GitHub"
+
+#: src/accounts/sign_in_providers.js:47
+msgid "That login took too long, or started in another browser. Try again."
+msgstr "Ese inicio de sesión tardó demasiado o empezó en otro navegador. Inténtalo de nuevo."
+
+#: src/accounts/sign_in_providers.js:49
+#, javascript-format
+msgid "Logging in with ${ name } was cancelled."
+msgstr "Se canceló el inicio de sesión con ${ name }."
+
+#: src/accounts/sign_in_providers.js:51
+#, javascript-format
+msgid ""
+"${ name } didn't share a verified email. Verify your email with ${ name }, "
+"or log in with a code."
+msgstr "${ name } no compartió un correo verificado. Verifica tu correo en ${ name } o inicia sesión con un código."
+
+#: src/accounts/sign_in_providers.js:53
+#, javascript-format
+msgid ""
+"No account has that ${ name } login, and this server takes no new sign-ups."
+msgstr "Ninguna cuenta tiene ese inicio de sesión de ${ name }, y este servidor no acepta registros nuevos."
+
+#: src/accounts/sign_in_providers.js:55
+msgid "This account is suspended."
+msgstr "Esta cuenta está suspendida."
+
+#: src/accounts/sign_in_providers.js:57
+#, javascript-format
+msgid "That ${ name } account is connected to another account."
+msgstr "Esa cuenta de ${ name } está conectada a otra cuenta."
+
+#: src/accounts/sign_in_providers.js:59
+#, javascript-format
+msgid "Couldn't log in with ${ name }. Try again, or log in with your email."
+msgstr "No se pudo iniciar sesión con ${ name }. Inténtalo de nuevo o inicia sesión con tu correo."
+
 #: src/accounts/money.js:23
 #, javascript-format
 msgid "${ money } / month"
@@ -1526,7 +1574,7 @@ msgstr "Pruébalo ahora"
 msgid "Guest visits are not available right now."
 msgstr "Las visitas como invitado no están disponibles ahora mismo."
 
-#: src/accounts/AccountsSignInPage.svelte:90
+#: src/accounts/AccountsSignInPage.svelte:104
 #: src/accounts/AccountsTrialPage.svelte:40
 #: src/accounts/AccountsTrialPage.svelte:48
 msgid "Log in or sign up"
@@ -1553,56 +1601,61 @@ msgstr ""
 msgid "Continue as guest"
 msgstr "Continuar como invitado"
 
-#: src/accounts/AccountsSignInPage.svelte:90
+#: src/accounts/AccountsSignInPage.svelte:101
+msgid "Logging in…"
+msgstr "Iniciando sesión…"
+
+#: src/accounts/AccountsSignInPage.svelte:104
 msgid "Check your email"
 msgstr "Revisa tu correo"
 
-#: src/accounts/AccountsSignInPage.svelte:91
+#: src/accounts/AccountsSignInPage.svelte:105
 msgid "Logging in for the app on your device."
 msgstr "Iniciando sesión para la app de tu dispositivo."
 
-#: src/accounts/AccountsSignInPage.svelte:94
+#: src/accounts/AccountsSignInPage.svelte:108
+#: src/accounts/AccountsSignInPage.svelte:130
 #: src/accounts/products/AccountsProductsIndexPage.svelte:43
 msgid "or"
 msgstr "o"
 
-#: src/accounts/AccountsSignInPage.svelte:97
+#: src/accounts/AccountsSignInPage.svelte:111
 #: src/accounts/current/AccountsCurrentShowPage.svelte:32
 msgid "Password"
 msgstr "Contraseña"
 
-#: src/accounts/AccountsSignInPage.svelte:103
+#: src/accounts/AccountsSignInPage.svelte:117
 msgid "Email a code instead"
 msgstr "Enviarme un código por correo"
 
-#: src/accounts/AccountsSignInPage.svelte:104
+#: src/accounts/AccountsSignInPage.svelte:118
 #: src/accounts/components/AccountsSignInSteps.svelte:96
 msgid "Keep me logged in"
 msgstr "Mantener la sesión iniciada"
 
-#: src/accounts/AccountsSignInPage.svelte:105
+#: src/accounts/AccountsSignInPage.svelte:119
 msgid "Forgot your password? Use a code, then change it in Account settings."
 msgstr ""
 "¿Olvidaste tu contraseña? Usa un código y luego cámbiala en la configuración "
 "de la cuenta."
 
-#: src/accounts/AccountsSignInPage.svelte:106
+#: src/accounts/AccountsSignInPage.svelte:120
 msgid "Forgot your password? Ask whoever runs this server."
 msgstr "¿Olvidaste tu contraseña? Pregunta a quien administra este servidor."
 
-#: src/accounts/AccountsSignInPage.svelte:111
+#: src/accounts/AccountsSignInPage.svelte:125
 msgid "Email a code"
 msgstr "Enviarme un código"
 
-#: src/accounts/AccountsSignInPage.svelte:114
+#: src/accounts/AccountsSignInPage.svelte:128
 msgid "Use my password"
 msgstr "Usar mi contraseña"
 
-#: src/accounts/AccountsSignInPage.svelte:115
+#: src/accounts/AccountsSignInPage.svelte:129
 msgid "This server takes no new sign-ups."
 msgstr "Este servidor no acepta registros nuevos."
 
-#: src/accounts/AccountsSignInPage.svelte:116
+#: src/accounts/AccountsSignInPage.svelte:131
 #, javascript-format
 msgid "By continuing, you accept the ${ publicPagesLinks }."
 msgstr "Al continuar, aceptas los ${ publicPagesLinks }."

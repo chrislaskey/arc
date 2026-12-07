@@ -92,6 +92,24 @@ export function accountsSignInUrl(email = currentQuery("email"), challenge = cur
   return withQuery(ACCOUNTS_SIGN_IN_PATH, { email, challenge, ...appReturnQuery() });
 }
 
+/**
+ * A sign-in with Apple, Google or GitHub: the server's route that sends
+ * the browser to the provider. It keeps the current address's device
+ * query, so the provider's sign-in ends in the device's code as a code's
+ * does; `connect` attaches the provider to the signed-in account instead.
+ * A full page load, not the router's: link to it with `target="_self"`.
+ * See docs/design/accounts-sign-in-providers.md.
+ * @param {string} provider `apple`, `google` or `github`
+ * @param {{connect?: boolean}} [options]
+ */
+export function accountsSignInProviderUrl(provider, { connect = false } = {}) {
+  return withQuery(`/api/accounts/sign-in/providers/${encodeURIComponent(provider)}`, {
+    challenge: connect ? "" : currentQuery("challenge"),
+    ...(connect ? {} : appReturnQuery()),
+    connect: connect ? "true" : "",
+  });
+}
+
 /** The iPhone app's scheme, its bundle identifier: `APP_IDENTIFIER`, which a test keeps it equal to. */
 const APP_URL_SCHEME = "com.starterpack.app";
 

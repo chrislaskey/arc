@@ -7,7 +7,10 @@
      device with ?challenge=, it ends in a code for the device instead,
      see docs/design/accounts-sign-in.md. The email is filled in from
      ?email=. A server that signs in by password alone shows only the
-     password. -->
+     password. Below the email, a button for each of Apple, Google and
+     GitHub the server enables; their sign-in comes back here, with
+     ?signed_in=1, ?device_code= for a device, or ?sign_in_error=, see
+     docs/design/accounts-sign-in-providers.md. -->
 <script>
   import { jt, t } from "ttag";
   import PublicPagesLinks from "../lib/PublicPagesLinks.svelte";
@@ -20,8 +23,10 @@
   import { setupGuideUrlAt } from "../lib/setup_guide.js";
   import AccountsDeviceCode from "./components/AccountsDeviceCode.svelte";
   import AccountsGuestRow from "./components/AccountsGuestRow.svelte";
+  import AccountsProviderButtons from "./components/AccountsProviderButtons.svelte";
   import AccountsSignInSteps from "./components/AccountsSignInSteps.svelte";
   import { KEEP_SIGNED_IN_CHECKED } from "./keep_signed_in.js";
+  import { signInProviderErrorMessage, signInProvidersEnabled } from "./sign_in_providers.js";
   import { Button, Checkbox, ErrorMessage, Heading, Input, Label, Page, Text, TranslatedParts } from "../lib/components/index.js";
 
   const query = new URLSearchParams(window.location.search);
@@ -44,10 +49,17 @@
   let withPassword = $derived(choseWithPassword || !signInCodeEnabled);
   /** Whether the guest row shows: not to a guest, who comes here to sign up. */
   let guestShown = $derived(trialAvailable && currentUser.value?.kind !== "trial");
+  /** Apple, Google and GitHub, those the server enables. */
+  let providers = $derived(signInProvidersEnabled(currentServer.value?.settings));
   let pending = $state("");
-  let deviceCode = $state("");
-  let error = $state("");
+  /** A device's code, from a provider's sign-in that came back with it. */
+  let deviceCode = $state(query.get("device_code") ?? "");
+  const providerError = query.get("sign_in_error");
+  let error = $state(providerError ? signInProviderErrorMessage(providerError, query.get("provider") ?? "") : "");
   let busy = $state(false);
+  /** Whether a provider's sign-in came back signed in, and the page moves on. */
+  const signedIn = query.has("signed_in");
+  if (signedIn) afterSignIn().catch((problem) => (error = errorMessageOf(problem)));
 
   /** @param {() => Promise<void>} action */
   async function attempt(action) {
@@ -80,6 +92,10 @@
       deviceCode = finished.code;
       return;
     }
+    await afterSignIn();
+  }
+
+  async function afterSignIn() {
     currentUserForget();
     await navigateToUrl(await setupGuideUrlAt("signed_in", pageAfterSignInUrl()));
   }
@@ -97,7 +113,9 @@
 </script>
 
 <Page>
-  {#if deviceCode}
+  {#if signedIn && !error}
+    <Text tone="muted">{t`Logging in…`}</Text>
+  {:else if deviceCode}
     <AccountsDeviceCode code={deviceCode} {appReturn} />
   {:else}
     <Heading level={1}>{pending ? t`Check your email` : signUpEnabled ? t`Log in or sign up` : t`Log in`}</Heading>
@@ -142,6 +160,10 @@
           {/if}
         {/if}
       </form>
+      {#if providers.length > 0 && !choseWithPassword}
+        <div class="divider muted my-0 text-sm">{t`or`}</div>
+        <AccountsProviderButtons {providers} />
+      {/if}
     {/if}
     <div class="border-base-300 border-t pt-3 text-center">
       {#snippet publicPagesLinks()}<PublicPagesLinks />{/snippet}
