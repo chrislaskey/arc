@@ -7,7 +7,8 @@
 //! which matches the state, has the provider prove who the person is,
 //! and signs them in: the session cookie for the web, a device code for
 //! the app that started it, or, signed in, the identity connected to
-//! their account.
+//! their account. Signed in, `list` and `delete` are the account page's
+//! "Ways to log in".
 //!
 //! Every way the callback ends is a small page that moves the browser on
 //! by itself. The session cookie is `SameSite=Strict`, and a browser
@@ -16,6 +17,7 @@
 
 use std::sync::Arc;
 
+use axum::Json;
 use axum::extract::{Form, Path, Query, State};
 use axum::http::header::CACHE_CONTROL;
 use axum::http::{HeaderMap, StatusCode};
@@ -23,10 +25,12 @@ use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum_extra::extract::CookieJar;
 use axum_extra::extract::cookie::{Cookie, SameSite};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use app_core::accounts::AccountError;
 use app_core::accounts::identities::{self, ProviderIdentity, SignUp};
 use app_core::data::accounts_tokens::Context;
+use app_core::data::accounts_users_identities::Identity;
 use app_core::deployment::Deployment;
 use app_core::helpers::random;
 use app_core::servers::settings::SettingsDocument;
@@ -38,7 +42,7 @@ use crate::api_error::ApiError;
 use crate::config::ServerUrl;
 use crate::request_locale::RequestLocale;
 use crate::state::AppState;
-use crate::user_auth::{is_localhost, signed_in_user_of, token_cookie};
+use crate::user_auth::{CurrentUser, is_localhost, signed_in_user_of, token_cookie};
 
 /// The cookie a sign-in keeps between `start` and `callback`.
 const FLOW_COOKIE: &str = "sign_in_provider";
@@ -48,7 +52,7 @@ const FLOW_MINUTES: i64 = 10;
 /// Where the browser goes once signed in, and on a failure.
 const SIGN_IN_PAGE: &str = "/accounts/sign-in";
 /// Where the browser goes once an identity is connected, or not.
-const ACCOUNT_PAGE: &str = "/accounts/current/sign-in-methods";
+const ACCOUNT_PAGE: &str = "/accounts/current/identities";
 
 /// What the sign-in page starts a provider's sign-in with: a device's
 /// challenge and how the code returns to it, when a device started it;
@@ -431,6 +435,30 @@ async fn finished(
     )
     .await?;
     Ok(SignedIn::Session(session.token))
+}
+
+/// `GET /api/accounts/current/identities`: the signed-in user's
+/// identities, oldest first.
+pub async fn list(
+    State(deployment): State<Deployment>,
+    CurrentUser(user): CurrentUser,
+) -> Result<Json<Vec<Identity>>, ApiError> {
+    Ok(Json(identities::list(&deployment, &user).await?))
+}
+
+/// `DELETE /api/accounts/current/identities/{id}`: one of them
+/// disconnected, and revoked at its provider when it is Apple's. On a
+/// server that takes no codes, the account keeps a way in.
+pub async fn delete(
+    State(deployment): State<Deployment>,
+    State(settings): State<Arc<SettingsDocument>>,
+    CurrentUser(user): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> Result<Json<Identity>, ApiError> {
+    let sign_in_code_enabled = settings.settings.accounts_sign_in_code;
+    let deleted = identities::delete(&deployment, &user, id, sign_in_code_enabled).await?;
+    deployment.sign_in_providers.revoke(&deleted).await;
+    Ok(Json(deleted))
 }
 
 /// A 404 unless the server's settings enable the provider and it has

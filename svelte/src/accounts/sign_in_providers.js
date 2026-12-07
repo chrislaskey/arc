@@ -4,7 +4,7 @@
 import { t } from "ttag";
 
 /** The providers in the order the pages show them. */
-const PROVIDERS = ["apple", "google", "github"];
+export const SIGN_IN_PROVIDERS = ["apple", "google", "github"];
 
 /** @type {Record<string, string>} each provider's own name, never translated */
 const NAMES = { apple: "Apple", google: "Google", github: "GitHub" };
@@ -15,7 +15,7 @@ const NAMES = { apple: "Apple", google: "Google", github: "GitHub" };
  */
 export function signInProvidersEnabled(settings) {
   if (!settings) return [];
-  return PROVIDERS.filter((provider) => settings[/** @type {"accounts_sign_in_apple"} */ (`accounts_sign_in_${provider}`)]);
+  return SIGN_IN_PROVIDERS.filter((provider) => settings[/** @type {"accounts_sign_in_apple"} */ (`accounts_sign_in_${provider}`)]);
 }
 
 /** @param {string} provider */

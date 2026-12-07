@@ -30,6 +30,7 @@ import { flashMessageShow, flashMessagesClear } from "./flash_messages.svelte.js
 import {
   ACCOUNTS_INDEX_PATH,
   ACCOUNTS_CURRENT_PASSWORD_EDIT_PATH,
+  ACCOUNTS_CURRENT_IDENTITIES_INDEX_PATH,
   ACCOUNTS_DELETIONS_NEW_PATH,
   ACCOUNTS_UNSUBSCRIBES_NEW_PATH,
   ACCOUNTS_PRODUCTS_INDEX_PATH,
@@ -150,6 +151,7 @@ const { navigate, route } = createRouter({
   [SETUP_SHOW_PATH]: () => import("../setup/SetupShowPage.svelte"),
   [ACCOUNTS_CURRENT_SHOW_PATH]: () => import("../accounts/current/AccountsCurrentShowPage.svelte"),
   [ACCOUNTS_CURRENT_PASSWORD_EDIT_PATH]: () => import("../accounts/current/password/AccountsCurrentPasswordEditPage.svelte"),
+  [ACCOUNTS_CURRENT_IDENTITIES_INDEX_PATH]: () => import("../accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte"),
   [ACCOUNTS_DELETIONS_NEW_PATH]: () => import("../accounts/deletions/AccountsDeletionsNewPage.svelte"),
   [ACCOUNTS_UNSUBSCRIBES_NEW_PATH]: () => import("../accounts/unsubscribes/AccountsUnsubscribesNewPage.svelte"),
   [ACCOUNTS_PRODUCTS_INDEX_PATH]: () => import("../accounts/products/AccountsProductsIndexPage.svelte"),

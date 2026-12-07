@@ -1,6 +1,7 @@
 // app_core over the Tauri app's commands (../../../../tauri/src/).
 import { addPluginListener, convertFileSrc, invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { t } from "ttag";
 import { FormError } from "./form_error.js";
 
 /** The user signed in on this device; null when nobody is. */
@@ -101,6 +102,39 @@ export function accountsSignInConfirm(_pending, _challenge) {
 /** @param {string} _email @param {string} _password @param {string} [_challenge] */
 export function accountsSignInPassword(_email, _password, _challenge) {
   return Promise.reject(new Error("in the app, sign in from the accounts page"));
+}
+
+/**
+ * @typedef {{id: string, user_id: string, provider: string, subject: string, email: string, inserted_at: string, updated_at: string, last_signed_in_at: string}} Identity
+ */
+
+/**
+ * The signed-in person's ways to log in with Apple, Google and GitHub,
+ * asked of the server, so only when online.
+ * @returns {Promise<Identity[]>}
+ */
+export function accountsIdentitiesList() {
+  return invoke("accounts_identities_list");
+}
+
+/**
+ * Connecting a provider needs the browser signed in, so the app leaves
+ * it to the website.
+ * @param {string} _provider
+ * @returns {Promise<void>}
+ */
+export function accountsIdentitiesConnect(_provider) {
+  return Promise.reject(new Error(t`Connect a new way to log in on the website. It then works in the app too.`));
+}
+
+/**
+ * Disconnects one of the signed-in person's ways to log in, on the
+ * server, so only when online.
+ * @param {string} id
+ * @returns {Promise<Identity>}
+ */
+export function accountsIdentitiesDelete(id) {
+  return invoke("accounts_identities_delete", { id });
 }
 
 /**

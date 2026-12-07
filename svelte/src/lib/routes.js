@@ -13,6 +13,7 @@ export const ACCOUNTS_SIGN_IN_PATH = "/accounts/sign-in";
 export const ACCOUNTS_TRIAL_PATH = "/accounts/trial";
 export const ACCOUNTS_CURRENT_SHOW_PATH = "/accounts/current";
 export const ACCOUNTS_CURRENT_PASSWORD_EDIT_PATH = "/accounts/current/password/edit";
+export const ACCOUNTS_CURRENT_IDENTITIES_INDEX_PATH = "/accounts/current/identities";
 export const ACCOUNTS_DELETIONS_NEW_PATH = "/accounts/deletions/new";
 export const ACCOUNTS_UNSUBSCRIBES_NEW_PATH = "/accounts/unsubscribes/new";
 export const ACCOUNTS_PRODUCTS_INDEX_PATH = "/accounts/products";
@@ -271,6 +272,11 @@ export function accountsCurrentShowUrl() {
 /** Where the signed-in person makes or changes their password. */
 export function accountsCurrentPasswordEditUrl() {
   return ACCOUNTS_CURRENT_PASSWORD_EDIT_PATH;
+}
+
+/** The signed-in person's ways to log in: Apple, Google and GitHub, connected or not. */
+export function accountsCurrentIdentitiesIndexUrl() {
+  return ACCOUNTS_CURRENT_IDENTITIES_INDEX_PATH;
 }
 
 /** Where the signed-in person deletes their account. */

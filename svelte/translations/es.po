@@ -125,7 +125,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:25
+#: src/accounts/current/AccountsCurrentShowPage.svelte:26
 #: src/lib/layouts/AccountMenu.svelte:37
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Account"
@@ -368,17 +368,17 @@ msgstr "Comentar"
 msgid "Delete this comment?"
 msgstr "¿Eliminar este comentario?"
 
-#: src/lib/router.js:101
+#: src/lib/router.js:102
 #, javascript-format
 msgid "Could not check the setup guide: ${ reason }"
 msgstr "No se pudo comprobar la guía de configuración: ${ reason }"
 
-#: src/lib/router.js:113
+#: src/lib/router.js:114
 #, javascript-format
 msgid "Could not check who is signed in: ${ reason }"
 msgstr "No se pudo comprobar quién inició sesión: ${ reason }"
 
-#: src/lib/router.js:134
+#: src/lib/router.js:135
 #, javascript-format
 msgid "This page could not load: ${ reason }"
 msgstr "Esta página no se pudo cargar: ${ reason }"
@@ -840,24 +840,29 @@ msgstr "La subida falló con ${ request.status }; inténtalo de nuevo"
 msgid "The upload could not reach the storage; try again"
 msgstr "La subida no pudo llegar al almacenamiento; inténtalo de nuevo"
 
-#: src/lib/core/http-api.js:676
+#: src/lib/core/tauri-commands.js:127
+msgid ""
+"Connect a new way to log in on the website. It then works in the app too."
+msgstr "Conecta una nueva forma de iniciar sesión en el sitio web. Después también funciona en la app."
+
+#: src/lib/core/http-api.js:711
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1106
+#: src/lib/core/http-api.js:1141
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1110
+#: src/lib/core/http-api.js:1145
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1114
+#: src/lib/core/http-api.js:1149
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:695
+#: src/lib/core/http-api.js:730
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -1303,6 +1308,7 @@ msgstr ""
 msgid "New community"
 msgstr "Nueva comunidad"
 
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:86
 #: src/communities/CommunitiesNewPage.svelte:35
 msgid "Create"
 msgstr "Crear"
@@ -1522,7 +1528,9 @@ msgstr "Continuar con GitHub"
 
 #: src/accounts/sign_in_providers.js:47
 msgid "That login took too long, or started in another browser. Try again."
-msgstr "Ese inicio de sesión tardó demasiado o empezó en otro navegador. Inténtalo de nuevo."
+msgstr ""
+"Ese inicio de sesión tardó demasiado o empezó en otro navegador. Inténtalo "
+"de nuevo."
 
 #: src/accounts/sign_in_providers.js:49
 #, javascript-format
@@ -1534,13 +1542,17 @@ msgstr "Se canceló el inicio de sesión con ${ name }."
 msgid ""
 "${ name } didn't share a verified email. Verify your email with ${ name }, "
 "or log in with a code."
-msgstr "${ name } no compartió un correo verificado. Verifica tu correo en ${ name } o inicia sesión con un código."
+msgstr ""
+"${ name } no compartió un correo verificado. Verifica tu correo en ${ name } "
+"o inicia sesión con un código."
 
 #: src/accounts/sign_in_providers.js:53
 #, javascript-format
 msgid ""
 "No account has that ${ name } login, and this server takes no new sign-ups."
-msgstr "Ninguna cuenta tiene ese inicio de sesión de ${ name }, y este servidor no acepta registros nuevos."
+msgstr ""
+"Ninguna cuenta tiene ese inicio de sesión de ${ name }, y este servidor no "
+"acepta registros nuevos."
 
 #: src/accounts/sign_in_providers.js:55
 msgid "This account is suspended."
@@ -1554,7 +1566,9 @@ msgstr "Esa cuenta de ${ name } está conectada a otra cuenta."
 #: src/accounts/sign_in_providers.js:59
 #, javascript-format
 msgid "Couldn't log in with ${ name }. Try again, or log in with your email."
-msgstr "No se pudo iniciar sesión con ${ name }. Inténtalo de nuevo o inicia sesión con tu correo."
+msgstr ""
+"No se pudo iniciar sesión con ${ name }. Inténtalo de nuevo o inicia sesión "
+"con tu correo."
 
 #: src/accounts/money.js:23
 #, javascript-format
@@ -1620,7 +1634,8 @@ msgid "or"
 msgstr "o"
 
 #: src/accounts/AccountsSignInPage.svelte:111
-#: src/accounts/current/AccountsCurrentShowPage.svelte:32
+#: src/accounts/current/AccountsCurrentShowPage.svelte:35
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:83
 msgid "Password"
 msgstr "Contraseña"
 
@@ -1837,7 +1852,7 @@ msgstr "Cancelar el plan"
 msgid "Keep plan"
 msgstr "Mantener el plan"
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:35
+#: src/accounts/current/AccountsCurrentShowPage.svelte:38
 #: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:13
 msgid "Plans"
 msgstr "Planes"
@@ -1873,7 +1888,7 @@ msgstr "El recibo está en el correo que se envió cuando pagaste."
 msgid "Back to purchases"
 msgstr "Volver a las compras"
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:39
+#: src/accounts/current/AccountsCurrentShowPage.svelte:42
 #: src/accounts/purchases/AccountsPurchasesIndexPage.svelte:13
 msgid "Purchases"
 msgstr "Compras"
@@ -1994,7 +2009,7 @@ msgid_plural "${ recorded } purchases restored."
 msgstr[0] "${ recorded } compra restaurada."
 msgstr[1] "${ recorded } compras restauradas."
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:41
+#: src/accounts/current/AccountsCurrentShowPage.svelte:44
 #: src/accounts/deletions/AccountsDeletionsNewPage.svelte:69
 #: src/accounts/deletions/AccountsDeletionsNewPage.svelte:93
 msgid "Delete my account"
@@ -2095,16 +2110,21 @@ msgstr ""
 msgid "Back to account"
 msgstr "Volver a la cuenta"
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:29
+#: src/accounts/current/AccountsCurrentShowPage.svelte:30
 msgid "Delete what I made as a guest"
 msgstr "Eliminar lo que hice como invitado"
 
 #: src/accounts/current/AccountsCurrentShowPage.svelte:33
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:78
+msgid "Ways to log in"
+msgstr "Formas de iniciar sesión"
+
+#: src/accounts/current/AccountsCurrentShowPage.svelte:36
 #, javascript-format
 msgid "Your plan: ${ currentUser.value.plan.product_name }"
 msgstr "Tu plan: ${ currentUser.value.plan.product_name }"
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:37
+#: src/accounts/current/AccountsCurrentShowPage.svelte:40
 msgid "Plans and products for sale"
 msgstr "Planes y productos a la venta"
 
@@ -2144,6 +2164,61 @@ msgstr "Tu contraseña está guardada."
 #: src/accounts/current/password/AccountsCurrentPasswordEditPage.svelte:48
 msgid "Create password"
 msgstr "Crear contraseña"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:79
+#, javascript-format
+msgid "${ name } is connected. You can log in with it now."
+msgstr "${ name } está conectado. Ya puedes iniciar sesión con él."
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:81
+msgid "Emailed code"
+msgstr "Código por correo"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:82
+#, javascript-format
+msgid "Sent to ${ email }"
+msgstr "Enviado a ${ email }"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:84
+msgid "Set"
+msgstr "Configurada"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:84
+msgid "Not set"
+msgstr "Sin configurar"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:86
+msgid "Change"
+msgstr "Cambiar"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:92
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:102
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:95
+msgid "Not connected"
+msgstr "Sin conectar"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:98
+msgid "Connect"
+msgstr "Conectar"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:100
+msgid "Back to Account"
+msgstr "Volver a la cuenta"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:101
+#, javascript-format
+msgid "Disconnect ${ name }?"
+msgstr "¿Desconectar ${ name }?"
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:109
+#, javascript-format
+msgid ""
+"You won't be able to log in with this ${ name } account anymore. You can "
+"connect it again later."
+msgstr "Ya no podrás iniciar sesión con esta cuenta de ${ name }. Puedes volver a conectarla más tarde."
 
 #: src/accounts/components/AccountsSignInSteps.svelte:30
 msgid "Create account"

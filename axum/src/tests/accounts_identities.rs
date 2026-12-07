@@ -588,7 +588,7 @@ async fn accounts_identities_connect_from_the_account_page() {
         Some(&both),
     )
     .await;
-    assert_eq!(url, "/accounts/current/sign-in-methods?connected=google");
+    assert_eq!(url, "/accounts/current/identities?connected=google");
     let user = app_core::app::users::get_by_token(&router.deployment, &router.token)
         .await
         .expect("alice");
@@ -597,4 +597,16 @@ async fn accounts_identities_connect_from_the_account_page() {
         .expect("listed");
     assert_eq!(connected.len(), 1);
     assert_eq!(connected[0].email, "alice@gmail.example.com");
+
+    let (status, listed) = super::get(&router, "/api/accounts/current/identities").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed[0]["provider"], "google");
+    assert!(listed[0].get("refresh_token").is_none(), "never sent");
+    let path = format!("/api/accounts/current/identities/{}", connected[0].id);
+    let (status, _) = super::send(&router, Method::DELETE, &path, None).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = super::send(&router, Method::DELETE, &path, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "gone");
+    let (_, listed) = super::get(&router, "/api/accounts/current/identities").await;
+    assert_eq!(listed, json!([]));
 }

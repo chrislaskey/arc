@@ -252,6 +252,11 @@ fn accounts_api(state: &AppState) -> Router<AppState> {
             "/api/accounts/sign-in/providers/{provider}/callback",
             get(identities::callback).post(identities::callback_form),
         )
+        .route("/api/accounts/current/identities", get(identities::list))
+        .route(
+            "/api/accounts/current/identities/{id}",
+            delete(identities::delete),
+        )
         .route(
             "/api/accounts/current/password",
             get(password::get).put(password::update),

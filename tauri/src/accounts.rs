@@ -24,6 +24,7 @@
 
 pub mod checkouts;
 pub mod deletions;
+pub mod identities;
 pub mod password;
 pub mod plans;
 pub mod preferences;

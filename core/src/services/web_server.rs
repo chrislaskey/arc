@@ -498,6 +498,27 @@ impl Http {
         }
     }
 
+    /// `accounts::identities::list` on the server, of the token's user.
+    pub async fn accounts_identities_list(
+        &self,
+        token: &str,
+    ) -> Result<Vec<crate::data::accounts_users_identities::Identity>, SyncError> {
+        let path = "/api/accounts/current/identities";
+        self.send(reqwest::Method::GET, Some(token), path, &())
+            .await
+    }
+
+    /// `accounts::identities::delete` on the server, as the token's user.
+    pub async fn accounts_identities_delete(
+        &self,
+        token: &str,
+        id: uuid::Uuid,
+    ) -> Result<crate::data::accounts_users_identities::Identity, SyncError> {
+        let path = format!("/api/accounts/current/identities/{id}");
+        self.send(reqwest::Method::DELETE, Some(token), &path, &())
+            .await
+    }
+
     /// `accounts::password::update` on the server, as the token's user.
     pub async fn accounts_password_update(
         &self,

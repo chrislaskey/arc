@@ -129,7 +129,7 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:25
+#: src/accounts/current/AccountsCurrentShowPage.svelte:26
 #: src/lib/layouts/AccountMenu.svelte:37
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Account"
@@ -380,17 +380,17 @@ msgstr ""
 msgid "Delete this comment?"
 msgstr ""
 
-#: src/lib/router.js:101
+#: src/lib/router.js:102
 #, javascript-format
 msgid "Could not check the setup guide: ${ reason }"
 msgstr ""
 
-#: src/lib/router.js:113
+#: src/lib/router.js:114
 #, javascript-format
 msgid "Could not check who is signed in: ${ reason }"
 msgstr ""
 
-#: src/lib/router.js:134
+#: src/lib/router.js:135
 #, javascript-format
 msgid "This page could not load: ${ reason }"
 msgstr ""
@@ -843,24 +843,28 @@ msgstr ""
 msgid "The upload could not reach the storage; try again"
 msgstr ""
 
-#: src/lib/core/http-api.js:676
+#: src/lib/core/tauri-commands.js:127
+msgid "Connect a new way to log in on the website. It then works in the app too."
+msgstr ""
+
+#: src/lib/core/http-api.js:711
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1106
+#: src/lib/core/http-api.js:1141
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1110
+#: src/lib/core/http-api.js:1145
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1114
+#: src/lib/core/http-api.js:1149
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:695
+#: src/lib/core/http-api.js:730
 msgid "Could not copy the image"
 msgstr ""
 
@@ -1291,6 +1295,7 @@ msgstr ""
 msgid "New community"
 msgstr ""
 
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:86
 #: src/communities/CommunitiesNewPage.svelte:35
 msgid "Create"
 msgstr ""
@@ -1602,7 +1607,8 @@ msgid "or"
 msgstr ""
 
 #: src/accounts/AccountsSignInPage.svelte:111
-#: src/accounts/current/AccountsCurrentShowPage.svelte:32
+#: src/accounts/current/AccountsCurrentShowPage.svelte:35
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:83
 msgid "Password"
 msgstr ""
 
@@ -1808,7 +1814,7 @@ msgstr ""
 msgid "Keep plan"
 msgstr ""
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:35
+#: src/accounts/current/AccountsCurrentShowPage.svelte:38
 #: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:13
 msgid "Plans"
 msgstr ""
@@ -1844,7 +1850,7 @@ msgstr ""
 msgid "Back to purchases"
 msgstr ""
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:39
+#: src/accounts/current/AccountsCurrentShowPage.svelte:42
 #: src/accounts/purchases/AccountsPurchasesIndexPage.svelte:13
 msgid "Purchases"
 msgstr ""
@@ -1958,7 +1964,7 @@ msgid_plural "${ recorded } purchases restored."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:41
+#: src/accounts/current/AccountsCurrentShowPage.svelte:44
 #: src/accounts/deletions/AccountsDeletionsNewPage.svelte:69
 #: src/accounts/deletions/AccountsDeletionsNewPage.svelte:93
 msgid "Delete my account"
@@ -2044,16 +2050,21 @@ msgstr ""
 msgid "Back to account"
 msgstr ""
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:29
+#: src/accounts/current/AccountsCurrentShowPage.svelte:30
 msgid "Delete what I made as a guest"
 msgstr ""
 
 #: src/accounts/current/AccountsCurrentShowPage.svelte:33
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:78
+msgid "Ways to log in"
+msgstr ""
+
+#: src/accounts/current/AccountsCurrentShowPage.svelte:36
 #, javascript-format
 msgid "Your plan: ${ currentUser.value.plan.product_name }"
 msgstr ""
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:37
+#: src/accounts/current/AccountsCurrentShowPage.svelte:40
 msgid "Plans and products for sale"
 msgstr ""
 
@@ -2090,6 +2101,61 @@ msgstr ""
 
 #: src/accounts/current/password/AccountsCurrentPasswordEditPage.svelte:48
 msgid "Create password"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:79
+#, javascript-format
+msgid "${ name } is connected. You can log in with it now."
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:81
+msgid "Emailed code"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:82
+#, javascript-format
+msgid "Sent to ${ email }"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:84
+msgid "Set"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:84
+msgid "Not set"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:86
+msgid "Change"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:92
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:102
+msgid "Disconnect"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:95
+msgid "Not connected"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:98
+msgid "Connect"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:100
+msgid "Back to Account"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:101
+#, javascript-format
+msgid "Disconnect ${ name }?"
+msgstr ""
+
+#: src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte:109
+#, javascript-format
+msgid ""
+"You won't be able to log in with this ${ name } account anymore. You can "
+"connect it again later."
 msgstr ""
 
 #: src/accounts/components/AccountsSignInSteps.svelte:30

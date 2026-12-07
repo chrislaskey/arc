@@ -686,8 +686,7 @@ Written to `docs/suggestions/sign-in.md` when this is built:
   `/accounts/sign-in?provider=…&sign_in_error=…`, one of `expired`,
   `cancelled`, `email_not_verified`, `sign_ups_closed`, `suspended`,
   `identity_taken`, `failed`; connect goes to
-  `/accounts/current/sign-in-methods?connected=…` (the page is phase
-  7). Apple's revoke on an account's delete is built (from phase 6).
+  `/accounts/current/identities?connected=…` (phase 7's page). Apple's revoke on an account's delete is built (from phase 6).
   Tests in `axum/src/tests/accounts_identities.rs` drive the real
   routes against fake providers on this machine, every provider and
   every failure. Not done, needing a person: an OAuth App on GitHub
@@ -711,3 +710,22 @@ Written to `docs/suggestions/sign-in.md` when this is built:
   device's code; the start routes answer 303 to the providers with
   PKCE and the state. Next: phase 5, Google, which needs its OAuth
   client; then phase 7 can go ahead without a person.
+- **2026-12-07, phase 7 done**: "Ways to log in" at
+  `/accounts/current/identities`
+  (`svelte/src/accounts/current/identities/AccountsCurrentIdentitiesIndexPage.svelte`),
+  linked from the Account page: the emailed code (when the server
+  takes codes), the password (Change or Create), and each provider
+  enabled or connected, with Disconnect (a `ConfirmDialog`) or Connect.
+  `?connected=` shows a success alert, `?sign_in_error=` the message.
+  Routes `GET /api/accounts/current/identities` and
+  `DELETE /api/accounts/current/identities/{id}` (which revokes
+  Apple's); Tauri commands `accounts_identities_list` and
+  `accounts_identities_delete`, through `identities::list_on_device`
+  and `delete_on_device`. Connect is the web's only:
+  `accountsIdentitiesConnect` loads the start route with
+  `connect=true` on the web, and in the app answers "Connect a new way
+  to log in on the website", since the browser it would open is not
+  signed in (an idea for later in `docs/suggestions/sign-in.md`).
+  Checked in headless Chrome, signed in, against a local server: the
+  list, the alert, the dialog, and Connect landing on GitHub's page.
+  Next: phase 8, the Elixir backend's side.

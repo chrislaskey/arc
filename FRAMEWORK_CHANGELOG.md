@@ -20,7 +20,7 @@ completes.
 
 ## 2026-12-06: Logging in with Apple, Google and GitHub (in progress)
 
-Commits: 4a47abc, 469ef29 and this one.
+Commits: 4a47abc, 469ef29, 5ad578a and this one.
 
 - **What changed**. Logging in with another service's account, see
   `docs/design/accounts-sign-in-providers.md`.
@@ -47,6 +47,12 @@ Commits: 4a47abc, 469ef29 and this one.
     `device_code`, `sign_in_error`). `Button` has an `outline`
     variant, and `Icon` draws `logo-apple`, `logo-google` and
     `logo-github`.
+  - "Ways to log in", `/accounts/current/identities`, linked from the
+    Account page: the code, the password, and each provider connected
+    or not, with Connect (on the web) and Disconnect. Routes
+    `GET /api/accounts/current/identities` and
+    `DELETE /api/accounts/current/identities/{id}`, Tauri commands
+    `accounts_identities_list` and `accounts_identities_delete`.
 - **What an app does**.
   - Required, only for an app with a remote backend: nothing yet. Its
     backend answers the new operations `not_implemented` until it has
@@ -63,6 +69,7 @@ Commits: 4a47abc, 469ef29 and this one.
     `SERVER_SETTINGS`.
   - Required, only for an app with a `[[divergence]]` for
     `svelte/src/accounts/AccountsSignInPage.svelte`,
+    `svelte/src/accounts/current/AccountsCurrentShowPage.svelte`,
     `svelte/src/lib/components/Button.svelte` or `Icon.svelte`: merge the
     changes by hand.
   - Otherwise nothing.

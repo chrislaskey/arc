@@ -93,6 +93,8 @@ pub fn run() {
             accounts::accounts_sign_in_finish,
             accounts::accounts_sign_in_cancel,
             accounts::accounts_sign_out,
+            accounts::identities::accounts_identities_list,
+            accounts::identities::accounts_identities_delete,
             accounts::password::accounts_password_get,
             accounts::password::accounts_password_update,
             accounts::preferences::accounts_preferences_get,

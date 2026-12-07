@@ -4,6 +4,7 @@
 // `"errors"`, and with its `code` and `entitlement` when it has them. An answer that is not JSON is thrown too, naming the
 // request, so a server without the route never passes for one with it.
 import { t } from "ttag";
+import { accountsSignInProviderUrl } from "../routes.js";
 import { FormError } from "./form_error.js";
 import { sha256Of } from "./checksums.js";
 import { putFile } from "./uploads.js";
@@ -164,6 +165,40 @@ export function accountsSignInConfirm(pending, challenge, keepSignedIn = false) 
  */
 export function accountsSignInPassword(email, password, challenge, keepSignedIn = false) {
   return send("POST", "/api/accounts/sign-in/password", { email, password, challenge: challenge || null, keep_signed_in: keepSignedIn });
+}
+
+/**
+ * @typedef {{id: string, user_id: string, provider: string, subject: string, email: string, inserted_at: string, updated_at: string, last_signed_in_at: string}} Identity
+ */
+
+/**
+ * The signed-in person's ways to log in with Apple, Google and GitHub,
+ * oldest first.
+ * @returns {Promise<Identity[]>}
+ */
+export function accountsIdentitiesList() {
+  return send("GET", "/api/accounts/current/identities");
+}
+
+/**
+ * Connects the provider to the signed-in account: a full page load of
+ * the server's route, which goes to the provider and comes back to the
+ * Ways to log in page.
+ * @param {string} provider
+ * @returns {Promise<void>}
+ */
+export function accountsIdentitiesConnect(provider) {
+  window.location.assign(accountsSignInProviderUrl(provider, { connect: true }));
+  return Promise.resolve();
+}
+
+/**
+ * Disconnects one of the signed-in person's ways to log in.
+ * @param {string} id
+ * @returns {Promise<Identity>}
+ */
+export function accountsIdentitiesDelete(id) {
+  return send("DELETE", `/api/accounts/current/identities/${encodeURIComponent(id)}`);
 }
 
 /**

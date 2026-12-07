@@ -1,5 +1,5 @@
 <!-- The signed-in person's account, at /accounts/current: their email,
-     the way to their password, and what they can buy, see
+     the ways to log in and their password, and what they can buy, see
      docs/design/purchasing.md; nothing to buy on an account of a server
      other than the app's own, see docs/design/multi-server.md, or of one
      whose settings turn purchasing off. -->
@@ -12,6 +12,7 @@
   import { errorMessageOf } from "../../lib/error_message.js";
   import {
     accountsDeletionsNewUrl,
+    accountsCurrentIdentitiesIndexUrl,
     accountsCurrentPasswordEditUrl,
     accountsProductsIndexUrl,
     accountsPurchasesIndexUrl,
@@ -39,6 +40,7 @@
     {#if currentUser.value}
       <Text>{currentUser.value.email}</Text>
     {/if}
+    <Text><Link href={accountsCurrentIdentitiesIndexUrl()}>{t`Ways to log in`}</Link></Text>
     <Text><Link href={accountsCurrentPasswordEditUrl()}>{t`Password`}</Link></Text>
     {#if sells}
       {#if currentUser.value?.plan}

@@ -86,6 +86,29 @@ challenge carried in the OAuth `state`, so the apps change nothing.
   with Apple. It sits with the passkey button, see "Where it sits"
   under Passkeys.
 
+### After Apple, Google and GitHub are built
+
+Ideas from `docs/design/accounts-sign-in-providers.md`, each to plan
+first:
+
+- **Connecting a provider from the app.** The Ways to log in page in
+  the app lists and disconnects, but connecting needs the browser
+  signed in, so the app says to use the website. The app could open
+  the browser with a short-lived, one-use token that signs the browser
+  in for the connect alone.
+- **Native Sign in with Apple on the iPhone**, the system sheet with
+  Face ID; sooner if the web flow in the sign-in sheet asks for the
+  Apple ID password.
+- **Apple's server-to-server notifications**: email disabled, consent
+  revoked, account deleted.
+- **The provider's picture** as a new account's avatar, Google's and
+  GitHub's.
+- **More providers**: Microsoft, GitLab, a company's own OpenID
+  Connect.
+- **Caching the providers' keys**: each Apple or Google sign-in fetches
+  the provider's published keys once; a cache of an hour would save the
+  request.
+
 ## 4. Magic links
 
 A link in the email beside the code, the same pending sign-in with the

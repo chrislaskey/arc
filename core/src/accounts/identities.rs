@@ -203,6 +203,27 @@ pub async fn delete(
     Ok(identity)
 }
 
+/// `list` asked of the server by the user signed in on this device.
+#[cfg(feature = "sync-http")]
+pub async fn list_on_device(
+    deployment: &Deployment,
+    server: &crate::services::web_server::Http,
+) -> Result<Vec<Identity>, AccountError> {
+    let (_user, token) = users::signed_in_with_token(deployment).await?;
+    Ok(server.accounts_identities_list(&token).await?)
+}
+
+/// `delete` asked of the server by the user signed in on this device.
+#[cfg(feature = "sync-http")]
+pub async fn delete_on_device(
+    deployment: &Deployment,
+    server: &crate::services::web_server::Http,
+    id: Uuid,
+) -> Result<Identity, AccountError> {
+    let (_user, token) = users::signed_in_with_token(deployment).await?;
+    Ok(server.accounts_identities_delete(&token, id).await?)
+}
+
 /// Every identity of the user, forgotten as their account is deleted;
 /// answered, so the caller can revoke them at their providers.
 pub(crate) async fn delete_of_user_in(
