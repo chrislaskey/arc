@@ -36,7 +36,7 @@ them `501 not_implemented`.
 | 404 | `not_found` |
 | 409 | `exists`, `full`, `last_admin`, `identity_taken`, `identity_last_way_in` |
 | 410 | `account_deleted` |
-| 422 | `sign_in_expired`, `wrong_code`, `unknown_device_code`, `identity_needs_account` |
+| 422 | `sign_in_expired`, `wrong_code`, `unknown_device_code`, `identity_needs_account`, `provider_email_not_verified` |
 | 429 | `limit_reached` (a limit of `core/limits.toml`, see `limits.md`) |
 | 501 | `not_implemented` |
 
@@ -293,8 +293,8 @@ provider; what it proved arrives here.
 - The identity is found by `provider` and `subject`, never the email.
   A known one signs its account in and records the time and any new
   `refresh_token`.
-- An unknown one with `email_verified` false: `invalid`, "{Provider}
-  didn't share a verified email".
+- An unknown one with `email_verified` false:
+  `provider_email_not_verified` (422).
 - An unknown one whose email a confirmed account has is connected to
   it, and `mail` is `identity_connected` to that account, with
   `"provider"` beside its other keys.
@@ -331,7 +331,10 @@ so Rust can revoke it at the provider. `not_found` when it isn't the
 user's. With `sign_in_code_enabled` false, `identity_last_way_in` (409)
 when the account has no password and no other identity.
 
-An account's delete deletes its identities too.
+An account's delete deletes its identities too. Rust does not revoke
+Apple's sign-in then, as it does over its own database, since the
+backend keeps the refresh token and answers none; see "Progress" in
+`accounts-sign-in-providers.md`.
 
 **`accounts/preferences/get`** (sample). `{"user_id"} → Preferences`:
 `{"locale": "es" | null, "theme": "dark" | null}`. A row whose value no

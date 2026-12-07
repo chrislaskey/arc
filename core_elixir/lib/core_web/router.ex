@@ -9,6 +9,7 @@ defmodule CoreWeb.Router do
     FilesCommunitiesController,
     FilesReactionsController,
     FilesController,
+    IdentitiesController,
     MembershipsController,
     NotificationsController,
     NotImplementedController,
@@ -42,6 +43,10 @@ defmodule CoreWeb.Router do
     post "/accounts/sign_out", AccountsController, :sign_out
     post "/accounts/sign_in_with_password", AccountsController, :sign_in_with_password
     post "/accounts/sign_in_with_password_for_device", AccountsController, :sign_in_with_password_for_device
+    post "/accounts/identities/sign_in", IdentitiesController, :sign_in
+    post "/accounts/identities/list", IdentitiesController, :list
+    post "/accounts/identities/connect", IdentitiesController, :connect
+    post "/accounts/identities/delete", IdentitiesController, :delete
     post "/accounts/password/get", PasswordController, :get
     post "/accounts/password/update", PasswordController, :update
     post "/accounts/password/get_hash", PasswordController, :get_hash

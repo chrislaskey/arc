@@ -36,12 +36,15 @@ defmodule Core.App.Users do
   makes it.
   """
   def name_from_email_in(email, id) do
-    before_at = email |> String.split("@") |> hd()
+    email |> String.split("@") |> hd() |> name_numbered_in(id)
+  end
 
+  @doc "The start, cut to fit, numbered until no other user has the name: `name`, `name1`, ..."
+  def name_numbered_in(start, id) do
     Stream.iterate(0, &(&1 + 1))
     |> Stream.map(fn number ->
       suffix = if number == 0, do: "", else: Integer.to_string(number)
-      String.slice(before_at, 0, AppUsers.max_name_length() - String.length(suffix)) <> suffix
+      String.slice(start, 0, AppUsers.max_name_length() - String.length(suffix)) <> suffix
     end)
     |> Enum.find(&(not AppUsers.exists_by_name?(&1, id)))
   end

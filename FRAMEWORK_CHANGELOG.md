@@ -20,7 +20,7 @@ completes.
 
 ## 2026-12-06: Logging in with Apple, Google and GitHub (in progress)
 
-Commits: 4a47abc, 469ef29, 5ad578a and this one.
+Commits: 4a47abc, 469ef29, 5ad578a, dce5522 and this one.
 
 - **What changed**. Logging in with another service's account, see
   `docs/design/accounts-sign-in-providers.md`.
@@ -41,7 +41,8 @@ Commits: 4a47abc, 469ef29, 5ad578a and this one.
   - Routes: `GET /api/accounts/sign-in/providers/{provider}` and its
     `/callback`, GET and POST.
   - Four new remote backend operations, `accounts/identities/*`, see
-    `docs/design/backend-protocol.md`.
+    `docs/design/backend-protocol.md`, and the Elixir backend's
+    answers to them.
   - The sign-in page shows a "Continue with …" button for each enabled
     provider, and reads the provider's return (`signed_in`,
     `device_code`, `sign_in_error`). `Button` has an `outline`
@@ -54,9 +55,11 @@ Commits: 4a47abc, 469ef29, 5ad578a and this one.
     `DELETE /api/accounts/current/identities/{id}`, Tauri commands
     `accounts_identities_list` and `accounts_identities_delete`.
 - **What an app does**.
-  - Required, only for an app with a remote backend: nothing yet. Its
-    backend answers the new operations `not_implemented` until it has
-    them, and nothing calls them until a provider is enabled.
+  - Required, only for an app with a remote backend of its own (not
+    `core_elixir`): answer the four `accounts/identities/*` operations
+    before enabling a provider; until then they answer
+    `not_implemented`, and nothing calls them while every provider is
+    off. An app on `core_elixir` merges them.
   - Required, only for an app with its own `core/translations/<locale>.po`
     beyond `es`: translate the two new messages of `identity_connected`
     (`pnpm translations:update` in `svelte/`).

@@ -232,19 +232,22 @@ defmodule Core.Accounts do
     end
   end
 
-  defp session_of(account) do
+  @doc false
+  def session_of(account) do
     token = Random.hex(32)
     AccountsTokens.create(account.id, AccountsTokens.context_api(), token)
     %{"user" => AppUsers.to_wire(AppUsers.get(account.id)), "email" => account.email, "token" => token}
   end
 
-  defp device_code_of(account, challenge) do
+  @doc false
+  def device_code_of(account, challenge) do
     code = Random.hex(16)
     AccountsTokens.create(account.id, AccountsTokens.context_device_code(), code <> challenge)
     %{"code" => code}
   end
 
-  defp terms_accepted(account, terms_version) do
+  @doc false
+  def terms_accepted(account, terms_version) do
     now = Time.now()
     AccountsUsers.update(%{account | terms_version: terms_version, terms_accepted_at: now, updated_at: now})
   end
@@ -283,7 +286,8 @@ defmodule Core.Accounts do
   # communities shown to everyone, and the trial's tokens forgotten for
   # the one this sign-in ends in. A sign-up that never proved the same
   # address gives way; a confirmed account with it does not.
-  defp trial_signed_up(account, email, now) do
+  @doc false
+  def trial_signed_up(account, email, now) do
     if is_nil(account.trial_expires_at), do: Repo.rollback(:wrong_code)
 
     case AccountsUsers.get_by_email(email) do

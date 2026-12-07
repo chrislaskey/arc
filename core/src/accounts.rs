@@ -1055,6 +1055,9 @@ pub(crate) mod from_backend {
             Some("unknown_device_code") => AccountError::UnknownDeviceCode,
             Some("not_a_trial") => AccountError::NotATrial,
             Some("sign_ups_closed") => AccountError::SignUpsClosed,
+            Some("provider_email_not_verified") => AccountError::ProviderEmailNotVerified {
+                provider: String::new(),
+            },
             Some("identity_taken") => AccountError::IdentityTaken,
             Some("identity_needs_account") => AccountError::IdentityNeedsAccount,
             Some("identity_last_way_in") => AccountError::IdentityLastWayIn,

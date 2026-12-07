@@ -729,3 +729,19 @@ Written to `docs/suggestions/sign-in.md` when this is built:
   Checked in headless Chrome, signed in, against a local server: the
   list, the alert, the dialog, and Connect landing on GitHub's page.
   Next: phase 8, the Elixir backend's side.
+- **2026-12-07, phase 8 done**: the Elixir backend answers
+  `accounts/identities/sign_in`, `list`, `connect` and `delete`
+  (`core_elixir/lib/core/accounts/identities.ex`, its data module
+  `lib/core/data/accounts_users_identities.ex`, `IdentitiesController`),
+  with the error codes `sign_ups_closed`, `provider_email_not_verified`,
+  `identity_taken`, `identity_needs_account`, `identity_last_way_in`;
+  its account delete deletes the identities. The table comes from the
+  Rust migration, as every table does there. Five ExUnit tests; the
+  whole suite passes. **Known gap**: over a remote backend, an account's
+  delete does not revoke Apple's sign-in, since the backend keeps the
+  refresh token and the delete operation answers none. To fix if an
+  app ships Apple over a remote backend: the delete answers the
+  identities to revoke, with their tokens, for Rust to revoke. The
+  Elixir backend has no suspensions yet, so it does not refuse a
+  suspended person's provider sign-in, as it does not for codes.
+  Next: phase 9, the README and the changelog.

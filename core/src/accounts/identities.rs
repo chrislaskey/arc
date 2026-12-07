@@ -455,7 +455,14 @@ mod from_backend {
         let signed_in: SignedIn<Finished> = backend
             .call("accounts/identities/sign_in", &request)
             .await
-            .map_err(account_error)?;
+            .map_err(|error| match account_error(error) {
+                AccountError::ProviderEmailNotVerified { .. } => {
+                    AccountError::ProviderEmailNotVerified {
+                        provider: provider_name(&identity.provider).to_string(),
+                    }
+                }
+                other => other,
+            })?;
         if let Some(mail) = signed_in.mail {
             send_logged(backend, mailer, mail, Cause::default()).await?;
         }

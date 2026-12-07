@@ -25,6 +25,21 @@ defmodule CoreWeb.FallbackController do
 
   def call(conn, {:error, :not_a_trial}), do: error(conn, 422, "not_a_trial", "Only a trial signs up this way")
 
+  def call(conn, {:error, :sign_ups_closed}),
+    do: error(conn, 403, "sign_ups_closed", "Sign-ups are closed on this server")
+
+  def call(conn, {:error, :provider_email_not_verified}),
+    do: error(conn, 422, "provider_email_not_verified", "The provider didn't share a verified email")
+
+  def call(conn, {:error, :identity_taken}),
+    do: error(conn, 409, "identity_taken", "That account is connected to another account")
+
+  def call(conn, {:error, :identity_needs_account}),
+    do: error(conn, 422, "identity_needs_account", "Sign up first, then connect another way to log in")
+
+  def call(conn, {:error, :identity_last_way_in}),
+    do: error(conn, 409, "identity_last_way_in", "That is your only way to log in")
+
   def call(conn, {:error, :trial_writes_full}),
     do: error(conn, 403, "trial_writes_full", "This trial has reached its limit. Sign up to keep going.")
 
