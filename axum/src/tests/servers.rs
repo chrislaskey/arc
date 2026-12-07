@@ -48,6 +48,9 @@ async fn servers_settings_get_answers_the_settings_with_their_version_to_anyone(
             "settings": {
                 "accounts_sign_up": false,
                 "accounts_sign_in_code": true,
+                "accounts_sign_in_apple": false,
+                "accounts_sign_in_google": false,
+                "accounts_sign_in_github": false,
                 "accounts_purchasing": true,
                 "support": true,
                 "forum": true,

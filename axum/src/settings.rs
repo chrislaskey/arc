@@ -14,7 +14,7 @@ use std::fs;
 use std::path::Path;
 
 /// Every setting the `config` modules read, by its variable's name.
-pub const NAMES: [&str; 37] = [
+pub const NAMES: [&str; 45] = [
     "HOST",
     "PORT",
     "DATABASE_URL",
@@ -52,11 +52,19 @@ pub const NAMES: [&str; 37] = [
     "APP_STORE_KEY_ID",
     "APP_STORE_PRIVATE_KEY",
     "APP_STORE_APP_ID",
+    "SIGN_IN_APPLE_CLIENT_ID",
+    "SIGN_IN_APPLE_TEAM_ID",
+    "SIGN_IN_APPLE_KEY_ID",
+    "SIGN_IN_APPLE_PRIVATE_KEY",
+    "SIGN_IN_GOOGLE_CLIENT_ID",
+    "SIGN_IN_GOOGLE_CLIENT_SECRET",
+    "SIGN_IN_GITHUB_CLIENT_ID",
+    "SIGN_IN_GITHUB_CLIENT_SECRET",
 ];
 
 /// The settings that are secrets: a file holding one must be readable by
 /// its owner alone.
-const SECRET_NAMES: [&str; 7] = [
+const SECRET_NAMES: [&str; 10] = [
     "BACKEND_SERVICE_TOKEN",
     "RESEND_API_KEY",
     "STRIPE_SECRET_KEY",
@@ -64,6 +72,9 @@ const SECRET_NAMES: [&str; 7] = [
     "STORAGE_SECRET_ACCESS_KEY",
     "APPLE_PUSH_KEY",
     "APP_STORE_PRIVATE_KEY",
+    "SIGN_IN_APPLE_PRIVATE_KEY",
+    "SIGN_IN_GOOGLE_CLIENT_SECRET",
+    "SIGN_IN_GITHUB_CLIENT_SECRET",
 ];
 
 /// The server's settings by their variable's name: the file's, the

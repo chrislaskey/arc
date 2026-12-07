@@ -8,6 +8,8 @@ pub mod app_store;
 pub mod backend;
 pub mod mailer;
 pub mod push;
+#[cfg(feature = "sign-in-providers")]
+pub mod sign_in_providers;
 #[cfg(feature = "object-storage")]
 pub mod storage;
 #[cfg(feature = "stripe")]

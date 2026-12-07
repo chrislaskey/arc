@@ -52,6 +52,7 @@ use crate::app::memberships::{self, MembershipError};
 use crate::app::users::{self, UserError};
 use crate::data::accounts_tokens;
 use crate::data::accounts_users::{self, AccountUser, AccountUserError};
+use crate::data::accounts_users_identities::Identity;
 use crate::data::app_events::{EventSource, SOURCE_REASON_ACCOUNT_DELETE};
 use crate::data::app_users::User;
 use crate::database::Transaction;
@@ -288,7 +289,7 @@ pub(crate) async fn delete_suspended_and_commit(
 }
 
 /// The delete of a full user once it is meant: the rows in the
-/// transaction, committed, then Stripe and the pictures.
+/// transaction, committed, then Apple's sign-ins revoked, Stripe and the pictures.
 async fn delete_and_commit(
     deployment: &Deployment,
     mut tx: Transaction,
@@ -297,8 +298,15 @@ async fn delete_and_commit(
 ) -> Result<(), DeletionError> {
     #[cfg(feature = "stripe")]
     let stripe_left = stripe_left_in(&mut tx, user.id).await?;
-    delete_in(&mut tx, user, source).await?;
+    let identities = delete_in(&mut tx, user, source).await?;
     tx.commit().await?;
+
+    #[cfg(feature = "sign-in-providers")]
+    for identity in &identities {
+        deployment.sign_in_providers.revoke(identity).await;
+    }
+    #[cfg(not(feature = "sign-in-providers"))]
+    let _ = identities;
 
     #[cfg(feature = "stripe")]
     stripe_end(deployment, stripe_left).await;
@@ -311,21 +319,22 @@ async fn delete_and_commit(
 
 /// Steps 1 to 5 of the design's "What the delete does": everything of
 /// the user's soft-deleted, `user_content::delete_in`, then the user,
-/// the user roles, the identities and the account.
+/// the user roles, the identities and the account. Answers the
+/// identities, to revoke at their providers once committed.
 async fn delete_in(
     tx: &mut Transaction,
     user: &User,
     source: &EventSource,
-) -> Result<(), DeletionError> {
+) -> Result<Vec<Identity>, DeletionError> {
     user_content::delete_in(tx, user, now(), source).await?;
     users::delete_in(tx, user.id).await?;
     preferences::delete_of_user_in(tx, user.id).await?;
     feeds_viewed::delete_of_user_in(tx, user.id).await?;
     user_roles::delete_of_user_in(tx, user.id).await?;
     user_product_grants::delete_of_user_in(tx, user.id).await?;
-    identities::delete_of_user_in(tx, user.id).await?;
+    let identities = identities::delete_of_user_in(tx, user.id).await?;
     accounts_users::delete(tx, user.id).await?;
-    Ok(())
+    Ok(identities)
 }
 
 impl From<UserContentError> for DeletionError {

@@ -18,6 +18,16 @@ pub struct ServerSettings {
     /// Whether a person may sign in with an emailed code; off, by
     /// password alone, and the server sends no sign-in emails.
     pub accounts_sign_in_code: bool,
+    /// Whether a person may log in with Apple; on, the server needs its
+    /// `SIGN_IN_APPLE_*` credentials, see
+    /// `docs/design/accounts-sign-in-providers.md`.
+    pub accounts_sign_in_apple: bool,
+    /// Whether a person may log in with Google, with its
+    /// `SIGN_IN_GOOGLE_*` credentials.
+    pub accounts_sign_in_google: bool,
+    /// Whether a person may log in with GitHub, with its
+    /// `SIGN_IN_GITHUB_*` credentials.
+    pub accounts_sign_in_github: bool,
     /// Whether the server sells plans and products; off, it answers
     /// none of the purchasing routes and the pages offer nothing to buy.
     pub accounts_purchasing: bool,
@@ -43,6 +53,9 @@ impl Default for ServerSettings {
         ServerSettings {
             accounts_sign_up: true,
             accounts_sign_in_code: true,
+            accounts_sign_in_apple: false,
+            accounts_sign_in_google: false,
+            accounts_sign_in_github: false,
             accounts_purchasing: true,
             support: true,
             forum: true,

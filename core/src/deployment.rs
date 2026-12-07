@@ -66,6 +66,10 @@ pub struct Deployment {
     /// Where the server's pushes to phones go, on a server with a push
     /// key; none on a device, see `notifications::changes_logger`.
     pub push: Option<crate::services::push::PushSender>,
+    /// The services a person may log in with, those the server has
+    /// credentials for; none on a device.
+    #[cfg(feature = "sign-in-providers")]
+    pub sign_in_providers: crate::services::sign_in_providers::SignInProviders,
 }
 
 /// What a job needs to send an email with links back to the server.
@@ -95,6 +99,8 @@ impl Deployment {
             web_server: None,
             mailing: None,
             push: None,
+            #[cfg(feature = "sign-in-providers")]
+            sign_in_providers: Default::default(),
         }
     }
 
@@ -156,6 +162,17 @@ impl Deployment {
     pub fn with_app_store(self, app_store: crate::services::app_store::AppStore) -> Deployment {
         Deployment {
             app_store: Some(app_store),
+            ..self
+        }
+    }
+
+    #[cfg(feature = "sign-in-providers")]
+    pub fn with_sign_in_providers(
+        self,
+        sign_in_providers: crate::services::sign_in_providers::SignInProviders,
+    ) -> Deployment {
+        Deployment {
+            sign_in_providers,
             ..self
         }
     }

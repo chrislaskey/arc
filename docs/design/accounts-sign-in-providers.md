@@ -196,10 +196,9 @@ runs the app.
    `email_verified`, `name`. For Google and Apple it checks the
    `id_token`'s issuer, audience, expiry and `nonce`. For GitHub it
    calls the two API routes.
-5. Core takes it from there:
-   `accounts::sign_in_with_provider(deployment, identity, finish)`,
-   with `finish` being `Session`, or `Device { challenge }` when the
-   cookie had one. It finds or makes the account (see "Which account a
+5. Core takes it from there: `accounts::identities::sign_in` for the
+   browser's session, or `identities::sign_in_for_device` when the
+   cookie had a device's challenge. It finds or makes the account (see "Which account a
    provider signs in to"), then calls `finish_proven_in` like every
    other way in.
 6. The server ends the browser's part:
@@ -323,17 +322,20 @@ holds the account page's list, connect and disconnect.
 ### The code, by crate
 
 - **Core**
-  - `core/src/accounts.rs`: `sign_in_with_provider` and
-    `sign_in_with_provider_for_device` (and from a trial), taking a
-    `ProviderIdentity { provider, subject, email, email_verified,
-    name }`. Built and tested with no network: tests hand it
-    identities directly.
+  - `core/src/accounts/identities.rs`: `sign_in` (its `SignUp` is
+    `Enabled`, `Disabled` or `FromTrial`) and `sign_in_for_device`,
+    taking a `ProviderIdentity { provider, subject, email,
+    email_verified, name, refresh_token }`; `list`, `connect` and
+    `delete` for the account page. Tested with no network: tests hand
+    it identities directly.
   - `core/src/services/sign_in_providers.rs` and one file per provider
     (`apple.rs`, `google.rs`, `github.rs`), behind a new feature
     `sign-in-providers`: the authorize URL, the code exchange, the
-    identity read. An enum with a `Fake` variant for tests, as
-    `Mailer` has `Memory`. Each provider's endpoints come from its
-    configuration, so a test points them at a local fake server.
+    identity read, Apple's revoke. `SignInProviders` holds the ones
+    with credentials, on `Deployment`. Each provider's endpoints can be
+    changed (`with_endpoints`), so the web server's tests point them at
+    a fake provider on this machine; `test_keys` signs their
+    `id_token`s.
   - `core/src/app/server_settings.rs`: three keys, see "Configuring
     which providers an app offers".
   - `core/src/accounts/deletions.rs`: delete identities with the
@@ -342,8 +344,8 @@ holds the account page's list, connect and disconnect.
 - **Axum**
   - `axum/src/config/sign_in_providers.rs`: reads the credentials and
     refuses to start when an enabled provider lacks one.
-  - `axum/src/accounts/sign_in_providers.rs`: the start and callback
-    routes, the flow cookie, the hand-off page.
+  - `axum/src/accounts/identities.rs`, at the path of the core module:
+    the start and callback routes, the flow cookie, the hand-off page.
   - `axum/src/settings.rs`: the new names and secret names.
   - The accounts routes' per-IP rate limit covers the new routes.
 - **Svelte**
@@ -353,10 +355,9 @@ holds the account page's list, connect and disconnect.
   - Every word through ttag.
 - **Tauri**: nothing for sign-in. The account page's connect needs a
   look, since in the app it opens the browser (see Phase 5).
-- **Remote backend**: a protocol operation
-  `accounts/sign_in_with_provider` (Rust does the provider exchange;
-  the backend finds or makes the account and records the identity),
-  plus list and delete for the account page. Until a backend has them
+- **Remote backend**: protocol operations `accounts/identities/sign_in`,
+  `list`, `connect` and `delete` (Rust does the provider exchange; the
+  backend finds or makes the account and records the identity). Until a backend has them
   it answers 501, and the server says plainly that this way in is not
   available. No fallback.
 
@@ -426,7 +427,8 @@ refused.
 Each has a recommendation. Items 1 to 11 were agreed as recommended
 on 2026-12-06, with the migration (5) and the library (1) approved.
 
-1. **Library or our own client.** *Agreed 2026-12-06, as recommended.* AGENTS.md asks before
+1. **Library or our own client.** *Agreed 2026-12-06, as recommended;
+   changed when building, see the note below.* AGENTS.md asks before
    writing our own.
    - **Recommended: the `openidconnect` crate** (it includes the
      `oauth2` crate) for Apple and Google: discovery, PKCE, `nonce`,
@@ -438,6 +440,16 @@ on 2026-12-06, with the migration (5) and the library (1) approved.
      Three providers, about five HTTP calls in all. Less code to pull
      in, but we write the `id_token` checks ourselves.
    - Checked with `cargo audit` either way.
+   - **Note, 2026-12-06, building phase 3**: `openidconnect` 4.1
+     depends on the `rsa` crate, whose advisory RUSTSEC-2023-0071 has
+     no fixed version, so `cargo audit` fails with it. The repository
+     adds no advisory ignores (`dependency-security.md`). So the
+     `oauth2` crate alone (5.0, which `openidconnect` is built on, no
+     `rsa`) does the authorize URL, PKCE and the code exchange, and
+     `jsonwebtoken` 12, already in core for Apple's pushes, checks the
+     `id_token`s against the provider's published keys
+     (`services::sign_in_providers::checked_claims`). To revisit if
+     `openidconnect` drops `rsa`.
 2. **Route paths.** *Agreed 2026-12-06, as recommended.* They are registered with every provider,
    so they are hard to change later.
    **Recommended**: `/api/accounts/sign-in/providers/{provider}` and
@@ -556,12 +568,12 @@ and committed by the user. Each phase updates "Progress" below.
 1. **Decide.** The user answers "To decide". The agreed ones are
    marked with the date.
 2. **Core, no network.** The migration (both databases), the data
-   module, `ProviderIdentity`, `sign_in_with_provider` with its
+   module, `ProviderIdentity`, `identities::sign_in` with its
    device and trial forms, the rules in "Which account a provider
    signs in to", the "connected" email, delete with the account. Tests
    on both databases for each rule.
 3. **Providers and routes, GitHub first.** The `sign-in-providers`
-   feature, the provider enum with `Fake`, the settings keys and
+   feature, the providers with changeable endpoints, the settings keys and
    their start check, the credentials config, the start and callback
    routes, the flow cookie, the hand-off page. Axum tests through a
    fake provider server: a happy path, a wrong `state`, a missing
@@ -659,4 +671,24 @@ Written to `docs/suggestions/sign-in.md` when this is built:
   `AccountError` variants with their HTTP statuses. The remote
   backend's calls, `accounts/identities/*`, are written in Rust and
   documented in `backend-protocol.md`; the Elixir side is phase 8.
-  Eight tests, on SQLite and PostgreSQL. Next: phase 3.
+  Eight tests, on SQLite and PostgreSQL.
+- **2026-12-06, phase 3 done, but for trying GitHub for real**: the
+  `sign-in-providers` feature in core with `oauth2` and `jsonwebtoken`
+  (not `openidconnect`, see decision 1's note), the three providers in
+  `core/src/services/sign_in_providers/`, `SignInProviders` on
+  `Deployment`, the three settings keys
+  (`ServerSettings::accounts_sign_in_providers` lists the enabled
+  ones), the credentials in `axum/src/config/sign_in_providers.rs`
+  with its start checks, and the routes in
+  `axum/src/accounts/identities.rs`. The callback hands off to
+  `/accounts/sign-in?signed_in=1` (the page then goes on as after a
+  code), `/accounts/sign-in?device_code=…` with the device's query, or
+  `/accounts/sign-in?provider=…&sign_in_error=…`, one of `expired`,
+  `cancelled`, `email_not_verified`, `sign_ups_closed`, `suspended`,
+  `identity_taken`, `failed`; connect goes to
+  `/accounts/current/sign-in-methods?connected=…` (the page is phase
+  7). Apple's revoke on an account's delete is built (from phase 6).
+  Tests in `axum/src/tests/accounts_identities.rs` drive the real
+  routes against fake providers on this machine, every provider and
+  every failure. Not done, needing a person: an OAuth App on GitHub
+  and a try in `bin/dev`. Next: phase 4.

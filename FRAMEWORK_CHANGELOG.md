@@ -20,17 +20,28 @@ completes.
 
 ## 2026-12-06: Logging in with Apple, Google and GitHub (in progress)
 
-Commits: this one.
+Commits: 4a47abc and this one.
 
-- **What changed**. The first step of logging in with another
-  service's account, see `docs/design/accounts-sign-in-providers.md`.
-  A new server-only table, `accounts_users_identities`, and
-  `app_core::accounts::identities`: an identity a provider proved signs
-  in to its account, connects to the confirmed account with its
-  verified email (mailing it, a new `identity_connected` mail), or signs
-  up, confirmed at once. An account's delete deletes its identities.
-  Four new remote backend operations, `accounts/identities/*`, see
-  `docs/design/backend-protocol.md`. No page or route uses it yet.
+- **What changed**. Logging in with another service's account, see
+  `docs/design/accounts-sign-in-providers.md`; the pages come next.
+  - A new server-only table, `accounts_users_identities`, and
+    `app_core::accounts::identities`: an identity a provider proved
+    signs in to its account, connects to the confirmed account with
+    its verified email (mailing it, a new `identity_connected` mail),
+    or signs up, confirmed at once. An account's delete deletes its
+    identities, and revokes Apple's.
+  - The providers' clients, `app_core::services::sign_in_providers`,
+    behind core's new `sign-in-providers` feature, which the web server
+    turns on; `Deployment::sign_in_providers`.
+  - Three server settings keys, off by default:
+    `accounts_sign_in_apple`, `accounts_sign_in_google`,
+    `accounts_sign_in_github`; each needs its credentials,
+    `SIGN_IN_APPLE_*`, `SIGN_IN_GOOGLE_*`, `SIGN_IN_GITHUB_*`, or the
+    server won't start.
+  - Routes: `GET /api/accounts/sign-in/providers/{provider}` and its
+    `/callback`, GET and POST.
+  - Four new remote backend operations, `accounts/identities/*`, see
+    `docs/design/backend-protocol.md`.
 - **What an app does**.
   - Required, only for an app with a remote backend: nothing yet. Its
     backend answers the new operations `not_implemented` until it has
@@ -38,7 +49,10 @@ Commits: this one.
   - Required, only for an app with its own `core/translations/<locale>.po`
     beyond `es`: translate the two new messages of `identity_connected`
     (`pnpm translations:update` in `svelte/`).
-  - Otherwise nothing.
+  - Required, only for an app whose tests list every key of
+    `ServerSettings` (as `axum/src/tests/servers.rs` does): add the
+    three new keys.
+  - Otherwise nothing until the pages come.
 
 ## 2026-12-05: Setup guide, Next goes to the step right after
 

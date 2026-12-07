@@ -17,8 +17,9 @@ use tower_http::services::{ServeDir, ServeFile};
 use tower_http::trace::TraceLayer;
 
 use crate::accounts::{
-    app_store_notifications, checkouts, deletions, password, preferences, products, purchases,
-    push_tokens, store_transactions, stripe_events, subscriptions, trial_users, unsubscribes,
+    app_store_notifications, checkouts, deletions, identities, password, preferences, products,
+    purchases, push_tokens, store_transactions, stripe_events, subscriptions, trial_users,
+    unsubscribes,
 };
 use crate::api_error::ApiError;
 use crate::app::{
@@ -242,6 +243,14 @@ fn accounts_api(state: &AppState) -> Router<AppState> {
         .route(
             "/api/accounts/sign-in/password",
             post(accounts::sign_in_password),
+        )
+        .route(
+            "/api/accounts/sign-in/providers/{provider}",
+            get(identities::start),
+        )
+        .route(
+            "/api/accounts/sign-in/providers/{provider}/callback",
+            get(identities::callback).post(identities::callback_form),
         )
         .route(
             "/api/accounts/current/password",

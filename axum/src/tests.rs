@@ -3,6 +3,7 @@
 //! does. The helpers here are what every module shares.
 
 mod accounts;
+mod accounts_identities;
 mod app;
 mod ops;
 mod router;
@@ -24,6 +25,7 @@ use app_core::services::storage::Storage;
 
 use app_core::deployment::Deployment;
 use app_core::services::mailer::Mailer;
+use app_core::services::sign_in_providers::SignInProviders;
 use app_core::services::stripe::Stripe;
 use app_core::updates::Updates;
 use axum::Router;
@@ -65,6 +67,22 @@ async fn test_router_with(
     trust_proxy_headers: bool,
     settings: ServerSettings,
 ) -> TestRouter {
+    test_router_with_sign_in_providers(
+        trial_users_max,
+        trust_proxy_headers,
+        settings,
+        SignInProviders::default(),
+    )
+    .await
+}
+
+/// `test_router_with` these sign-in providers.
+async fn test_router_with_sign_in_providers(
+    trial_users_max: TrialUsersMax,
+    trust_proxy_headers: bool,
+    settings: ServerSettings,
+    sign_in_providers: SignInProviders,
+) -> TestRouter {
     let dist = std::env::temp_dir().join(format!("app_web_test_{}", std::process::id()));
     fs::create_dir_all(&dist).expect("a temp dir");
     write_whole(dist.join("index.html"), "<html>pages</html>");
@@ -95,7 +113,8 @@ async fn test_router_with(
     let storage = Storage::memory();
     let deployment = Deployment::new(database, app_core::deployment::Role::Server)
         .with_file_store(app_core::deployment::FileStore::Bucket(storage.clone()))
-        .with_avatar_bucket(storage.clone());
+        .with_avatar_bucket(storage.clone())
+        .with_sign_in_providers(sign_in_providers);
     let mailer = Mailer::memory();
     let stripe = Stripe::memory();
     let alice = signed_up(&deployment, &mailer, "alice@example.com").await;

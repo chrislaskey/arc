@@ -3,14 +3,15 @@
 //! behind a proxy, how many trial users it holds, its address as people
 //! reach it, its name for the apps, what it offers them and the other
 //! servers it lists;
-//! and, one module each, its backend, database, mailer, buckets, Stripe
-//! and App Store.
+//! and, one module each, its backend, database, mailer, buckets, Stripe,
+//! App Store, pushes and sign-in providers.
 
 pub mod app_store;
 pub mod backend;
 pub mod database;
 pub mod mailer;
 pub mod push;
+pub mod sign_in_providers;
 pub mod storage;
 pub mod stripe;
 

@@ -69,6 +69,7 @@ use app_core::servers::{ListedServers, ServerDescription};
 use app_core::services::app_store::AppStore;
 use app_core::services::mailer::Mailer;
 use app_core::services::push::PushSender;
+use app_core::services::sign_in_providers::SignInProviders;
 use app_core::services::storage::Storage;
 use app_core::services::stripe::Stripe;
 use app_core::updates::Updates;
@@ -102,6 +103,7 @@ pub struct ServerConfig {
     stripe_signing_secret: StripeSigningSecret,
     app_store: Option<AppStore>,
     push: Option<PushSender>,
+    sign_in_providers: SignInProviders,
 }
 
 impl ServerConfig {
@@ -116,6 +118,7 @@ impl ServerConfig {
         let app_store = config::app_store::open(settings)?;
         let push = config::push::open(settings)?;
         let server_settings = config::server_settings(settings)?;
+        let sign_in_providers = config::sign_in_providers::open(settings, &server_settings)?;
         Ok(ServerConfig {
             host: config::host(settings)?,
             port: config::port(settings)?,
@@ -135,6 +138,7 @@ impl ServerConfig {
             stripe_signing_secret: config::stripe::open_signing_secret(settings),
             app_store,
             push,
+            sign_in_providers,
         })
     }
 }
@@ -290,5 +294,5 @@ async fn open_deployment(config: &ServerConfig) -> Result<Deployment, String> {
         Some(push) => deployment.with_push(push.clone()),
         None => deployment,
     };
-    Ok(deployment)
+    Ok(deployment.with_sign_in_providers(config.sign_in_providers.clone()))
 }

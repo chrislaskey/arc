@@ -12,7 +12,8 @@ sqlite = ["sqlx/sqlite"]
 postgres = ["sqlx/postgres"]
 # The HTTP transport to the web server's sync endpoints, for the apps; never on the server
 sync-http = ["dep:reqwest"]
-# The framework's own test table, sync::test_notes; for tests alone, never in a build that ships
+# The framework's own test table, sync::test_notes, and the key sign-in providers' tests
+# sign with; for tests alone, never in a build that ships
 test-tables = []
 # A remote backend that owns the web server's database, such as core_elixir; never in the Tauri app
 remote-backend = ["dep:reqwest", "dep:secrecy"]
@@ -36,6 +37,9 @@ stripe = [
     "dep:futures-util",
     "dep:secrecy",
 ]
+# Logging in with Apple, Google and GitHub, for the server; see
+# docs/design/accounts-sign-in-providers.md
+sign-in-providers = ["dep:oauth2", "dep:reqwest", "dep:secrecy", "dep:jsonwebtoken"]
 # Selling in the iPhone app through the App Store, for the server; never in the Tauri app
 app-store = ["stripe", "dep:app-store-server-library"]
 
@@ -67,6 +71,8 @@ object_store = { version = "0.14", default-features = false, features = ["aws"],
 rand = "0.10"
 # Signs a request to Apple's push service, ES256 with aws-lc-rs, already in the build; its
 # rust_crypto backend would bring in the rsa crate, which has an open advisory
+# No openidconnect: it brings rsa, RUSTSEC-2023-0071; jsonwebtoken checks the id_tokens
+oauth2 = { version = "5", default-features = false, features = ["reqwest", "rustls-tls"], optional = true }
 jsonwebtoken = { version = "12", default-features = false, features = ["use_pem", "aws_lc_rs"], optional = true }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"], optional = true }
 secrecy = { version = "0.10", optional = true }

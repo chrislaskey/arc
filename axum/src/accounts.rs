@@ -15,7 +15,8 @@
 //! the code, and ends the same way. Each route is rate limited, see
 //! `rate_limits`. A
 //! sign-in from a trial user's browser may be theirs signing up, see
-//! `trial_users`. A server whose settings disable sign-ups,
+//! `trial_users`. Apple, Google and GitHub sign in through
+//! `identities`. A server whose settings disable sign-ups,
 //! `accounts_sign_up`, makes no account for a new email,
 //! `sign_up_enabled`; one that disables codes,
 //! `accounts_sign_in_code`, signs in by password alone,
@@ -27,6 +28,7 @@
 pub mod app_store_notifications;
 pub mod checkouts;
 pub mod deletions;
+pub mod identities;
 pub mod password;
 pub mod preferences;
 pub mod products;
@@ -178,7 +180,10 @@ pub async fn sign_in(
 }
 
 /// The user of the browser's cookie, when they are a trial user.
-async fn trial_user_of(deployment: &Deployment, jar: &CookieJar) -> Result<Option<User>, ApiError> {
+pub(crate) async fn trial_user_of(
+    deployment: &Deployment,
+    jar: &CookieJar,
+) -> Result<Option<User>, ApiError> {
     let Some(user) = signed_in_user_of(deployment, jar).await? else {
         return Ok(None);
     };

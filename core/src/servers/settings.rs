@@ -15,6 +15,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 use crate::app::server_settings::ServerSettings;
+use crate::data::accounts_users_identities::{PROVIDER_APPLE, PROVIDER_GITHUB, PROVIDER_GOOGLE};
 
 /// The header every sync response carries the server's settings version
 /// in, so a device whose copy differs fetches the document again.
@@ -57,6 +58,20 @@ impl ServerSettings {
             return Err(SettingsError::FeatureFlagPercent { key: key.clone() });
         }
         Ok(settings)
+    }
+
+    /// The sign-in providers the settings enable, in the order the pages
+    /// show them, `accounts_users_identities::PROVIDERS`.
+    pub fn accounts_sign_in_providers(&self) -> Vec<&'static str> {
+        [
+            (PROVIDER_APPLE, self.accounts_sign_in_apple),
+            (PROVIDER_GOOGLE, self.accounts_sign_in_google),
+            (PROVIDER_GITHUB, self.accounts_sign_in_github),
+        ]
+        .into_iter()
+        .filter(|(_, enabled)| *enabled)
+        .map(|(provider, _)| provider)
+        .collect()
     }
 
     /// The hash of the settings, which changes whenever one does.
