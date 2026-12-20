@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Starter Pack",
+  "productName": "Arc",
   "version": "0.1.0",
-  "identifier": "com.starterpack.app",
+  "identifier": "com.arc.app",
   "build": {
     "beforeDevCommand": {
       "script": "pnpm dev",
@@ -19,7 +19,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Starter Pack",
+        "title": "Arc",
         "url": "/home",
         "width": 1040,
         "height": 820,

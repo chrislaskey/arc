@@ -11,11 +11,11 @@ msgid "About"
 msgstr ""
 
 #: src/public/about.html:8
-msgid "How Starter Pack runs one application on the web, the desktop and phones."
+msgid "How Arc runs one application on the web, the desktop and phones."
 msgstr ""
 
 #: src/public/about.html:18
-msgid "Starter Pack is one application written once and run in three places: a web server, a desktop app and a phone app. The web server is the system of record; each app keeps a copy of what you can see and syncs its changes when it is online."
+msgid "Arc is one application written once and run in three places: a web server, a desktop app and a phone app. The web server is the system of record; each app keeps a copy of what you can see and syncs its changes when it is online."
 msgstr ""
 
 #: src/public/about.html:23
@@ -31,7 +31,7 @@ msgid "One application, on the web, the desktop and your phone"
 msgstr ""
 
 #: src/public/index.html:18
-msgid "Starter Pack keeps your posts and files with you: the apps work offline and catch up with the web when they are back online."
+msgid "Arc keeps your posts and files with you: the apps work offline and catch up with the web when they are back online."
 msgstr ""
 
 #: src/public/index.html:22
@@ -100,7 +100,7 @@ msgid "Privacy Policy"
 msgstr ""
 
 #: src/public/privacy.html:12
-msgid "What Starter Pack collects, why, who it shares it with, and how to delete it."
+msgid "What Arc collects, why, who it shares it with, and how to delete it."
 msgstr ""
 
 #: src/public/privacy.html:21
@@ -109,7 +109,7 @@ msgid "Effective [Effective date]"
 msgstr ""
 
 #: src/public/privacy.html:24
-msgid "This policy explains what [Company name] (\"we\", \"us\") collects when you use Starter Pack on the web, the desktop or a phone, why, who we share it with, and the choices you have. We do not sell your personal data, and we do not use it for advertising."
+msgid "This policy explains what [Company name] (\"we\", \"us\") collects when you use Arc on the web, the desktop or a phone, why, who we share it with, and the choices you have. We do not sell your personal data, and we do not use it for advertising."
 msgstr ""
 
 #: src/public/privacy.html:29
@@ -274,11 +274,11 @@ msgid "Terms of Service"
 msgstr ""
 
 #: src/public/terms.html:12
-msgid "The terms for using Starter Pack on the web, the desktop and phones."
+msgid "The terms for using Arc on the web, the desktop and phones."
 msgstr ""
 
 #: src/public/terms.html:24
-msgid "These terms are an agreement between you and [Company name] (\"we\", \"us\") for using Starter Pack: the website, the web application, and the desktop and phone apps (together, \"the service\"). By creating an account or using the service you accept these terms and our <a href=\"/privacy\" class=\"link\">Privacy Policy</a>. If you do not accept them, do not use the service."
+msgid "These terms are an agreement between you and [Company name] (\"we\", \"us\") for using Arc: the website, the web application, and the desktop and phone apps (together, \"the service\"). By creating an account or using the service you accept these terms and our <a href=\"/privacy\" class=\"link\">Privacy Policy</a>. If you do not accept them, do not use the service."
 msgstr ""
 
 #: src/public/terms.html:30

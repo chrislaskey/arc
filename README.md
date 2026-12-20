@@ -1,4 +1,4 @@
-# Starter Pack
+# Arc
 
 One application in Rust, with Svelte pages, deployed three ways:
 
@@ -356,7 +356,7 @@ Where each deployment's file is:
 * The web server: `DATABASE_URL`, `sqlite:<path>` relative to `axum/`,
   by default `sqlite:data/app.db`, a gitignored file in the worktree, or
   `postgres://user@host/database`, which must exist (`createdb`). So
-  `DATABASE_URL=postgres://postgres@localhost/starter_pack bin/dev` runs
+  `DATABASE_URL=postgres://postgres@localhost/arc bin/dev` runs
   the web on PostgreSQL while the apps keep their SQLite files, the
   mix the sync will face. With `BACKEND=remote`, `BACKEND_URL` and
   `BACKEND_SERVICE_TOKEN`, the web server opens no database: a remote
@@ -392,8 +392,8 @@ what keeps the two databases' modules in step: a function added to one
 and not the other fails the tests wherever PostgreSQL is reachable.
 
 ```sh
-createdb starter_pack_test
-TEST_POSTGRES_URL=postgres://postgres@localhost/starter_pack_test cargo test -p app_core --features postgres
+createdb arc_test
+TEST_POSTGRES_URL=postgres://postgres@localhost/arc_test cargo test -p app_core --features postgres
 ```
 
 ## Sync
@@ -885,8 +885,8 @@ with its name and region in `fly.toml` (`app`, `primary_region`, and
 `SERVER_URL`):
 
 ```sh
-fly apps create starter-pack
-fly volumes create data --size 1 --region ord --app starter-pack
+fly apps create arc
+fly volumes create data --size 1 --region ord --app arc
 bin/release web
 ```
 
@@ -908,7 +908,7 @@ Until `MAILER` is set, emails go to the log, `fly logs`. For Resend, an
 API key with sending access, then:
 
 ```sh
-fly secrets set --stage RESEND_API_KEY=re_... --app starter-pack
+fly secrets set --stage RESEND_API_KEY=re_... --app arc
 ```
 
 and in `fly.toml`, `MAILER = "resend"` and `MAIL_FROM`, then a deploy.
@@ -948,10 +948,10 @@ provider needs".
   domain under "Sign in with Apple for Email Communication".
 
 ```sh
-fly secrets set --stage SIGN_IN_GITHUB_CLIENT_ID=... SIGN_IN_GITHUB_CLIENT_SECRET=... --app starter-pack
-fly secrets set --stage SIGN_IN_GOOGLE_CLIENT_ID=... SIGN_IN_GOOGLE_CLIENT_SECRET=... --app starter-pack
+fly secrets set --stage SIGN_IN_GITHUB_CLIENT_ID=... SIGN_IN_GITHUB_CLIENT_SECRET=... --app arc
+fly secrets set --stage SIGN_IN_GOOGLE_CLIENT_ID=... SIGN_IN_GOOGLE_CLIENT_SECRET=... --app arc
 fly secrets set --stage SIGN_IN_APPLE_CLIENT_ID=... SIGN_IN_APPLE_TEAM_ID=... SIGN_IN_APPLE_KEY_ID=... \
-  SIGN_IN_APPLE_PRIVATE_KEY="$(cat AuthKey_XXXXXXXXXX.p8)" --app starter-pack
+  SIGN_IN_APPLE_PRIVATE_KEY="$(cat AuthKey_XXXXXXXXXX.p8)" --app arc
 ```
 
 and in `fly.toml`, `SERVER_SETTINGS = '{"accounts_sign_in_github": true}'`
@@ -968,31 +968,31 @@ server doesn't read, so the second is made outside the app (from a folder
 with no `fly.toml`) or in the Tigris console, `fly storage dashboard`:
 
 ```sh
-fly storage create --public -n starter-pack-public -o personal
-fly storage create -n starter-pack-files -o personal
+fly storage create --public -n arc-public -o personal
+fly storage create -n arc-files -o personal
 ```
 
 The Tigris dashboard opens with `fly storage dashboard -o personal`, or
-on one bucket with `fly storage dashboard starter-pack-public`. There,
+on one bucket with `fly storage dashboard arc-public`. There,
 under Access keys, a key with ReadWrite on just the two buckets, and
 revoke the keys `fly storage create` printed. Then the key, and unset
 whatever `fly storage create` set on the app:
 
 ```sh
-fly secrets set --stage STORAGE_ACCESS_KEY_ID=tid_... STORAGE_SECRET_ACCESS_KEY=tsec_... --app starter-pack
-fly secrets unset --stage AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 AWS_REGION BUCKET_NAME --app starter-pack
+fly secrets set --stage STORAGE_ACCESS_KEY_ID=tid_... STORAGE_SECRET_ACCESS_KEY=tsec_... --app arc
+fly secrets unset --stage AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 AWS_REGION BUCKET_NAME --app arc
 ```
 
 The pages PUT to the buckets straight from the browser, so each bucket
 needs a CORS rule, in its Bucket settings, CORS configuration, from
-`fly storage dashboard <bucket>`: the origin `https://starter-pack.fly.dev`,
+`fly storage dashboard <bucket>`: the origin `https://arc.fly.dev`,
 the methods `*`, and the allowed headers `*`. Left empty, the headers
 the PUT sends (`Content-Type`, and `x-amz-checksum-sha256` for a file)
 are refused, and every upload fails as if the bucket were unreachable.
 
 `fly.toml` names the buckets, `STORAGE_ENDPOINT` (`https://t3.storage.dev`),
 `STORAGE_REGION` (`auto`) and `STORAGE_PUBLIC_URL`
-(`https://starter-pack-public.t3.tigrisfiles.io`); then a deploy.
+(`https://arc-public.t3.tigrisfiles.io`); then a deploy.
 
 ## Checks
 

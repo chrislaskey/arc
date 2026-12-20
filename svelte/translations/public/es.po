@@ -11,19 +11,19 @@ msgstr "Acerca de"
 
 #: src/public/about.html:8
 msgid ""
-"How Starter Pack runs one application on the web, the desktop and phones."
+"How Arc runs one application on the web, the desktop and phones."
 msgstr ""
-"Cómo Starter Pack ejecuta una sola aplicación en la web, el escritorio y los "
+"Cómo Arc ejecuta una sola aplicación en la web, el escritorio y los "
 "teléfonos."
 
 #: src/public/about.html:18
 msgid ""
-"Starter Pack is one application written once and run in three places: a web "
+"Arc is one application written once and run in three places: a web "
 "server, a desktop app and a phone app. The web server is the system of "
 "record; each app keeps a copy of what you can see and syncs its changes when "
 "it is online."
 msgstr ""
-"Starter Pack es una aplicación escrita una sola vez que funciona en tres "
+"Arc es una aplicación escrita una sola vez que funciona en tres "
 "lugares: un servidor web, una app de escritorio y una app para el teléfono. "
 "El servidor web es la fuente de verdad; cada app guarda una copia de lo que "
 "puedes ver y sincroniza sus cambios cuando tiene conexión."
@@ -50,10 +50,10 @@ msgstr "Una aplicación, en la web, el escritorio y tu teléfono"
 
 #: src/public/index.html:18
 msgid ""
-"Starter Pack keeps your posts and files with you: the apps work offline and "
+"Arc keeps your posts and files with you: the apps work offline and "
 "catch up with the web when they are back online."
 msgstr ""
-"Starter Pack lleva tus publicaciones y archivos contigo: las apps funcionan "
+"Arc lleva tus publicaciones y archivos contigo: las apps funcionan "
 "sin conexión y se ponen al día con la web cuando vuelven a conectarse."
 
 #: src/public/index.html:22
@@ -125,9 +125,9 @@ msgstr "Política de privacidad"
 
 #: src/public/privacy.html:12
 msgid ""
-"What Starter Pack collects, why, who it shares it with, and how to delete it."
+"What Arc collects, why, who it shares it with, and how to delete it."
 msgstr ""
-"Qué recopila Starter Pack, por qué, con quién lo comparte y cómo eliminarlo."
+"Qué recopila Arc, por qué, con quién lo comparte y cómo eliminarlo."
 
 #: src/public/privacy.html:21 src/public/terms.html:21
 msgid "Effective [Effective date]"
@@ -136,12 +136,12 @@ msgstr "Vigente desde [Effective date]"
 #: src/public/privacy.html:24
 msgid ""
 "This policy explains what [Company name] (\"we\", \"us\") collects when you "
-"use Starter Pack on the web, the desktop or a phone, why, who we share it "
+"use Arc on the web, the desktop or a phone, why, who we share it "
 "with, and the choices you have. We do not sell your personal data, and we do "
 "not use it for advertising."
 msgstr ""
 "Esta política explica qué recopila [Company name] («nosotros») cuando usas "
-"Starter Pack en la web, el escritorio o un teléfono, por qué, con quién lo "
+"Arc en la web, el escritorio o un teléfono, por qué, con quién lo "
 "compartimos y qué opciones tienes. No vendemos tus datos personales ni los "
 "usamos para publicidad."
 
@@ -454,21 +454,21 @@ msgid "Terms of Service"
 msgstr "Términos del servicio"
 
 #: src/public/terms.html:12
-msgid "The terms for using Starter Pack on the web, the desktop and phones."
+msgid "The terms for using Arc on the web, the desktop and phones."
 msgstr ""
-"Los términos para usar Starter Pack en la web, el escritorio y los teléfonos."
+"Los términos para usar Arc en la web, el escritorio y los teléfonos."
 
 #: src/public/terms.html:24
 msgid ""
 "These terms are an agreement between you and [Company name] (\"we\", \"us\") "
-"for using Starter Pack: the website, the web application, and the desktop "
+"for using Arc: the website, the web application, and the desktop "
 "and phone apps (together, \"the service\"). By creating an account or using "
 "the service you accept these terms and our <a href=\"/privacy\" "
 "class=\"link\">Privacy Policy</a>. If you do not accept them, do not use the "
 "service."
 msgstr ""
 "Estos términos son un acuerdo entre tú y [Company name] («nosotros») para "
-"usar Starter Pack: el sitio web, la aplicación web y las apps de escritorio "
+"usar Arc: el sitio web, la aplicación web y las apps de escritorio "
 "y de teléfono (en conjunto, «el servicio»). Al crear una cuenta o usar el "
 "servicio, aceptas estos términos y nuestra <a href=\"/privacy\" "
 "class=\"link\">Política de privacidad</a>. Si no los aceptas, no uses el "

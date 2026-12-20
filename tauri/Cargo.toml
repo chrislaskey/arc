@@ -1,6 +1,6 @@
 [package]
 name = "app_tauri"
-description = "Starter Pack's desktop and mobile app: app_core behind Tauri commands, and the Svelte pages"
+description = "Arc's desktop and mobile app: app_core behind Tauri commands, and the Svelte pages"
 version.workspace = true
 edition.workspace = true
 

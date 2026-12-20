@@ -1,7 +1,7 @@
 # The web server's image, `app_web` and the Svelte pages it serves, for
 # Fly.io (fly.toml) or any container host. Build from the repository root:
 #
-#   docker build -t starter-pack .
+#   docker build -t arc .
 #
 # The Rust and Node versions follow .tool-versions.
 

@@ -193,7 +193,7 @@ Z4tW8ztR1rfWwa0gWJ2UAuymRZ6hRANCAATTDQdgS3RaO/IpIgqzOhtnIKg91Kx8
     #[test]
     fn apple_push_carries_the_text_badge_thread_and_page() {
         let push = Push {
-            title: "Starter Pack".to_string(),
+            title: "Arc".to_string(),
             body: "Ana reacted to your post".to_string(),
             badge: Some(3),
             thread: "post_reaction".to_string(),
@@ -203,7 +203,7 @@ Z4tW8ztR1rfWwa0gWJ2UAuymRZ6hRANCAATTDQdgS3RaO/IpIgqzOhtnIKg91Kx8
             payload_of(&push),
             json!({
                 "aps": {
-                    "alert": { "title": "Starter Pack", "body": "Ana reacted to your post" },
+                    "alert": { "title": "Arc", "body": "Ana reacted to your post" },
                     "sound": "default",
                     "thread-id": "post_reaction",
                     "badge": 3,

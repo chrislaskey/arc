@@ -112,7 +112,7 @@ export function accountsSignInProviderUrl(provider, { connect = false } = {}) {
 }
 
 /** The iPhone app's scheme, its bundle identifier: `APP_IDENTIFIER`, which a test keeps it equal to. */
-const APP_URL_SCHEME = "com.starterpack.app";
+const APP_URL_SCHEME = "com.arc.app";
 
 /**
  * Where the browser returns a device code to the app that started the

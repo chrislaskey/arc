@@ -166,12 +166,12 @@ msgid "close"
 msgstr "cerrar"
 
 #: src/quick-picker/QuickPickerPage.svelte:158
-msgid "Log in to Starter Pack to pick from your images."
-msgstr "Inicia sesión en Starter Pack para elegir entre tus imágenes."
+msgid "Log in to Arc to pick from your images."
+msgstr "Inicia sesión en Arc para elegir entre tus imágenes."
 
 #: src/quick-picker/QuickPickerPage.svelte:160
-msgid "Open Starter Pack"
-msgstr "Abrir Starter Pack"
+msgid "Open Arc"
+msgstr "Abrir Arc"
 
 #: src/quick-picker/QuickPickerPage.svelte:162
 msgid "open"

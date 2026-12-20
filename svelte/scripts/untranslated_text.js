@@ -5,7 +5,7 @@
 // `{busy ? "Saving" : "Save"}`. Strings in <script> are not checked. Read
 // with Svelte's own parser. A comment that starts with "untranslated"
 // exempts the node after it, for a name or a key's label:
-// `<!-- untranslated: the app's name --><Heading>Starter Pack</Heading>`.
+// `<!-- untranslated: the app's name --><Heading>Arc</Heading>`.
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse } from "svelte/compiler";

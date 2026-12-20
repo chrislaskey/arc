@@ -4,7 +4,7 @@
 # STRIPE_SECRET_KEY or RESEND_API_KEY, are set with `fly secrets set`,
 # never here. See "Fly.io" in README.md.
 
-app = "starter-pack"
+app = "arc"
 primary_region = "ord"
 
 [build]
@@ -12,16 +12,16 @@ primary_region = "ord"
 
 [env]
   DATABASE_URL = "sqlite:/data/app.db"
-  SERVER_URL = "https://starter-pack.fly.dev"
+  SERVER_URL = "https://arc.fly.dev"
   TRUST_PROXY_HEADERS = "1"
   TRIAL_USERS_MAX = "10"
   MAILER = "resend"
-  MAIL_FROM = "Starter Pack <onboarding@resend.dev>"
+  MAIL_FROM = "Arc <onboarding@resend.dev>"
   STORAGE_ENDPOINT = "https://t3.storage.dev"
   STORAGE_REGION = "auto"
-  STORAGE_BUCKET = "starter-pack-public"
-  STORAGE_PUBLIC_URL = "https://starter-pack-public.t3.tigrisfiles.io"
-  STORAGE_PRIVATE_BUCKET = "starter-pack-files"
+  STORAGE_BUCKET = "arc-public"
+  STORAGE_PUBLIC_URL = "https://arc-public.t3.tigrisfiles.io"
+  STORAGE_PRIVATE_BUCKET = "arc-files"
 
 [[mounts]]
   source = "data"

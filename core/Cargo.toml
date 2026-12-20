@@ -1,6 +1,6 @@
 [package]
 name = "app_core"
-description = "Starter Pack's application logic, shared by the web server and the Tauri app"
+description = "Arc's application logic, shared by the web server and the Tauri app"
 version.workspace = true
 edition.workspace = true
 

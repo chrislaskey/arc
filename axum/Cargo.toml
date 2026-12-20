@@ -1,6 +1,6 @@
 [package]
 name = "app_web"
-description = "Starter Pack's web server: app_core over HTTP, and the Svelte pages"
+description = "Arc's web server: app_core over HTTP, and the Svelte pages"
 version.workspace = true
 edition.workspace = true
 

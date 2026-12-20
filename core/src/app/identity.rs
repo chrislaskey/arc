@@ -8,7 +8,7 @@
 //! to them.
 
 /// The app's name, in its emails, its window and its server's name.
-pub const APP_NAME: &str = "Starter Pack";
+pub const APP_NAME: &str = "Arc";
 
 /// The app's identifier, its bundle identifier on the phones.
-pub const APP_IDENTIFIER: &str = "com.starterpack.app";
+pub const APP_IDENTIFIER: &str = "com.arc.app";

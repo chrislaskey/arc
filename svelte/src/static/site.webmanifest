@@ -1,6 +1,6 @@
 {
-  "name": "Starter Pack",
-  "short_name": "Starter Pack",
+  "name": "Arc",
+  "short_name": "Arc",
   "start_url": "/",
   "display": "standalone",
   "icons": [

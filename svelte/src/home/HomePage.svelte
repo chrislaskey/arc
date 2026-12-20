@@ -13,7 +13,7 @@
 
 <Page>
   <!-- untranslated: the app's name -->
-  <Heading level={1}>Starter Pack</Heading>
+  <Heading level={1}>Arc</Heading>
   <Text>
     {t`The same pages on the web, on the desktop and on a phone, over the same Rust application.`}
     <TranslatedParts parts={jt`Log in, then start with the ${postsLink}.`} />
