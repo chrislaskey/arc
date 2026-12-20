@@ -27,6 +27,10 @@ export const ACCOUNTS_SUBSCRIPTIONS_SHOW_PATH = "/accounts/subscriptions/:id";
 // Arc's projects: Home lists them, and a project's pages are under
 // /projects/:id, see docs/suggestions/arc-projects-and-review.md.
 export const PROJECTS_NEW_PATH = "/projects/new";
+export const PROJECTS_SHOW_PATH = "/projects/:id";
+export const PROJECTS_AGENTS_INDEX_PATH = "/projects/:id/agents";
+export const PROJECTS_CODE_SHOW_PATH = "/projects/:id/code";
+export const PROJECTS_ARTIFACTS_INDEX_PATH = "/projects/:id/artifacts";
 // Where New project finds repositories, in the community's settings.
 export const SETTINGS_PROJECTS_EDIT_PATH = "/settings/projects/edit";
 export const POSTS_INDEX_PATH = "/posts";
@@ -194,6 +198,26 @@ export function postsIndexUrl() {
 
 export function projectsNewUrl() {
   return PROJECTS_NEW_PATH;
+}
+
+/** The project's overview. @param {string} id */
+export function projectsShowUrl(id) {
+  return PROJECTS_SHOW_PATH.replace(":id", encodeURIComponent(id));
+}
+
+/** The project's agents. @param {string} id */
+export function projectsAgentsIndexUrl(id) {
+  return PROJECTS_AGENTS_INDEX_PATH.replace(":id", encodeURIComponent(id));
+}
+
+/** The project's code: its diff. @param {string} id */
+export function projectsCodeShowUrl(id) {
+  return PROJECTS_CODE_SHOW_PATH.replace(":id", encodeURIComponent(id));
+}
+
+/** The project's artifacts. @param {string} id */
+export function projectsArtifactsIndexUrl(id) {
+  return PROJECTS_ARTIFACTS_INDEX_PATH.replace(":id", encodeURIComponent(id));
 }
 
 export function settingsProjectsEditUrl() {

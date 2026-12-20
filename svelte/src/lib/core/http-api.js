@@ -475,6 +475,40 @@ export function repositoriesList(communityId) {
   return send("GET", `/api/repositories?community_id=${encodeURIComponent(communityId)}`);
 }
 
+/**
+ * @typedef {{id: string, community_id: string, user_id: string, name: string, repository_path: string, branch: string, base_branch: string, worktree_path: string, artifacts_directory: string, status: "active", inserted_at: string, updated_at: string, version: number}} Project
+ * @typedef {{community_id: string, name: string, repository_path: string, branch: string, base_branch: string, artifacts_directory: string}} ProjectNew
+ */
+
+// Projects are online: the server holds them, see core/src/app/projects.rs.
+
+/**
+ * The community's projects, newest first.
+ * @param {string} communityId
+ * @returns {Promise<Project[]>}
+ */
+export function projectsList(communityId) {
+  return send("GET", `/api/projects?community_id=${encodeURIComponent(communityId)}`);
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<Project>}
+ */
+export function projectsGet(id) {
+  return send("GET", `/api/projects/${encodeURIComponent(id)}`);
+}
+
+/**
+ * A new project and its worktree. The server takes it from the apps
+ * alone, by their bearer token, so a browser's page is refused.
+ * @param {ProjectNew} project
+ * @returns {Promise<Project>}
+ */
+export function projectsCreate(project) {
+  return send("POST", "/api/projects", project);
+}
+
 /** @param {string} communityId the community whose posts to list */
 export function postsList(communityId) {
   return send("GET", `/api/posts?community_id=${encodeURIComponent(communityId)}`);

@@ -100,10 +100,10 @@ msgstr ""
 msgid "Step ${ number } of ${ count }"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:25
-#: src/lib/layouts/AppNav.svelte:85
+#: src/lib/arc/breadcrumbs.js:29
+#: src/lib/layouts/AppNav.svelte:88
 #: src/lib/layouts/BottomBar.svelte:42
-#: src/projects/ProjectsNewPage.svelte:51
+#: src/projects/ProjectsNewPage.svelte:69
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
 msgstr ""
@@ -131,8 +131,8 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
-#: src/home/HomePage.svelte:10
-#: src/lib/arc/breadcrumbs.js:17
+#: src/home/HomePage.svelte:30
+#: src/lib/arc/breadcrumbs.js:21
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr ""
@@ -184,7 +184,7 @@ msgid ""
 "offers the repositories found here."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:67
+#: src/projects/ProjectsNewPage.svelte:85
 #: src/settings/projects/SettingsProjectsEditPage.svelte:74
 msgid "Artifacts directory"
 msgstr ""
@@ -261,25 +261,63 @@ msgstr ""
 msgid "Copying…"
 msgstr ""
 
-#: src/home/HomePage.svelte:13
-#: src/lib/arc/breadcrumbs.js:23
-#: src/projects/ProjectsNewPage.svelte:52
+#: src/accounts/AccountsIndexPage.svelte:230
+#: src/accounts/subscriptions/subscription_status.js:8
+#: src/projects/ProjectsShowPage.svelte:19
+msgid "Active"
+msgstr ""
+
+#: src/home/HomePage.svelte:36
+#: src/projects/ProjectsShowPage.svelte:23
+#: src/projects/components/ProjectsSectionPage.svelte:23
+msgid "Projects need a connection to the server."
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:33
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:7
+msgid "No agents yet."
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:35
+msgid "All agents"
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:38
+msgid "No changes yet."
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:40
+msgid "Open diff"
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:43
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:7
+msgid "No artifacts yet."
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:45
+msgid "All artifacts"
+msgstr ""
+
+#: src/home/HomePage.svelte:33
+#: src/lib/arc/breadcrumbs.js:27
+#: src/projects/ProjectsNewPage.svelte:70
 msgid "New project"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:53
+#: src/projects/ProjectsNewPage.svelte:71
 msgid "A project is one feature: a branch in a worktree of its own."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:55
+#: src/projects/ProjectsNewPage.svelte:73
 msgid "Repository"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:57
+#: src/projects/ProjectsNewPage.svelte:75
 msgid "Pick a repository"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:61
+#: src/projects/ProjectsNewPage.svelte:79
 #, javascript-format
 msgid ""
 "No repositories found. List the directories they are in, in ${ settingsLink "
@@ -289,41 +327,79 @@ msgstr ""
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53
 #: src/profile/ProfileEditPage.svelte:158
-#: src/projects/ProjectsNewPage.svelte:62
+#: src/projects/ProjectsNewPage.svelte:80
 msgid "Name"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:63
+#: src/projects/ProjectsNewPage.svelte:81
 msgid "Sign-in providers"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:64
+#: src/projects/ProjectsNewPage.svelte:82
 msgid "Branch"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:66
+#: src/projects/ProjectsNewPage.svelte:84
 msgid "From"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:69
+#: src/projects/ProjectsNewPage.svelte:87
 msgid ""
 "Arc doesn't change .gitignore: inside a repository, add it there yourself "
 "to keep it out of git."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:70
-msgid "Creating projects isn't built yet: this page is a draft of the form."
-msgstr ""
-
 #: src/accounts/components/AccountsCustomServer.svelte:65
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
-#: src/projects/ProjectsNewPage.svelte:72
+#: src/projects/ProjectsNewPage.svelte:90
 msgid "Cancel"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:73
+#: src/files/FilesNewPage.svelte:350
+#: src/projects/ProjectsNewPage.svelte:92
+msgid "Creating…"
+msgstr ""
+
+#: src/projects/ProjectsNewPage.svelte:92
 msgid "Create project"
+msgstr ""
+
+#: src/projects/ProjectsNewPage.svelte:52
+msgid "Log in to create a project."
+msgstr ""
+
+#: src/lib/arc/project_sections.js:53
+#: src/lib/components/CodeInput.svelte:15
+#: src/projects/code/ProjectsCodeShowPage.svelte:6
+msgid "Code"
+msgstr ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:7
+msgid "The diff isn't built yet."
+msgstr ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:8
+#, javascript-format
+msgid "It will show this branch's changes against ${ baseBranch }."
+msgstr ""
+
+#: src/lib/arc/project_sections.js:60
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:6
+msgid "Artifacts"
+msgstr ""
+
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:8
+msgid "Plans, screenshots and pages the agents make go in:"
+msgstr ""
+
+#: src/lib/arc/project_sections.js:46
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:6
+msgid "Agents"
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:8
+msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 
 #: src/lib/layouts/AccountMenuContent.svelte:39
@@ -792,7 +868,7 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:76
+#: src/lib/layouts/AppNav.svelte:79
 #: src/lib/layouts/BottomBar.svelte:45
 msgid "Main"
 msgstr ""
@@ -803,17 +879,19 @@ msgstr ""
 msgid "Forward"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:26
+#: src/lib/layouts/AppNav.svelte:29
 #. * @type {Link[]} 
 msgid "Home"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:29
+#: src/lib/arc/breadcrumbs.js:33
+#: src/lib/arc/project_sections.js:39
+#: src/lib/layouts/AppNav.svelte:33
 #. * @type {Link[]} 
 msgid "Project"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:33
+#: src/lib/layouts/AppNav.svelte:36
 #. * @type {Link[]} 
 msgid "Ops"
 msgstr ""
@@ -858,7 +936,7 @@ msgstr ""
 #: src/accounts/AccountsSignInPage.svelte:104
 #: src/accounts/AccountsSignInPage.svelte:114
 #: src/accounts/components/AccountsSignInSteps.svelte:30
-#: src/home/HomePage.svelte:15
+#: src/home/HomePage.svelte:35
 #: src/lib/layouts/AccountMenu.svelte:42
 msgid "Log in"
 msgstr ""
@@ -967,38 +1045,25 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:723
+#: src/lib/core/http-api.js:757
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1153
+#: src/lib/core/http-api.js:1187
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1157
+#: src/lib/core/http-api.js:1191
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1161
+#: src/lib/core/http-api.js:1195
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:742
+#: src/lib/core/http-api.js:776
 msgid "Could not copy the image"
-msgstr ""
-
-#: src/lib/components/CodeInput.svelte:15
-#. *
-#.    * @typedef {Object} Props
-#.    * @property {string} [value]
-#.    * @property {number} [length]
-#.    * @property {boolean} [disabled]
-#.    * @property {string} [label] for screen readers
-#.    * @property {(code: string) => void} [oncomplete]
-#.    
-#. * @type {Props} 
-msgid "Code"
 msgstr ""
 
 #: src/lib/components/CodeInput.svelte:31
@@ -1006,7 +1071,7 @@ msgstr ""
 msgid "${ label }, digit ${ position } of ${ length }"
 msgstr ""
 
-#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:9
+#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:10
 msgid "Breadcrumbs"
 msgstr ""
 
@@ -1031,18 +1096,18 @@ msgstr ""
 msgid "Back to communities"
 msgstr ""
 
-#: src/home/HomePage.svelte:11
+#: src/home/HomePage.svelte:31
 msgid ""
 "Each project is one feature: a branch in a worktree of its own, with its "
-"chats, code and artifacts."
+"agents, code and artifacts."
 msgstr ""
 
-#: src/home/HomePage.svelte:16
+#: src/home/HomePage.svelte:42
 msgid "No projects yet."
 msgstr ""
 
-#: src/home/HomePage.svelte:17
-msgid "New project makes a worktree on a new branch, ready for its first chat."
+#: src/home/HomePage.svelte:43
+msgid "New project makes a worktree on a new branch, ready for its first agent."
 msgstr ""
 
 #: src/forum/ForumIndexPage.svelte:9
@@ -1145,10 +1210,6 @@ msgstr ""
 msgid ""
 "Creating ${ run.done } of ${ run.total }. Stay on this page until they are "
 "done."
-msgstr ""
-
-#: src/files/FilesNewPage.svelte:350
-msgid "Creating…"
 msgstr ""
 
 #: src/files/FilesNewPage.svelte:351
@@ -1774,11 +1835,6 @@ msgstr ""
 
 #: src/accounts/AccountsIndexPage.svelte:221
 msgid "No account yet."
-msgstr ""
-
-#: src/accounts/AccountsIndexPage.svelte:230
-#: src/accounts/subscriptions/subscription_status.js:8
-msgid "Active"
 msgstr ""
 
 #: src/accounts/AccountsIndexPage.svelte:233

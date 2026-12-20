@@ -4,10 +4,10 @@
 //! `sync::tables`: a table the app adds is listed here, see
 //! `sync::event_table`.
 
-use crate::app::comments;
+use crate::app::{comments, projects};
 use crate::sync::event_table::EventTable;
 
 /// Every online table.
 pub fn list() -> &'static [&'static dyn EventTable] {
-    &[&comments::Online]
+    &[&comments::Online, &projects::Online]
 }

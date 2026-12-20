@@ -1557,3 +1557,87 @@ async fn updates_stream_ends_when_its_user_signs_out() {
     assert_eq!(status, StatusCode::NO_CONTENT);
     assert_eq!(updates_next(&mut body).await, None, "ended");
 }
+
+/// Runs git in the directory, for a test's repository.
+fn git_in(directory: &std::path::Path, args: &[&str]) {
+    let output = std::process::Command::new("git")
+        .arg("-C")
+        .arg(directory)
+        .args(args)
+        .output()
+        .expect("git runs");
+    assert!(output.status.success(), "git {args:?} failed");
+}
+
+#[tokio::test]
+async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
+    let router = test_router().await;
+    let folder = std::env::temp_dir().join(format!("arc-projects-{}", uuid::Uuid::now_v7()));
+    let repository = folder.join("arc");
+    std::fs::create_dir_all(&repository).expect("made");
+    git_in(&repository, &["init", "-q", "-b", "main"]);
+    git_in(
+        &repository,
+        &[
+            "-c",
+            "user.email=test@example.com",
+            "-c",
+            "user.name=Test",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "Initial commit",
+        ],
+    );
+    let alice = app_core::app::users::get_by_token(&router.deployment, &router.token)
+        .await
+        .expect("alice");
+    let (_, communities) = get(&router, "/api/communities?limit=500").await;
+    let community_id = communities["rows"][0]["community"]["id"].clone();
+    let community = community_id.as_str().unwrap().parse().expect("an id");
+    app_core::app::communities::update_settings(
+        &router.deployment,
+        &alice,
+        community,
+        &json!({ "projects_repository_directories": [folder.display().to_string()] }),
+    )
+    .await
+    .expect("the settings");
+    let new = json!({
+        "community_id": community_id,
+        "name": "Sign-in providers",
+        "repository_path": repository.display().to_string(),
+        "base_branch": "main",
+    });
+
+    let cookie = format!("token={}", router.token);
+    let (status, _, _) = send_with(
+        &router.router,
+        None,
+        Some(&cookie),
+        Method::POST,
+        "/api/projects",
+        Some(new.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "the cookie is not read");
+    assert!(!repository.join(".worktrees").exists());
+
+    let (status, created) = send(&router, Method::POST, "/api/projects", Some(new)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(created["branch"], json!("sign-in-providers"));
+    assert_eq!(created["status"], json!("active"));
+    assert!(repository.join(".worktrees/sign-in-providers").exists());
+
+    let (status, listed) = get(&router, &format!("/api/projects?community_id={community}")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed, json!([created]));
+    let path = format!("/api/projects/{}", created["id"].as_str().unwrap());
+    let (status, shown) = get(&router, &path).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(shown, created);
+    let (status, _) = get(&router, &format!("/api/projects/{MISSING_ID}")).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    std::fs::remove_dir_all(&folder).expect("removed");
+}

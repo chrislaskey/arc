@@ -1,16 +1,19 @@
 <!-- The New project page, at /projects/new: the repository, picked from
      those in the directories listed in Settings (core/src/app/repositories.rs),
      the project's name, its new branch and the branch it starts from, and
-     where its artifacts go. A draft of the UX: Create doesn't save
-     anything yet. -->
+     where its artifacts go. Create makes the worktree and branch on the
+     server's machine (core/src/app/projects.rs), then opens the project.
+     A blank branch is made from the name, and a blank artifacts directory
+     is the repository's default, as the placeholders show. -->
 <script>
   import { jt, t } from "ttag";
-  import { repositoriesList } from "../lib/core/index.js";
+  import { projectsCreate, repositoriesList } from "../lib/core/index.js";
   import { currentCommunityIdGet } from "../lib/current_community.svelte.js";
   import { loaded } from "../lib/loaded.svelte.js";
-  import { homeUrl, settingsProjectsEditUrl } from "../lib/routes.js";
+  import { errorMessageOf } from "../lib/error_message.js";
+  import { navigateToUrl } from "../lib/router.js";
+  import { homeUrl, projectsShowUrl, settingsProjectsEditUrl } from "../lib/routes.js";
   import {
-    Alert,
     Button,
     ErrorMessage,
     Input,
@@ -24,7 +27,8 @@
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
 
   let project = $state({ repository: "", name: "", branch: "", baseBranch: "main", artifactsDirectory: "" });
-  let submitted = $state(false);
+  let creating = $state(false);
+  let error = $state("");
 
   const repositories = loaded(async () => {
     const communityId = await currentCommunityIdGet();
@@ -47,9 +51,25 @@
   );
 
   /** @param {SubmitEvent} event */
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
-    submitted = true;
+    creating = true;
+    try {
+      const communityId = await currentCommunityIdGet();
+      if (!communityId) throw new Error(t`Log in to create a project.`);
+      const created = await projectsCreate({
+        community_id: communityId,
+        name: project.name,
+        repository_path: project.repository,
+        branch: project.branch,
+        base_branch: project.baseBranch,
+        artifacts_directory: project.artifactsDirectory,
+      });
+      await navigateToUrl(projectsShowUrl(created.id));
+    } catch (problem) {
+      error = errorMessageOf(problem);
+      creating = false;
+    }
   }
 </script>
 
@@ -100,13 +120,11 @@
       <Text tone="muted" size="sm">{t`Arc doesn't change .gitignore: inside a repository, add it there yourself to keep it out of git.`}</Text>
     </Label>
 
-    {#if submitted}
-      <Alert tone="warning">{t`Creating projects isn't built yet: this page is a draft of the form.`}</Alert>
-    {/if}
+    <ErrorMessage message={error} />
 
     <div class="flex justify-end gap-2">
       <Button variant="ghost" href={homeUrl()}>{t`Cancel`}</Button>
-      <Button variant="primary" type="submit">{t`Create project`}</Button>
+      <Button variant="primary" type="submit" disabled={creating}>{creating ? t`Creating…` : t`Create project`}</Button>
     </div>
   </form>
 </PageWithBackground>

@@ -41,6 +41,7 @@ pub mod app_notifications_cursor;
 pub mod app_posts;
 pub mod app_posts_communities;
 pub mod app_posts_reactions;
+pub mod app_projects;
 pub mod app_purges;
 pub(crate) mod app_sync_backfills;
 pub(crate) mod app_sync_changes;

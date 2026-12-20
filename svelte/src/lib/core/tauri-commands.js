@@ -487,6 +487,39 @@ export function repositoriesList(communityId) {
   return invoke("repositories_list", { communityId });
 }
 
+/**
+ * @typedef {{id: string, community_id: string, user_id: string, name: string, repository_path: string, branch: string, base_branch: string, worktree_path: string, artifacts_directory: string, status: "active", inserted_at: string, updated_at: string, version: number}} Project
+ * @typedef {{community_id: string, name: string, repository_path: string, branch: string, base_branch: string, artifacts_directory: string}} ProjectNew
+ */
+
+// Projects are online: each call asks the server at once.
+
+/**
+ * The community's projects, newest first.
+ * @param {string} communityId
+ * @returns {Promise<Project[]>}
+ */
+export function projectsList(communityId) {
+  return invoke("projects_list", { communityId });
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<Project>}
+ */
+export function projectsGet(id) {
+  return invoke("projects_get", { id });
+}
+
+/**
+ * A new project and its worktree, made on the server's machine.
+ * @param {ProjectNew} project
+ * @returns {Promise<Project>}
+ */
+export function projectsCreate(project) {
+  return invoke("projects_create", { project });
+}
+
 /** @param {string} communityId the community whose posts to list */
 export function postsList(communityId) {
   return invoke("posts_list", { communityId });

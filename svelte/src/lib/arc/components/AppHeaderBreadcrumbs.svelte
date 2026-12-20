@@ -1,13 +1,15 @@
 <!-- The app's name and the page's breadcrumbs (../breadcrumbs.js), in the
-     app's header: "Arc  Projects › New project". Hidden on small windows,
+     app's header: "Arc  Projects › New project", or inside a project
+     "Arc  Projects › Sign-in providers › Agents". Hidden on small windows,
      whose header comes later. -->
 <script>
   import { t } from "ttag";
   import { Icon } from "../../components/index.js";
   import { currentPathname } from "../../router.js";
   import { breadcrumbsFor } from "../breadcrumbs.js";
+  import { currentProject } from "../current_project.svelte.js";
 
-  let breadcrumbs = $derived(breadcrumbsFor(currentPathname()));
+  let breadcrumbs = $derived(breadcrumbsFor(currentPathname(), currentProject.value));
 </script>
 
 <div class="flex min-w-0 items-center gap-3 px-2 max-sm:hidden" data-tauri-drag-region>

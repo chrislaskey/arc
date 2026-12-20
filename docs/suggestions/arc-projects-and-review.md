@@ -1,13 +1,36 @@
-# Arc: projects, chats, code and artifacts (high-level thinking)
+# Arc: projects, agents, code and artifacts (high-level thinking)
 
-Status: the flows are chosen (see "Layout" under Decided); next is
-building the initial UX clickthrough screens, projects first. "Decided"
-holds what the user has agreed to; everything else is options and open
-questions.
+Status: the flows are chosen (see "Layout" under Decided). Projects are
+built (see "Built" below); agents are next, planned in `arc-agents.md`.
+"Decided" holds what the user has agreed to; everything else is options
+and open questions. "Chats" were renamed **Agents** (2026-12-20), in the
+UI and the code; the mockups still say Chats.
 
 Code Reviewer (`~/code/code_reviewer`, the legacy Arc app) is a UI over
 tmux and Rex sessions running coding agents. Arc is the rewrite. How it
 does sessions and artifacts is summarized at the end.
+
+## Built
+
+- **Projects** (2026-12-20): `app_projects`, an online table
+  (`core/src/app/projects.rs`): the server holds it, and a device asks
+  it for every read and write. Create (`/projects/new`) makes the
+  worktree `<repository>/.worktrees/<branch>` on the server's machine,
+  on a new branch from the base branch, or on the branch when it is
+  there already, then writes the row. `.worktrees` goes in the
+  repository's `.git/info/exclude`, never `.gitignore`. The repository
+  must be one the community's settings list. A blank branch is made
+  from the name, and a blank artifacts directory is the repository's
+  default with a folder per branch. `POST /api/projects` takes the
+  bearer token alone, since it runs git on the server.
+- **A project's pages**: its overview at `/projects/:id`, and landing
+  pages for Agents, Code and Artifacts. The gutter shows the project's
+  tiles inside a project, and the breadcrumbs name it. Merge, Close and
+  the panels' content come later.
+- **To fix next**: the repositories New project offers are still listed
+  from the disk of the machine core runs on, which in the desktop app is
+  the desktop. They must come from the server, as projects do (see
+  "Data" under Decided). Create already checks them on the server.
 
 ## Decided
 
@@ -29,8 +52,11 @@ does sessions and artifacts is summarized at the end.
   forum, one community each (`.env.example`'s `SERVER_SETTINGS`). The
   gutter and the phone's menu have no Communities, Support or Forum.
 - **New project starts minimal**: repository, name, branch and the
-  branch it starts from, and the artifacts directory. Starting a chat
+  branch it starts from, and the artifacts directory. Starting an agent
   and archiving come back later (see "Open items" below).
+- **Projects are an online table** (2026-12-20): the server holds them,
+  as in Code Reviewer, where the desktop runs the server. The worktree
+  goes in `<repository>/.worktrees/<branch>`.
 - **The repository is picked from a list**, as in Code Reviewer: the
   person lists directories, each a repository or a folder of them looked
   into one level deep, and New project offers the repositories found. The
@@ -42,6 +68,18 @@ does sessions and artifacts is summarized at the end.
 
 ### Data
 
+- **The web server is the source of truth** (2026-12-20). Arc has no
+  offline mode: everything happens where the web server runs, and the
+  desktop and phone apps reflect its current state. This differs from
+  the template's offline-first design, where a device validates and
+  writes locally, then syncs. A device's SQLite database is a cache:
+  reading and writing it is fine, but the server's datastore is the
+  record. So Arc's tables are online tables, as `app_projects` is.
+- **Code and artifacts are on the server's disk.** Every read and write
+  of a repository, worktree, terminal or artifact happens on the
+  server's machine, never the device's. Assume the server is another
+  computer, even when it is the same one: the desktop app may connect to
+  a server elsewhere, so the desktop and the phone work alike.
 - **Arc keeps data in its database**: what the person decides and the ids
   it needs to find things again.
 - **Live state is looked up, never stored**: agent busy/idle/waiting, git
@@ -49,21 +87,22 @@ does sessions and artifacts is summarized at the end.
 
 ### Sections of a project
 
-- **Chats**, **Code** (formerly Review) and **Artifacts**.
-- **Chats** has pages of its own (index, show, new), with a UI like Code
-  Reviewer's Sessions. Other pages open the same chats in a sidebar, from
-  a button or other actions: the list of the project's chats, one chat,
-  or a new one.
+- **Agents** (formerly Chats), **Code** (formerly Review) and
+  **Artifacts**.
+- **Agents** has pages of its own (index, show, new), with a UI like Code
+  Reviewer's Sessions, see `arc-agents.md`. Other pages open the same
+  agents in a sidebar, from a button or other actions: the list of the
+  project's agents, one agent, or a new one.
 - **The sidebar doesn't follow you** from page to page. Each page opens it
   when needed.
-- **Code** shows the code on the left and can open the chats sidebar on
+- **Code** shows the code on the left and can open the agents sidebar on
   the right. To start, Code shows only the diff: no grouping, no tracing,
   no inputs/outputs analysis.
-- **Artifacts** shows the project's files. A chats sidebar there comes
+- **Artifacts** shows the project's files. An agents sidebar there comes
   later.
-- **On the phone**, the chats sidebar is a panel that slides up over the
+- **On the phone**, the agents sidebar is a panel that slides up over the
   bottom of the screen, expands to full height and goes back.
-- **Not settled:** how chats appear inside Code and Artifacts. The
+- **Not settled:** how agents appear inside Code and Artifacts. The
   docked sidebar in the mockups is a placeholder; explore more ideas
   before building it.
 
@@ -76,7 +115,7 @@ The template's shell, with the gutter holding the project's sections.
 - **Gutter**, top to bottom: **Home** (to `/home`), a divider line, then the
   project's tiles, and **Settings** at the foot.
 - **In a project**, the tiles are **Project** (the project's home, an
-  overview), **Chats**, **Code** and **Artifacts**. The open one is
+  overview), **Agents**, **Code** and **Artifacts**. The open one is
   joined to the page like a folder tab. No badges on the tiles.
 - **On Home** (no project open), below the divider, a single
   **+ Project** tile that opens the New project page.
@@ -86,9 +125,9 @@ The template's shell, with the gutter holding the project's sections.
   opens a menu to switch projects (keeping the section), with All
   projects and New project.
 - **Project page** (overview): name, repo, branch → base, status,
-  worktree, the project's actions (Merge, Close), and panels for Chats,
+  worktree, the project's actions (Merge, Close), and panels for Agents,
   Code (changed files) and Artifacts (thumbnails).
-- **Section pages** (Chats, Code, Artifacts) are titled by the section,
+- **Section pages** (Agents, Code, Artifacts) are titled by the section,
   with the branch under it; the project's actions stay on Project.
 - **Pages, not modals.** A form such as New project is a page of its
   own, with its own URL (`Projects › New project`). Code Reviewer has no
@@ -103,36 +142,36 @@ The template's shell, with the gutter holding the project's sections.
 - **Menu** slides up the gutter: Home, the divider, the project's
   sections, Settings and the theme.
 - **Header**: "‹ up a level", then the page's title. The project is
-  named once: in the ‹ link on a section page, or under the title on a
-  chat or artifact page. No project switcher in the header.
-- **Chats** on Code and Artifacts slide up in a sheet (half, then full
+  named once: in the ‹ link on a section page, or under the title on an
+  agent or artifact page. No project switcher in the header.
+- **Agents** on Code and Artifacts slide up in a sheet (half, then full
   height), as above.
 - The bar differs from the template's, so building it may need a
   `[[divergence]]` in `framework.toml`, or an option in the template's
   bar.
 
-### Chats
+### Agents
 
-- **Names.** In code, an agent run is a `prompt_session` and each input
-  sent to it a `prompt_message`. The UI says "Chats" for now, as the more
-  familiar word.
-- **A project has many prompt sessions.** Each stores the ids to find its
+- **Names.** An agent run is an **agent**, in the UI and in the code
+  (`app_agents`), see `arc-agents.md`. Its messages are read from its
+  transcript. "Chat", "prompt session" and "prompt message" are not used.
+- **A project has many agents.** Each stores the ids to find its
   terminal and its agent's own session again.
-- **Prompt messages are read** from the agent's transcript, not stored.
-- **Every chat runs in a terminal**, Rex or tmux. Both are supported, as
+- **Messages are read** from the agent's transcript, not stored.
+- **Every agent runs in a terminal**, Rex or tmux. Both are supported, as
   in Code Reviewer, whose code can be reused.
 - **Agents: `claude` and `codex`.** Not Cursor's `agent` or `pi` yet.
-- **One Rex session per chat** (tmux likewise). See "Terminals for
-  chats" below.
+- **One Rex session per agent** (tmux likewise). See "Terminals for
+  agents" below.
 - **No `arc-*` prefix.** Arc finds its sessions by the ids it stores, not
-  by name. A Rex session is labelled `<project>-<chat>` so a person can
+  by name. A Rex session is labelled `<project>-<agent>` so a person can
   read it in the terminal app.
-- **Several chats may work in one worktree.** Two agents editing the
+- **Several agents may work in one worktree.** Two agents editing the
   same files is an acceptable risk; nothing stops it.
 - **Templated presets come later.** A preset could hold placeholders Arc
   fills from the page, e.g. "Explain `{selection}` in `{file}`" from
   Code. Nice to have, not now.
-- **Presets.** A chat offers preset prompts. Clicking one fills the
+- **Presets.** An agent's page offers preset prompts. Clicking one fills the
   textarea, ready to edit and send. Arc ships a few simple ones that the
   person can edit, replace and add to. This also answers "how do you ask
   about code": whatever way a preset says.
@@ -159,7 +198,7 @@ The template's shell, with the gutter holding the project's sections.
 ### Build order
 
 1. Projects
-2. Chats
+2. Agents
 3. Code
 4. Artifacts
 
@@ -167,18 +206,19 @@ The template's shell, with the gutter holding the project's sections.
 
 Things taken out to start minimal, to come back to:
 
-- **Start a chat from New project.** The form had a "Start a chat"
-  choice (Not now, `claude`, `codex`). Add it back once chats are built.
+- **Start an agent from New project.** The form had a "Start a chat"
+  choice (Not now, `claude`, `codex`). Add it back once agents are built.
 - **Archive.** Add it back once projects have statuses (see question 3).
 
 ## Open questions
 
 ### Projects
 
-1. **Where does the server run?** In Code Reviewer the desktop app is the
-   server and the phone signs into it. If Arc does the same, the database
-   lives on the desktop and nothing needs offline sync. Or a hosted
-   server the desktop syncs to?
+1. **Where does the server run?** Settled in part (2026-12-20): wherever
+   it runs, it is the source of truth and does all the disk work, and
+   the apps may be on other computers (see "Data" under Decided). Still
+   open: whether the desktop app can also start the server, as Code
+   Reviewer's does.
 2. **Is a repository its own record?** Main branch, dev command, port and
    default artifacts directory belong to the repo, not each feature.
    Lean: yes, kept small.
@@ -203,32 +243,33 @@ Things taken out to start minimal, to come back to:
    with the files beside them. Copying the whole folder is only needed to
    see artifacts while the desktop is unreachable.
 
-## Terminals for chats
+## Terminals for agents
 
 Code Reviewer runs one agent per tmux or Rex session, named `arc-<name>`.
 Its tmux code shows one agent status per tmux session (several agents in
 one session is listed as unsupported). Its Rex code already works per
 terminal block, by block id.
 
-**One tmux/Rex session per chat** (decided):
+**One tmux/Rex session per agent** (decided):
 
 - Reuses Code Reviewer's code as it is: one agent per session.
-- A chat starts, stops and is cleaned up on its own: closing a chat kills
-  its session; closing a project kills every one of its chats' sessions.
-- Arc stores the session's name (tmux) or ids (Rex) in the prompt
-  session. The label `<project>-<chat>` (decided) keeps a project's chats
+- An agent starts, stops and is cleaned up on its own: stopping an agent
+  kills its session; closing a project kills every one of its agents'
+  sessions.
+- Arc stores the session's name (tmux) or ids (Rex) in the agent's row.
+  The label `<project>-<agent>` (decided) keeps a project's agents
   together in the terminal app.
 
-**One session per project, a window or pane per chat:**
+**One session per project, a window or pane per agent:**
 
-- The terminal app shows a project's chats together.
+- The terminal app shows a project's agents together.
 - Needs per-pane tracking for tmux (window and pane ids), and stopping one
-  chat means closing one pane without disturbing the others.
+  agent means closing one pane without disturbing the others.
 
-A separate tmux *server* per chat (`tmux -L`) isn't needed: sessions on
-the person's own tmux server keep chats apart already.
+A separate tmux *server* per agent (`tmux -L`) isn't needed: sessions on
+the person's own tmux server keep agents apart already.
 
-**Finding each chat's transcript.** Several chats in one worktree share a
+**Finding each agent's transcript.** Several agents in one worktree share a
 directory, so Code Reviewer's lookup by directory (the agent's last chat
 there) becomes ambiguous. Storing the agent's session id fixes that.
 Claude Code takes one at start (`--session-id <uuid>`), so Arc can choose

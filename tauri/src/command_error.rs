@@ -30,6 +30,7 @@ use app_core::app::memberships::MembershipError;
 use app_core::app::posts::PostError;
 use app_core::app::posts_communities::PostCommunityError;
 use app_core::app::posts_reactions::PostReactionError;
+use app_core::app::projects::ProjectError;
 use app_core::app::users::UserError;
 use app_core::entitlements::{self, NeedsEntitlement};
 use app_core::helpers::field_errors::FieldErrors;
@@ -129,6 +130,7 @@ from_message!(
     PostError,
     PostReactionError,
     PreferenceError,
+    ProjectError,
     SetupGuideError,
     SyncError,
     UserError,

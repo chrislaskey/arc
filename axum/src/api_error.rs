@@ -41,6 +41,7 @@ use app_core::app::memberships::MembershipError;
 use app_core::app::posts::PostError;
 use app_core::app::posts_communities::PostCommunityError;
 use app_core::app::posts_reactions::PostReactionError;
+use app_core::app::projects::ProjectError;
 use app_core::app::users::UserError;
 use app_core::data::accounts_credentials::CredentialError;
 use app_core::data::accounts_users::AccountUserError;
@@ -155,6 +156,27 @@ impl From<CommentError> for ApiError {
             | CommentError::OnlineRead(_)
             | CommentError::OnlineWrite(_)
             | CommentError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        ApiError::new(status, error.to_string())
+    }
+}
+
+impl From<ProjectError> for ApiError {
+    fn from(error: ProjectError) -> Self {
+        let status = match &error {
+            ProjectError::NotFound { .. } => StatusCode::NOT_FOUND,
+            ProjectError::NotAMember => StatusCode::FORBIDDEN,
+            ProjectError::Validation(_)
+            | ProjectError::RepositoryUnknown
+            | ProjectError::Worktree(_)
+            | ProjectError::Invalid(_)
+            | ProjectError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            ProjectError::Record(error) => return ApiError::from_record(error),
+            // Online reads and writes are a device's; the server answers its own
+            ProjectError::User(_)
+            | ProjectError::OnlineRead(_)
+            | ProjectError::OnlineWrite(_)
+            | ProjectError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         ApiError::new(status, error.to_string())
     }

@@ -1,21 +1,41 @@
-<!-- Arc's home page, at /home (and / in the apps): the projects, each one
-     feature in a worktree of its own, and New project. Signed out, Log in.
-     The list is a placeholder until projects are stored. -->
+<!-- Arc's home page, at /home (and / in the apps): the projects in the
+     current community, newest first, each one feature in a worktree of
+     its own, and New project. Signed out, Log in. -->
 <script>
   import { t } from "ttag";
-  import { hasDeviceAccounts } from "../lib/core/index.js";
+  import { hasDeviceAccounts, projectsList } from "../lib/core/index.js";
   import { currentUser } from "../lib/current_user.svelte.js";
-  import { accountsIndexUrl, accountsSignInUrl, projectsNewUrl } from "../lib/routes.js";
-  import { Button, Icon, Panel, Text } from "../lib/components/index.js";
+  import { currentCommunityIdGet } from "../lib/current_community.svelte.js";
+  import { loaded } from "../lib/loaded.svelte.js";
+  import { accountsIndexUrl, accountsSignInUrl, projectsNewUrl, projectsShowUrl } from "../lib/routes.js";
+  import { Button, ErrorMessage, Icon, Panel, Text } from "../lib/components/index.js";
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
+  import { folderNameOf } from "../lib/arc/paths.js";
+
+  const projects = loaded(
+    async () => {
+      if (!currentUser.value) return [];
+      const communityId = await currentCommunityIdGet();
+      return communityId ? await projectsList(communityId) : [];
+    },
+    { table: "app_projects" },
+  );
+  // Home is open to anyone, so the person may be known only after it opens
+  let userId = $derived(currentUser.value?.id);
+  let listedFor = currentUser.value?.id;
+  $effect(() => {
+    if (userId === listedFor) return;
+    listedFor = userId;
+    projects.reload();
+  });
 </script>
 
 <PageWithBackground>
   <PageHeader>
     {t`Projects`}
     {#snippet description()}
-      {t`Each project is one feature: a branch in a worktree of its own, with its chats, code and artifacts.`}
+      {t`Each project is one feature: a branch in a worktree of its own, with its agents, code and artifacts.`}
     {/snippet}
     {#snippet actions()}
       {#if currentUser.value}
@@ -30,9 +50,34 @@
   </PageHeader>
 
   {#if currentUser.value}
-    <Panel class="items-center py-10 text-center">
-      <Text>{t`No projects yet.`}</Text>
-      <Text tone="muted">{t`New project makes a worktree on a new branch, ready for its first chat.`}</Text>
-    </Panel>
+    {#if projects.needsConnection}
+      <Text tone="muted">{t`Projects need a connection to the server.`}</Text>
+    {/if}
+    <ErrorMessage message={projects.error} />
+    {#if projects.value?.length}
+      <ul class="flex flex-col gap-2">
+        {#each projects.value as project (project.id)}
+          <li>
+            <a href={projectsShowUrl(project.id)} class="block rounded-box hover:bg-base-content/5">
+              <Panel layout="row" class="items-center justify-between gap-4">
+                <div class="min-w-0">
+                  <Text class="truncate font-medium">{project.name}</Text>
+                  <!-- untranslated: a repository and a branch -->
+                  <Text tone="muted" size="sm" class="truncate font-mono">
+                    {folderNameOf(project.repository_path)} · {project.branch}
+                  </Text>
+                </div>
+                <Icon name="hero-chevron-right-micro" class="size-4 flex-none text-base-content/40" />
+              </Panel>
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {:else if projects.value}
+      <Panel class="items-center py-10 text-center">
+        <Text>{t`No projects yet.`}</Text>
+        <Text tone="muted">{t`New project makes a worktree on a new branch, ready for its first agent.`}</Text>
+      </Panel>
+    {/if}
   {/if}
 </PageWithBackground>

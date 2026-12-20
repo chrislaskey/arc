@@ -66,6 +66,17 @@ pub async fn list(
     Ok(list_in(&community.community.settings, home.as_deref()).await)
 }
 
+/// The repository at the path, if it is one the community's settings
+/// list: what a new project may be a worktree of.
+pub(crate) async fn find_listed(settings: &CommunitySettings, path: &str) -> Option<Repository> {
+    let home = std::env::var("HOME").ok();
+    list_in(settings, home.as_deref())
+        .await
+        .repositories
+        .into_iter()
+        .find(|repository| repository.path == path)
+}
+
 async fn list_in(settings: &CommunitySettings, home: Option<&str>) -> RepositoriesList {
     let mut directories = Vec::new();
     let mut found: Vec<PathBuf> = Vec::new();

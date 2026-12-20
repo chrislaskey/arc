@@ -6,6 +6,7 @@
 pub mod app_store;
 #[cfg(feature = "remote-backend")]
 pub mod backend;
+pub mod git_worktrees;
 pub mod mailer;
 pub mod push;
 #[cfg(feature = "sign-in-providers")]

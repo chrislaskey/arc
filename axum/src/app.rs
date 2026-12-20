@@ -18,4 +18,5 @@ pub mod personal_feed;
 pub mod posts;
 pub mod posts_communities;
 pub mod posts_reactions;
+pub mod projects;
 pub mod repositories;

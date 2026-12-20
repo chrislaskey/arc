@@ -3,8 +3,10 @@
      folder's tab, and at the bottom, below the
      app's header (AppHeader), the Settings tile. On the desktop its empty parts drag the
      window. On small windows the gutter is hidden and BottomBar
-     takes its place. Arc's gutter: Home, a line, then + Project (the
-     New project page), see docs/suggestions/arc-projects-and-review.md.
+     takes its place. Arc's gutter: Home, a line, then inside a project
+     its sections (Project, Agents, Code and Artifacts), elsewhere
+     + Project (the New project page), see
+     docs/suggestions/arc-projects-and-review.md.
      Arc has no Communities, Support or Forum tabs.
      A visitor sees Home only; staff on the web see Ops,
      another entry, which the router leaves to the browser (`target`).
@@ -21,6 +23,7 @@
   import { currentUser } from "../current_user.svelte.js";
   import { currentServer, currentServerLoad } from "../current_server.svelte.js";
   import { APP_PAGES_REQUIRED_SETTINGS } from "../pages.js";
+  import { projectIdOfPath, projectSections } from "../arc/project_sections.js";
 
   /** @typedef {{ id: string, label: string, icon: string, href: string, target?: string, opens?: (pathname: string) => boolean }} Link */
 
@@ -34,13 +37,15 @@
     return !setting || (settings?.[setting] ?? true);
   }
 
+  let projectId = $derived(projectIdOfPath(currentPathname()));
+
   /** @type {Link[]} */
   let everyLink = $derived([
     { id: "home", label: t`Home`, icon: "hero-home", href: homeUrl() },
     ...(currentUser.value
-      ? [
-          { id: "projects-new", label: t`Project`, icon: "hero-plus", href: projectsNewUrl() },
-        ]
+      ? projectId
+        ? projectSections(projectId)
+        : [{ id: "projects-new", label: t`Project`, icon: "hero-plus", href: projectsNewUrl() }]
       : []),
     ...(currentUser.value?.permissions?.includes("ops:app:get")
       ? [{ id: "ops", label: t`Ops`, icon: "hero-wrench-screwdriver", href: opsHomeUrl(), target: "_self" }]
