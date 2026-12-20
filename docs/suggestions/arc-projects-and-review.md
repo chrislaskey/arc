@@ -23,6 +23,22 @@ does sessions and artifacts is summarized at the end.
 - **A project is not a community.** Start with the template's
   single-community setting: each person has one default community, the
   pages show no choice, and projects go in it.
+- **Server settings as in Code Reviewer**: accounts made on the server
+  by hand (`cargo run -p app_web -- accounts users create <email>`),
+  password sign-in alone (no emailed codes), nothing sold, no support or
+  forum, one community each (`.env.example`'s `SERVER_SETTINGS`). The
+  gutter and the phone's menu have no Communities, Support or Forum.
+- **New project starts minimal**: repository, name, branch and the
+  branch it starts from, and the artifacts directory. Starting a chat
+  and archiving come back later (see "Open items" below).
+- **The repository is picked from a list**, as in Code Reviewer: the
+  person lists directories, each a repository or a folder of them looked
+  into one level deep, and New project offers the repositories found. The
+  default artifacts directory is configurable too. Both are kept in the
+  database, as the community's settings (`projects_repository_directories`,
+  `projects_artifacts_directory`), edited at `/settings/projects/edit`
+  (built). The repositories are found where core runs, see
+  `core/src/app/repositories.rs`.
 
 ### Data
 
@@ -57,7 +73,7 @@ The template's shell, with the gutter holding the project's sections.
 
 **Desktop (mockup 8, `#gutterHome`):**
 
-- **Gutter**, top to bottom: **Home** (to `/`), a divider line, then the
+- **Gutter**, top to bottom: **Home** (to `/home`), a divider line, then the
   project's tiles, and **Settings** at the foot.
 - **In a project**, the tiles are **Project** (the project's home, an
   overview), **Chats**, **Code** and **Artifacts**. The open one is
@@ -138,6 +154,14 @@ The template's shell, with the gutter holding the project's sections.
 2. Chats
 3. Code
 4. Artifacts
+
+## Open items
+
+Things taken out to start minimal, to come back to:
+
+- **Start a chat from New project.** The form had a "Start a chat"
+  choice (Not now, `claude`, `codex`). Add it back once chats are built.
+- **Archive.** Add it back once projects have statuses (see question 3).
 
 ## Open questions
 

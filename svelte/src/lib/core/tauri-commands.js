@@ -475,6 +475,18 @@ export function localUsersKeepSeparate() {
   return invoke("local_users_keep_separate");
 }
 
+/**
+ * The repositories New project offers, found in the directories the
+ * community's settings list (`projects_repository_directories`), and
+ * each listed directory as found on disk, see
+ * core/src/app/repositories.rs.
+ * @param {string} communityId
+ * @returns {Promise<{directories: {path: string, full_path: boolean, exists: boolean, repository_count: number}[], repositories: {path: string, label: string, artifacts_directory: string}[]}>}
+ */
+export function repositoriesList(communityId) {
+  return invoke("repositories_list", { communityId });
+}
+
 /** @param {string} communityId the community whose posts to list */
 export function postsList(communityId) {
   return invoke("posts_list", { communityId });

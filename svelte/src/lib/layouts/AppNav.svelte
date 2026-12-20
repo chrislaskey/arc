@@ -3,29 +3,23 @@
      folder's tab, and at the bottom, below the
      app's header (AppHeader), the Settings tile. On the desktop its empty parts drag the
      window. On small windows the gutter is hidden and BottomBar
-     takes its place. A visitor sees Home only; staff on the web see Ops,
+     takes its place. Arc's gutter: Home, a line, then + Project (the
+     New project page), see docs/suggestions/arc-projects-and-review.md.
+     Arc has no Communities, Support or Forum tabs.
+     A visitor sees Home only; staff on the web see Ops,
      another entry, which the router leaves to the browser (`target`).
      The open tab is the one whose path the page's starts with. An app
      whose required setting is false (APP_PAGES_REQUIRED_SETTINGS) has
-     no tab, nor has Communities on a server with a single community. -->
+     no tab. -->
 <script>
   import { t } from "ttag";
   import BottomBar from "./BottomBar.svelte";
   import Icon from "../components/Icon.svelte";
   import { folderTabPath } from "./folder_tab.js";
   import { currentPathname } from "../router.js";
-  import {
-    communitiesIndexUrl,
-    filesIndexUrl,
-    forumIndexUrl,
-    homeUrl,
-    opsHomeUrl,
-    postsIndexUrl,
-    settingsIndexUrl,
-    supportIndexUrl,
-  } from "../routes.js";
+  import { homeUrl, opsHomeUrl, projectsNewUrl, settingsIndexUrl } from "../routes.js";
   import { currentUser } from "../current_user.svelte.js";
-  import { currentServer, currentServerHasSingleCommunity, currentServerLoad } from "../current_server.svelte.js";
+  import { currentServer, currentServerLoad } from "../current_server.svelte.js";
   import { APP_PAGES_REQUIRED_SETTINGS } from "../pages.js";
 
   /** @typedef {{ id: string, label: string, icon: string, href: string, target?: string, opens?: (pathname: string) => boolean }} Link */
@@ -34,8 +28,7 @@
   currentServerLoad().catch(() => {});
 
   /** @param {Link} link */
-  function linkEnabled({ id, href }) {
-    if (id === "communities") return !currentServerHasSingleCommunity();
+  function linkEnabled({ href }) {
     const setting = APP_PAGES_REQUIRED_SETTINGS[href];
     const settings = /** @type {Record<string, unknown> | undefined} */ (currentServer.value?.settings);
     return !setting || (settings?.[setting] ?? true);
@@ -46,11 +39,7 @@
     { id: "home", label: t`Home`, icon: "hero-home", href: homeUrl() },
     ...(currentUser.value
       ? [
-          { id: "posts", label: t`Posts`, icon: "hero-document-text", href: postsIndexUrl() },
-          { id: "files", label: t`Files`, icon: "hero-folder", href: filesIndexUrl() },
-          { id: "communities", label: t`Communities`, icon: "hero-user-group", href: communitiesIndexUrl() },
-          { id: "support", label: t`Support`, icon: "hero-lifebuoy", href: supportIndexUrl() },
-          { id: "forum", label: t`Forum`, icon: "hero-chat-bubble-left-right", href: forumIndexUrl() },
+          { id: "projects-new", label: t`Project`, icon: "hero-plus", href: projectsNewUrl() },
         ]
       : []),
     ...(currentUser.value?.permissions?.includes("ops:app:get")
@@ -108,6 +97,9 @@
       <Icon name={link.icon} class="tile-icon" />
       {link.label}
     </a>
+    {#if link.id === "home" && links.length > 1}
+      <div class="mx-4 my-4 border-t border-base-content/15" aria-hidden="true"></div>
+    {/if}
   {/each}
   <div class="spacer" data-tauri-drag-region></div>
   <a href={settingsHref} class="tile" class:current={current === "settings"} bind:this={tiles.settings}>

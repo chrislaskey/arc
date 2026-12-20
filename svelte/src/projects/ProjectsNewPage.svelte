@@ -1,0 +1,112 @@
+<!-- The New project page, at /projects/new: the repository, picked from
+     those in the directories listed in Settings (core/src/app/repositories.rs),
+     the project's name, its new branch and the branch it starts from, and
+     where its artifacts go. A draft of the UX: Create doesn't save
+     anything yet. -->
+<script>
+  import { jt, t } from "ttag";
+  import { repositoriesList } from "../lib/core/index.js";
+  import { currentCommunityIdGet } from "../lib/current_community.svelte.js";
+  import { loaded } from "../lib/loaded.svelte.js";
+  import { homeUrl, settingsProjectsEditUrl } from "../lib/routes.js";
+  import {
+    Alert,
+    Button,
+    ErrorMessage,
+    Input,
+    Label,
+    Link,
+    Select,
+    Text,
+    TranslatedParts,
+  } from "../lib/components/index.js";
+  import PageHeader from "../lib/arc/components/PageHeader.svelte";
+  import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
+
+  let project = $state({ repository: "", name: "", branch: "", baseBranch: "main", artifactsDirectory: "" });
+  let submitted = $state(false);
+
+  const repositories = loaded(async () => {
+    const communityId = await currentCommunityIdGet();
+    const found = communityId ? (await repositoriesList(communityId)).repositories : [];
+    if (found.length === 1) project.repository = found[0].path;
+    return found;
+  });
+
+  let repository = $derived(repositories.value?.find(({ path }) => path === project.repository));
+
+  // The branch suggested from the name, until one is typed.
+  let suggestedBranch = $derived(
+    project.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+  );
+  let suggestedArtifactsDirectory = $derived(
+    `${repository?.artifacts_directory ?? "artifacts"}/${project.branch.trim() || suggestedBranch || "branch"}/`,
+  );
+
+  /** @param {SubmitEvent} event */
+  function submit(event) {
+    event.preventDefault();
+    submitted = true;
+  }
+</script>
+
+{#snippet settingsLink()}<Link href={settingsProjectsEditUrl()}>{t`Settings`}</Link>{/snippet}
+
+<PageWithBackground>
+  <PageHeader>
+    {t`New project`}
+    {#snippet description()}
+      {t`A project is one feature: a branch in a worktree of its own.`}
+    {/snippet}
+  </PageHeader>
+
+  <form class="flex max-w-2xl flex-col gap-4" onsubmit={submit}>
+    <Label text={t`Repository`}>
+      <ErrorMessage message={repositories.error} />
+      {#if repositories.value?.length}
+        <Select bind:value={project.repository} required>
+          <option value="" disabled>{t`Pick a repository`}</option>
+          {#each repositories.value as found (found.path)}
+            <option value={found.path}>{found.label}</option>
+          {/each}
+        </Select>
+        {#if repository}
+          <!-- untranslated: a path -->
+          <Text tone="muted" size="sm" class="font-mono">{repository.path}</Text>
+        {/if}
+      {:else if repositories.value}
+        <Text tone="muted" size="sm">
+          <TranslatedParts parts={jt`No repositories found. List the directories they are in, in ${settingsLink}.`} />
+        </Text>
+      {/if}
+    </Label>
+    <Label text={t`Name`}>
+      <Input bind:value={project.name} placeholder={t`Sign-in providers`} required />
+    </Label>
+    <div class="flex flex-wrap items-start gap-4">
+      <Label text={t`Branch`} class="min-w-60 flex-1">
+        <!-- untranslated: a branch name -->
+        <Input bind:value={project.branch} class="font-mono" placeholder={suggestedBranch || "sign-in-providers"} spellcheck="false" />
+      </Label>
+      <Label text={t`From`} class="w-36">
+        <Input bind:value={project.baseBranch} class="font-mono" spellcheck="false" required />
+      </Label>
+    </div>
+    <Label text={t`Artifacts directory`}>
+      <Input bind:value={project.artifactsDirectory} class="font-mono" placeholder={suggestedArtifactsDirectory} spellcheck="false" />
+      <Text tone="muted" size="sm">{t`Git ignores it, so nothing there is committed or shows in Code.`}</Text>
+    </Label>
+
+    {#if submitted}
+      <Alert tone="warning">{t`Creating projects isn't built yet: this page is a draft of the form.`}</Alert>
+    {/if}
+
+    <div class="flex justify-end gap-2">
+      <Button variant="ghost" href={homeUrl()}>{t`Cancel`}</Button>
+      <Button variant="primary" type="submit">{t`Create project`}</Button>
+    </div>
+  </form>
+</PageWithBackground>

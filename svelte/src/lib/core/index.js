@@ -79,6 +79,7 @@ export const localUsersCanCreate = core.localUsersCanCreate;
 export const localUsersCreate = core.localUsersCreate;
 export const localUsersMove = core.localUsersMove;
 export const localUsersKeepSeparate = core.localUsersKeepSeparate;
+export const repositoriesList = core.repositoriesList;
 export const postsList = core.postsList;
 export const postsGet = core.postsGet;
 export const postsCreate = core.postsCreate;

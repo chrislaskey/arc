@@ -15,8 +15,10 @@ import {
   POSTS_NEW_PATH,
   POSTS_SHOW_PATH,
   PROFILE_EDIT_PATH,
+  PROJECTS_NEW_PATH,
   PUBLIC_HOME_PATH,
   SETTINGS_INDEX_PATH,
+  SETTINGS_PROJECTS_EDIT_PATH,
   SUPPORT_INDEX_PATH,
   homeUrl,
 } from "./routes.js";
@@ -25,6 +27,7 @@ import {
 export const APP_PAGES = {
   [PUBLIC_HOME_PATH]: () => import("../home/HomePage.svelte"),
   [HOME_PATH]: () => import("../home/HomePage.svelte"),
+  [PROJECTS_NEW_PATH]: () => import("../projects/ProjectsNewPage.svelte"),
   [POSTS_INDEX_PATH]: () => import("../posts/PostsIndexPage.svelte"),
   [POSTS_NEW_PATH]: () => import("../posts/PostsNewPage.svelte"),
   [POSTS_SHOW_PATH]: () => import("../posts/PostsShowPage.svelte"),
@@ -35,6 +38,7 @@ export const APP_PAGES = {
   [FILES_EDIT_PATH]: () => import("../files/FilesEditPage.svelte"),
   [PROFILE_EDIT_PATH]: () => import("../profile/ProfileEditPage.svelte"),
   [SETTINGS_INDEX_PATH]: () => import("../settings/SettingsIndexPage.svelte"),
+  [SETTINGS_PROJECTS_EDIT_PATH]: () => import("../settings/projects/SettingsProjectsEditPage.svelte"),
   [SUPPORT_INDEX_PATH]: () => import("../support/SupportIndexPage.svelte"),
   [FORUM_INDEX_PATH]: () => import("../forum/ForumIndexPage.svelte"),
 };

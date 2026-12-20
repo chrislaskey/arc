@@ -4,31 +4,29 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: src/public/about.html:7 src/public/about.html:16
+#: src/public/about.html:7 src/public/about.html:17
 #: src/public/partials/footer.html:6 src/public/partials/header.html:8
 msgid "About"
 msgstr "Acerca de"
 
 #: src/public/about.html:8
-msgid ""
-"How Arc runs one application on the web, the desktop and phones."
+msgid "How Arc runs one application on the web, the desktop and phones."
 msgstr ""
 "Cómo Arc ejecuta una sola aplicación en la web, el escritorio y los "
 "teléfonos."
 
-#: src/public/about.html:18
+#: src/public/about.html:19
 msgid ""
-"Arc is one application written once and run in three places: a web "
-"server, a desktop app and a phone app. The web server is the system of "
-"record; each app keeps a copy of what you can see and syncs its changes when "
-"it is online."
+"Arc is one application written once and run in three places: a web server, a "
+"desktop app and a phone app. The web server is the system of record; each "
+"app keeps a copy of what you can see and syncs its changes when it is online."
 msgstr ""
-"Arc es una aplicación escrita una sola vez que funciona en tres "
-"lugares: un servidor web, una app de escritorio y una app para el teléfono. "
-"El servidor web es la fuente de verdad; cada app guarda una copia de lo que "
-"puedes ver y sincroniza sus cambios cuando tiene conexión."
+"Arc es una aplicación escrita una sola vez que funciona en tres lugares: un "
+"servidor web, una app de escritorio y una app para el teléfono. El servidor "
+"web es la fuente de verdad; cada app guarda una copia de lo que puedes ver y "
+"sincroniza sus cambios cuando tiene conexión."
 
-#: src/public/about.html:23
+#: src/public/about.html:24
 msgid ""
 "<a href=\"/accounts/sign-in\" class=\"link\">Sign up</a> on the web, then "
 "log in from the app on each of your devices."
@@ -44,50 +42,50 @@ msgstr ""
 "Una aplicación en Rust en la web, en el escritorio y en el teléfono, que "
 "funciona sin conexión."
 
-#: src/public/index.html:16
+#: src/public/index.html:17
 msgid "One application, on the web, the desktop and your phone"
 msgstr "Una aplicación, en la web, el escritorio y tu teléfono"
 
-#: src/public/index.html:18
+#: src/public/index.html:19
 msgid ""
-"Arc keeps your posts and files with you: the apps work offline and "
-"catch up with the web when they are back online."
+"Arc keeps your posts and files with you: the apps work offline and catch up "
+"with the web when they are back online."
 msgstr ""
-"Arc lleva tus publicaciones y archivos contigo: las apps funcionan "
-"sin conexión y se ponen al día con la web cuando vuelven a conectarse."
+"Arc lleva tus publicaciones y archivos contigo: las apps funcionan sin "
+"conexión y se ponen al día con la web cuando vuelven a conectarse."
 
-#: src/public/index.html:22
+#: src/public/index.html:23
 msgid "Try it now"
 msgstr "Pruébalo ahora"
 
-#: src/public/index.html:23
+#: src/public/index.html:24
 msgid "How it works"
 msgstr "Cómo funciona"
 
-#: src/public/index.html:37
+#: src/public/index.html:38
 msgid "Everywhere"
 msgstr "En todas partes"
 
-#: src/public/index.html:38
+#: src/public/index.html:39
 msgid "The same pages in a browser, in a desktop window and on a phone."
 msgstr ""
 "Las mismas páginas en un navegador, en una ventana de escritorio y en un "
 "teléfono."
 
-#: src/public/index.html:41
+#: src/public/index.html:42
 msgid "Offline"
 msgstr "Sin conexión"
 
-#: src/public/index.html:42
+#: src/public/index.html:43
 msgid "Each app has its own copy, so it keeps working with no connection."
 msgstr ""
 "Cada app tiene su propia copia, así que sigue funcionando sin conexión."
 
-#: src/public/index.html:45
+#: src/public/index.html:46
 msgid "Together"
 msgstr "Juntos"
 
-#: src/public/index.html:46
+#: src/public/index.html:47
 msgid "Add what you write to a community and its members see it."
 msgstr "Añade lo que escribes a una comunidad y sus miembros lo verán."
 
@@ -119,37 +117,35 @@ msgstr "Comenzar"
 msgid "Open the app"
 msgstr "Abrir la app"
 
-#: src/public/privacy.html:11 src/public/privacy.html:20
+#: src/public/privacy.html:11 src/public/privacy.html:21
 msgid "Privacy Policy"
 msgstr "Política de privacidad"
 
 #: src/public/privacy.html:12
-msgid ""
-"What Arc collects, why, who it shares it with, and how to delete it."
-msgstr ""
-"Qué recopila Arc, por qué, con quién lo comparte y cómo eliminarlo."
+msgid "What Arc collects, why, who it shares it with, and how to delete it."
+msgstr "Qué recopila Arc, por qué, con quién lo comparte y cómo eliminarlo."
 
-#: src/public/privacy.html:21 src/public/terms.html:21
+#: src/public/privacy.html:22 src/public/terms.html:22
 msgid "Effective [Effective date]"
 msgstr "Vigente desde [Effective date]"
 
-#: src/public/privacy.html:24
+#: src/public/privacy.html:25
 msgid ""
 "This policy explains what [Company name] (\"we\", \"us\") collects when you "
-"use Arc on the web, the desktop or a phone, why, who we share it "
-"with, and the choices you have. We do not sell your personal data, and we do "
-"not use it for advertising."
+"use Arc on the web, the desktop or a phone, why, who we share it with, and "
+"the choices you have. We do not sell your personal data, and we do not use "
+"it for advertising."
 msgstr ""
 "Esta política explica qué recopila [Company name] («nosotros») cuando usas "
 "Arc en la web, el escritorio o un teléfono, por qué, con quién lo "
 "compartimos y qué opciones tienes. No vendemos tus datos personales ni los "
 "usamos para publicidad."
 
-#: src/public/privacy.html:29
+#: src/public/privacy.html:30
 msgid "1. What we collect"
 msgstr "1. Qué recopilamos"
 
-#: src/public/privacy.html:31
+#: src/public/privacy.html:32
 msgid ""
 "<strong>Your account</strong>: your name, your email address, and a password "
 "if you set one (stored only as a secure hash). We email you codes to sign in "
@@ -159,7 +155,7 @@ msgstr ""
 "una contraseña si la configuras (guardada solo como un hash seguro). Te "
 "enviamos códigos por correo para iniciar sesión y confirmar cambios."
 
-#: src/public/privacy.html:33
+#: src/public/privacy.html:34
 msgid ""
 "<strong>Your content</strong>: posts, files and pictures you add, the "
 "communities you make or join, and your profile picture."
@@ -167,7 +163,7 @@ msgstr ""
 "<strong>Tu contenido</strong>: las publicaciones, archivos e imágenes que "
 "añades, las comunidades que creas o a las que te unes, y tu foto de perfil."
 
-#: src/public/privacy.html:35
+#: src/public/privacy.html:36
 msgid ""
 "<strong>Purchases</strong>: which plan or product you bought, its price and "
 "currency, its status and dates, and the store's ids for it. We never see or "
@@ -177,7 +173,7 @@ msgstr ""
 "su estado y fechas, y los identificadores de la tienda. Nunca vemos ni "
 "guardamos los datos de tu tarjeta: los conserva Stripe o Apple."
 
-#: src/public/privacy.html:38
+#: src/public/privacy.html:39
 msgid ""
 "<strong>Technical data</strong>: your IP address and requests, which our "
 "servers use to keep the service secure and to limit abuse, and keep in short-"
@@ -187,7 +183,7 @@ msgstr ""
 "nuestros servidores usan para mantener seguro el servicio y limitar el "
 "abuso, y que se guardan en registros del servidor de corta duración."
 
-#: src/public/privacy.html:40
+#: src/public/privacy.html:41
 msgid ""
 "<strong>On your devices</strong>: the apps keep a copy of your content so "
 "they work offline, and data you keep in an app before signing up stays on "
@@ -197,11 +193,11 @@ msgstr ""
 "contenido para funcionar sin conexión, y los datos que guardas en una app "
 "antes de registrarte se quedan en ese dispositivo y nunca se nos envían."
 
-#: src/public/privacy.html:44
+#: src/public/privacy.html:45
 msgid "2. Why we use it"
 msgstr "2. Para qué lo usamos"
 
-#: src/public/privacy.html:46
+#: src/public/privacy.html:47
 msgid ""
 "To run the service: your account, signing in, syncing your content between "
 "your devices and with the people you share it with (performing our contract "
@@ -211,11 +207,11 @@ msgstr ""
 "de tu contenido entre tus dispositivos y con las personas con quienes lo "
 "compartes (cumplimiento de nuestro contrato contigo)."
 
-#: src/public/privacy.html:48
+#: src/public/privacy.html:49
 msgid "To take payments and provide what you bought (contract)."
 msgstr "Para cobrar los pagos y entregarte lo que compraste (contrato)."
 
-#: src/public/privacy.html:49
+#: src/public/privacy.html:50
 msgid ""
 "To keep the service secure, prevent abuse and fix problems (our legitimate "
 "interests)."
@@ -223,7 +219,7 @@ msgstr ""
 "Para mantener seguro el servicio, prevenir el abuso y resolver problemas "
 "(nuestro interés legítimo)."
 
-#: src/public/privacy.html:50
+#: src/public/privacy.html:51
 msgid ""
 "To email you about your account, such as sign-in codes, purchases and "
 "changes to these policies (contract and legitimate interests). We do not "
@@ -233,16 +229,16 @@ msgstr ""
 "cambios en estas políticas (contrato e interés legítimo). No enviamos "
 "correos de marketing sin tu consentimiento."
 
-#: src/public/privacy.html:52
+#: src/public/privacy.html:53
 msgid "To meet legal obligations, such as tax and accounting records."
 msgstr ""
 "Para cumplir obligaciones legales, como los registros fiscales y contables."
 
-#: src/public/privacy.html:55
+#: src/public/privacy.html:56
 msgid "3. Who we share it with"
 msgstr "3. Con quién lo compartimos"
 
-#: src/public/privacy.html:56
+#: src/public/privacy.html:57
 msgid ""
 "We share personal data only with the providers who run parts of the service "
 "for us:"
@@ -250,7 +246,7 @@ msgstr ""
 "Compartimos datos personales solo con los proveedores que prestan partes del "
 "servicio por nosotros:"
 
-#: src/public/privacy.html:58
+#: src/public/privacy.html:59
 msgid ""
 "<strong>Stripe</strong>, which takes payments on the web and the desktop as "
 "the merchant of record (Stripe Managed Payments) and receives your email and "
@@ -260,7 +256,7 @@ msgstr ""
 "como comerciante registrado (Stripe Managed Payments) y recibe para ello tu "
 "correo y tus datos de facturación."
 
-#: src/public/privacy.html:60
+#: src/public/privacy.html:61
 msgid ""
 "<strong>Apple</strong>, which takes payments in the iPhone and iPad app "
 "through the App Store. Apple tells us about the purchase, with an id that "
@@ -270,7 +266,7 @@ msgstr ""
 "través del App Store. Apple nos informa de la compra con un identificador "
 "que la vincula a tu cuenta, no con los datos de tu Apple ID."
 
-#: src/public/privacy.html:62
+#: src/public/privacy.html:63
 msgid ""
 "<strong>[Hosting provider]</strong>, which hosts our servers, database and "
 "file storage."
@@ -278,11 +274,11 @@ msgstr ""
 "<strong>[Hosting provider]</strong>, que aloja nuestros servidores, la base "
 "de datos y el almacenamiento de archivos."
 
-#: src/public/privacy.html:63
+#: src/public/privacy.html:64
 msgid "<strong>[Email provider]</strong>, which sends our emails."
 msgstr "<strong>[Email provider]</strong>, que envía nuestros correos."
 
-#: src/public/privacy.html:66
+#: src/public/privacy.html:67
 msgid ""
 "Your content is also visible to the members of the communities you post in. "
 "We disclose data when the law requires it, and to a buyer of our business, "
@@ -292,11 +288,11 @@ msgstr ""
 "que publicas. Revelamos datos cuando la ley lo exige, y a un comprador de "
 "nuestro negocio, que quedaría obligado por esta política."
 
-#: src/public/privacy.html:70
+#: src/public/privacy.html:71
 msgid "4. Cookies and browser storage"
 msgstr "4. Cookies y almacenamiento del navegador"
 
-#: src/public/privacy.html:72
+#: src/public/privacy.html:73
 msgid ""
 "On the web we use one cookie, to keep you signed in. We use no analytics, "
 "advertising or tracking cookies. Your browser also keeps a few settings of "
@@ -308,11 +304,11 @@ msgstr ""
 "guarda algunos de tus ajustes, como tu tema y si tienes la sesión iniciada, "
 "en su almacenamiento local, que nunca sale de tu dispositivo."
 
-#: src/public/privacy.html:77
+#: src/public/privacy.html:78
 msgid "5. How long we keep it"
 msgstr "5. Cuánto tiempo lo conservamos"
 
-#: src/public/privacy.html:79
+#: src/public/privacy.html:80
 msgid ""
 "Your account and content: while your account exists. Content you delete is "
 "removed from our database 90 days later, which gives your devices time to "
@@ -322,7 +318,7 @@ msgstr ""
 "eliminas se quita de nuestra base de datos 90 días después, lo que da tiempo "
 "a tus dispositivos para enterarse de la eliminación."
 
-#: src/public/privacy.html:81
+#: src/public/privacy.html:82
 msgid ""
 "When you delete your account, your content is deleted at once in every "
 "community and on every device as it syncs, your files and pictures are "
@@ -334,11 +330,11 @@ msgstr ""
 "imágenes se eliminan del almacenamiento al instante, y el resto se quita de "
 "nuestra base de datos en un plazo de 90 días."
 
-#: src/public/privacy.html:84
+#: src/public/privacy.html:85
 msgid "A trial on the web without an account: deleted after two days."
 msgstr "Una prueba en la web sin cuenta: se elimina después de dos días."
 
-#: src/public/privacy.html:85
+#: src/public/privacy.html:86
 msgid ""
 "Payment records that the law requires us to keep, such as invoices, are kept "
 "by Stripe or Apple for as long as it requires."
@@ -346,17 +342,17 @@ msgstr ""
 "Los registros de pago que la ley nos obliga a conservar, como las facturas, "
 "los conserva Stripe o Apple durante el tiempo que la ley exija."
 
-#: src/public/privacy.html:87
+#: src/public/privacy.html:88
 msgid "Backups are overwritten within [Backup retention, e.g. 30 days]."
 msgstr ""
 "Las copias de seguridad se sobrescriben en un plazo de [Backup retention, "
 "e.g. 30 days]."
 
-#: src/public/privacy.html:90
+#: src/public/privacy.html:91
 msgid "6. Your choices and rights"
 msgstr "6. Tus opciones y derechos"
 
-#: src/public/privacy.html:92
+#: src/public/privacy.html:93
 msgid ""
 "You can see and change your name, email, picture and content in the service, "
 "and delete your account at any time in the app's account settings. Depending "
@@ -374,11 +370,11 @@ msgstr ""
 "autoridad de protección de datos. Para ejercer cualquiera de estos derechos, "
 "escribe a [Contact email]; respondemos en un plazo de 30 días."
 
-#: src/public/privacy.html:99
+#: src/public/privacy.html:100
 msgid "7. Security"
 msgstr "7. Seguridad"
 
-#: src/public/privacy.html:101
+#: src/public/privacy.html:102
 msgid ""
 "Data travels encrypted between your devices and our servers. Passwords are "
 "stored only as hashes, sign-in codes expire within minutes, and access to "
@@ -393,11 +389,11 @@ msgstr ""
 "avisaremos a ti y a las autoridades de cualquier brecha que te afecte, como "
 "exige la ley."
 
-#: src/public/privacy.html:106
+#: src/public/privacy.html:107
 msgid "8. Where it is processed"
 msgstr "8. Dónde se tratan"
 
-#: src/public/privacy.html:108
+#: src/public/privacy.html:109
 msgid ""
 "We and our providers may process data in [Countries, e.g. the United States] "
 "and other countries. Where the law requires, transfers are covered by "
@@ -408,11 +404,11 @@ msgstr ""
 "están cubiertas por garantías como las cláusulas contractuales tipo de la "
 "Comisión Europea."
 
-#: src/public/privacy.html:113
+#: src/public/privacy.html:114
 msgid "9. Children"
 msgstr "9. Menores"
 
-#: src/public/privacy.html:115
+#: src/public/privacy.html:116
 msgid ""
 "The service is not meant for children under [16]. We do not knowingly "
 "collect their data; if you believe a child has given us data, email [Contact "
@@ -422,11 +418,11 @@ msgstr ""
 "datos a sabiendas; si crees que un menor nos ha dado datos, escribe a "
 "[Contact email] y los eliminaremos."
 
-#: src/public/privacy.html:119
+#: src/public/privacy.html:120
 msgid "10. Changes to this policy"
 msgstr "10. Cambios en esta política"
 
-#: src/public/privacy.html:121
+#: src/public/privacy.html:122
 msgid ""
 "We will post changes here with their effective date and, for changes that "
 "matter, tell you by email or in the service before they apply."
@@ -435,11 +431,11 @@ msgstr ""
 "importantes, te avisaremos por correo o en el servicio antes de que se "
 "apliquen."
 
-#: src/public/privacy.html:125
+#: src/public/privacy.html:126
 msgid "11. Contact"
 msgstr "11. Contacto"
 
-#: src/public/privacy.html:127
+#: src/public/privacy.html:128
 msgid ""
 "[Company name], [Postal address]. Email: [Contact email]. [Data protection "
 "officer or EU/UK representative, if you need one.] See also our <a href=\"/"
@@ -449,36 +445,35 @@ msgstr ""
 "officer or EU/UK representative, if you need one.] Consulta también nuestros "
 "<a href=\"/terms\" class=\"link\">Términos del servicio</a>."
 
-#: src/public/terms.html:11 src/public/terms.html:20
+#: src/public/terms.html:11 src/public/terms.html:21
 msgid "Terms of Service"
 msgstr "Términos del servicio"
 
 #: src/public/terms.html:12
 msgid "The terms for using Arc on the web, the desktop and phones."
-msgstr ""
-"Los términos para usar Arc en la web, el escritorio y los teléfonos."
+msgstr "Los términos para usar Arc en la web, el escritorio y los teléfonos."
 
-#: src/public/terms.html:24
+#: src/public/terms.html:25
 msgid ""
 "These terms are an agreement between you and [Company name] (\"we\", \"us\") "
-"for using Arc: the website, the web application, and the desktop "
-"and phone apps (together, \"the service\"). By creating an account or using "
-"the service you accept these terms and our <a href=\"/privacy\" "
+"for using Arc: the website, the web application, and the desktop and phone "
+"apps (together, \"the service\"). By creating an account or using the "
+"service you accept these terms and our <a href=\"/privacy\" "
 "class=\"link\">Privacy Policy</a>. If you do not accept them, do not use the "
 "service."
 msgstr ""
 "Estos términos son un acuerdo entre tú y [Company name] («nosotros») para "
-"usar Arc: el sitio web, la aplicación web y las apps de escritorio "
-"y de teléfono (en conjunto, «el servicio»). Al crear una cuenta o usar el "
+"usar Arc: el sitio web, la aplicación web y las apps de escritorio y de "
+"teléfono (en conjunto, «el servicio»). Al crear una cuenta o usar el "
 "servicio, aceptas estos términos y nuestra <a href=\"/privacy\" "
 "class=\"link\">Política de privacidad</a>. Si no los aceptas, no uses el "
 "servicio."
 
-#: src/public/terms.html:30
+#: src/public/terms.html:31
 msgid "1. Your account"
 msgstr "1. Tu cuenta"
 
-#: src/public/terms.html:32
+#: src/public/terms.html:33
 msgid ""
 "You sign up with your name and an email address, which we confirm by sending "
 "a code. You may also set a password. You must be at least [16] years old, or "
@@ -493,7 +488,7 @@ msgstr ""
 "de sesión, tu contraseña y tus dispositivos con sesión iniciada; eres "
 "responsable de lo que se haga con tu cuenta."
 
-#: src/public/terms.html:38
+#: src/public/terms.html:39
 msgid ""
 "You may try the service without an account. A trial on the web is deleted "
 "after two days unless you sign up. Data you keep in an app on a device "
@@ -504,11 +499,11 @@ msgstr ""
 "app de un dispositivo antes de registrarte se quedan en ese dispositivo y no "
 "se nos envían."
 
-#: src/public/terms.html:42
+#: src/public/terms.html:43
 msgid "2. Your content"
 msgstr "2. Tu contenido"
 
-#: src/public/terms.html:44
+#: src/public/terms.html:45
 msgid ""
 "You keep ownership of what you put in the service: posts, files, pictures "
 "and anything else (\"your content\"). You give us a worldwide, non-"
@@ -525,7 +520,7 @@ msgstr ""
 "miembros de una comunidad. Esta licencia termina cuando tu contenido se "
 "elimina del servicio."
 
-#: src/public/terms.html:50
+#: src/public/terms.html:51
 msgid ""
 "You are responsible for your content and must have the right to share it. "
 "Content you post in a community is visible to that community's members, and "
@@ -535,19 +530,19 @@ msgstr ""
 "contenido que publicas en una comunidad es visible para sus miembros, y se "
 "guardan copias en sus dispositivos para que las apps funcionen sin conexión."
 
-#: src/public/terms.html:55
+#: src/public/terms.html:56
 msgid "3. Acceptable use"
 msgstr "3. Uso aceptable"
 
-#: src/public/terms.html:56
+#: src/public/terms.html:57
 msgid "You agree not to:"
 msgstr "Te comprometes a no:"
 
-#: src/public/terms.html:58
+#: src/public/terms.html:59
 msgid "break the law, or help anyone else to;"
 msgstr "infringir la ley ni ayudar a nadie a hacerlo;"
 
-#: src/public/terms.html:59
+#: src/public/terms.html:60
 msgid ""
 "post content that infringes others' rights, or that is abusive, harassing, "
 "hateful or sexual content involving minors;"
@@ -555,14 +550,14 @@ msgstr ""
 "publicar contenido que vulnere los derechos de otros, o que sea abusivo, "
 "acosador, de odio o contenido sexual que involucre a menores;"
 
-#: src/public/terms.html:61
+#: src/public/terms.html:62
 msgid ""
 "send spam, malware, or anything meant to harm the service or other people;"
 msgstr ""
 "enviar spam, malware ni nada que pretenda dañar el servicio o a otras "
 "personas;"
 
-#: src/public/terms.html:62
+#: src/public/terms.html:63
 msgid ""
 "try to get into accounts or systems that are not yours, or test or overload "
 "the service without our written permission;"
@@ -570,11 +565,11 @@ msgstr ""
 "intentar entrar en cuentas o sistemas que no son tuyos, ni probar o "
 "sobrecargar el servicio sin nuestro permiso por escrito;"
 
-#: src/public/terms.html:64
+#: src/public/terms.html:65
 msgid "resell the service or use it to build a competing one by copying it."
 msgstr "revender el servicio ni usarlo para crear uno competidor copiándolo."
 
-#: src/public/terms.html:67
+#: src/public/terms.html:68
 msgid ""
 "We may remove content or suspend or end an account that breaks these terms, "
 "and we will tell you when we can."
@@ -582,11 +577,11 @@ msgstr ""
 "Podemos quitar contenido o suspender o cerrar una cuenta que incumpla estos "
 "términos, y te avisaremos cuando podamos."
 
-#: src/public/terms.html:71
+#: src/public/terms.html:72
 msgid "4. Plans and purchases"
 msgstr "4. Planes y compras"
 
-#: src/public/terms.html:73
+#: src/public/terms.html:74
 msgid ""
 "Some features need a paid plan or a one-time purchase. Prices and what each "
 "includes are shown before you buy. A purchase belongs to your account and "
@@ -596,7 +591,7 @@ msgstr ""
 "y lo que incluye cada uno se muestran antes de comprar. Una compra pertenece "
 "a tu cuenta y funciona en la web, el escritorio y los teléfonos."
 
-#: src/public/terms.html:78
+#: src/public/terms.html:79
 msgid ""
 "<strong>On the web and the desktop</strong> payments are taken by Stripe, "
 "which acts as the merchant of record (Stripe Managed Payments): it charges "
@@ -607,7 +602,7 @@ msgstr ""
 "recauda los impuestos sobre las ventas o el IVA que correspondan, y sus "
 "términos también se aplican al pago."
 
-#: src/public/terms.html:83
+#: src/public/terms.html:84
 msgid ""
 "<strong>In the iPhone and iPad app</strong> payments are taken by Apple "
 "through the App Store, under Apple's terms, and Apple's Licensed Application "
@@ -618,7 +613,7 @@ msgstr ""
 "el Contrato de licencia de usuario final de aplicaciones con licencia de "
 "Apple."
 
-#: src/public/terms.html:88
+#: src/public/terms.html:89
 msgid ""
 "A plan is a subscription that renews automatically at the end of each "
 "period, monthly or yearly, at the price then shown, until you cancel it. You "
@@ -636,7 +631,7 @@ msgstr ""
 "cancelar, el plan dura hasta el final del período ya pagado. Una renovación "
 "que no se puede pagar suspende las funciones del plan hasta que se pague."
 
-#: src/public/terms.html:95
+#: src/public/terms.html:96
 msgid ""
 "Except where the law requires otherwise, payments are not refunded. You may "
 "ask us for a refund of a Stripe payment at [Contact email]; refunds of App "
@@ -649,11 +644,11 @@ msgstr ""
 "de un plan avisándote antes de tu próxima renovación; puedes cancelar antes "
 "de que se aplique."
 
-#: src/public/terms.html:100
+#: src/public/terms.html:101
 msgid "5. Deleting your account"
 msgstr "5. Eliminar tu cuenta"
 
-#: src/public/terms.html:102
+#: src/public/terms.html:103
 msgid ""
 "You can delete your account at any time in the app's account settings. This "
 "deletes your content in every community and on every device, cancels a plan "
@@ -670,11 +665,11 @@ msgstr ""
 "eliminados se quitan de nuestros sistemas en un plazo de 90 días, como "
 "describe la <a href=\"/privacy\" class=\"link\">Política de privacidad</a>."
 
-#: src/public/terms.html:109
+#: src/public/terms.html:110
 msgid "6. The service"
 msgstr "6. El servicio"
 
-#: src/public/terms.html:111
+#: src/public/terms.html:112
 msgid ""
 "We work to keep the service running and your data safe, and we may change, "
 "add or remove features. The apps sync with our servers when they are online; "
@@ -685,7 +680,7 @@ msgstr ""
 "nuestros servidores cuando tienen conexión; los cambios hechos sin conexión "
 "se envían más tarde y pueden entrar en conflicto con los cambios de otros."
 
-#: src/public/terms.html:116
+#: src/public/terms.html:117
 msgid ""
 "THE SERVICE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE\", WITHOUT WARRANTIES "
 "OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A "
@@ -698,11 +693,11 @@ msgstr ""
 "LEY LO PERMITA. Guarda tus propias copias de todo lo que no puedas "
 "permitirte perder."
 
-#: src/public/terms.html:121
+#: src/public/terms.html:122
 msgid "7. Limit of liability"
 msgstr "7. Limitación de responsabilidad"
 
-#: src/public/terms.html:123
+#: src/public/terms.html:124
 msgid ""
 "TO THE EXTENT THE LAW ALLOWS, [COMPANY NAME] IS NOT LIABLE FOR INDIRECT, "
 "INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, "
@@ -719,7 +714,7 @@ msgstr ""
 "Nada en estos términos limita la responsabilidad que la ley no permite "
 "limitar."
 
-#: src/public/terms.html:129
+#: src/public/terms.html:130
 msgid ""
 "You will compensate [Company name] for claims by others arising from your "
 "content or your breach of these terms, to the extent the law allows."
@@ -728,11 +723,11 @@ msgstr ""
 "tu contenido o de tu incumplimiento de estos términos, en la medida en que "
 "la ley lo permita."
 
-#: src/public/terms.html:133
+#: src/public/terms.html:134
 msgid "8. Changes to these terms"
 msgstr "8. Cambios en estos términos"
 
-#: src/public/terms.html:135
+#: src/public/terms.html:136
 msgid ""
 "We may update these terms. We will post the new terms here with their "
 "effective date and, for changes that matter, tell you by email or in the "
@@ -744,11 +739,11 @@ msgstr ""
 "avisaremos por correo o en el servicio antes de que se apliquen. Usar el "
 "servicio después significa que los aceptas."
 
-#: src/public/terms.html:140
+#: src/public/terms.html:141
 msgid "9. Law and disputes"
 msgstr "9. Ley aplicable y disputas"
 
-#: src/public/terms.html:142
+#: src/public/terms.html:143
 msgid ""
 "These terms are governed by the laws of [Governing law, e.g. the State of "
 "Delaware, USA], without regard to its conflict-of-law rules, and disputes "
@@ -760,7 +755,7 @@ msgstr ""
 "las disputas se resuelven en los tribunales de [Venue]. Si eres consumidor, "
 "conservas las protecciones de la ley de donde vives."
 
-#: src/public/terms.html:147
+#: src/public/terms.html:148
 msgid ""
 "If part of these terms cannot be enforced, the rest still applies. These "
 "terms and the Privacy Policy are the whole agreement between you and us "
@@ -770,10 +765,10 @@ msgstr ""
 "vigente. Estos términos y la Política de privacidad son el acuerdo completo "
 "entre tú y nosotros sobre el servicio."
 
-#: src/public/terms.html:151
+#: src/public/terms.html:152
 msgid "10. Contact"
 msgstr "10. Contacto"
 
-#: src/public/terms.html:152
+#: src/public/terms.html:153
 msgid "[Company name], [Postal address]. Email: [Contact email]."
 msgstr "[Company name], [Postal address]. Correo: [Contact email]."

@@ -186,9 +186,12 @@ mod tests {
     #[test]
     fn reactions_allows_the_emojis_and_files_listed() {
         let file = Uuid::now_v7();
+        // An app adds settings keys of its own
+        #[allow(clippy::needless_update)]
         let settings = CommunitySettings {
             reactions_emojis: Some(vec!["❤".to_string(), "🔥".to_string()]),
             reactions_file_ids: vec![file],
+            ..CommunitySettings::default()
         };
         assert!(allows(&settings, Some("❤️"), None), "as kept");
         assert!(allows(&settings, Some("🔥"), None));

@@ -1,12 +1,13 @@
 <!-- The settings, at /settings, which anyone sees: the app's version, the
      links to the public website, the setup guide when the app says so
      (docs/design/setup-guide.md), and the theme. Someone signed in sees
-     the account menu's content below them, AccountMenuContent. -->
+     a link to Arc's projects settings, then the account menu's content,
+     AccountMenuContent. -->
 <script>
   import { t } from "ttag";
   import { publicPagesOpen, setupGuideGet, versionGet } from "../lib/core/index.js";
   import { loaded } from "../lib/loaded.svelte.js";
-  import { SETTINGS_INDEX_PATH, setupIndexUrl } from "../lib/routes.js";
+  import { SETTINGS_INDEX_PATH, settingsProjectsEditUrl, setupIndexUrl } from "../lib/routes.js";
   import { currentUser } from "../lib/current_user.svelte.js";
   import { translationsShown } from "../lib/translations.js";
   import AccountMenuContent from "../lib/layouts/AccountMenuContent.svelte";
@@ -43,6 +44,8 @@
     <ThemeChoices />
   </ul>
   {#if currentUser.value}
+    <Heading level={2}>{t`Projects`}</Heading>
+    <Link href={settingsProjectsEditUrl()}>{t`Repository directories and artifacts`}</Link>
     <Heading level={2}>{t`Account`}</Heading>
     <div class="w-full max-w-xs"><AccountMenuContent /></div>
   {/if}

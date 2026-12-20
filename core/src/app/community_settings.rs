@@ -18,4 +18,11 @@ pub struct CommunitySettings {
     pub reactions_emojis: Option<Vec<String>>,
     /// The community's files members react with.
     pub reactions_file_ids: Vec<Uuid>,
+    /// The directories New project's repositories are found in, each a
+    /// repository or a folder of them, see `app::repositories`.
+    pub projects_repository_directories: Vec<String>,
+    /// Where a new project's artifacts directory is suggested: inside
+    /// the repository when relative, `artifacts` when unset; a full path
+    /// (`/` or `~/`) holds a folder per repository.
+    pub projects_artifacts_directory: Option<String>,
 }

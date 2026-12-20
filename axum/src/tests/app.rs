@@ -366,7 +366,12 @@ async fn communities_show_update_and_delete() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         body["settings"],
-        json!({ "reactions_emojis": null, "reactions_file_ids": [] }),
+        json!({
+            "reactions_emojis": null,
+            "reactions_file_ids": [],
+            "projects_repository_directories": [],
+            "projects_artifacts_directory": null
+        }),
         "each key with its default"
     );
     let (status, body) = send(

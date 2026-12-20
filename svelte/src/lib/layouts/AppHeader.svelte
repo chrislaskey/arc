@@ -1,6 +1,7 @@
 <!-- The app's header, across the window's top above the gutter (AppNav)
      and the page: in the desktop app Back and Forward beside the window
-     controls, which it has no browser's buttons for; the current
+     controls, which it has no browser's buttons for; Arc's name and the
+     page's breadcrumbs (AppHeaderBreadcrumbs); the current
      community to switch, for someone signed in on a server with more
      than one community; then on the right the sync status (SyncMenu),
      the person's own feed (FeedsMenu, when FEEDS_ENABLED) and the person
@@ -13,6 +14,7 @@
   import FeedsMenu from "./FeedsMenu.svelte";
   import { FEEDS_ENABLED } from "../feeds/feeds_kinds.js";
   import SyncMenu from "./SyncMenu.svelte";
+  import AppHeaderBreadcrumbs from "../arc/components/AppHeaderBreadcrumbs.svelte";
   import { Button, Icon } from "../components/index.js";
   import {
     goBackInHistory,
@@ -53,6 +55,7 @@
       <Icon name="hero-chevron-right" class="size-5" />
     </Button>
   </div>
+  <AppHeaderBreadcrumbs />
   {#if currentUser.value && !currentServerHasSingleCommunity()}
     <CurrentCommunityMenu />
   {/if}

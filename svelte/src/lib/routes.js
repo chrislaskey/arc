@@ -24,6 +24,11 @@ export const ACCOUNTS_PURCHASES_INDEX_PATH = "/accounts/purchases";
 export const ACCOUNTS_PURCHASES_SHOW_PATH = "/accounts/purchases/:id";
 export const ACCOUNTS_SUBSCRIPTIONS_INDEX_PATH = "/accounts/subscriptions";
 export const ACCOUNTS_SUBSCRIPTIONS_SHOW_PATH = "/accounts/subscriptions/:id";
+// Arc's projects: Home lists them, and a project's pages are under
+// /projects/:id, see docs/suggestions/arc-projects-and-review.md.
+export const PROJECTS_NEW_PATH = "/projects/new";
+// Where New project finds repositories, in the community's settings.
+export const SETTINGS_PROJECTS_EDIT_PATH = "/settings/projects/edit";
 export const POSTS_INDEX_PATH = "/posts";
 export const POSTS_NEW_PATH = "/posts/new";
 export const POSTS_SHOW_PATH = "/posts/:id";
@@ -185,6 +190,14 @@ export function isSetupPath(pathname) {
 
 export function postsIndexUrl() {
   return POSTS_INDEX_PATH;
+}
+
+export function projectsNewUrl() {
+  return PROJECTS_NEW_PATH;
+}
+
+export function settingsProjectsEditUrl() {
+  return SETTINGS_PROJECTS_EDIT_PATH;
 }
 
 export function postsNewUrl() {

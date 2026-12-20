@@ -348,3 +348,11 @@ examples = [
 # [[divergence]]
 # path = "core/src/sync.rs"
 # reason = "Larger pull pages for big files; send upstream once settled"
+
+[[divergence]]
+path = "svelte/src/lib/layouts/AppHeader.svelte"
+reason = "Arc's name and the page's breadcrumbs (lib/arc/components/AppHeaderBreadcrumbs.svelte); a breadcrumbs slot could go to the template once settled"
+
+[[divergence]]
+path = "core/src/app/reactions.rs"
+reason = "A test builds CommunitySettings with ..Default, so an app's own settings keys compile; in the template as 7cc2f5f, remove after bin/framework update merges it"

@@ -128,6 +128,7 @@ pub fn run() {
             app::memberships::memberships_update,
             public_pages::public_pages_open,
             app::posts::posts_list,
+            app::repositories::repositories_list,
             app::posts::posts_get,
             app::posts::posts_create,
             app::posts::posts_update,

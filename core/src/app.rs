@@ -28,6 +28,7 @@ pub mod posts;
 pub mod posts_communities;
 pub mod posts_reactions;
 pub mod reactions;
+pub mod repositories;
 pub mod server_settings;
 pub mod server_state;
 pub mod server_tasks;

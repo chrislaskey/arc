@@ -9,7 +9,7 @@ msgstr ""
 msgid "Your feed"
 msgstr "Tus novedades"
 
-#: src/lib/layouts/AppNav.svelte:42 src/support/SupportIndexPage.svelte:9
+#: src/support/SupportIndexPage.svelte:9
 msgid "Support"
 msgstr "Soporte"
 
@@ -30,8 +30,10 @@ msgstr "Cerrar"
 msgid "This step has no page: ${ key }"
 msgstr "Este paso no tiene página: ${ key }"
 
-#: src/lib/layouts/AppHeader.svelte:21 src/lib/layouts/AppHeader.svelte:22
-#: src/lib/layouts/BottomBar.svelte:52 src/setup/SetupShowPage.svelte:132
+#: src/lib/layouts/AppHeader.svelte:22 src/lib/layouts/AppHeader.svelte:23
+#: src/lib/layouts/BottomBar.svelte:52
+#: src/settings/projects/SettingsProjectsEditPage.svelte:79
+#: src/setup/SetupShowPage.svelte:132
 msgid "Back"
 msgstr "Atrás"
 
@@ -99,7 +101,8 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/layouts/AppNav.svelte:99 src/lib/layouts/BottomBar.svelte:42
+#: src/lib/arc/breadcrumbs.js:25 src/lib/layouts/AppNav.svelte:85
+#: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:51
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
 msgstr "Ajustes"
@@ -125,11 +128,83 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
+#: src/home/HomePage.svelte:10 src/lib/arc/breadcrumbs.js:17
+#: src/settings/SettingsIndexPage.svelte:38
+msgid "Projects"
+msgstr "Proyectos"
+
+#: src/settings/SettingsIndexPage.svelte:40
+msgid "Repository directories and artifacts"
+msgstr "Directorios de repositorios y artefactos"
+
 #: src/accounts/current/AccountsCurrentShowPage.svelte:26
 #: src/lib/layouts/AccountMenu.svelte:37
-#: src/settings/SettingsIndexPage.svelte:38
+#: src/settings/SettingsIndexPage.svelte:42
 msgid "Account"
 msgstr "Cuenta"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:21
+msgid "Log in to change the projects' settings."
+msgstr "Inicia sesión para cambiar los ajustes de los proyectos."
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:36
+msgid "Not a full path: start it with / or ~/"
+msgstr "No es una ruta completa: empiézala con / o ~/"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:37
+msgid "Not found"
+msgstr "No encontrado"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:39
+msgid "No repositories"
+msgstr "Ningún repositorio"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:40
+#, javascript-format
+msgid "${ count } repository"
+msgid_plural "${ count } repositories"
+msgstr[0] "${ count } repositorio"
+msgstr[1] "${ count } repositorios"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:69
+msgid "Projects settings"
+msgstr "Ajustes de los proyectos"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:72
+msgid "Repository directories"
+msgstr "Directorios de repositorios"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:73
+msgid ""
+"One per line: a repository, or a folder of them such as ~/code. New project "
+"offers the repositories found here."
+msgstr "Uno por línea: un repositorio, o una carpeta de ellos como ~/code. Nuevo proyecto ofrece los repositorios que se encuentren aquí."
+
+#: src/projects/ProjectsNewPage.svelte:67
+#: src/settings/projects/SettingsProjectsEditPage.svelte:74
+msgid "Artifacts directory"
+msgstr "Directorio de artefactos"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:75
+msgid ""
+"Inside each repository, or a full path (starting with / or ~/) that holds a "
+"folder per repository. Each project gets a folder in it."
+msgstr "Dentro de cada repositorio, o una ruta completa (que empiece con / o ~/) con una carpeta por repositorio. Cada proyecto tiene una carpeta en él."
+
+#: src/communities/components/CommunitiesReactionsForm.svelte:63
+#: src/settings/projects/SettingsProjectsEditPage.svelte:77
+msgid "Saved."
+msgstr "Guardado."
+
+#: src/communities/CommunitiesEditPage.svelte:54
+#: src/files/FilesEditPage.svelte:59 src/posts/PostsEditPage.svelte:44
+#: src/settings/projects/SettingsProjectsEditPage.svelte:81
+msgid "Save"
+msgstr "Guardar"
+
+#: src/settings/projects/SettingsProjectsEditPage.svelte:84
+msgid "Found"
+msgstr "Encontrados"
 
 #: src/quick-picker/QuickPickerPage.svelte:135
 msgid "Search images by name…"
@@ -181,6 +256,69 @@ msgstr "abrir"
 msgid "Copying…"
 msgstr "Copiando…"
 
+#: src/home/HomePage.svelte:13 src/lib/arc/breadcrumbs.js:23
+#: src/projects/ProjectsNewPage.svelte:52
+msgid "New project"
+msgstr "Nuevo proyecto"
+
+#: src/projects/ProjectsNewPage.svelte:53
+msgid "A project is one feature: a branch in a worktree of its own."
+msgstr "Un proyecto es una funcionalidad: una rama en un worktree propio."
+
+#: src/projects/ProjectsNewPage.svelte:55
+msgid "Repository"
+msgstr "Repositorio"
+
+#: src/projects/ProjectsNewPage.svelte:57
+msgid "Pick a repository"
+msgstr "Elige un repositorio"
+
+#: src/projects/ProjectsNewPage.svelte:61
+#, javascript-format
+msgid ""
+"No repositories found. List the directories they are in, in $"
+"{ settingsLink }."
+msgstr ""
+"No se encontró ningún repositorio. Indica los directorios donde están, en ${ settingsLink }."
+
+#: src/communities/components/CommunitiesForm.svelte:55
+#: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
+#: src/projects/ProjectsNewPage.svelte:62
+msgid "Name"
+msgstr "Nombre"
+
+#: src/projects/ProjectsNewPage.svelte:63
+msgid "Sign-in providers"
+msgstr "Proveedores de inicio de sesión"
+
+#: src/projects/ProjectsNewPage.svelte:64
+msgid "Branch"
+msgstr "Rama"
+
+#: src/projects/ProjectsNewPage.svelte:66
+msgid "From"
+msgstr "Desde"
+
+#: src/projects/ProjectsNewPage.svelte:69
+msgid "Git ignores it, so nothing there is committed or shows in Code."
+msgstr "Git lo ignora, así que nada de ahí se confirma ni aparece en Código."
+
+#: src/projects/ProjectsNewPage.svelte:70
+msgid "Creating projects isn't built yet: this page is a draft of the form."
+msgstr ""
+"Crear proyectos aún no está hecho: esta página es un borrador del formulario."
+
+#: src/accounts/components/AccountsCustomServer.svelte:65
+#: src/accounts/components/AccountsSignInDialog.svelte:47
+#: src/lib/components/ConfirmDialog.svelte:45
+#: src/projects/ProjectsNewPage.svelte:72
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/projects/ProjectsNewPage.svelte:73
+msgid "Create project"
+msgstr "Crear proyecto"
+
 #: src/lib/layouts/AccountMenuContent.svelte:39
 #: src/profile/ProfileEditPage.svelte:149
 msgid "Profile"
@@ -204,11 +342,6 @@ msgstr ""
 #: src/profile/ProfileEditPage.svelte:153
 msgid "Sign up or log in"
 msgstr "Regístrate o inicia sesión"
-
-#: src/communities/components/CommunitiesForm.svelte:55
-#: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
-msgid "Name"
-msgstr "Nombre"
 
 #: src/profile/ProfileEditPage.svelte:161
 msgid "Save name"
@@ -313,7 +446,7 @@ msgstr "¿Eliminar esta publicación?"
 msgid "New post"
 msgstr "Nueva publicación"
 
-#: src/lib/layouts/AppNav.svelte:39 src/posts/PostsIndexPage.svelte:42
+#: src/posts/PostsIndexPage.svelte:42
 msgid "Posts"
 msgstr "Publicaciones"
 
@@ -328,11 +461,6 @@ msgstr "Ver"
 #: src/posts/PostsEditPage.svelte:43
 msgid "Edit post"
 msgstr "Editar publicación"
-
-#: src/communities/CommunitiesEditPage.svelte:54
-#: src/files/FilesEditPage.svelte:59 src/posts/PostsEditPage.svelte:44
-msgid "Save"
-msgstr "Guardar"
 
 #: src/posts/PostsEditPage.svelte:48
 msgid "Back to the post"
@@ -626,7 +754,6 @@ msgid "No community"
 msgstr "Sin comunidad"
 
 #: src/communities/CommunitiesIndexPage.svelte:47
-#: src/lib/layouts/AppNav.svelte:41
 #: src/lib/layouts/CurrentCommunityMenu.svelte:64
 msgid "Communities"
 msgstr "Comunidades"
@@ -657,33 +784,27 @@ msgstr "Cerrar menú"
 msgid "Menu"
 msgstr "Menú"
 
-#: src/lib/layouts/AppNav.svelte:90 src/lib/layouts/BottomBar.svelte:45
+#: src/lib/layouts/AppNav.svelte:76 src/lib/layouts/BottomBar.svelte:45
 msgid "Main"
 msgstr "Principal"
 
-#: src/lib/layouts/AppHeader.svelte:25 src/lib/layouts/AppHeader.svelte:26
+#: src/lib/layouts/AppHeader.svelte:26 src/lib/layouts/AppHeader.svelte:27
 #: src/lib/layouts/BottomBar.svelte:55
 msgid "Forward"
 msgstr "Adelante"
 
 #. * @type {Link[]} 
-#: src/lib/layouts/AppNav.svelte:36
+#: src/lib/layouts/AppNav.svelte:26
 msgid "Home"
 msgstr "Inicio"
 
 #. * @type {Link[]} 
-#: src/files/FilesIndexPage.svelte:76 src/files/FilesNewPage.svelte:334
-#: src/lib/layouts/AppNav.svelte:40
-msgid "Files"
-msgstr "Archivos"
+#: src/lib/layouts/AppNav.svelte:29
+msgid "Project"
+msgstr "Proyecto"
 
 #. * @type {Link[]} 
-#: src/forum/ForumIndexPage.svelte:9 src/lib/layouts/AppNav.svelte:43
-msgid "Forum"
-msgstr "Foro"
-
-#. * @type {Link[]} 
-#: src/lib/layouts/AppNav.svelte:47
+#: src/lib/layouts/AppNav.svelte:33
 msgid "Ops"
 msgstr "Operaciones"
 
@@ -729,7 +850,7 @@ msgstr "Cuenta, como invitado"
 #: src/accounts/AccountsSignInPage.svelte:104
 #: src/accounts/AccountsSignInPage.svelte:114
 #: src/accounts/components/AccountsSignInSteps.svelte:30
-#: src/lib/layouts/AccountMenu.svelte:42
+#: src/home/HomePage.svelte:15 src/lib/layouts/AccountMenu.svelte:42
 msgid "Log in"
 msgstr "Iniciar sesión"
 
@@ -843,34 +964,30 @@ msgstr "La subida no pudo llegar al almacenamiento; inténtalo de nuevo"
 #: src/lib/core/tauri-commands.js:127
 msgid ""
 "Connect a new way to log in on the website. It then works in the app too."
-msgstr "Conecta una nueva forma de iniciar sesión en el sitio web. Después también funciona en la app."
+msgstr ""
+"Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
+"funciona en la app."
 
-#: src/lib/core/http-api.js:711
+#: src/lib/core/http-api.js:723
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1141
+#: src/lib/core/http-api.js:1153
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1145
+#: src/lib/core/http-api.js:1157
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1149
+#: src/lib/core/http-api.js:1161
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:730
+#: src/lib/core/http-api.js:742
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
-
-#: src/accounts/components/AccountsCustomServer.svelte:65
-#: src/accounts/components/AccountsSignInDialog.svelte:47
-#: src/lib/components/ConfirmDialog.svelte:45
-msgid "Cancel"
-msgstr "Cancelar"
 
 #. *
 #.    * @typedef {Object} Props
@@ -889,6 +1006,10 @@ msgstr "Código"
 #, javascript-format
 msgid "${ label }, digit ${ position } of ${ length }"
 msgstr "${ label }, dígito ${ position } de ${ length }"
+
+#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:9
+msgid "Breadcrumbs"
+msgstr "Ruta de navegación"
 
 #: src/invites/InvitesShowPage.svelte:34
 msgid "Invite"
@@ -911,22 +1032,26 @@ msgstr "Unirse"
 msgid "Back to communities"
 msgstr "Volver a las comunidades"
 
-#: src/home/HomePage.svelte:10
-msgid "posts"
-msgstr "publicaciones"
-
-#: src/home/HomePage.svelte:12
+#: src/home/HomePage.svelte:11
 msgid ""
-"The same pages on the web, on the desktop and on a phone, over the same Rust "
-"application."
+"Each project is one feature: a branch in a worktree of its own, with its "
+"chats, code and artifacts."
 msgstr ""
-"Las mismas páginas en la web, en el escritorio y en el teléfono, sobre la "
-"misma aplicación en Rust."
+"Cada proyecto es una funcionalidad: una rama en un worktree propio, con sus "
+"chats, su código y sus artefactos."
 
-#: src/home/HomePage.svelte:13
-#, javascript-format
-msgid "Log in, then start with the ${ postsLink }."
-msgstr "Inicia sesión y empieza por las ${ postsLink }."
+#: src/home/HomePage.svelte:16
+msgid "No projects yet."
+msgstr "Todavía no hay proyectos."
+
+#: src/home/HomePage.svelte:17
+msgid "New project makes a worktree on a new branch, ready for its first chat."
+msgstr ""
+"Nuevo proyecto crea un worktree en una rama nueva, listo para su primer chat."
+
+#: src/forum/ForumIndexPage.svelte:9
+msgid "Forum"
+msgstr "Foro"
 
 #: src/files/files_as_reactions.js:81 src/files/files_as_reactions.js:113
 msgid "A file"
@@ -1009,6 +1134,10 @@ msgstr "Nuevos archivos"
 #: src/files/FilesNewPage.svelte:329
 msgid "Files to create"
 msgstr "Archivos para crear"
+
+#: src/files/FilesIndexPage.svelte:76 src/files/FilesNewPage.svelte:334
+msgid "Files"
+msgstr "Archivos"
 
 #: src/files/FilesNewPage.svelte:337
 #, javascript-format
@@ -1382,10 +1511,6 @@ msgstr "Añade un archivo como reacción desde su página."
 #: src/communities/components/CommunitiesReactionsForm.svelte:62
 msgid "Save reactions"
 msgstr "Guardar reacciones"
-
-#: src/communities/components/CommunitiesReactionsForm.svelte:63
-msgid "Saved."
-msgstr "Guardado."
 
 #: src/communities/components/CommunitiesMembers.svelte:34
 msgid "Members"
@@ -2218,7 +2343,9 @@ msgstr "¿Desconectar ${ name }?"
 msgid ""
 "You won't be able to log in with this ${ name } account anymore. You can "
 "connect it again later."
-msgstr "Ya no podrás iniciar sesión con esta cuenta de ${ name }. Puedes volver a conectarla más tarde."
+msgstr ""
+"Ya no podrás iniciar sesión con esta cuenta de ${ name }. Puedes volver a "
+"conectarla más tarde."
 
 #: src/accounts/components/AccountsSignInSteps.svelte:30
 msgid "Create account"
@@ -2501,6 +2628,26 @@ msgstr "Este pago caducó y no se cobró nada."
 msgctxt "verb"
 msgid "Post"
 msgstr "Publicar"
+
+#~ msgid "Start a chat"
+#~ msgstr "Iniciar un chat"
+
+#~ msgid "Not now"
+#~ msgstr "Ahora no"
+
+#~ msgid "posts"
+#~ msgstr "publicaciones"
+
+#~ msgid ""
+#~ "The same pages on the web, on the desktop and on a phone, over the same "
+#~ "Rust application."
+#~ msgstr ""
+#~ "Las mismas páginas en la web, en el escritorio y en el teléfono, sobre la "
+#~ "misma aplicación en Rust."
+
+#, javascript-format
+#~ msgid "Log in, then start with the ${ postsLink }."
+#~ msgstr "Inicia sesión y empieza por las ${ postsLink }."
 
 #, javascript-format
 #~ msgid "Theme: ${ current }"

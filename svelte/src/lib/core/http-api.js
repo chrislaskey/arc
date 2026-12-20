@@ -463,6 +463,18 @@ export function localUsersKeepSeparate() {
   return Promise.reject(new Error("only the app has local users"));
 }
 
+/**
+ * The repositories New project offers, found in the directories the
+ * community's settings list (`projects_repository_directories`), and
+ * each listed directory as found on disk, see
+ * core/src/app/repositories.rs.
+ * @param {string} communityId
+ * @returns {Promise<{directories: {path: string, full_path: boolean, exists: boolean, repository_count: number}[], repositories: {path: string, label: string, artifacts_directory: string}[]}>}
+ */
+export function repositoriesList(communityId) {
+  return send("GET", `/api/repositories?community_id=${encodeURIComponent(communityId)}`);
+}
+
 /** @param {string} communityId the community whose posts to list */
 export function postsList(communityId) {
   return send("GET", `/api/posts?community_id=${encodeURIComponent(communityId)}`);

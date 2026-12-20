@@ -14,3 +14,4 @@
 
 @import "./lib/layouts/app_layout.css" layer(base);
 @import "./styles.css" layer(base);
+@import "./lib/arc/waves.css" layer(base);

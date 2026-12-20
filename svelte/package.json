@@ -14,13 +14,19 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
+    "alea": "^1.0.1",
+    "d3-selection": "^3.0.0",
+    "d3-shape": "^3.2.0",
     "emojibase-data": "18.0.0",
+    "simplex-noise": "^4.0.3",
     "sv-router": "^0.19.0",
     "ttag": "1.8.12"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "4.3.3",
+    "@types/d3-selection": "^3.0.12",
+    "@types/d3-shape": "^3.2.0",
     "daisyui": "5.5.20",
     "gettext-parser": "10.0.0",
     "heroicons": "2.2.0",
