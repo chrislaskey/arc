@@ -2,10 +2,19 @@
 // above the page, each a link, then the page itself. A page with none
 // shows only the app's name. Inside a project, the project's name links
 // to its overview, and the open section follows it:
-// `Projects › Sign-in providers › Agents`.
+// `Projects › Sign-in providers › Agents`. A page inside a section
+// follows that: `… › Agents › New agent`.
 
 import { t } from "ttag";
-import { HOME_PATH, PROJECTS_NEW_PATH, PUBLIC_HOME_PATH, SETTINGS_INDEX_PATH, homeUrl, projectsShowUrl } from "../routes.js";
+import {
+  HOME_PATH,
+  PROJECTS_NEW_PATH,
+  PUBLIC_HOME_PATH,
+  SETTINGS_INDEX_PATH,
+  homeUrl,
+  projectsAgentsNewUrl,
+  projectsShowUrl,
+} from "../routes.js";
 import { projectIdOfPath, projectSections } from "./project_sections.js";
 
 /** @typedef {{ label: string, href?: string }} Breadcrumb */
@@ -35,5 +44,18 @@ export function breadcrumbsFor(pathname, project) {
   if (pathname === overview) return [projects, { label: name }];
   const section = projectSections(projectId).find(({ id, opens }) => id !== "project" && opens(pathname));
   if (!section) return [projects, { label: name, href: overview }];
-  return [projects, { label: name, href: overview }, { label: section.label }];
+  if (pathname === section.href) return [projects, { label: name, href: overview }, { label: section.label }];
+  const page = sectionPageLabel(pathname, projectId);
+  const sectionCrumb = { label: section.label, href: section.href };
+  return page ? [projects, { label: name, href: overview }, sectionCrumb, { label: page }] : [projects, { label: name, href: overview }, sectionCrumb];
+}
+
+/**
+ * The name of a page inside a project's section, or "" for none.
+ * @param {string} pathname
+ * @param {string} projectId
+ */
+function sectionPageLabel(pathname, projectId) {
+  if (pathname === projectsAgentsNewUrl(projectId)) return t`New agent`;
+  return "";
 }

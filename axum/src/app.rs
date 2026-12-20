@@ -1,6 +1,7 @@
 //! The app's routes, one module per resource at the path of the core
 //! module it calls, `app::posts` for `app_core::app::posts`.
 
+pub mod agents;
 pub mod avatars;
 pub mod comments;
 pub mod communities;

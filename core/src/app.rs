@@ -1,6 +1,7 @@
 //! The app's high-level contexts, shared by server and device deployments.
 //! Their records are under `data`.
 
+pub mod agents;
 pub mod avatars;
 pub mod comments;
 pub mod communities;

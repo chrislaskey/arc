@@ -1,10 +1,57 @@
 # Arc: agents (plan)
 
-Status: a plan, not built. Its questions are answered (2026-12-20). The next area after projects. It covers the
+Status: step 1 is built (2026-12-20), see "Built" below; the rest is a
+plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
 in `arc-projects-and-review.md` ("Agents" and "Terminals for agents").
 Items marked **Question** need the user's answer before they are built.
+
+## Built
+
+- **Step 1, table and New** (2026-12-20). `app_agents`, an online table
+  (`core/src/app/agents.rs`, `core/src/data/app_agents/`). Create starts
+  a tmux session in the project's worktree on the server's machine, with
+  `PORT` set, and types `claude --session-id <id>` (or `codex`) into its
+  login shell, then writes the row. `/projects/:id/agents` lists the
+  stored agents; `/projects/:id/agents/new` has Agent and Name.
+  `GET` and `POST /api/projects/:id/agents` (the POST takes the bearer
+  token alone, as it starts a terminal); Tauri commands `agents_list`
+  and `agents_create`. Brought over: `services/tmux.rs` (errors as
+  `TmuxError`), and the shell and tmux detection, now
+  `services/login_shells.rs` and `Tmux::detect`.
+
+### Deviations from the plan in step 1
+
+- **The port is built now**, not in step 9: it fit easily. It is the
+  lowest from 4001 that no live agent's row holds, in any project.
+  There is no Port field, unlike Code Reviewer's form.
+- **Create opens the agents list**, not the agent's page, until the
+  show page (step 4).
+- **No Terminal field yet**: tmux only, until Rex (step 2).
+- **The tmux session's name** is `<project>-<agent>`, each lowercased
+  with words joined by `-`, at most 64 characters, as the plan said for
+  Rex's label. When tmux already runs one of that name, `-2`, `-3`… is
+  added.
+- **A blank name** is `<agent> <n>`, where `n` counts the project's
+  agents of that program, deleted ones too, so a name never comes back.
+- **Codex starts** (`codex` typed in), but its session id stays empty
+  until step 6.
+- **The agent's session id is a UUIDv7**, which Claude Code accepts;
+  the core crate has no v4 feature.
+- **The shell and tmux are detected at each create** (the login shell
+  is asked where tmux is), where Code Reviewer detects them once per
+  run. Creates are rare, so it is not cached; see Ideas.
+- **Tests** start agents on a tmux server of their own, with `echo` for
+  the agent, so nothing real runs. The web server's route test covers
+  the bearer token and a missing project, not a real create.
+
+## Ideas (not planned)
+
+- Keep the detected shell and tmux in the server's state, as Code
+  Reviewer does, if detecting at each create proves slow.
+- New agent could show the name a blank one gets (`claude 3`), asked of
+  the server.
 
 ## Names
 

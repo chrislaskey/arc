@@ -1641,3 +1641,36 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     assert_eq!(status, StatusCode::NOT_FOUND);
     std::fs::remove_dir_all(&folder).expect("removed");
 }
+
+#[tokio::test]
+async fn agents_create_with_the_bearer_token_alone_and_list() {
+    let router = test_router().await;
+    let path = format!("/api/projects/{MISSING_ID}/agents");
+    let new = json!({ "name": "", "agent": "claude" });
+
+    let cookie = format!("token={}", router.token);
+    let (status, _, _) = send_with(
+        &router.router,
+        None,
+        Some(&cookie),
+        Method::POST,
+        &path,
+        Some(new.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "the cookie is not read");
+
+    let (status, _) = send(&router, Method::POST, &path, Some(new)).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "no such project");
+    let (status, listed) = get(&router, &path).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed, json!([]));
+    let (status, _) = send(
+        &router,
+        Method::POST,
+        &path,
+        Some(json!({ "agent": "cursor" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "no such agent");
+}

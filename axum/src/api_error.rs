@@ -26,6 +26,7 @@ use app_core::accounts::suspensions::SuspensionError;
 use app_core::accounts::unsubscribes::UnsubscribeError;
 use app_core::accounts::user_product_grants::UserProductGrantError;
 use app_core::accounts::user_roles::UserRoleError;
+use app_core::app::agents::AgentError;
 use app_core::app::avatars::AvatarError;
 use app_core::app::comments::CommentError;
 use app_core::app::communities::CommunityError;
@@ -188,6 +189,26 @@ impl From<ProjectError> for ApiError {
             | ProjectError::OnlineRead(_)
             | ProjectError::OnlineWrite(_)
             | ProjectError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        ApiError::new(status, error.to_string())
+    }
+}
+
+impl From<AgentError> for ApiError {
+    fn from(error: AgentError) -> Self {
+        let status = match &error {
+            AgentError::NotFound { .. } | AgentError::ProjectNotFound => StatusCode::NOT_FOUND,
+            AgentError::Validation(_)
+            | AgentError::WorktreeMissing
+            | AgentError::Terminal(_)
+            | AgentError::Invalid(_)
+            | AgentError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            AgentError::Record(error) => return ApiError::from_record(error),
+            // Online reads and writes are a device's; the server answers its own
+            AgentError::User(_)
+            | AgentError::OnlineRead(_)
+            | AgentError::OnlineWrite(_)
+            | AgentError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         ApiError::new(status, error.to_string())
     }

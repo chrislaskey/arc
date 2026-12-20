@@ -509,6 +509,35 @@ export function projectsCreate(project) {
   return send("POST", "/api/projects", project);
 }
 
+/**
+ * @typedef {{id: string, project_id: string, user_id: string, name: string, agent: "claude" | "codex", terminal: "tmux", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, port: number, inserted_at: string, updated_at: string, version: number}} Agent
+ * @typedef {{name: string, agent: "claude" | "codex"}} AgentNew
+ */
+
+// Agents are online: the server holds them and runs their terminals,
+// see core/src/app/agents.rs.
+
+/**
+ * The project's agents, newest first.
+ * @param {string} projectId
+ * @returns {Promise<Agent[]>}
+ */
+export function agentsList(projectId) {
+  return send("GET", `/api/projects/${encodeURIComponent(projectId)}/agents`);
+}
+
+/**
+ * A new agent in the project's worktree, its terminal started on the
+ * server. The server takes it from the apps alone, by their bearer
+ * token, so a browser's page is refused.
+ * @param {string} projectId
+ * @param {AgentNew} agent
+ * @returns {Promise<Agent>}
+ */
+export function agentsCreate(projectId, agent) {
+  return send("POST", `/api/projects/${encodeURIComponent(projectId)}/agents`, agent);
+}
+
 /** @param {string} communityId the community whose posts to list */
 export function postsList(communityId) {
   return send("GET", `/api/posts?community_id=${encodeURIComponent(communityId)}`);

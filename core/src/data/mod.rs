@@ -26,6 +26,7 @@ pub mod accounts_users;
 pub mod accounts_users_identities;
 pub mod accounts_users_product_grants;
 pub mod accounts_users_roles;
+pub mod app_agents;
 pub mod app_comments;
 pub mod app_communities;
 pub mod app_events;

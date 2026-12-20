@@ -101,7 +101,7 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/arc/breadcrumbs.js:29 src/lib/layouts/AppNav.svelte:88
+#: src/lib/arc/breadcrumbs.js:38 src/lib/layouts/AppNav.svelte:88
 #: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:69
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
@@ -128,7 +128,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:21
+#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:30
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr "Proyectos"
@@ -267,12 +267,12 @@ msgid "Active"
 msgstr "Activo"
 
 #: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:23
-#: src/projects/components/ProjectsSectionPage.svelte:23
+#: src/projects/components/ProjectsSectionPage.svelte:24
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
 #: src/projects/ProjectsShowPage.svelte:33
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:7
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:21
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
@@ -297,7 +297,7 @@ msgstr "Todavía no hay artefactos."
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
-#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:27
+#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:36
 #: src/projects/ProjectsNewPage.svelte:70
 msgid "New project"
 msgstr "Nuevo proyecto"
@@ -326,6 +326,7 @@ msgstr ""
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
 #: src/projects/ProjectsNewPage.svelte:80
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:32
 msgid "Name"
 msgstr "Nombre"
 
@@ -353,6 +354,7 @@ msgstr ""
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:90
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -391,14 +393,54 @@ msgstr "Artefactos"
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
+#: src/lib/arc/breadcrumbs.js:59
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:13
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:29
+msgid "New agent"
+msgstr "Nuevo agente"
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:31
+msgid "Agent"
+msgstr "Agente"
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:33
+msgid "Review for bugs"
+msgstr "Revisar errores"
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:34
+#, javascript-format
+msgid ""
+"Optional. Left blank, it is named after the agent and a number, such as $"
+"{ agent.agent } 1."
+msgstr ""
+"Opcional. Si se deja en blanco, lleva el nombre del agente y un número, "
+"como ${ agent.agent } 1."
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:35
+msgid ""
+"It runs in a tmux session in the project's worktree, with a PORT of its own "
+"for the servers it starts."
+msgstr ""
+"Se ejecuta en una sesión de tmux en el worktree del proyecto, con un PORT "
+"propio para los servidores que inicie."
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+msgid "Starting…"
+msgstr "Iniciando…"
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+msgid "Start agent"
+msgstr "Iniciar agente"
+
 #: src/lib/arc/project_sections.js:46
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:6
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:14
 msgid "Agents"
 msgstr "Agentes"
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:8
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:22
 msgid "An agent works in this project's worktree, in a terminal of its own."
-msgstr "Un agente trabaja en el worktree de este proyecto, en su propia terminal."
+msgstr ""
+"Un agente trabaja en el worktree de este proyecto, en su propia terminal."
 
 #: src/lib/layouts/AccountMenuContent.svelte:39
 #: src/profile/ProfileEditPage.svelte:149
@@ -880,7 +922,7 @@ msgid "Home"
 msgstr "Inicio"
 
 #. * @type {Link[]} 
-#: src/lib/arc/breadcrumbs.js:33 src/lib/arc/project_sections.js:39
+#: src/lib/arc/breadcrumbs.js:42 src/lib/arc/project_sections.js:39
 #: src/lib/layouts/AppNav.svelte:33
 msgid "Project"
 msgstr "Proyecto"
@@ -1050,24 +1092,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:757
+#: src/lib/core/http-api.js:786
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1187
+#: src/lib/core/http-api.js:1216
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1191
+#: src/lib/core/http-api.js:1220
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1195
+#: src/lib/core/http-api.js:1224
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:776
+#: src/lib/core/http-api.js:805
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -1105,7 +1147,9 @@ msgstr "Volver a las comunidades"
 msgid ""
 "Each project is one feature: a branch in a worktree of its own, with its "
 "agents, code and artifacts."
-msgstr "Cada proyecto es una funcionalidad: una rama en su propio worktree, con sus agentes, código y artefactos."
+msgstr ""
+"Cada proyecto es una funcionalidad: una rama en su propio worktree, con sus "
+"agentes, código y artefactos."
 
 #: src/home/HomePage.svelte:42
 msgid "No projects yet."
@@ -1114,7 +1158,9 @@ msgstr "Todavía no hay proyectos."
 #: src/home/HomePage.svelte:43
 msgid ""
 "New project makes a worktree on a new branch, ready for its first agent."
-msgstr "Nuevo proyecto crea un worktree en una rama nueva, listo para su primer agente."
+msgstr ""
+"Nuevo proyecto crea un worktree en una rama nueva, listo para su primer "
+"agente."
 
 #: src/forum/ForumIndexPage.svelte:9
 msgid "Forum"
@@ -2695,9 +2741,6 @@ msgstr "Publicar"
 #~ msgid "Git ignores it, so nothing there is committed or shows in Code."
 #~ msgstr ""
 #~ "Git lo ignora, así que nada de ahí se confirma ni aparece en Código."
-
-#~ msgid "Start a chat"
-#~ msgstr "Iniciar un chat"
 
 #~ msgid "Not now"
 #~ msgstr "Ahora no"

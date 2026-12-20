@@ -1,7 +1,8 @@
 # Arc: projects, agents, code and artifacts (high-level thinking)
 
 Status: the flows are chosen (see "Layout" under Decided). Projects are
-built (see "Built" below); agents are next, planned in `arc-agents.md`.
+built (see "Built" below); agents are being built, in the steps of
+`arc-agents.md`.
 "Decided" holds what the user has agreed to; everything else is options
 and open questions. "Chats" were renamed **Agents** (2026-12-20), in the
 UI and the code; the mockups still say Chats.
@@ -27,6 +28,10 @@ does sessions and artifacts is summarized at the end.
   pages for Agents, Code and Artifacts. The gutter shows the project's
   tiles inside a project, and the breadcrumbs name it. Merge, Close and
   the panels' content come later.
+- **Agents, step 1** (2026-12-20): `app_agents`, an online table, and
+  New agent, which starts a tmux session in the worktree running
+  `claude --session-id <id>` or `codex`, with a `PORT` of its own. The
+  Agents page lists them. See "Built" in `arc-agents.md`.
 - **Repositories from the server**: New project's repositories, and the
   directories in Settings with their counts, are found on the server's
   disk; a device asks `GET /api/repositories`.

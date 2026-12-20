@@ -1,0 +1,871 @@
+//! Agents: a coding agent (`claude` or `codex`) running in a terminal in
+//! a project's worktree, see `docs/suggestions/arc-agents.md`. An online
+//! table, as projects are: the server holds it and runs the terminals
+//! on its machine, so a device asks it for every read and write,
+//! `sync::online_reads` and `sync::online_writes`. A local user has no
+//! server, so has no agents.
+//!
+//! Creating an agent starts a tmux session in the project's worktree, as
+//! the event is applied, and types the agent's command into it: Claude
+//! Code with a session id Arc picks, so its transcript is found again.
+//! Each agent's terminal has a `PORT` of its own, the lowest from 4001
+//! that no live agent holds. The status and messages are looked up, never
+//! stored; they come later, as do Rex, Stop and Continue.
+
+use std::path::Path;
+
+use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use thiserror::Error;
+use uuid::Uuid;
+
+use crate::app::projects;
+use crate::app::users::UserError;
+use crate::data::app_agents::{
+    self, AcceptedAgent, Agent, AgentInvalid, AgentProgram, AgentTerminal, TABLE,
+};
+use crate::data::app_events::{self, Conflicts, Event, EventKind, Fields};
+use crate::data::app_projects::{self, Project};
+use crate::data::app_users::User;
+use crate::database::Transaction;
+use crate::deployment::{Deployment, Role, now};
+use crate::helpers::json;
+use crate::services::login_shells;
+use crate::services::tmux::{self, Tmux};
+use crate::sync::event_table::{EventTable, Mode, Owner};
+use crate::sync::events::{self, Answer, AnswerStatus};
+use crate::sync::online_reads::{self, OnlineReadError};
+use crate::sync::online_writes::{self, OnlineWriteError};
+use crate::sync::synced_table::TableError;
+use crate::sync::{self, TableRow};
+
+/// The fields an event may set when it creates an agent. The server
+/// sets the terminal, its ids and the port.
+const CREATE_FIELDS: &[&str] = &["project_id", "name", "agent"];
+/// Where a refusal from the terminal starts its reason.
+const TERMINAL_REFUSAL: &str = "terminal: ";
+/// The port the first agent gets, as in Code Reviewer.
+const FIRST_PORT: i32 = 4001;
+/// The variable an agent's port is set in.
+const PORT_VARIABLE: &str = "PORT";
+/// How many numbered session names are tried when one is taken.
+const SESSION_NAME_ATTEMPTS: usize = 100;
+
+/// What New agent asks for. A blank name is `<agent> <n>`, such as
+/// `claude 1`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AgentNew {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub agent: AgentProgram,
+}
+
+/// Where the server starts agents: its tmux, the shell the terminal
+/// runs, and the command typed in for each agent. Typed into a login
+/// shell, so the commands are found on the person's own PATH.
+#[derive(Clone, Debug)]
+pub struct TerminalSettings {
+    pub tmux: Tmux,
+    pub shell: String,
+    pub claude_command: String,
+    pub codex_command: String,
+}
+
+impl TerminalSettings {
+    /// The server's own: the person's shell and the tmux it finds.
+    pub async fn detect() -> TerminalSettings {
+        let shell = login_shells::detect().await;
+        TerminalSettings {
+            tmux: Tmux::detect(&shell).await,
+            shell,
+            claude_command: AgentProgram::Claude.as_str().to_string(),
+            codex_command: AgentProgram::Codex.as_str().to_string(),
+        }
+    }
+
+    /// What is typed into the terminal to start the agent.
+    fn command(&self, agent: AgentProgram, agent_session_id: Option<&str>) -> String {
+        match (agent, agent_session_id) {
+            (AgentProgram::Claude, Some(id)) => {
+                format!("{} --session-id {id}", self.claude_command)
+            }
+            (AgentProgram::Claude, None) => self.claude_command.clone(),
+            (AgentProgram::Codex, _) => self.codex_command.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Error)]
+pub enum AgentError {
+    #[error("agent {id} not found")]
+    NotFound { id: Uuid },
+    #[error("the project was not found")]
+    ProjectNotFound,
+    #[error("the project's worktree is missing")]
+    WorktreeMissing,
+    #[error(transparent)]
+    Validation(#[from] AgentInvalid),
+    #[error("{0}")]
+    Terminal(String),
+    #[error("{0}")]
+    Invalid(String),
+    #[error("the change was refused: {0}")]
+    Rejected(String),
+    #[error(transparent)]
+    User(#[from] UserError),
+    #[error(transparent)]
+    OnlineRead(#[from] OnlineReadError),
+    #[error(transparent)]
+    OnlineWrite(OnlineWriteError),
+    #[error(transparent)]
+    Record(#[from] crate::sync::events::RecordError),
+    #[error("database error: {0}")]
+    Database(#[from] sqlx::Error),
+}
+
+/// A refusal by its reason, as the server answers it.
+fn refused(reason: String) -> AgentError {
+    if let Some(error) = reason.strip_prefix(TERMINAL_REFUSAL) {
+        return AgentError::Terminal(error.to_string());
+    }
+    if let Some(error) = reason.strip_prefix("invalid: ") {
+        return AgentError::Invalid(error.to_string());
+    }
+    match reason.as_str() {
+        "project_not_found" => AgentError::ProjectNotFound,
+        "worktree_missing" => AgentError::WorktreeMissing,
+        _ => AgentError::Rejected(reason),
+    }
+}
+
+impl From<OnlineWriteError> for AgentError {
+    fn from(error: OnlineWriteError) -> AgentError {
+        match error {
+            OnlineWriteError::Rejected(reason) => refused(reason),
+            error => AgentError::OnlineWrite(error),
+        }
+    }
+}
+
+impl From<serde_json::Error> for AgentError {
+    fn from(error: serde_json::Error) -> AgentError {
+        AgentError::Invalid(error.to_string())
+    }
+}
+
+/// The project's agents, newest first: none unless the user is a live
+/// member of its community.
+pub async fn list(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+) -> Result<Vec<Agent>, AgentError> {
+    if asks_the_server(deployment).await? {
+        let path = format!("/api/projects/{project_id}/agents");
+        return Ok(online_reads::get(deployment, &path).await?);
+    }
+    let mut tx = deployment.begin().await?;
+    let agents = app_agents::list_visible_in_project(&mut tx, user.id, project_id).await?;
+    tx.commit().await?;
+    Ok(agents)
+}
+
+/// Starts an agent in the project's worktree, on the server's machine:
+/// its terminal, with the agent's command typed in, then its row.
+pub async fn create(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    new: &AgentNew,
+) -> Result<Agent, AgentError> {
+    create_with(deployment, user, project_id, new, None).await
+}
+
+/// `create`, with the terminal settings given, or detected on the
+/// server when none are.
+async fn create_with(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    new: &AgentNew,
+    settings: Option<TerminalSettings>,
+) -> Result<Agent, AgentError> {
+    let name = new.name.trim();
+    if !name.is_empty() {
+        app_agents::checked_name(name)?;
+    }
+    let event = Event::create(
+        TABLE,
+        Uuid::now_v7(),
+        json::object_fields(json!({
+            "project_id": project_id,
+            "name": name,
+            "agent": new.agent,
+        })),
+        now(),
+    );
+    let written = written(deployment, user, event, settings).await?;
+    written.checked()?;
+    written
+        .agent
+        .ok_or_else(|| AgentError::Invalid("no agent in the answer".to_string()))
+}
+
+/// Whether this deployment asks the server for agents: a device does,
+/// but a local user's, which has no server.
+async fn asks_the_server(deployment: &Deployment) -> Result<bool, AgentError> {
+    if deployment.role == Role::Server {
+        return Ok(false);
+    }
+    if sync::status(deployment)
+        .await
+        .map_err(OnlineReadError::from)?
+        .local
+    {
+        return Err(UserError::LocalUser.into());
+    }
+    Ok(true)
+}
+
+/// The event written: sent to the server from a device, applied here on
+/// the server.
+async fn written(
+    deployment: &Deployment,
+    user: &User,
+    event: Event,
+    settings: Option<TerminalSettings>,
+) -> Result<Written, AgentError> {
+    if asks_the_server(deployment).await? {
+        let row = online_writes::send(deployment, user, event).await?;
+        let agent = row.map(|row| serde_json::from_value(row.row)).transpose()?;
+        return Ok(Written {
+            answer: None,
+            agent,
+        });
+    }
+    let settings = match settings {
+        Some(settings) => settings,
+        None => TerminalSettings::detect().await,
+    };
+    let mut tx = deployment.begin().await?;
+    let applied = apply_in(&mut tx, deployment.role, user, &event, &settings).await?;
+    tx.commit().await?;
+    Ok(Written {
+        answer: Some(applied.answer),
+        agent: applied.agent,
+    })
+}
+
+/// A write's outcome: the answer when it was applied here, as a sent
+/// one's refusal is already the error, and the agent as it now stands.
+struct Written {
+    answer: Option<Answer>,
+    agent: Option<Agent>,
+}
+
+impl Written {
+    /// Nothing, unless the answer refused the write.
+    fn checked(&self) -> Result<(), AgentError> {
+        let Some(answer) = &self.answer else {
+            return Ok(());
+        };
+        match answer.status {
+            AnswerStatus::Applied | AnswerStatus::Conflict => Ok(()),
+            AnswerStatus::Rejected => Err(refused(
+                answer
+                    .reason
+                    .clone()
+                    .unwrap_or_else(|| "rejected".to_string()),
+            )),
+        }
+    }
+}
+
+/// The agent as it travels on the wire.
+pub fn table_row(agent: &Agent) -> Result<TableRow, AgentError> {
+    Ok(TableRow {
+        table: TABLE.to_string(),
+        row: serde_json::to_value(agent)?,
+    })
+}
+
+/// The name a blank one gets: the program and how many the project has
+/// had of it, `claude 1` first.
+fn default_name(agent: AgentProgram, count: i64) -> String {
+    format!("{} {}", agent.as_str(), count + 1)
+}
+
+/// The lowest port from `FIRST_PORT` up that is not used.
+fn lowest_free_port(used: &[i32]) -> i32 {
+    (FIRST_PORT..=i32::from(u16::MAX))
+        .find(|port| !used.contains(port))
+        .unwrap_or(FIRST_PORT)
+}
+
+/// The tmux session name a person can read: `<project>-<agent>`, each
+/// as lowercase words joined by `-`, short enough for tmux.
+fn session_name_for(project: &Project, agent_name: &str) -> String {
+    let slug = |name: &str| projects::branch_from_name(name);
+    let project_part = Some(slug(&project.name)).filter(|part| !part.is_empty());
+    let agent_part = Some(slug(agent_name)).filter(|part| !part.is_empty());
+    let name = [project_part, agent_part]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join("-");
+    let name = if name.is_empty() {
+        "agent".to_string()
+    } else {
+        name
+    };
+    shortened(&name, tmux::MAX_SESSION_NAME_LENGTH)
+}
+
+/// The name cut to `length` characters, without a trailing `-`. The
+/// name is ASCII, so a character is a byte.
+fn shortened(name: &str, length: usize) -> String {
+    name.chars()
+        .take(length)
+        .collect::<String>()
+        .trim_end_matches('-')
+        .to_string()
+}
+
+/// `name`, or `name-2`, `name-3`… when tmux already runs a session so
+/// named.
+async fn free_session_name(tmux: &Tmux, name: &str) -> Result<String, tmux::TmuxError> {
+    if !tmux.has_session(name).await? {
+        return Ok(name.to_string());
+    }
+    for number in 2..SESSION_NAME_ATTEMPTS + 2 {
+        let suffix = format!("-{number}");
+        let base = shortened(name, tmux::MAX_SESSION_NAME_LENGTH - suffix.len());
+        let candidate = format!("{base}{suffix}");
+        if !tmux.has_session(&candidate).await? {
+            return Ok(candidate);
+        }
+    }
+    Err(tmux::TmuxError::Failed {
+        command: "new-session".to_string(),
+        error: format!("every session name from {name} is taken"),
+    })
+}
+
+/// Starts the agent's tmux session: the shell in the worktree with the
+/// agent's `PORT`, its window titled, and the agent's command typed in.
+/// A session left half started is killed.
+async fn start_terminal(
+    settings: &TerminalSettings,
+    agent: &Agent,
+    worktree: &str,
+) -> Result<(), tmux::TmuxError> {
+    let tmux = &settings.tmux;
+    let name = &agent.terminal_session_id;
+    let port = agent.port.to_string();
+    tmux.create_session(name, &settings.shell, worktree, &[(PORT_VARIABLE, &port)])
+        .await?;
+    let command = settings.command(agent.agent, agent.agent_session_id.as_deref());
+    let started = async {
+        tmux.show_session_in_window_title(name).await?;
+        tmux.send_command(name, &command).await
+    }
+    .await;
+    if started.is_err() {
+        let _ = tmux.kill_session(name).await;
+    }
+    started
+}
+
+/// An event applied: the answer, and the agent as it now stands.
+struct Applied {
+    answer: Answer,
+    agent: Option<Agent>,
+}
+
+/// Applies the event in the transaction, on the server: checks its
+/// fields and that the user sees the project, names the agent and its
+/// terminal, picks its port and session id, starts the terminal, writes
+/// the row, and records the answer. A device holds no agents, so applies
+/// none. Agents are not changed yet, so an update is refused.
+async fn apply_in(
+    tx: &mut Transaction,
+    role: Role,
+    user: &User,
+    event: &Event,
+    settings: &TerminalSettings,
+) -> Result<Applied, AgentError> {
+    if role == Role::Device {
+        return rejected(event, "online_only", None);
+    }
+    if let Some(recorded) = app_events::get(tx, event.id).await? {
+        let agent = app_agents::get(tx, event.row_id).await?;
+        let server = agent.as_ref().map(table_row).transpose()?;
+        return Ok(Applied {
+            answer: recorded.answer(server),
+            agent,
+        });
+    }
+    if event.kind == EventKind::Update {
+        let agent = app_agents::get(tx, event.row_id).await?;
+        return rejected(event, "not_editable", agent);
+    }
+    if let Some(reason) = events::not_editable(&event.changes, CREATE_FIELDS) {
+        return rejected(event, reason, None);
+    }
+    if let Some(existing) = app_agents::get(tx, event.row_id).await? {
+        return rejected(event, "exists", Some(existing));
+    }
+    let now = now();
+    let blank = Agent {
+        id: event.row_id,
+        project_id: Uuid::nil(),
+        user_id: user.id,
+        name: String::new(),
+        agent: AgentProgram::Claude,
+        terminal: AgentTerminal::Tmux,
+        terminal_session_id: String::new(),
+        terminal_block_id: None,
+        agent_session_id: None,
+        port: FIRST_PORT,
+        inserted_at: event.row_inserted_at(now),
+        updated_at: now,
+        version: 1,
+        deleted_at: None,
+    };
+    let mut agent = match blank.with_fields(&event.changes) {
+        Ok(agent) => agent,
+        Err(error) => return rejected(event, format!("invalid: {error}"), None),
+    };
+    let Some(project) = app_projects::get_visible(tx, user.id, agent.project_id).await? else {
+        return rejected(event, "project_not_found", None);
+    };
+    if !Path::new(&project.worktree_path).is_dir() {
+        return rejected(event, "worktree_missing", None);
+    }
+    if agent.name.trim().is_empty() {
+        let count = app_agents::count_in_project(tx, project.id, agent.agent).await?;
+        agent.name = default_name(agent.agent, count);
+    }
+    agent.port = lowest_free_port(&app_agents::list_live_ports(tx).await?);
+    if agent.agent == AgentProgram::Claude {
+        agent.agent_session_id = Some(Uuid::now_v7().to_string());
+    }
+    let session_name = session_name_for(&project, &agent.name);
+    agent.terminal_session_id = match free_session_name(&settings.tmux, &session_name).await {
+        Ok(name) => name,
+        Err(error) => return rejected(event, format!("{TERMINAL_REFUSAL}{error}"), None),
+    };
+    let accepted = match AcceptedAgent::new(agent) {
+        Ok(accepted) => accepted,
+        Err(error) => return rejected(event, format!("invalid: {error}"), None),
+    };
+    if let Err(error) = start_terminal(settings, accepted.row(), &project.worktree_path).await {
+        return rejected(event, format!("{TERMINAL_REFUSAL}{error}"), None);
+    }
+    let session_name = accepted.row().terminal_session_id.clone();
+    let written = async {
+        let agent = app_agents::create(tx, role, accepted).await?;
+        let answer = Answer::applied(
+            event.id,
+            agent.version,
+            Conflicts::new(),
+            table_row(&agent)?,
+        );
+        events::record(tx, user.id, event, &answer).await?;
+        Ok::<_, AgentError>(Applied {
+            answer,
+            agent: Some(agent),
+        })
+    }
+    .await;
+    if written.is_err() {
+        let _ = settings.tmux.kill_session(&session_name).await;
+    }
+    written
+}
+
+fn rejected(
+    event: &Event,
+    reason: impl Into<String>,
+    agent: Option<Agent>,
+) -> Result<Applied, AgentError> {
+    let server = agent.as_ref().map(table_row).transpose()?;
+    Ok(Applied {
+        answer: Answer::rejected(event.id, reason, server),
+        agent,
+    })
+}
+
+impl Agent {
+    /// The agent with the fields written over it, not yet checked.
+    fn with_fields(&self, changes: &Fields) -> Result<Agent, AgentError> {
+        let mut all = json::object_fields(serde_json::to_value(self)?);
+        for (name, value) in changes {
+            all.insert(name.clone(), value.clone());
+        }
+        Ok(serde_json::from_value(Value::Object(all))?)
+    }
+}
+
+/// Agents as an online table, see `online_tables`.
+pub struct Online;
+
+#[async_trait]
+impl EventTable for Online {
+    fn table(&self) -> &'static str {
+        TABLE
+    }
+
+    fn mode(&self) -> Mode {
+        Mode::Online
+    }
+
+    fn owner(&self) -> Owner {
+        Owner::Parent {
+            column: "project_id",
+        }
+    }
+
+    async fn apply_in(
+        &self,
+        tx: &mut Transaction,
+        role: Role,
+        user: &User,
+        event: &Event,
+    ) -> Result<Answer, TableError> {
+        if role == Role::Device {
+            return Ok(Answer::rejected(event.id, "online_only", None));
+        }
+        let settings = TerminalSettings::detect().await;
+        Ok(apply_in(tx, role, user, event, &settings).await?.answer)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono::Utc;
+
+    use super::*;
+    use crate::app::communities;
+    use crate::app::community_settings::CommunitySettings;
+    use crate::app::posts::tests::{personal, user};
+    use crate::app::projects::ProjectNew;
+    use crate::app::users;
+    use crate::database::with_each_database;
+    use crate::services::git_worktrees::tests::init_repository;
+    use crate::services::tmux::tests::{TestServer, tmux_installed};
+    use crate::services::web_server::{InProcess, OnlineRequests, WebServer};
+    use crate::sync::SyncError;
+    use crate::sync::tests::{device_of, user_with_token};
+
+    /// The server in this process with the route a device reads agents
+    /// at, as the web server answers it.
+    struct ServerWithAgentRoutes(Deployment);
+
+    #[async_trait]
+    impl OnlineRequests for ServerWithAgentRoutes {
+        async fn push(
+            &self,
+            token: &str,
+            request: sync::PushRequest,
+        ) -> Result<sync::PushResponse, SyncError> {
+            OnlineRequests::push(&self.0, token, request).await
+        }
+
+        async fn get(&self, token: &str, path: &str) -> Result<Value, SyncError> {
+            let server = &self.0;
+            let user = users::get_by_token(server, token)
+                .await
+                .map_err(|_| SyncError::Unauthorized)?;
+            let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+            let ["api", "projects", project_id, "agents"] = parts.as_slice() else {
+                return Err(SyncError::Transport(format!("no route {path}")));
+            };
+            let project_id = Uuid::parse_str(project_id)
+                .map_err(|error| SyncError::Malformed(error.to_string()))?;
+            let agents = list(server, &user, project_id)
+                .await
+                .map_err(|error| SyncError::Refused(error.to_string()))?;
+            serde_json::to_value(agents).map_err(|error| SyncError::Malformed(error.to_string()))
+        }
+    }
+
+    /// Settings starting agents on the test's own tmux server, in
+    /// `/bin/sh`, with `echo` for each agent, so nothing real starts.
+    fn test_settings(server: &TestServer) -> TerminalSettings {
+        TerminalSettings {
+            tmux: server.tmux.clone(),
+            shell: "/bin/sh".to_string(),
+            claude_command: "echo claude".to_string(),
+            codex_command: "echo codex".to_string(),
+        }
+    }
+
+    /// A project of Alice's, with its worktree, in a repository in the
+    /// folder.
+    async fn project_in(deployment: &Deployment, alice: &User, folder: &Path) -> Project {
+        let repository = init_repository(folder, "arc").await;
+        let community = personal(deployment, alice).await;
+        let settings = CommunitySettings {
+            projects_repository_directories: vec![folder.display().to_string()],
+            ..CommunitySettings::default()
+        };
+        let settings = serde_json::to_value(settings).expect("as JSON");
+        communities::update_settings(deployment, alice, community, &settings)
+            .await
+            .expect("the settings");
+        let new = ProjectNew {
+            community_id: community,
+            name: "Sign-in providers".to_string(),
+            repository_path: repository.display().to_string(),
+            branch: String::new(),
+            base_branch: "main".to_string(),
+            artifacts_directory: String::new(),
+        };
+        projects::create(deployment, alice, &new)
+            .await
+            .expect("a project")
+    }
+
+    fn new_agent(name: &str, agent: AgentProgram) -> AgentNew {
+        AgentNew {
+            name: name.to_string(),
+            agent,
+        }
+    }
+
+    #[test]
+    fn agents_default_name_and_port() {
+        assert_eq!(default_name(AgentProgram::Claude, 0), "claude 1");
+        assert_eq!(default_name(AgentProgram::Codex, 2), "codex 3");
+        assert_eq!(lowest_free_port(&[]), 4001);
+        assert_eq!(lowest_free_port(&[4001, 4003]), 4002);
+    }
+
+    #[test]
+    fn agents_session_name_for_reads_as_project_and_agent() {
+        let now = Utc::now();
+        let project = Project {
+            id: Uuid::now_v7(),
+            community_id: Uuid::now_v7(),
+            user_id: Uuid::now_v7(),
+            name: "Sign-in providers".to_string(),
+            repository_path: "/code/arc".to_string(),
+            branch: "sign-in-providers".to_string(),
+            base_branch: "main".to_string(),
+            worktree_path: "/code/arc/.worktrees/sign-in-providers".to_string(),
+            artifacts_directory: "/code/arc/artifacts".to_string(),
+            status: app_projects::ProjectStatus::Active,
+            inserted_at: now,
+            updated_at: now,
+            version: 1,
+            deleted_at: None,
+        };
+        assert_eq!(
+            session_name_for(&project, "claude 1"),
+            "sign-in-providers-claude-1"
+        );
+        assert_eq!(session_name_for(&project, "¿?"), "sign-in-providers");
+        let long = Project {
+            name: "word ".repeat(30),
+            ..project
+        };
+        let name = session_name_for(&long, "Review for bugs");
+        assert!(name.len() <= tmux::MAX_SESSION_NAME_LENGTH, "{name}");
+        assert!(!name.ends_with('-'), "{name}");
+        assert!(tmux::validate_session_name(&name).is_ok());
+    }
+
+    #[tokio::test]
+    async fn agents_create_starts_the_terminal_in_the_worktree_and_lists_it() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("agents-create");
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let settings = test_settings(&terminals);
+
+            let first = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new_agent("", AgentProgram::Claude),
+                Some(settings.clone()),
+            )
+            .await
+            .expect("an agent");
+            let second = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new_agent(" Review for bugs ", AgentProgram::Codex),
+                Some(settings.clone()),
+            )
+            .await
+            .expect("another agent");
+
+            assert_eq!(first.name, "claude 1");
+            assert_eq!(first.terminal, AgentTerminal::Tmux);
+            assert_eq!(first.terminal_session_id, "sign-in-providers-claude-1");
+            assert_eq!(first.port, 4001);
+            let session_id = first.agent_session_id.clone().expect("a session id");
+            let screen = terminals
+                .tmux
+                .capture_pane_showing(&first.terminal_session_id, &session_id)
+                .await;
+            assert!(
+                screen.contains(&format!("claude --session-id {session_id}")),
+                "screen was: {screen}"
+            );
+            let port = terminals
+                .tmux
+                .get_environment_variable(&first.terminal_session_id, "PORT")
+                .await;
+            assert_eq!(port, Ok(Some("4001".to_string())));
+            let panes = terminals.tmux.list_panes().await.expect("panes");
+            let pane = panes
+                .iter()
+                .find(|pane| pane.session_name == first.terminal_session_id)
+                .expect("the agent's pane");
+            let worktree = std::fs::canonicalize(&project.worktree_path).expect("the worktree");
+            assert_eq!(Path::new(&pane.current_path), worktree);
+
+            assert_eq!(second.name, "Review for bugs");
+            assert_eq!(second.agent, AgentProgram::Codex);
+            assert_eq!(second.agent_session_id, None);
+            assert_eq!(second.port, 4002);
+            assert_eq!(
+                second.terminal_session_id,
+                "sign-in-providers-review-for-bugs"
+            );
+            let listed = list(&deployment, &alice, project.id).await.expect("listed");
+            assert_eq!(listed, [second, first]);
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn agents_create_numbers_a_taken_session_name_and_refuses_a_stranger() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("agents-taken");
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let bob = user(&deployment, "bob@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let settings = test_settings(&terminals);
+            let new = new_agent("Reviewer", AgentProgram::Claude);
+
+            let first = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new,
+                Some(settings.clone()),
+            )
+            .await
+            .expect("an agent");
+            let again = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new,
+                Some(settings.clone()),
+            )
+            .await
+            .expect("one more of that name");
+            assert_eq!(first.terminal_session_id, "sign-in-providers-reviewer");
+            assert_eq!(again.terminal_session_id, "sign-in-providers-reviewer-2");
+
+            let stranger =
+                create_with(&deployment, &bob, project.id, &new, Some(settings.clone())).await;
+            assert!(matches!(stranger, Err(AgentError::ProjectNotFound)));
+            assert!(
+                list(&deployment, &bob, project.id)
+                    .await
+                    .expect("listed")
+                    .is_empty()
+            );
+            let sessions = terminals.tmux.list_sessions().await.expect("sessions");
+            assert_eq!(sessions.len(), 2);
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn agents_on_a_device_are_asked_of_the_server() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("agents-device");
+            let server = Deployment::new(database, Role::Server);
+            let (alice, token) = user_with_token(&server, "alice@example.com").await;
+            let project = project_in(&server, &alice, folder.path()).await;
+            let agent = create_with(
+                &server,
+                &alice,
+                project.id,
+                &new_agent("", AgentProgram::Claude),
+                Some(test_settings(&terminals)),
+            )
+            .await
+            .expect("an agent");
+            let device = device_of(&alice, &token)
+                .await
+                .with_web_server(WebServer::new(ServerWithAgentRoutes(server.clone())));
+            sync::run(&device, &InProcess { server: &server })
+                .await
+                .expect("a sync");
+
+            assert_eq!(
+                list(&device, &alice, project.id).await.expect("listed"),
+                [agent]
+            );
+
+            sync::set_offline(&device, true).await.expect("offline");
+            let error = list(&device, &alice, project.id)
+                .await
+                .expect_err("offline");
+            assert!(matches!(
+                error,
+                AgentError::OnlineRead(OnlineReadError::NotConnected)
+            ));
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn agents_online_refuses_an_event_on_a_device() {
+        with_each_database(|database| async move {
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let event = Event::create(
+                TABLE,
+                Uuid::now_v7(),
+                json::object_fields(
+                    json!({ "project_id": Uuid::now_v7(), "name": "", "agent": "claude" }),
+                ),
+                now(),
+            );
+            let mut tx = deployment.begin().await.expect("a transaction");
+            let answer = Online
+                .apply_in(&mut tx, Role::Device, &alice, &event)
+                .await
+                .expect("an answer");
+            assert_eq!(answer.status, AnswerStatus::Rejected);
+            assert_eq!(answer.reason.as_deref(), Some("online_only"));
+        })
+        .await;
+    }
+}

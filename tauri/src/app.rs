@@ -2,6 +2,7 @@
 //! module it calls, `app::posts` for `app_core::app::posts`, and named as
 //! the web server's route module for the same resource.
 
+pub mod agents;
 pub mod avatars;
 pub mod comments;
 pub mod communities;

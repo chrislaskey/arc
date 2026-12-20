@@ -520,6 +520,33 @@ export function projectsCreate(project) {
   return invoke("projects_create", { project });
 }
 
+/**
+ * @typedef {{id: string, project_id: string, user_id: string, name: string, agent: "claude" | "codex", terminal: "tmux", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, port: number, inserted_at: string, updated_at: string, version: number}} Agent
+ * @typedef {{name: string, agent: "claude" | "codex"}} AgentNew
+ */
+
+// Agents are online: each call asks the server at once.
+
+/**
+ * The project's agents, newest first.
+ * @param {string} projectId
+ * @returns {Promise<Agent[]>}
+ */
+export function agentsList(projectId) {
+  return invoke("agents_list", { projectId });
+}
+
+/**
+ * A new agent in the project's worktree, its terminal started on the
+ * server's machine.
+ * @param {string} projectId
+ * @param {AgentNew} agent
+ * @returns {Promise<Agent>}
+ */
+export function agentsCreate(projectId, agent) {
+  return invoke("agents_create", { projectId, agent });
+}
+
 /** @param {string} communityId the community whose posts to list */
 export function postsList(communityId) {
   return invoke("posts_list", { communityId });

@@ -2,7 +2,7 @@
      project loaded from the page's path as the current project, which
      the breadcrumbs name, then the section's title with the branch under
      it, then the section's content. The project's actions stay on its
-     overview. -->
+     overview; a section's own buttons go beside its title. -->
 <script>
   import { t } from "ttag";
   import { pathParams } from "../../lib/router.js";
@@ -16,16 +16,17 @@
    * @typedef {Object} Props
    * @property {string} title the section's name
    * @property {import("svelte").Snippet<[import("../../lib/core/http-api.js").Project]>} children the section, given the project
+   * @property {import("svelte").Snippet} [actions] the section's buttons, beside its title
    */
 
   /** @type {Props} */
-  let { title, children } = $props();
+  let { title, children, actions } = $props();
 
   const project = loaded(() => currentProjectLoad(pathParams().id), { table: "app_projects" });
 </script>
 
 <PageWithBackground>
-  <PageHeader>
+  <PageHeader {actions}>
     {title}
     {#snippet description()}
       {#if project.value}

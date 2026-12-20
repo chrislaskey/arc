@@ -7,6 +7,7 @@ pub mod app_store;
 #[cfg(feature = "remote-backend")]
 pub mod backend;
 pub mod git_worktrees;
+pub mod login_shells;
 pub mod mailer;
 pub mod push;
 #[cfg(feature = "sign-in-providers")]
@@ -15,4 +16,5 @@ pub mod sign_in_providers;
 pub mod storage;
 #[cfg(feature = "stripe")]
 pub mod stripe;
+pub mod tmux;
 pub mod web_server;

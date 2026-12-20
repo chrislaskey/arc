@@ -14,6 +14,7 @@ use app_core::accounts::online::OnlineError;
 use app_core::accounts::preferences::PreferenceError;
 use app_core::accounts::user_product_grants::UserProductGrantError;
 use app_core::accounts::user_roles::UserRoleError;
+use app_core::app::agents::AgentError;
 use app_core::app::avatars::AvatarError;
 use app_core::app::comments::CommentError;
 use app_core::app::communities::CommunityError;
@@ -114,6 +115,7 @@ macro_rules! from_message {
 
 from_message!(
     AccountError,
+    AgentError,
     CommentError,
     ConflictError,
     CurrentCommunityError,

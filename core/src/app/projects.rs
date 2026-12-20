@@ -636,7 +636,7 @@ mod tests {
             assert!(repository.join(".worktrees/sign-in-providers").exists());
             assert_eq!(
                 list(&device, &alice, community).await.expect("listed"),
-                [project.clone()]
+                std::slice::from_ref(&project)
             );
             assert_eq!(
                 get(&device, &alice, project.id).await.expect("shown"),

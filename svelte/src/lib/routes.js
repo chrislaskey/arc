@@ -29,6 +29,7 @@ export const ACCOUNTS_SUBSCRIPTIONS_SHOW_PATH = "/accounts/subscriptions/:id";
 export const PROJECTS_NEW_PATH = "/projects/new";
 export const PROJECTS_SHOW_PATH = "/projects/:id";
 export const PROJECTS_AGENTS_INDEX_PATH = "/projects/:id/agents";
+export const PROJECTS_AGENTS_NEW_PATH = "/projects/:id/agents/new";
 export const PROJECTS_CODE_SHOW_PATH = "/projects/:id/code";
 export const PROJECTS_ARTIFACTS_INDEX_PATH = "/projects/:id/artifacts";
 // Where New project finds repositories, in the community's settings.
@@ -208,6 +209,11 @@ export function projectsShowUrl(id) {
 /** The project's agents. @param {string} id */
 export function projectsAgentsIndexUrl(id) {
   return PROJECTS_AGENTS_INDEX_PATH.replace(":id", encodeURIComponent(id));
+}
+
+/** New agent, in the project's worktree. @param {string} id */
+export function projectsAgentsNewUrl(id) {
+  return PROJECTS_AGENTS_NEW_PATH.replace(":id", encodeURIComponent(id));
 }
 
 /** The project's code: its diff. @param {string} id */
