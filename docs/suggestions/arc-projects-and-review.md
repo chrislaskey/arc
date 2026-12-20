@@ -143,6 +143,14 @@ The template's shell, with the gutter holding the project's sections.
   pages that run in a browser. Everything made along the way goes there:
   a plan before the first prompt, a session's output, screenshots.
 - **One directory per project.**
+- **Arc never edits `.gitignore`** (Code Reviewer wrote one of `*` in
+  its artifacts folder). The person picks where artifacts go, in
+  Settings and on New project. If that is inside a repository, keeping
+  it out of git is theirs to do.
+- **Arc doesn't create the artifacts folder up front.** It stores the
+  path, and a prompt that needs it names it, so the agent creates the
+  folder when it first writes there. When Arc saves a file there
+  itself, such as a pasted image, it creates the folder then.
 
 ### Platforms
 
@@ -185,9 +193,9 @@ Things taken out to start minimal, to come back to:
 ### Artifacts
 
 5. **Where the directory is.** Chosen when the project is made, with a
-   suggested default. It may be inside a git repository, as long as git
-   ignores it. If closed projects keep their artifacts, the directory
-   can't be inside the worktree.
+   suggested default from Settings. It may be inside a git repository;
+   Arc doesn't make git ignore it (decided). If closed projects keep
+   their artifacts, the directory can't be inside the worktree.
 6. **How things get in**: dropped or pasted into Arc, written by an agent,
    or saved by Arc itself (pasted prompt images, as Code Reviewer does).
 7. **Copying for the phone.** Lean: none to start. The phone reads from

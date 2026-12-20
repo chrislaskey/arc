@@ -97,7 +97,7 @@
     </div>
     <Label text={t`Artifacts directory`}>
       <Input bind:value={project.artifactsDirectory} class="font-mono" placeholder={suggestedArtifactsDirectory} spellcheck="false" />
-      <Text tone="muted" size="sm">{t`Git ignores it, so nothing there is committed or shows in Code.`}</Text>
+      <Text tone="muted" size="sm">{t`Arc doesn't change .gitignore: inside a repository, add it there yourself to keep it out of git.`}</Text>
     </Label>
 
     {#if submitted}

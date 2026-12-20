@@ -178,7 +178,9 @@ msgstr "Directorios de repositorios"
 msgid ""
 "One per line: a repository, or a folder of them such as ~/code. New project "
 "offers the repositories found here."
-msgstr "Uno por línea: un repositorio, o una carpeta de ellos como ~/code. Nuevo proyecto ofrece los repositorios que se encuentren aquí."
+msgstr ""
+"Uno por línea: un repositorio, o una carpeta de ellos como ~/code. Nuevo "
+"proyecto ofrece los repositorios que se encuentren aquí."
 
 #: src/projects/ProjectsNewPage.svelte:67
 #: src/settings/projects/SettingsProjectsEditPage.svelte:74
@@ -189,7 +191,9 @@ msgstr "Directorio de artefactos"
 msgid ""
 "Inside each repository, or a full path (starting with / or ~/) that holds a "
 "folder per repository. Each project gets a folder in it."
-msgstr "Dentro de cada repositorio, o una ruta completa (que empiece con / o ~/) con una carpeta por repositorio. Cada proyecto tiene una carpeta en él."
+msgstr ""
+"Dentro de cada repositorio, o una ruta completa (que empiece con / o ~/) con "
+"una carpeta por repositorio. Cada proyecto tiene una carpeta en él."
 
 #: src/communities/components/CommunitiesReactionsForm.svelte:63
 #: src/settings/projects/SettingsProjectsEditPage.svelte:77
@@ -279,7 +283,8 @@ msgid ""
 "No repositories found. List the directories they are in, in $"
 "{ settingsLink }."
 msgstr ""
-"No se encontró ningún repositorio. Indica los directorios donde están, en ${ settingsLink }."
+"No se encontró ningún repositorio. Indica los directorios donde están, en $"
+"{ settingsLink }."
 
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
@@ -300,8 +305,10 @@ msgid "From"
 msgstr "Desde"
 
 #: src/projects/ProjectsNewPage.svelte:69
-msgid "Git ignores it, so nothing there is committed or shows in Code."
-msgstr "Git lo ignora, así que nada de ahí se confirma ni aparece en Código."
+msgid ""
+"Arc doesn't change .gitignore: inside a repository, add it there yourself to "
+"keep it out of git."
+msgstr "Arc no cambia .gitignore: dentro de un repositorio, añádelo tú para dejarlo fuera de git."
 
 #: src/projects/ProjectsNewPage.svelte:70
 msgid "Creating projects isn't built yet: this page is a draft of the form."
@@ -2628,6 +2635,10 @@ msgstr "Este pago caducó y no se cobró nada."
 msgctxt "verb"
 msgid "Post"
 msgstr "Publicar"
+
+#~ msgid "Git ignores it, so nothing there is committed or shows in Code."
+#~ msgstr ""
+#~ "Git lo ignora, así que nada de ahí se confirma ni aparece en Código."
 
 #~ msgid "Start a chat"
 #~ msgstr "Iniciar un chat"

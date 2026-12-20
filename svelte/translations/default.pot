@@ -306,7 +306,9 @@ msgid "From"
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:69
-msgid "Git ignores it, so nothing there is committed or shows in Code."
+msgid ""
+"Arc doesn't change .gitignore: inside a repository, add it there yourself "
+"to keep it out of git."
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:70
