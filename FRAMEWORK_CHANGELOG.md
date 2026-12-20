@@ -18,6 +18,20 @@ Each entry: the date and a title, the commits, **What changed**, and
 in the commit that makes such a change, naming the earlier commits it
 completes.
 
+## 2026-12-20: Community settings keys of an app's own compile
+
+Commits: this one.
+
+- **What changed**. A test in `core/src/app/reactions.rs` built
+  `CommunitySettings` with only the template's keys, so an app that
+  added a key of its own to `core/src/app/community_settings.rs` no
+  longer compiled its tests. It now fills the rest with
+  `..CommunitySettings::default()`.
+- **What an app does**.
+  - Required, only for an app that made the same change: remove its
+    `[[divergence]]` for `core/src/app/reactions.rs` from
+    `framework.toml`.
+
 ## 2026-12-07: Logging in with Apple, Google and GitHub
 
 Commits: 4a47abc, 469ef29, 5ad578a, dce5522, 551a97e and this one.

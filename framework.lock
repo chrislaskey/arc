@@ -1,6 +1,6 @@
 # The SHA-256 of each framework file as the template ships it, see
 # framework.toml. Written by `cargo run -p framework_check -- lock`.
-13b122e16656ca432faaf8c6cae7e87f8796e00267ffc6f8b3290639c3743133  FRAMEWORK_CHANGELOG.md
+d4bb0205a58fe33130614384b38501460f3de1c32db396b18bc43e9147bc7020  FRAMEWORK_CHANGELOG.md
 bcbd008d9b9fefdfc6bc7ce74a53efdacf5c01ffd371594a46a2a35758555fc3  axum/app_web.example.toml
 107074bbdfebd7acd23c6e53cb33e2e71375a1a7ecd84e4c3b01a874ca34e7ce  axum/src/accounts.rs
 dfdf353a942c730f3c0cea40c9e89a737bcf5fbf06960b91baab16578564a327  axum/src/accounts/app_store_notifications.rs
@@ -168,7 +168,7 @@ b08894651db0d31ef0f8a1f627f1131ba13a4947cef5fffd05e02d8384e7db55  core/src/app/l
 5b44ffe0f1582f22d7d3b696aa73f0cc306419d8184a3f9402bc5beec7d81cb1  core/src/app/local_users.rs
 825c2a389c7258ae139eafa496b4b994fb4081a4fccd81338b241bf3c87dbe71  core/src/app/memberships.rs
 c864feb2b25bf3a5d16968624c10303f61238c4430954287490bdb339a91784d  core/src/app/personal_feed.rs
-f23194787263d1a78b3671ae09d342e16e76a69264261243dde39a7bfadcc3dd  core/src/app/reactions.rs
+dc82b209c1f07ad15f0b13d02d84b90891601a342bf259966287b99b7fdd73c6  core/src/app/reactions.rs
 442576b1bf0dabeebffe4b91c1722c58b26057dec6e77d44e7d0533546be0be5  core/src/app/users.rs
 bd5a8b535b55258edff4df1f043f05bd802a42af51f76010ddd82bd46195edc9  core/src/data/accounts_app_store_notifications/mod.rs
 97a9ef2b5357872cac2124245fe6c622026c62108f42ef94c202e203c801667d  core/src/data/accounts_app_store_notifications/postgres.rs
