@@ -431,8 +431,60 @@ mod tests {
     use crate::app::communities;
     use crate::app::community_settings::CommunitySettings;
     use crate::app::posts::tests::{personal, user};
+    use crate::app::users;
     use crate::database::{Database, with_each_database};
     use crate::services::git_worktrees::tests::init_repository;
+    use crate::services::web_server::{InProcess, OnlineRequests, WebServer};
+    use crate::sync::SyncError;
+    use crate::sync::tests::{device_of, user_with_token};
+
+    /// The server in this process with the routes a device reads
+    /// repositories and projects at, as the web server answers them.
+    struct ServerWithProjectRoutes(Deployment);
+
+    #[async_trait]
+    impl OnlineRequests for ServerWithProjectRoutes {
+        async fn push(
+            &self,
+            token: &str,
+            request: sync::PushRequest,
+        ) -> Result<sync::PushResponse, SyncError> {
+            OnlineRequests::push(&self.0, token, request).await
+        }
+
+        async fn get(&self, token: &str, path: &str) -> Result<Value, SyncError> {
+            let server = &self.0;
+            let user = users::get_by_token(server, token)
+                .await
+                .map_err(|_| SyncError::Unauthorized)?;
+            let refused = |error: String| SyncError::Refused(error);
+            let id = |part: &str| {
+                Uuid::parse_str(part).map_err(|error| SyncError::Malformed(error.to_string()))
+            };
+            let (route, query) = path.split_once('?').unwrap_or((path, ""));
+            let community_id = query.strip_prefix("community_id=").unwrap_or_default();
+            let parts: Vec<&str> = route.trim_start_matches('/').split('/').collect();
+            let answer = match parts.as_slice() {
+                ["api", "repositories"] => serde_json::to_value(
+                    repositories::list(server, &user, id(community_id)?)
+                        .await
+                        .map_err(|error| refused(error.to_string()))?,
+                ),
+                ["api", "projects"] => serde_json::to_value(
+                    list(server, &user, id(community_id)?)
+                        .await
+                        .map_err(|error| refused(error.to_string()))?,
+                ),
+                ["api", "projects", project_id] => serde_json::to_value(
+                    get(server, &user, id(project_id)?)
+                        .await
+                        .map_err(|error| refused(error.to_string()))?,
+                ),
+                _ => return Err(SyncError::Transport(format!("no route {path}"))),
+            };
+            answer.map_err(|error| SyncError::Malformed(error.to_string()))
+        }
+    }
 
     fn server(database: Database) -> Deployment {
         Deployment::new(database, Role::Server)
@@ -549,6 +601,57 @@ mod tests {
             assert!(error.to_string().contains("nowhere"));
             let listed = list(&deployment, &alice, community).await.expect("listed");
             assert!(listed.is_empty());
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn projects_and_repositories_on_a_device_are_asked_of_the_server() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let repository = init_repository(folder.path(), "arc").await;
+            let server = server(database);
+            let (alice, token) = user_with_token(&server, "alice@example.com").await;
+            let community = personal(&server, &alice).await;
+            list_repositories_in(&server, &alice, community, folder.path()).await;
+            let device = device_of(&alice, &token)
+                .await
+                .with_web_server(WebServer::new(ServerWithProjectRoutes(server.clone())));
+            sync::run(&device, &InProcess { server: &server })
+                .await
+                .expect("a sync");
+
+            let found = repositories::list(&device, &alice, community)
+                .await
+                .expect("asked of the server");
+            assert_eq!(
+                found,
+                repositories::list(&server, &alice, community)
+                    .await
+                    .expect("listed")
+            );
+            let project = create(&device, &alice, &new_project(community, &repository))
+                .await
+                .expect("sent to the server");
+            assert!(repository.join(".worktrees/sign-in-providers").exists());
+            assert_eq!(
+                list(&device, &alice, community).await.expect("listed"),
+                [project.clone()]
+            );
+            assert_eq!(
+                get(&device, &alice, project.id).await.expect("shown"),
+                project
+            );
+            assert_eq!(sync::status(&device).await.expect("status").pending, 0);
+
+            sync::set_offline(&device, true).await.expect("offline");
+            let error = repositories::list(&device, &alice, community)
+                .await
+                .expect_err("offline");
+            assert!(matches!(
+                error,
+                repositories::RepositoryError::OnlineRead(OnlineReadError::NotConnected)
+            ));
         })
         .await;
     }

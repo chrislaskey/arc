@@ -1,7 +1,6 @@
 # Arc: agents (plan)
 
-Status: a plan, not built. Questions 1, 2 and 4 are answered
-(2026-12-20). The next area after projects. It covers the
+Status: a plan, not built. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
 in `arc-projects-and-review.md` ("Agents" and "Terminals for agents").
@@ -36,7 +35,8 @@ three.
   waiting for you, idle, stopped) and the start of its last message. A
   New agent button. It refreshes while visible, as Code Reviewer's does
   every 2 seconds.
-- **New.** Name (optional, defaults to `<agent> <n>`), agent (`claude` or
+- **New.** Name (an optional field; left blank, `<agent> <n>`, such as
+  `claude 1`), agent (`claude` or
   `codex`) and terminal (Rex when installed, else tmux). Create starts
   the terminal in the worktree, runs the agent, and opens its page.
   Presets come later (see Build order).
@@ -126,9 +126,7 @@ Small steps, each working end to end:
 1. **A port per agent?** Answered: yes, each agent gets its own `PORT`,
    as in Code Reviewer. Lower priority (step 9).
 2. **After a restart?** Answered: Continue, if it is easy (step 8).
-3. **The agent's name.** Each agent needs a label: the list shows it, and
-   the Rex session is labelled `<project>-<name>`. Either the New agent
-   form has a Name field, which may be left blank, or Arc always names it
-   itself, such as `claude 1`, `claude 2`. Lean: an optional field, with
-   `claude 1` when it is left blank.
+3. **The agent's name?** Answered: an optional Name field on New; left
+   blank, Arc names it `<agent> <n>`, such as `claude 1`. The list shows
+   it, and the Rex session is labelled `<project>-<name>`.
 4. **Refresh?** Answered: polling while the page is visible, to start.

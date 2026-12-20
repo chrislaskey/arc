@@ -42,6 +42,7 @@ use app_core::app::posts::PostError;
 use app_core::app::posts_communities::PostCommunityError;
 use app_core::app::posts_reactions::PostReactionError;
 use app_core::app::projects::ProjectError;
+use app_core::app::repositories::RepositoryError;
 use app_core::app::users::UserError;
 use app_core::data::accounts_credentials::CredentialError;
 use app_core::data::accounts_users::AccountUserError;
@@ -158,6 +159,16 @@ impl From<CommentError> for ApiError {
             | CommentError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         ApiError::new(status, error.to_string())
+    }
+}
+
+impl From<RepositoryError> for ApiError {
+    fn from(error: RepositoryError) -> Self {
+        match error {
+            RepositoryError::Community(error) => ApiError::from(error),
+            // Online reads are a device's; the server answers its own
+            error => ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, error.to_string()),
+        }
     }
 }
 

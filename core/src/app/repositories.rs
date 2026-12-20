@@ -2,22 +2,37 @@
 //! in the community's settings (`projects_repository_directories`). Each
 //! listed directory is a repository, or a folder of them looked into one
 //! level deep. Only main checkouts are offered, not worktrees. The disk
-//! read is the one core runs on. Brought over from Code Reviewer's
-//! session directories.
+//! read is always the server's, where projects' worktrees are made: a
+//! device asks the server, see `docs/suggestions/arc-projects-and-review.md`.
+//! Brought over from Code Reviewer's session directories.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 use uuid::Uuid;
 
 use crate::app::communities::{self, CommunityError};
 use crate::app::community_settings::CommunitySettings;
+use crate::app::users::UserError;
 use crate::data::app_users::User;
-use crate::deployment::Deployment;
+use crate::deployment::{Deployment, Role};
+use crate::sync;
+use crate::sync::online_reads::{self, OnlineReadError};
 
 /// Where artifacts go when the community's settings name no directory.
 const DEFAULT_ARTIFACTS_DIRECTORY: &str = "artifacts";
+
+#[derive(Debug, Error)]
+pub enum RepositoryError {
+    #[error(transparent)]
+    Community(#[from] CommunityError),
+    #[error(transparent)]
+    User(#[from] UserError),
+    #[error(transparent)]
+    OnlineRead(#[from] OnlineReadError),
+}
 
 /// The listed directories, and the repositories found in them.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -52,18 +67,39 @@ pub struct Repository {
 }
 
 /// The repositories in the directories the community's settings list,
-/// for a live member of it: not found for anyone else.
+/// on the server's disk, for a live member of it: not found for anyone
+/// else. A device asks the server.
 pub async fn list(
     deployment: &Deployment,
     user: &User,
     community_id: Uuid,
-) -> Result<RepositoriesList, CommunityError> {
+) -> Result<RepositoriesList, RepositoryError> {
+    if asks_the_server(deployment).await? {
+        let path = format!("/api/repositories?community_id={community_id}");
+        return Ok(online_reads::get(deployment, &path).await?);
+    }
     let community = communities::get(deployment, user, community_id).await?;
     if community.membership.is_none() {
-        return Err(CommunityError::NotFound { id: community_id });
+        return Err(CommunityError::NotFound { id: community_id }.into());
     }
     let home = std::env::var("HOME").ok();
     Ok(list_in(&community.community.settings, home.as_deref()).await)
+}
+
+/// Whether this deployment asks the server for repositories: a device
+/// does, but a local user's, which has no server.
+async fn asks_the_server(deployment: &Deployment) -> Result<bool, RepositoryError> {
+    if deployment.role == Role::Server {
+        return Ok(false);
+    }
+    if sync::status(deployment)
+        .await
+        .map_err(OnlineReadError::from)?
+        .local
+    {
+        return Err(UserError::LocalUser.into());
+    }
+    Ok(true)
 }
 
 /// The repository at the path, if it is one the community's settings

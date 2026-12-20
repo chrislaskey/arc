@@ -27,10 +27,9 @@ does sessions and artifacts is summarized at the end.
   pages for Agents, Code and Artifacts. The gutter shows the project's
   tiles inside a project, and the breadcrumbs name it. Merge, Close and
   the panels' content come later.
-- **To fix next**: the repositories New project offers are still listed
-  from the disk of the machine core runs on, which in the desktop app is
-  the desktop. They must come from the server, as projects do (see
-  "Data" under Decided). Create already checks them on the server.
+- **Repositories from the server**: New project's repositories, and the
+  directories in Settings with their counts, are found on the server's
+  disk; a device asks `GET /api/repositories`.
 
 ## Decided
 
@@ -80,6 +79,9 @@ does sessions and artifacts is summarized at the end.
   server's machine, never the device's. Assume the server is another
   computer, even when it is the same one: the desktop app may connect to
   a server elsewhere, so the desktop and the phone work alike.
+- **The desktop app can start the server**, as Code Reviewer's does
+  (decided 2026-12-20, not built). It is then one of the computers the
+  server may run on; the apps still talk to it as to any other.
 - **Arc keeps data in its database**: what the person decides and the ids
   it needs to find things again.
 - **Live state is looked up, never stored**: agent busy/idle/waiting, git
@@ -214,11 +216,10 @@ Things taken out to start minimal, to come back to:
 
 ### Projects
 
-1. **Where does the server run?** Settled in part (2026-12-20): wherever
-   it runs, it is the source of truth and does all the disk work, and
-   the apps may be on other computers (see "Data" under Decided). Still
-   open: whether the desktop app can also start the server, as Code
-   Reviewer's does.
+1. **Where does the server run?** Settled (2026-12-20): anywhere,
+   including started by the desktop app, as in Code Reviewer. It is the
+   source of truth and does all the disk work, and the apps may be on
+   other computers (see "Data" under Decided).
 2. **Is a repository its own record?** Main branch, dev command, port and
    default artifacts directory belong to the repo, not each feature.
    Lean: yes, kept small.
