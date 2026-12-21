@@ -4,15 +4,18 @@
      where its artifacts go. Create makes the worktree and branch on the
      server's machine (core/src/app/projects.rs), then opens the project.
      A blank branch is made from the name, and a blank artifacts directory
-     is the repository's default, as the placeholders show. -->
+     is the repository's default, as the placeholders show. Start an agent
+     (claude first, as in the mockup) starts one in the new worktree, in
+     the server's first terminal, and opens its page; if it can't start,
+     New agent opens instead, to try again. -->
 <script>
   import { jt, t } from "ttag";
-  import { projectsCreate, repositoriesList } from "../lib/core/index.js";
+  import { agentsCreate, agentsTerminalsList, projectsCreate, repositoriesList } from "../lib/core/index.js";
   import { currentCommunityIdGet } from "../lib/current_community.svelte.js";
   import { loaded } from "../lib/loaded.svelte.js";
   import { errorMessageOf } from "../lib/error_message.js";
   import { navigateToUrl } from "../lib/router.js";
-  import { homeUrl, projectsShowUrl, settingsProjectsEditUrl } from "../lib/routes.js";
+  import { homeUrl, projectsAgentsNewUrl, projectsAgentsShowUrl, projectsShowUrl, settingsProjectsEditUrl } from "../lib/routes.js";
   import {
     Button,
     ErrorMessage,
@@ -26,6 +29,9 @@
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
 
+  /** The agent Create starts in the new worktree, if any. */
+  /** @type {"none" | "claude" | "codex"} */
+  let firstAgent = $state("claude");
   let project = $state({ repository: "", name: "", branch: "", baseBranch: "main", artifactsDirectory: "" });
   let creating = $state(false);
   let error = $state("");
@@ -65,7 +71,17 @@
         base_branch: project.baseBranch,
         artifacts_directory: project.artifactsDirectory,
       });
-      await navigateToUrl(projectsShowUrl(created.id));
+      if (firstAgent === "none") {
+        await navigateToUrl(projectsShowUrl(created.id));
+        return;
+      }
+      try {
+        const terminals = await agentsTerminalsList();
+        const agent = await agentsCreate(created.id, { name: "", agent: firstAgent, terminal: terminals[0] ?? "tmux" });
+        await navigateToUrl(projectsAgentsShowUrl(created.id, agent.id));
+      } catch {
+        await navigateToUrl(projectsAgentsNewUrl(created.id));
+      }
     } catch (problem) {
       error = errorMessageOf(problem);
       creating = false;
@@ -118,6 +134,17 @@
     <Label text={t`Artifacts directory`}>
       <Input bind:value={project.artifactsDirectory} class="font-mono" placeholder={suggestedArtifactsDirectory} spellcheck="false" />
       <Text tone="muted" size="sm">{t`Arc doesn't change .gitignore: inside a repository, add it there yourself to keep it out of git.`}</Text>
+    </Label>
+
+    <Label text={t`Start an agent`}>
+      <Select bind:value={firstAgent}>
+        <option value="none">{t`Not now`}</option>
+        <!-- untranslated: a program's name -->
+        <option value="claude">claude</option>
+        <!-- untranslated: a program's name -->
+        <option value="codex">codex</option>
+      </Select>
+      <Text tone="muted" size="sm">{t`It starts in the new worktree, and its page opens.`}</Text>
     </Label>
 
     <ErrorMessage message={error} />

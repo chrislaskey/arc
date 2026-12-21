@@ -1,7 +1,8 @@
 # Arc: agents (plan)
 
-Status: steps 1 to 10 are built (2026-12-20), see "Built" below; the
-rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
+Status: built, all eleven steps (2026-12-20); see "Built" below, with
+each step's deviations from the plan, and "Ideas" for what could come
+next. Its questions are answered (2026-12-20). It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
 in `arc-projects-and-review.md` ("Agents" and "Terminals for agents").
@@ -91,6 +92,23 @@ Items marked **Question** need the user's answer before they are built.
   for bugs, Write tests, Summarize for the PR, Save a screenshot).
   Clicking one puts its prompt in the box, replacing what was there, to
   edit and send (`projects/agents/components/prompt_presets.js`).
+
+- **Step 11, start an agent from New project** (2026-12-20). New
+  project has Start an agent: Not now, `claude` (chosen, as in the
+  mockup) or `codex`. Create makes the project, then starts the agent in
+  the server's first terminal (Rex when installed, else tmux), named as
+  a blank name is, and opens its page.
+
+### Deviations from the plan in step 11
+
+- **The page makes the two calls**, the project's and then the agent's,
+  rather than one call in core doing both: each is already a call of its
+  own, and the page only chains them.
+- **When the agent can't start**, the project is kept and New agent
+  opens for it, to try again, without the error; the project's create
+  has succeeded by then.
+- **A select, not the mockup's segmented buttons**: the core components
+  have no segmented control.
 
 ### Deviations from the plan in step 10
 

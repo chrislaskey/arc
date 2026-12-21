@@ -102,7 +102,7 @@ msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
 #: src/lib/arc/breadcrumbs.js:41 src/lib/layouts/AppNav.svelte:88
-#: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:69
+#: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:82
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
 msgstr "Ajustes"
@@ -182,7 +182,7 @@ msgstr ""
 "Uno por línea: un repositorio, o una carpeta de ellos como ~/code. Nuevo "
 "proyecto ofrece los repositorios que se encuentren aquí."
 
-#: src/projects/ProjectsNewPage.svelte:85
+#: src/projects/ProjectsNewPage.svelte:98
 #: src/settings/projects/SettingsProjectsEditPage.svelte:74
 msgid "Artifacts directory"
 msgstr "Directorio de artefactos"
@@ -298,23 +298,23 @@ msgid "All artifacts"
 msgstr "Todos los artefactos"
 
 #: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:39
-#: src/projects/ProjectsNewPage.svelte:70
+#: src/projects/ProjectsNewPage.svelte:83
 msgid "New project"
 msgstr "Nuevo proyecto"
 
-#: src/projects/ProjectsNewPage.svelte:71
+#: src/projects/ProjectsNewPage.svelte:84
 msgid "A project is one feature: a branch in a worktree of its own."
 msgstr "Un proyecto es una funcionalidad: una rama en un worktree propio."
 
-#: src/projects/ProjectsNewPage.svelte:73
+#: src/projects/ProjectsNewPage.svelte:86
 msgid "Repository"
 msgstr "Repositorio"
 
-#: src/projects/ProjectsNewPage.svelte:75
+#: src/projects/ProjectsNewPage.svelte:88
 msgid "Pick a repository"
 msgstr "Elige un repositorio"
 
-#: src/projects/ProjectsNewPage.svelte:79
+#: src/projects/ProjectsNewPage.svelte:92
 #, javascript-format
 msgid ""
 "No repositories found. List the directories they are in, in $"
@@ -325,24 +325,24 @@ msgstr ""
 
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
-#: src/projects/ProjectsNewPage.svelte:80
+#: src/projects/ProjectsNewPage.svelte:93
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:39
 msgid "Name"
 msgstr "Nombre"
 
-#: src/projects/ProjectsNewPage.svelte:81
+#: src/projects/ProjectsNewPage.svelte:94
 msgid "Sign-in providers"
 msgstr "Proveedores de inicio de sesión"
 
-#: src/projects/ProjectsNewPage.svelte:82
+#: src/projects/ProjectsNewPage.svelte:95
 msgid "Branch"
 msgstr "Rama"
 
-#: src/projects/ProjectsNewPage.svelte:84
+#: src/projects/ProjectsNewPage.svelte:97
 msgid "From"
 msgstr "Desde"
 
-#: src/projects/ProjectsNewPage.svelte:87
+#: src/projects/ProjectsNewPage.svelte:100
 msgid ""
 "Arc doesn't change .gitignore: inside a repository, add it there yourself to "
 "keep it out of git."
@@ -350,23 +350,35 @@ msgstr ""
 "Arc no cambia .gitignore: dentro de un repositorio, añádelo tú para dejarlo "
 "fuera de git."
 
+#: src/projects/ProjectsNewPage.svelte:101
+msgid "Start an agent"
+msgstr "Iniciar un agente"
+
+#: src/projects/ProjectsNewPage.svelte:102
+msgid "Not now"
+msgstr "Ahora no"
+
+#: src/projects/ProjectsNewPage.svelte:103
+msgid "It starts in the new worktree, and its page opens."
+msgstr "Se inicia en el nuevo worktree y se abre su página."
+
 #: src/accounts/components/AccountsCustomServer.svelte:65
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
-#: src/projects/ProjectsNewPage.svelte:90
+#: src/projects/ProjectsNewPage.svelte:106
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:49
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/files/FilesNewPage.svelte:350 src/projects/ProjectsNewPage.svelte:92
+#: src/files/FilesNewPage.svelte:350 src/projects/ProjectsNewPage.svelte:108
 msgid "Creating…"
 msgstr "Creando…"
 
-#: src/projects/ProjectsNewPage.svelte:92
+#: src/projects/ProjectsNewPage.svelte:108
 msgid "Create project"
 msgstr "Crear proyecto"
 
-#: src/projects/ProjectsNewPage.svelte:52
+#: src/projects/ProjectsNewPage.svelte:55
 msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
 
@@ -478,13 +490,18 @@ msgstr "Explicar este cambio"
 msgid ""
 "Explain what changed on this branch and why, file by file. Point out "
 "anything surprising."
-msgstr "Explica qué cambió en esta rama y por qué, archivo por archivo. Señala cualquier cosa sorprendente."
+msgstr ""
+"Explica qué cambió en esta rama y por qué, archivo por archivo. Señala "
+"cualquier cosa sorprendente."
 
 #: src/projects/agents/components/prompt_presets.js:19
 msgid ""
 "Review the diff of this branch against main for bugs. List each finding with "
 "the file, line and a failure scenario. Don't change any code."
-msgstr "Revisa el diff de esta rama contra main en busca de errores. Enumera cada hallazgo con el archivo, la línea y un escenario de fallo. No cambies ningún código."
+msgstr ""
+"Revisa el diff de esta rama contra main en busca de errores. Enumera cada "
+"hallazgo con el archivo, la línea y un escenario de fallo. No cambies ningún "
+"código."
 
 #: src/projects/agents/components/prompt_presets.js:22
 msgid "Write tests"
@@ -494,7 +511,9 @@ msgstr "Escribir pruebas"
 msgid ""
 "Write tests for the code changed on this branch. Run them and tell me what "
 "fails."
-msgstr "Escribe pruebas para el código que cambió en esta rama. Ejecútalas y dime qué falla."
+msgstr ""
+"Escribe pruebas para el código que cambió en esta rama. Ejecútalas y dime "
+"qué falla."
 
 #: src/projects/agents/components/prompt_presets.js:26
 msgid "Summarize for the PR"
@@ -504,7 +523,9 @@ msgstr "Resumir para el PR"
 msgid ""
 "Write a pull request description for this branch: what changed, why, and how "
 "to check it."
-msgstr "Escribe una descripción de pull request para esta rama: qué cambió, por qué y cómo comprobarlo."
+msgstr ""
+"Escribe una descripción de pull request para esta rama: qué cambió, por qué "
+"y cómo comprobarlo."
 
 #: src/projects/agents/components/prompt_presets.js:30
 msgid "Save a screenshot"
@@ -514,7 +535,9 @@ msgstr "Guardar una captura"
 msgid ""
 "Run the app, take a screenshot of the page you changed and save it to the "
 "artifacts directory."
-msgstr "Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el directorio de artefactos."
+msgstr ""
+"Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el "
+"directorio de artefactos."
 
 #: src/projects/agents/components/prompt_images.js:47
 #, javascript-format
@@ -2989,9 +3012,6 @@ msgstr "Publicar"
 #~ msgid "Git ignores it, so nothing there is committed or shows in Code."
 #~ msgstr ""
 #~ "Git lo ignora, así que nada de ahí se confirma ni aparece en Código."
-
-#~ msgid "Not now"
-#~ msgstr "Ahora no"
 
 #~ msgid "posts"
 #~ msgstr "publicaciones"

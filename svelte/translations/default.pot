@@ -103,7 +103,7 @@ msgstr ""
 #: src/lib/arc/breadcrumbs.js:41
 #: src/lib/layouts/AppNav.svelte:88
 #: src/lib/layouts/BottomBar.svelte:42
-#: src/projects/ProjectsNewPage.svelte:69
+#: src/projects/ProjectsNewPage.svelte:82
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
 msgstr ""
@@ -184,7 +184,7 @@ msgid ""
 "offers the repositories found here."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:85
+#: src/projects/ProjectsNewPage.svelte:98
 #: src/settings/projects/SettingsProjectsEditPage.svelte:74
 msgid "Artifacts directory"
 msgstr ""
@@ -301,23 +301,23 @@ msgstr ""
 
 #: src/home/HomePage.svelte:33
 #: src/lib/arc/breadcrumbs.js:39
-#: src/projects/ProjectsNewPage.svelte:70
+#: src/projects/ProjectsNewPage.svelte:83
 msgid "New project"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:71
+#: src/projects/ProjectsNewPage.svelte:84
 msgid "A project is one feature: a branch in a worktree of its own."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:73
+#: src/projects/ProjectsNewPage.svelte:86
 msgid "Repository"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:75
+#: src/projects/ProjectsNewPage.svelte:88
 msgid "Pick a repository"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:79
+#: src/projects/ProjectsNewPage.svelte:92
 #, javascript-format
 msgid ""
 "No repositories found. List the directories they are in, in ${ settingsLink "
@@ -327,47 +327,59 @@ msgstr ""
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53
 #: src/profile/ProfileEditPage.svelte:158
-#: src/projects/ProjectsNewPage.svelte:80
+#: src/projects/ProjectsNewPage.svelte:93
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:39
 msgid "Name"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:81
+#: src/projects/ProjectsNewPage.svelte:94
 msgid "Sign-in providers"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:82
+#: src/projects/ProjectsNewPage.svelte:95
 msgid "Branch"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:84
+#: src/projects/ProjectsNewPage.svelte:97
 msgid "From"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:87
+#: src/projects/ProjectsNewPage.svelte:100
 msgid ""
 "Arc doesn't change .gitignore: inside a repository, add it there yourself "
 "to keep it out of git."
 msgstr ""
 
+#: src/projects/ProjectsNewPage.svelte:101
+msgid "Start an agent"
+msgstr ""
+
+#: src/projects/ProjectsNewPage.svelte:102
+msgid "Not now"
+msgstr ""
+
+#: src/projects/ProjectsNewPage.svelte:103
+msgid "It starts in the new worktree, and its page opens."
+msgstr ""
+
 #: src/accounts/components/AccountsCustomServer.svelte:65
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
-#: src/projects/ProjectsNewPage.svelte:90
+#: src/projects/ProjectsNewPage.svelte:106
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:49
 msgid "Cancel"
 msgstr ""
 
 #: src/files/FilesNewPage.svelte:350
-#: src/projects/ProjectsNewPage.svelte:92
+#: src/projects/ProjectsNewPage.svelte:108
 msgid "Creating…"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:92
+#: src/projects/ProjectsNewPage.svelte:108
 msgid "Create project"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:52
+#: src/projects/ProjectsNewPage.svelte:55
 msgid "Log in to create a project."
 msgstr ""
 

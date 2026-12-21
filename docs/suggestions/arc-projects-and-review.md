@@ -1,7 +1,7 @@
 # Arc: projects, agents, code and artifacts (high-level thinking)
 
 Status: the flows are chosen (see "Layout" under Decided). Projects are
-built (see "Built" below); agents are being built, in the steps of
+built (see "Built" below), and so are agents, in the steps of
 `arc-agents.md`.
 "Decided" holds what the user has agreed to; everything else is options
 and open questions. "Chats" were renamed **Agents** (2026-12-20), in the
@@ -28,10 +28,14 @@ does sessions and artifacts is summarized at the end.
   pages for Agents, Code and Artifacts. The gutter shows the project's
   tiles inside a project, and the breadcrumbs name it. Merge, Close and
   the panels' content come later.
-- **Agents, step 1** (2026-12-20): `app_agents`, an online table, and
-  New agent, which starts a tmux session in the worktree running
+- **Agents** (2026-12-20): `app_agents`, an online table. New agent
+  starts a tmux or Rex session in the worktree running
   `claude --session-id <id>` or `codex`, with a `PORT` of its own. The
-  Agents page lists them. See "Built" in `arc-agents.md`.
+  Agents page and the overview show each agent's live status; an
+  agent's page shows its messages from its transcript, sends prompts
+  (with pasted images), Show in terminal, Stop and Continue, and offers
+  presets. New project can start an agent. See "Built" in
+  `arc-agents.md`.
 - **Repositories from the server**: New project's repositories, and the
   directories in Settings with their counts, are found on the server's
   disk; a device asks `GET /api/repositories`.
@@ -213,8 +217,8 @@ The template's shell, with the gutter holding the project's sections.
 
 Things taken out to start minimal, to come back to:
 
-- **Start an agent from New project.** The form had a "Start a chat"
-  choice (Not now, `claude`, `codex`). Add it back once agents are built.
+- **Start an agent from New project.** Built (2026-12-20): "Start an
+  agent", Not now, `claude` or `codex`.
 - **Archive.** Add it back once projects have statuses (see question 3).
 
 ## Open questions
