@@ -556,6 +556,16 @@ export function agentsGet(id) {
 }
 
 /**
+ * Stops the agent: ends its terminal on the server's machine and deletes
+ * it. The server takes it from the apps alone, by their bearer token.
+ * @param {string} id
+ * @returns {Promise<void>}
+ */
+export function agentsDelete(id) {
+  return invoke("agents_delete", { id });
+}
+
+/**
  * The agent's live status and its messages, read from its transcript
  * on the server's machine.
  * @param {string} agentId

@@ -1,6 +1,6 @@
 # Arc: agents (plan)
 
-Status: steps 1 to 6 are built (2026-12-20), see "Built" below; the
+Status: steps 1 to 7 are built (2026-12-20), see "Built" below; the
 rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
@@ -70,6 +70,12 @@ Items marked **Question** need the user's answer before they are built.
   found, and the agent's page and the index read the rollout by it
   (`services/agents/codex.rs`, `codex_transcript.rs`, from Code
   Reviewer's `codex.rs`, `recent_writes.rs` and `codex_chat.rs`).
+
+- **Step 7, Stop** (2026-12-20). Stop in the agent's status bar asks
+  in a `ConfirmDialog`, then ends its terminal (tmux or Rex), which may
+  be gone already, and soft-deletes the agent, an update event setting
+  `deleted_at` (`agents::delete`, `DELETE /api/agents/:id`, bearer token
+  alone, `agents_delete`). Its port is free again; its transcript stays.
 
 ### Deviations from the plan in step 6
 

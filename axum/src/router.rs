@@ -89,7 +89,7 @@ fn app_api() -> Router<AppState> {
         .route("/api/projects", get(projects::list).post(projects::create))
         .route("/api/projects/{id}", get(projects::get))
         .route("/api/agents/terminals", get(agents::terminals_list))
-        .route("/api/agents/{id}", get(agents::get))
+        .route("/api/agents/{id}", get(agents::get).delete(agents::delete))
         .route("/api/agents/{id}/messages", get(agents_messages::list))
         .route("/api/agents/{id}/prompts", post(agents_prompts::create))
         .route(

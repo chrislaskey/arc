@@ -88,6 +88,7 @@ export const agentsCreate = core.agentsCreate;
 export const agentsTerminalsList = core.agentsTerminalsList;
 export const agentsStatusesList = core.agentsStatusesList;
 export const agentsGet = core.agentsGet;
+export const agentsDelete = core.agentsDelete;
 export const agentsMessagesList = core.agentsMessagesList;
 export const agentsPromptsCreate = core.agentsPromptsCreate;
 export const agentsPromptImagesCreate = core.agentsPromptImagesCreate;

@@ -34,6 +34,17 @@ pub async fn get(
     Ok(Json(agents::get(&deployment, &user, id).await?))
 }
 
+/// Stops the agent: ends its terminal on the server and deletes it, see
+/// `agents::delete`. It takes the bearer token alone, as create does.
+pub async fn delete(
+    State(deployment): State<Deployment>,
+    CurrentUserFromBearerToken(user): CurrentUserFromBearerToken,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    agents::delete(&deployment, &user, id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 /// The terminals agents can start in on the server, see
 /// `agents::terminals_list`.
 pub async fn terminals_list(

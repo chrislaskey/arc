@@ -48,6 +48,8 @@ use crate::sync::{self, TableRow};
 /// The fields an event may set when it creates an agent. The server
 /// sets the terminal, its ids and the port.
 const CREATE_FIELDS: &[&str] = &["project_id", "name", "agent", "terminal"];
+/// The field an event may change: an agent is only deleted.
+const DELETE_FIELDS: &[&str] = &["deleted_at"];
 /// Where a refusal from the terminal starts its reason.
 const TERMINAL_REFUSAL: &str = "terminal: ";
 /// The port the first agent gets, as in Code Reviewer.
@@ -225,6 +227,34 @@ pub async fn get(deployment: &Deployment, user: &User, id: Uuid) -> Result<Agent
     let agent = app_agents::get_visible(&mut tx, user.id, id).await?;
     tx.commit().await?;
     agent.ok_or(AgentError::NotFound { id })
+}
+
+/// Stops the agent: ends its terminal on the server's machine and
+/// deletes it, a soft delete. Its transcript stays where the agent
+/// wrote it.
+pub async fn delete(deployment: &Deployment, user: &User, id: Uuid) -> Result<(), AgentError> {
+    delete_with(deployment, user, id, None).await
+}
+
+/// `delete`, with the terminal settings given, or detected on the
+/// server when none are.
+pub(crate) async fn delete_with(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+    settings: Option<AgentSettings>,
+) -> Result<(), AgentError> {
+    let agent = get(deployment, user, id).await?;
+    let made_at = now();
+    let event = Event::update(
+        TABLE,
+        agent.id,
+        agent.version,
+        json::object_fields(json!({ "deleted_at": null })),
+        json::object_fields(json!({ "deleted_at": made_at })),
+        made_at,
+    );
+    written(deployment, user, event, settings).await?.checked()
 }
 
 /// The terminals agents can start in on the server's machine, the one
@@ -497,8 +527,9 @@ async fn start_terminal(
     }
 }
 
-/// Ends the terminal an agent was started in, when its row could not be
-/// written.
+/// Ends the terminal an agent was started in: when its row could not be
+/// written, and when it is stopped. Ending one that is gone does
+/// nothing.
 async fn stop_terminal(settings: &AgentSettings, agent: &Agent) {
     let _ = match (agent.terminal, &settings.rex) {
         (AgentTerminal::Tmux, _) => settings
@@ -544,8 +575,7 @@ async fn apply_in(
         });
     }
     if event.kind == EventKind::Update {
-        let agent = app_agents::get(tx, event.row_id).await?;
-        return rejected(event, "not_editable", agent);
+        return deleted_in(tx, role, user, event, settings).await;
     }
     if let Some(reason) = events::not_editable(&event.changes, CREATE_FIELDS) {
         return rejected(event, reason, None);
@@ -621,6 +651,44 @@ async fn apply_in(
         stop_terminal(settings, &started_agent).await;
     }
     written
+}
+
+/// Applies a delete, the one change an agent takes: sets its
+/// `deleted_at`, after ending its terminal, which may be gone already.
+/// The project must be one the user sees.
+async fn deleted_in(
+    tx: &mut Transaction,
+    role: Role,
+    user: &User,
+    event: &Event,
+    settings: &AgentSettings,
+) -> Result<Applied, AgentError> {
+    if let Some(reason) = events::not_editable(&event.changes, DELETE_FIELDS) {
+        return rejected(event, reason, None);
+    }
+    let deleting = event
+        .changes
+        .get("deleted_at")
+        .is_some_and(|value| !value.is_null());
+    if !deleting {
+        return rejected(event, "not_editable", None);
+    }
+    let Some(agent) = app_agents::get_visible(tx, user.id, event.row_id).await? else {
+        return rejected(event, "not_found", None);
+    };
+    stop_terminal(settings, &agent).await;
+    let deleted = app_agents::delete(tx, role, agent.id, now()).await?;
+    let answer = Answer::applied(
+        event.id,
+        deleted.version,
+        Conflicts::new(),
+        table_row(&deleted)?,
+    );
+    events::record(tx, user.id, event, &answer).await?;
+    Ok(Applied {
+        answer,
+        agent: Some(deleted),
+    })
 }
 
 fn rejected(
@@ -957,6 +1025,77 @@ pub(crate) mod tests {
             );
             let listed = list(&deployment, &alice, project.id).await.expect("listed");
             assert_eq!(listed, [second, first]);
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn agents_delete_ends_the_terminal_and_hides_the_agent() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("agents-delete");
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let bob = user(&deployment, "bob@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let settings = test_settings(&terminals);
+            let mut started = Vec::new();
+            for name in ["first", "second"] {
+                let new = new_agent(name, AgentProgram::Claude);
+                let agent = create_with(
+                    &deployment,
+                    &alice,
+                    project.id,
+                    &new,
+                    Some(settings.clone()),
+                )
+                .await
+                .expect("an agent");
+                started.push(agent);
+            }
+            let [first, second] = started.as_slice() else {
+                panic!("two agents");
+            };
+
+            let stranger = delete_with(&deployment, &bob, first.id, Some(settings.clone())).await;
+            assert!(matches!(stranger, Err(AgentError::NotFound { .. })));
+            delete_with(&deployment, &alice, first.id, Some(settings.clone()))
+                .await
+                .expect("stopped");
+
+            let tmux = &terminals.tmux;
+            assert_eq!(
+                tmux.has_session(&first.terminal_session_id).await,
+                Ok(false)
+            );
+            assert_eq!(
+                tmux.has_session(&second.terminal_session_id).await,
+                Ok(true)
+            );
+            let listed = list(&deployment, &alice, project.id).await.expect("listed");
+            assert_eq!(listed, std::slice::from_ref(second));
+            let gone = get(&deployment, &alice, first.id).await;
+            assert!(matches!(gone, Err(AgentError::NotFound { .. })));
+
+            tmux.kill_session(&second.terminal_session_id)
+                .await
+                .expect("killed");
+            delete_with(&deployment, &alice, second.id, Some(settings.clone()))
+                .await
+                .expect("stopped with its terminal gone");
+            let next = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new_agent("", AgentProgram::Claude),
+                Some(settings.clone()),
+            )
+            .await
+            .expect("another agent");
+            assert_eq!(next.port, 4001, "a stopped agent's port is free again");
         })
         .await;
     }

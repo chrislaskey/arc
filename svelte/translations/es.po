@@ -393,26 +393,26 @@ msgstr "Artefactos"
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:26
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
 msgid "The agent's terminal is gone."
 msgstr "La terminal del agente ya no existe."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:26
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
 #: src/lib/arc/breadcrumbs.js:65
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:50
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:51
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr "Agente"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:57
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:59
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:58
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:60
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -476,7 +476,9 @@ msgstr "Se canceló la lectura de ${ fileName }"
 
 #: src/projects/agents/components/PromptForm.svelte:68
 msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
-msgstr "No se encontró ninguna imagen legible. Elige un archivo PNG, JPEG, GIF o WebP."
+msgstr ""
+"No se encontró ninguna imagen legible. Elige un archivo PNG, JPEG, GIF o "
+"WebP."
 
 #: src/projects/agents/components/PromptForm.svelte:113
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
@@ -485,7 +487,9 @@ msgstr "Escribe al agente. Intro envía, Mayús+Intro empieza una línea nueva."
 #: src/projects/agents/components/PromptForm.svelte:119
 msgid ""
 "Add an image: its path is put in the prompt. You can also paste or drop one."
-msgstr "Añade una imagen: su ruta se pone en el prompt. También puedes pegarla o soltarla."
+msgstr ""
+"Añade una imagen: su ruta se pone en el prompt. También puedes pegarla o "
+"soltarla."
 
 #: src/projects/agents/components/PromptForm.svelte:122
 msgid "Adding…"
@@ -508,14 +512,37 @@ msgstr "Enviar"
 msgid "Could not add ${ name }: ${ error }"
 msgstr "No se pudo añadir ${ name }: ${ error }"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:36
+#: src/projects/agents/components/AgentStatusBar.svelte:55
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr "Contexto al ${ contextPercent }%"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:39
+#: src/projects/agents/components/AgentStatusBar.svelte:58
 msgid "Show in terminal"
 msgstr "Mostrar en la terminal"
+
+#: src/projects/agents/components/AgentStatusBar.svelte:60
+msgid "Stop"
+msgstr "Detener"
+
+#: src/projects/agents/components/AgentStatusBar.svelte:62
+#, javascript-format
+msgid "Stop ${ name }?"
+msgstr "¿Detener ${ name }?"
+
+#: src/projects/agents/components/AgentStatusBar.svelte:63
+msgid "Stop agent"
+msgstr "Detener agente"
+
+#: src/projects/agents/components/AgentStatusBar.svelte:64
+msgid "Keep running"
+msgstr "Seguir ejecutando"
+
+#: src/projects/agents/components/AgentStatusBar.svelte:69
+msgid ""
+"Its terminal is ended, with the agent in it, and it leaves the project's "
+"agents. Its transcript stays where the agent wrote it."
+msgstr "Se cierra su terminal, con el agente dentro, y sale de los agentes del proyecto. Su transcripción se queda donde el agente la escribió."
 
 #: src/projects/agents/components/AgentStatusBadge.svelte:16
 msgid "busy"
@@ -1255,24 +1282,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:866
+#: src/lib/core/http-api.js:876
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1296
+#: src/lib/core/http-api.js:1306
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1300
+#: src/lib/core/http-api.js:1310
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1304
+#: src/lib/core/http-api.js:1314
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:885
+#: src/lib/core/http-api.js:895
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

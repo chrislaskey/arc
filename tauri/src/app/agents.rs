@@ -33,6 +33,17 @@ pub async fn agents_get(
     Ok(agents::get(&deployment, &user, id).await?)
 }
 
+/// Stops the agent: ends its terminal on the server's machine and
+/// deletes it, see `agents::delete`.
+#[tauri::command]
+pub async fn agents_delete(
+    device: State<'_, DeviceAccounts>,
+    id: Uuid,
+) -> Result<(), CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(agents::delete(&deployment, &user, id).await?)
+}
+
 /// The terminals agents can start in on the server, Rex first when it
 /// is installed there, see `agents::terminals_list`.
 #[tauri::command]

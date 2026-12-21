@@ -225,6 +225,19 @@ pub(crate) async fn create(
     Ok(agent)
 }
 
+/// Sets the agent's `deleted_at`, a soft delete, and records its change
+/// in `app_sync_changes` on the server. Answers the row as it now is.
+pub(crate) async fn delete(
+    tx: &mut Transaction,
+    role: Role,
+    id: Uuid,
+    now: DateTime<Utc>,
+) -> Result<Agent, sqlx::Error> {
+    app_sync_changes::record(tx, role, TABLE, id).await?;
+    query!(tx, delete(id, now))?;
+    get(tx, id).await?.ok_or(sqlx::Error::RowNotFound)
+}
+
 /// Keeps the agent's current session id, as its own files report it:
 /// Codex's once found, Claude Code's after a `/clear`. A change the
 /// server finds, not one a person makes, so no event; the row's version

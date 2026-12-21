@@ -395,26 +395,26 @@ msgstr ""
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:26
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
 msgid "The agent's terminal is gone."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:26
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
 msgid "The agent isn't running in its terminal."
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:65
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:50
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:51
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:57
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:59
 msgid "No messages yet."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:58
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:60
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -502,13 +502,36 @@ msgstr ""
 msgid "Could not add ${ name }: ${ error }"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:36
+#: src/projects/agents/components/AgentStatusBar.svelte:55
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:39
+#: src/projects/agents/components/AgentStatusBar.svelte:58
 msgid "Show in terminal"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:60
+msgid "Stop"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:62
+#, javascript-format
+msgid "Stop ${ name }?"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:63
+msgid "Stop agent"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:64
+msgid "Keep running"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:69
+msgid ""
+"Its terminal is ended, with the agent in it, and it leaves the project's "
+"agents. Its transcript stays where the agent wrote it."
 msgstr ""
 
 #: src/projects/agents/components/AgentStatusBadge.svelte:16
@@ -1242,24 +1265,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:866
+#: src/lib/core/http-api.js:876
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1296
+#: src/lib/core/http-api.js:1306
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1300
+#: src/lib/core/http-api.js:1310
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1304
+#: src/lib/core/http-api.js:1314
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:885
+#: src/lib/core/http-api.js:895
 msgid "Could not copy the image"
 msgstr ""
 

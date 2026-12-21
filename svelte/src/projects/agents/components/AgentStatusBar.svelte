@@ -1,13 +1,14 @@
 <!-- An agent's status bar, at the top of its page: its live status, the
      agent and its terminal, the terminal's session, how full its context
-     window is, and Show in terminal, which brings the terminal to the
-     front on the server's machine. Stop comes later, see
-     docs/suggestions/arc-agents.md. From Code Reviewer's SessionStatusBar. -->
+     window is, Show in terminal, which brings the terminal to the front
+     on the server's machine, and Stop, which ends the terminal and
+     deletes the agent once confirmed, then calls `onstopped`. From Code
+     Reviewer's SessionStatusBar. -->
 <script>
   import { t } from "ttag";
-  import { agentsTerminalWindowsCreate } from "../../../lib/core/index.js";
+  import { agentsDelete, agentsTerminalWindowsCreate } from "../../../lib/core/index.js";
   import { errorMessageOf } from "../../../lib/error_message.js";
-  import { Badge, Button, ErrorMessage, Icon, Panel, Text } from "../../../lib/components/index.js";
+  import { Badge, Button, ConfirmDialog, ErrorMessage, Icon, Panel, Text } from "../../../lib/components/index.js";
   import AgentStatusBadge from "./AgentStatusBadge.svelte";
 
   /**
@@ -15,9 +16,28 @@
    *   agent: import("../../../lib/core/http-api.js").Agent,
    *   status: import("../../../lib/core/http-api.js").AgentLiveStatus | null,
    *   contextPercent?: number | null,
+   *   onstopped: () => void,
    * }}
    */
-  let { agent, status, contextPercent = null } = $props();
+  let { agent, status, contextPercent = null, onstopped } = $props();
+
+  let stopping = $state(false);
+  let stopBusy = $state(false);
+  let stopError = $state("");
+
+  async function stop() {
+    stopBusy = true;
+    stopError = "";
+    try {
+      await agentsDelete(agent.id);
+      stopping = false;
+      onstopped();
+    } catch (problem) {
+      stopError = errorMessageOf(problem);
+    } finally {
+      stopBusy = false;
+    }
+  }
 
   let showing = $state(false);
   let error = $state("");
@@ -53,6 +73,25 @@
       <Icon name="hero-command-line-micro" class="size-4" />
       {t`Show in terminal`}
     </Button>
+    <Button size="sm" variant="danger" onclick={() => (stopping = true)}>
+      <Icon name="hero-stop-micro" class="size-4" />
+      {t`Stop`}
+    </Button>
   </div>
 </Panel>
 <ErrorMessage message={error} />
+{#if stopping}
+  {@const name = agent.name}
+  <ConfirmDialog
+    title={t`Stop ${name}?`}
+    confirmLabel={t`Stop agent`}
+    cancelLabel={t`Keep running`}
+    variant="danger"
+    busy={stopBusy}
+    error={stopError}
+    onconfirm={stop}
+    oncancel={() => (stopping = false)}
+  >
+    <Text>{t`Its terminal is ended, with the agent in it, and it leaves the project's agents. Its transcript stays where the agent wrote it.`}</Text>
+  </ConfirmDialog>
+{/if}

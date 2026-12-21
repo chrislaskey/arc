@@ -4,13 +4,15 @@
      the page is visible, and below them the prompt form, which types the
      prompt into the agent's terminal (core/src/app/agents_prompts.rs);
      images pasted into it are saved in the project's artifacts directory
-     (core/src/app/agents_prompt_images.rs). -->
+     (core/src/app/agents_prompt_images.rs). Stop, in the status bar,
+     opens the project's agents once the agent is stopped. -->
 <script>
   import { t } from "ttag";
   import { agentsMessagesList, agentsPromptImagesCreate, agentsPromptsCreate } from "../../lib/core/index.js";
   import { errorMessageOf } from "../../lib/error_message.js";
   import { loaded } from "../../lib/loaded.svelte.js";
-  import { pathParams } from "../../lib/router.js";
+  import { navigateToUrl, pathParams } from "../../lib/router.js";
+  import { projectsAgentsIndexUrl } from "../../lib/routes.js";
   import { currentAgentLoad } from "../../lib/arc/current_agent.svelte.js";
   import { AGENTS_REFRESH_MS } from "../../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../../lib/arc/repeat_while_visible.js";
@@ -59,7 +61,12 @@
   {#snippet children()}
     <ErrorMessage message={agent.error} />
     {#if agent.value}
-      <AgentStatusBar agent={agent.value} status={messages.value?.status ?? null} contextPercent={transcript?.context_usage?.percent_used ?? null} />
+      <AgentStatusBar
+        agent={agent.value}
+        status={messages.value?.status ?? null}
+        contextPercent={transcript?.context_usage?.percent_used ?? null}
+        onstopped={() => navigateToUrl(projectsAgentsIndexUrl(pathParams().id))}
+      />
     {/if}
     <ErrorMessage message={messages.error} />
     {#if transcript?.messages.length}
