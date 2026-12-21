@@ -427,6 +427,7 @@ msgid "New agent"
 msgstr "Nuevo agente"
 
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/components/prompt_presets.js:18
 msgid "Review for bugs"
 msgstr "Revisar errores"
 
@@ -469,45 +470,95 @@ msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 "Un agente trabaja en el worktree de este proyecto, en su propia terminal."
 
+#: src/projects/agents/components/prompt_presets.js:14
+msgid "Explain this change"
+msgstr "Explicar este cambio"
+
+#: src/projects/agents/components/prompt_presets.js:15
+msgid ""
+"Explain what changed on this branch and why, file by file. Point out "
+"anything surprising."
+msgstr "Explica qué cambió en esta rama y por qué, archivo por archivo. Señala cualquier cosa sorprendente."
+
+#: src/projects/agents/components/prompt_presets.js:19
+msgid ""
+"Review the diff of this branch against main for bugs. List each finding with "
+"the file, line and a failure scenario. Don't change any code."
+msgstr "Revisa el diff de esta rama contra main en busca de errores. Enumera cada hallazgo con el archivo, la línea y un escenario de fallo. No cambies ningún código."
+
+#: src/projects/agents/components/prompt_presets.js:22
+msgid "Write tests"
+msgstr "Escribir pruebas"
+
+#: src/projects/agents/components/prompt_presets.js:23
+msgid ""
+"Write tests for the code changed on this branch. Run them and tell me what "
+"fails."
+msgstr "Escribe pruebas para el código que cambió en esta rama. Ejecútalas y dime qué falla."
+
+#: src/projects/agents/components/prompt_presets.js:26
+msgid "Summarize for the PR"
+msgstr "Resumir para el PR"
+
+#: src/projects/agents/components/prompt_presets.js:27
+msgid ""
+"Write a pull request description for this branch: what changed, why, and how "
+"to check it."
+msgstr "Escribe una descripción de pull request para esta rama: qué cambió, por qué y cómo comprobarlo."
+
+#: src/projects/agents/components/prompt_presets.js:30
+msgid "Save a screenshot"
+msgstr "Guardar una captura"
+
+#: src/projects/agents/components/prompt_presets.js:31
+msgid ""
+"Run the app, take a screenshot of the page you changed and save it to the "
+"artifacts directory."
+msgstr "Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el directorio de artefactos."
+
 #: src/projects/agents/components/prompt_images.js:47
 #, javascript-format
 msgid "Reading ${ fileName } was cancelled"
 msgstr "Se canceló la lectura de ${ fileName }"
 
-#: src/projects/agents/components/PromptForm.svelte:68
+#: src/projects/agents/components/PromptForm.svelte:78
 msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
 msgstr ""
 "No se encontró ninguna imagen legible. Elige un archivo PNG, JPEG, GIF o "
 "WebP."
 
-#: src/projects/agents/components/PromptForm.svelte:113
+#: src/projects/agents/components/PromptForm.svelte:122
+msgid "Presets"
+msgstr "Predefinidos"
+
+#: src/projects/agents/components/PromptForm.svelte:127
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
 msgstr "Escribe al agente. Intro envía, Mayús+Intro empieza una línea nueva."
 
-#: src/projects/agents/components/PromptForm.svelte:119
+#: src/projects/agents/components/PromptForm.svelte:133
 msgid ""
 "Add an image: its path is put in the prompt. You can also paste or drop one."
 msgstr ""
 "Añade una imagen: su ruta se pone en el prompt. También puedes pegarla o "
 "soltarla."
 
-#: src/projects/agents/components/PromptForm.svelte:122
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid "Adding…"
 msgstr "Añadiendo…"
 
-#: src/projects/agents/components/PromptForm.svelte:122
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid "Add image"
 msgstr "Añadir imagen"
 
-#: src/projects/agents/components/PromptForm.svelte:124
+#: src/projects/agents/components/PromptForm.svelte:138
 msgid "Sending…"
 msgstr "Enviando…"
 
-#: src/projects/agents/components/PromptForm.svelte:124
+#: src/projects/agents/components/PromptForm.svelte:138
 msgid "Send"
 msgstr "Enviar"
 
-#: src/projects/agents/components/PromptForm.svelte:56
+#: src/projects/agents/components/PromptForm.svelte:66
 #, javascript-format
 msgid "Could not add ${ name }: ${ error }"
 msgstr "No se pudo añadir ${ name }: ${ error }"

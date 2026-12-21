@@ -1,6 +1,6 @@
 # Arc: agents (plan)
 
-Status: steps 1 to 8 are built (2026-12-20), see "Built" below; the
+Status: steps 1 to 10 are built (2026-12-20), see "Built" below; the
 rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
@@ -84,6 +84,22 @@ Items marked **Question** need the user's answer before they are built.
   (`core/src/app/agents_terminals.rs`, `POST /api/agents/:id/terminal`,
   bearer token alone, `agents_terminals_create`). The row keeps the new
   terminal's ids.
+
+- **Step 9, a port per agent**, was built in step 1.
+- **Step 10, presets** (2026-12-20). Above the prompt box, the presets
+  Arc ships: the five of the mockup's seed (Explain this change, Review
+  for bugs, Write tests, Summarize for the PR, Save a screenshot).
+  Clicking one puts its prompt in the box, replacing what was there, to
+  edit and send (`projects/agents/components/prompt_presets.js`).
+
+### Deviations from the plan in step 10
+
+- **The presets are in the page**, translated like every word on it,
+  and not in the database, since editing them in Settings comes later.
+- **Their wording is the mockup's as written**: "against main", and
+  "the artifacts directory" without its path. Filling in the project's
+  base branch and artifacts directory is the templated presets, which
+  come later (see Ideas).
 
 ### Deviations from the plan in step 8
 
@@ -198,6 +214,12 @@ Items marked **Question** need the user's answer before they are built.
   the bearer token and a missing project, not a real create.
 
 ## Ideas (not planned)
+
+- Templated presets could fill in the project's base branch and its
+  artifacts directory's path, which the mockup's presets name loosely.
+- Continue could be offered on the index too, beside a stopped agent.
+- Codex's local server (Code Reviewer's `codex_local.rs`), for a
+  daemon-backed Codex, if one is used.
 
 - New agent could show the name a blank one gets (`claude 3`), asked of
   the server.

@@ -427,6 +427,7 @@ msgid "New agent"
 msgstr ""
 
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/components/prompt_presets.js:18
 msgid "Review for bugs"
 msgstr ""
 
@@ -464,40 +465,90 @@ msgstr ""
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 
+#: src/projects/agents/components/prompt_presets.js:14
+msgid "Explain this change"
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:15
+msgid ""
+"Explain what changed on this branch and why, file by file. Point out "
+"anything surprising."
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:19
+msgid ""
+"Review the diff of this branch against main for bugs. List each finding "
+"with the file, line and a failure scenario. Don't change any code."
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:22
+msgid "Write tests"
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:23
+msgid ""
+"Write tests for the code changed on this branch. Run them and tell me what "
+"fails."
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:26
+msgid "Summarize for the PR"
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:27
+msgid ""
+"Write a pull request description for this branch: what changed, why, and "
+"how to check it."
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:30
+msgid "Save a screenshot"
+msgstr ""
+
+#: src/projects/agents/components/prompt_presets.js:31
+msgid ""
+"Run the app, take a screenshot of the page you changed and save it to the "
+"artifacts directory."
+msgstr ""
+
 #: src/projects/agents/components/prompt_images.js:47
 #, javascript-format
 msgid "Reading ${ fileName } was cancelled"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:68
+#: src/projects/agents/components/PromptForm.svelte:78
 msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:113
+#: src/projects/agents/components/PromptForm.svelte:122
+msgid "Presets"
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:127
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:119
+#: src/projects/agents/components/PromptForm.svelte:133
 msgid "Add an image: its path is put in the prompt. You can also paste or drop one."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:122
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid "Adding…"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:122
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid "Add image"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:124
+#: src/projects/agents/components/PromptForm.svelte:138
 msgid "Sending…"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:124
+#: src/projects/agents/components/PromptForm.svelte:138
 msgid "Send"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:56
+#: src/projects/agents/components/PromptForm.svelte:66
 #, javascript-format
 msgid "Could not add ${ name }: ${ error }"
 msgstr ""

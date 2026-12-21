@@ -3,12 +3,15 @@
      `onSend` resolves to whether it was sent, and the text is kept when it
      wasn't. The unsent text is kept on this device per agent. Images
      pasted, dropped or picked are saved by `onAttachImage` and their
-     paths put in the prompt where the cursor is. From Code Reviewer. -->
+     paths put in the prompt where the cursor is. Above the box, the
+     presets: clicking one puts its prompt in the box, to edit and send.
+     From Code Reviewer, with the mockup's presets. -->
 <script>
   import { t } from "ttag";
-  import { Button, ErrorMessage, FileInput, Icon, Panel, Textarea } from "../../../lib/components/index.js";
+  import { Button, ErrorMessage, FileInput, Icon, Panel, Text, Textarea } from "../../../lib/components/index.js";
   import { promptDraftGet, promptDraftUpdate } from "./prompt_drafts.js";
   import { imageFilesIn, insertIntoPrompt } from "./prompt_images.js";
+  import { promptPresets } from "./prompt_presets.js";
 
   /**
    * @type {{
@@ -32,6 +35,15 @@
   let textarea = null;
   /** @type {HTMLInputElement | undefined} */
   let imagePicker = $state();
+  /** The box's container, to focus the box after a preset fills it. */
+  /** @type {HTMLDivElement | undefined} */
+  let promptBox = $state();
+
+  /** @param {string} text */
+  function usePreset(text) {
+    prompt = text;
+    queueMicrotask(() => promptBox?.querySelector("textarea")?.focus());
+  }
 
   $effect(() => promptDraftUpdate(agentId, prompt));
 
@@ -117,15 +129,25 @@
 
 <form onsubmit={send}>
   <Panel>
-    <Textarea
-      rows={3}
-      placeholder={disabled ? disabledReason : t`Write to the agent. Enter sends, Shift+Enter starts a new line.`}
-      bind:value={prompt}
-      onkeydown={sendOnEnter}
-      onpaste={attachPastedImages}
-      ondrop={attachDroppedImages}
-      {disabled}
-    />
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+      <Text as="span" tone="muted" size="sm" class="flex-none">{t`Presets`}</Text>
+      {#each promptPresets() as preset (preset.name)}
+        <Button size="xs" variant="outline" class="flex-none rounded-full" disabled={disabled} onclick={() => usePreset(preset.prompt)}>
+          {preset.name}
+        </Button>
+      {/each}
+    </div>
+    <div bind:this={promptBox}>
+      <Textarea
+        rows={3}
+        placeholder={disabled ? disabledReason : t`Write to the agent. Enter sends, Shift+Enter starts a new line.`}
+        bind:value={prompt}
+        onkeydown={sendOnEnter}
+        onpaste={attachPastedImages}
+        ondrop={attachDroppedImages}
+        {disabled}
+      />
+    </div>
     <ErrorMessage message={attachmentError} />
     <div class="flex items-center justify-end gap-2">
       <FileInput class="hidden" accept="image/png,image/jpeg,image/gif,image/webp" multiple bind:element={imagePicker} onchange={attachPickedImages} />
