@@ -82,6 +82,8 @@ secrecy = { version = "0.10", optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.10"
+# The lines a project's code changed, as in Code Reviewer
+similar = "3.2"
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "macros", "migrate", "chrono", "json", "uuid"] }
 thiserror = { workspace = true }
 toml = "1"

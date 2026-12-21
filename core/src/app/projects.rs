@@ -191,7 +191,7 @@ pub fn branch_from_name(name: &str) -> String {
 
 /// Whether this deployment asks the server for projects: a device does,
 /// but a local user's, which has no server.
-async fn asks_the_server(deployment: &Deployment) -> Result<bool, ProjectError> {
+pub(crate) async fn asks_the_server(deployment: &Deployment) -> Result<bool, ProjectError> {
     if deployment.role == Role::Server {
         return Ok(false);
     }

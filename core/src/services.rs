@@ -7,6 +7,7 @@ pub mod agents;
 pub mod app_store;
 #[cfg(feature = "remote-backend")]
 pub mod backend;
+pub mod git_diffs;
 pub mod git_worktrees;
 pub mod login_shells;
 pub mod mailer;
