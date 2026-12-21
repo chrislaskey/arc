@@ -89,6 +89,10 @@ thiserror = { workspace = true }
 toml = "1"
 tokio = { version = "1", features = ["rt", "fs", "io-util", "process", "sync", "time"] }
 tracing = "0.1"
+# Finds the functions of Rust and Elixir code, to show a changed one whole, as in Code Reviewer
+tree-sitter = "0.27"
+tree-sitter-elixir = "0.3.5"
+tree-sitter-rust = "0.24"
 url = "2"
 uuid = { version = "1", features = ["v7", "serde"] }
 

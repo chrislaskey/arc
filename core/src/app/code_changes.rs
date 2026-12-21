@@ -7,6 +7,8 @@
 //! the whole of a function a change falls in, where its language's
 //! functions can be found.
 
+pub mod function_ranges;
+
 use std::path::Path;
 use std::time::Duration;
 
@@ -22,6 +24,7 @@ use crate::services::git_diffs::{
     self, ChangedPath, ChangedPathStatus, FileContents, GitDiffError,
 };
 use crate::sync::online_reads::{self, OnlineReadError};
+use function_ranges::LineRange;
 
 /// Unchanged lines kept around each change.
 const CONTEXT_LINE_COUNT: usize = 3;
@@ -179,7 +182,8 @@ async fn file_change(
             omitted_line_count: 0,
         });
     };
-    let compared = tokio::task::spawn_blocking(move || file_lines(&old, &new))
+    let path = changed.path.clone();
+    let compared = tokio::task::spawn_blocking(move || file_lines(&path, &old, &new))
         .await
         .map_err(|error| CodeChangesError::Compare(error.to_string()))?;
     Ok(FileChange {
@@ -204,12 +208,17 @@ struct FileLines {
 }
 
 /// Compares two versions of a file: every changed line, with
-/// `CONTEXT_LINE_COUNT` lines around it.
-fn file_lines(old: &str, new: &str) -> FileLines {
+/// `CONTEXT_LINE_COUNT` lines around it, and the whole of each function
+/// a change falls in, where the path's language has them found.
+fn file_lines(path: &str, old: &str, new: &str) -> FileLines {
     let all = every_line(old, new);
     let added_line_count = count_of(&all, DiffLineKind::Added);
     let removed_line_count = count_of(&all, DiffLineKind::Removed);
-    let mut lines = shown_lines(all);
+    let functions = Functions {
+        old: function_ranges::list(path, old),
+        new: function_ranges::list(path, new),
+    };
+    let mut lines = shown_lines(all, &functions);
     let omitted_line_count = lines.len().saturating_sub(MAX_FILE_LINES);
     lines.truncate(MAX_FILE_LINES);
     FileLines {
@@ -244,9 +253,18 @@ fn count_of(lines: &[DiffLine], kind: DiffLineKind) -> usize {
     lines.iter().filter(|line| line.kind == kind).count()
 }
 
-/// The changed lines and the unchanged ones near them.
-fn shown_lines(all: Vec<DiffLine>) -> Vec<DiffLine> {
+/// The functions of each version of a file.
+struct Functions {
+    old: Vec<LineRange>,
+    new: Vec<LineRange>,
+}
+
+/// The changed lines, the unchanged ones near them, and every line of a
+/// function with a change in it.
+fn shown_lines(all: Vec<DiffLine>, functions: &Functions) -> Vec<DiffLine> {
     let mut shown = vec![false; all.len()];
+    let mut changed_old: Vec<LineRange> = Vec::new();
+    let mut changed_new: Vec<LineRange> = Vec::new();
     for (index, line) in all.iter().enumerate() {
         if line.kind == DiffLineKind::Context {
             continue;
@@ -254,11 +272,33 @@ fn shown_lines(all: Vec<DiffLine>) -> Vec<DiffLine> {
         let first = index.saturating_sub(CONTEXT_LINE_COUNT);
         let last = (index + CONTEXT_LINE_COUNT).min(all.len() - 1);
         shown[first..=last].fill(true);
+        add_containing(&mut changed_old, &functions.old, line.old_number);
+        add_containing(&mut changed_new, &functions.new, line.new_number);
+    }
+    let in_any = |ranges: &[LineRange], number: Option<usize>| {
+        number.is_some_and(|number| ranges.iter().any(|range| range.contains(number)))
+    };
+    for (line, shown) in all.iter().zip(shown.iter_mut()) {
+        if in_any(&changed_old, line.old_number) || in_any(&changed_new, line.new_number) {
+            *shown = true;
+        }
     }
     all.into_iter()
         .zip(shown)
         .filter_map(|(line, shown)| shown.then_some(line))
         .collect()
+}
+
+/// Adds the functions the line is in, once each.
+fn add_containing(changed: &mut Vec<LineRange>, functions: &[LineRange], number: Option<usize>) {
+    let Some(number) = number else {
+        return;
+    };
+    for range in functions.iter().filter(|range| range.contains(number)) {
+        if !changed.contains(range) {
+            changed.push(*range);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -292,7 +332,7 @@ mod tests {
         let old = numbered(20);
         let new = old.replace("line 10\n", "changed\n");
 
-        let compared = file_lines(&old, &new);
+        let compared = file_lines("notes.txt", &old, &new);
 
         assert_eq!(compared.lines.len(), 8, "3 before, -, +, 3 after");
         assert_eq!(compared.lines[0].text, "line 7");
@@ -312,7 +352,7 @@ mod tests {
             .replace("line 5\n", "five\n")
             .replace("line 25\n", "twenty-five\n");
 
-        let lines = file_lines(&old, &new).lines;
+        let lines = file_lines("notes.txt", &old, &new).lines;
 
         let numbers: Vec<_> = lines.iter().filter_map(|line| line.new_number).collect();
         assert_eq!(numbers, [2, 3, 4, 5, 6, 7, 8, 22, 23, 24, 25, 26, 27, 28]);
@@ -321,19 +361,80 @@ mod tests {
     #[test]
     fn code_changes_show_an_added_file_whole_and_a_removed_one_whole() {
         assert_eq!(
-            marks(&file_lines("", "one\ntwo\n").lines),
+            marks(&file_lines("notes.txt", "", "one\ntwo\n").lines),
             [('+', None, Some(1)), ('+', None, Some(2))]
         );
         assert_eq!(
-            marks(&file_lines("one\n", "").lines),
+            marks(&file_lines("notes.txt", "one\n", "").lines),
             [('-', Some(1), None)]
         );
-        assert!(file_lines("same\n", "same\n").lines.is_empty());
+        assert!(file_lines("notes.txt", "same\n", "same\n").lines.is_empty());
+    }
+
+    /// A Rust file: `use` lines, then a long function, then a short one.
+    fn rust_file(body_line: &str) -> String {
+        let mut text = String::new();
+        for number in 1..=10 {
+            text.push_str(&format!("use crate::item_{number};\n"));
+        }
+        text.push_str("\n/// Long.\nfn long() {\n");
+        for number in 1..=20 {
+            let line = if number == 10 {
+                body_line.to_string()
+            } else {
+                format!("let value_{number} = {number};")
+            };
+            text.push_str(&format!("    {line}\n"));
+        }
+        text.push_str("}\n\nfn short() {}\n");
+        text
+    }
+
+    #[test]
+    fn code_changes_show_the_whole_function_a_change_is_in() {
+        let old = rust_file("let middle = 1;");
+        let new = rust_file("let middle = 2;");
+
+        let lines = file_lines("src/lib.rs", &old, &new).lines;
+
+        let first = lines.first().and_then(|line| line.new_number);
+        let last = lines.last().and_then(|line| line.new_number);
+        assert_eq!(
+            (first, last),
+            (Some(12), Some(34)),
+            "from /// Long. to the closing brace"
+        );
+        assert_eq!(lines.len(), 24, "23 lines and the removed one");
+
+        let as_text = file_lines("src/lib.txt", &old, &new).lines;
+        assert_eq!(as_text.len(), 8, "another language: 3 lines around");
+    }
+
+    #[test]
+    fn code_changes_show_a_change_outside_functions_with_three_lines_around() {
+        let old = rust_file("let middle = 1;");
+        let new = old.replace("use crate::item_2;\n", "use crate::other;\n");
+
+        let lines = file_lines("src/lib.rs", &old, &new).lines;
+
+        let numbers: Vec<_> = lines.iter().filter_map(|line| line.new_number).collect();
+        assert_eq!(numbers, [1, 2, 3, 4, 5]);
+    }
+
+    #[test]
+    fn code_changes_show_a_removed_function_whole_from_the_base() {
+        let old = "fn kept() {}\n\nfn gone() {\n    let a = 1;\n    let b = 2;\n    let c = 3;\n    let d = 4;\n    a + b + c + d\n}\n";
+        let new = "fn kept() {}\n\nfn gone() {\n    let a = 1;\n    let b = 2;\n    let c = 3;\n    let d = 4;\n    a + b + c\n}\n";
+
+        let lines = file_lines("src/lib.rs", old, new).lines;
+
+        let old_numbers: Vec<_> = lines.iter().filter_map(|line| line.old_number).collect();
+        assert_eq!(old_numbers, [3, 4, 5, 6, 7, 8, 9]);
     }
 
     #[test]
     fn code_changes_show_at_most_the_maximum_and_count_the_rest() {
-        let compared = file_lines("", &numbered(MAX_FILE_LINES + 5));
+        let compared = file_lines("notes.txt", "", &numbered(MAX_FILE_LINES + 5));
 
         assert_eq!(compared.lines.len(), MAX_FILE_LINES);
         assert_eq!(compared.omitted_line_count, 5);
