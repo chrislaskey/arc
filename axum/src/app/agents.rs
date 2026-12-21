@@ -25,6 +25,15 @@ pub async fn list(
     Ok(Json(agents::list(&deployment, &user, project_id).await?))
 }
 
+/// One agent, see `agents::get`.
+pub async fn get(
+    State(deployment): State<Deployment>,
+    CurrentUser(user): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> Result<Json<Agent>, ApiError> {
+    Ok(Json(agents::get(&deployment, &user, id).await?))
+}
+
 /// The terminals agents can start in on the server, see
 /// `agents::terminals_list`.
 pub async fn terminals_list(

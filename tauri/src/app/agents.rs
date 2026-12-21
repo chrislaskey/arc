@@ -23,6 +23,16 @@ pub async fn agents_list(
     Ok(agents::list(&deployment, &user, project_id).await?)
 }
 
+/// One agent, see `agents::get`.
+#[tauri::command]
+pub async fn agents_get(
+    device: State<'_, DeviceAccounts>,
+    id: Uuid,
+) -> Result<Agent, CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(agents::get(&deployment, &user, id).await?)
+}
+
 /// The terminals agents can start in on the server, Rex first when it
 /// is installed there, see `agents::terminals_list`.
 #[tauri::command]

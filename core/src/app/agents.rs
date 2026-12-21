@@ -74,7 +74,7 @@ static DETECTED: OnceCell<AgentSettings> = OnceCell::const_new();
 
 /// Where the server runs agents and reads their files: its tmux, its Rex
 /// when installed, the shell a tmux session runs, the command typed in
-/// for each agent, and where Claude Code keeps its status files. Typed
+/// for each agent, and Claude Code's directory, `~/.claude`. Typed
 /// into a login shell, so the commands are found on the person's own
 /// PATH.
 #[derive(Clone, Debug)]
@@ -84,7 +84,7 @@ pub struct AgentSettings {
     pub shell: String,
     pub claude_command: String,
     pub codex_command: String,
-    pub claude_sessions_directory: Option<PathBuf>,
+    pub claude_directory: Option<PathBuf>,
 }
 
 impl AgentSettings {
@@ -104,7 +104,7 @@ impl AgentSettings {
             shell,
             claude_command: AgentProgram::Claude.as_str().to_string(),
             codex_command: AgentProgram::Codex.as_str().to_string(),
-            claude_sessions_directory: claude_code::sessions_directory(),
+            claude_directory: claude_code::claude_directory(),
         }
     }
 
@@ -132,6 +132,8 @@ pub enum AgentError {
     Validation(#[from] AgentInvalid),
     #[error("{0}")]
     Terminal(String),
+    #[error("the agent's messages could not be read: {0}")]
+    Transcript(String),
     #[error("{0}")]
     Invalid(String),
     #[error("the change was refused: {0}")]
@@ -193,6 +195,17 @@ pub async fn list(
     let agents = app_agents::list_visible_in_project(&mut tx, user.id, project_id).await?;
     tx.commit().await?;
     Ok(agents)
+}
+
+/// One agent, in a project of a community the user is a live member of.
+pub async fn get(deployment: &Deployment, user: &User, id: Uuid) -> Result<Agent, AgentError> {
+    if asks_the_server(deployment).await? {
+        return Ok(online_reads::get(deployment, &format!("/api/agents/{id}")).await?);
+    }
+    let mut tx = deployment.begin().await?;
+    let agent = app_agents::get_visible(&mut tx, user.id, id).await?;
+    tx.commit().await?;
+    agent.ok_or(AgentError::NotFound { id })
 }
 
 /// The terminals agents can start in on the server's machine, the one
@@ -707,7 +720,7 @@ pub(crate) mod tests {
             shell: "/bin/sh".to_string(),
             claude_command: "echo claude".to_string(),
             codex_command: "echo codex".to_string(),
-            claude_sessions_directory: None,
+            claude_directory: None,
         }
     }
 

@@ -1680,4 +1680,9 @@ async fn agents_create_with_the_bearer_token_alone_and_list() {
         terminals.as_array().and_then(|all| all.last()),
         Some(&json!("tmux"))
     );
+
+    let (status, _) = get(&router, &format!("/api/agents/{MISSING_ID}")).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = get(&router, &format!("/api/agents/{MISSING_ID}/messages")).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 }

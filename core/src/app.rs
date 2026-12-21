@@ -2,6 +2,7 @@
 //! Their records are under `data`.
 
 pub mod agents;
+pub mod agents_messages;
 pub mod agents_statuses;
 pub mod avatars;
 pub mod comments;

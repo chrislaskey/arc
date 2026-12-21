@@ -513,7 +513,12 @@ export function projectsCreate(project) {
  * @typedef {{id: string, project_id: string, user_id: string, name: string, agent: "claude" | "codex", terminal: "tmux" | "rex", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, port: number, inserted_at: string, updated_at: string, version: number}} Agent
  * @typedef {{name: string, agent: "claude" | "codex", terminal: "tmux" | "rex"}} AgentNew
  * @typedef {"busy" | "idle" | "running" | "no_agent" | "stopped" | "unknown"} AgentStatus
- * @typedef {{agent_id: string, status: AgentStatus, status_updated_at: number | null, agent_session_id: string | null}} AgentLiveStatus
+ * @typedef {{agent_id: string, status: AgentStatus, status_updated_at: number | null, agent_session_id: string | null, last_message: string | null}} AgentLiveStatus
+ * @typedef {{text: string, truncated: boolean}} ToolText
+ * @typedef {{type: "text", html: string, markdown: string} | {type: "plain_text", text: ToolText} | {type: "thinking", text: string} | {type: "tool_use", id: string, name: string, summary: string, input: ToolText, result: {output: ToolText, is_error: boolean} | null} | {type: "tool_result", tool_use_id: string | null, result: {output: ToolText, is_error: boolean}}} MessagePart
+ * @typedef {{id: string, role: "user" | "assistant" | "note", timestamp: string | null, note: {kind: string, summary: string} | null, parts: MessagePart[]}} Message
+ * @typedef {{agent: "claude" | "codex", path: string, has_tool_results: boolean, messages: Message[], context_usage: {used_tokens: number, window_tokens: number | null, percent_used: number | null} | null}} Transcript
+ * @typedef {{status: AgentLiveStatus, transcript: Transcript | null}} AgentMessages
  */
 
 // Agents are online: the server holds them and runs their terminals,
@@ -526,6 +531,24 @@ export function projectsCreate(project) {
  */
 export function agentsTerminalsList() {
   return send("GET", "/api/agents/terminals");
+}
+
+/**
+ * @param {string} id
+ * @returns {Promise<Agent>}
+ */
+export function agentsGet(id) {
+  return send("GET", `/api/agents/${encodeURIComponent(id)}`);
+}
+
+/**
+ * The agent's live status and its messages, read from its transcript
+ * on the server's machine.
+ * @param {string} agentId
+ * @returns {Promise<AgentMessages>}
+ */
+export function agentsMessagesList(agentId) {
+  return send("GET", `/api/agents/${encodeURIComponent(agentId)}/messages`);
 }
 
 /**

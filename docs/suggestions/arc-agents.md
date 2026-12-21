@@ -1,6 +1,6 @@
 # Arc: agents (plan)
 
-Status: steps 1 to 3 are built (2026-12-20), see "Built" below; the
+Status: steps 1 to 4 are built (2026-12-20), see "Built" below; the
 rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
@@ -37,6 +37,35 @@ Items marked **Question** need the user's answer before they are built.
   Agents page and the overview's Agents panel show it, asked again every
   2 seconds while visible.
 
+- **Step 4, the agent's page** (2026-12-20).
+  `/projects/:id/agents/:agent_id` shows a status bar (status, agent,
+  terminal, port, session, how full the context is) and the messages
+  read from Claude Code's transcript
+  (`core/src/app/agents_messages.rs`, `GET /api/agents/:id/messages`,
+  `agents_messages_list`), asked again every 2 seconds while visible.
+  `agents::get` (`GET /api/agents/:id`, `agents_get`). The index rows
+  open it and show the start of the last message; New agent opens it.
+  Brought over: `services/agents/messages.rs` and
+  `claude_code_transcript.rs` (Code Reviewer's `chat.rs` and
+  `claude_code_chat.rs`), and `ChatMessage` as `AgentMessage`.
+
+### Deviations from the plan in step 4
+
+- **"Chat" is "messages" in the code too**: Code Reviewer's
+  `ChatHistory`, `ChatMessage` and so on are `Transcript`, `Message`,
+  `MessagePart`, as the Names section asks.
+- **Markdown is rendered on the server** with `comrak`, a new
+  dependency of core, as in Code Reviewer; raw HTML is left out. Its
+  helper is `services/agents/markdown_html.rs`, beside its one user,
+  since `helpers.rs` is a framework file.
+- **Messages read oldest first**, so the prompt form can go below them
+  in step 5. Code Reviewer shows them newest first, with the prompt
+  above. Its message filters and font sizes are left out.
+- **The last message on the index** is read from the transcript's last
+  256 KB alone, since it is asked every 2 seconds.
+- **The breadcrumbs name the agent** through `current_agent.svelte.js`,
+  as they name the project.
+
 ### Deviations from the plan in step 3
 
 - **The statuses** are busy, idle, running, no agent, stopped and
@@ -47,8 +76,7 @@ Items marked **Question** need the user's answer before they are built.
 - **The agent's process is found on its terminal**, not by the stored
   session id: after a `/clear`, Claude Code's session id changes. The
   status carries the current one, for the transcript in step 4.
-- **The index shows no last message yet**: that comes with the
-  transcripts, in step 4.
+- **The index showed no last message** until step 4.
 - **The shell, tmux and Rex are found once per run** and kept, as in
   Code Reviewer, since the status is asked every 2 seconds. This
   replaces step 1's detection at each create.
@@ -71,8 +99,8 @@ Items marked **Question** need the user's answer before they are built.
 - **The port is built now**, not in step 9: it fit easily. It is the
   lowest from 4001 that no live agent's row holds, in any project.
   There is no Port field, unlike Code Reviewer's form.
-- **Create opens the agents list**, not the agent's page, until the
-  show page (step 4).
+- **Create opened the agents list** until the show page (step 4); it
+  now opens the agent's page.
 - **The tmux session's name** is `<project>-<agent>`, each lowercased
   with words joined by `-`, at most 64 characters, as the plan said for
   Rex's label. When tmux already runs one of that name, `-2`, `-3`… is

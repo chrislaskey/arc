@@ -3,3 +3,6 @@
 //! `services/agents/`; Cursor's `agent` is left out.
 
 pub mod claude_code;
+pub mod claude_code_transcript;
+pub mod markdown_html;
+pub mod messages;

@@ -1,13 +1,14 @@
 <!-- The project's agents, at /projects/:id/agents: each a coding agent
      (claude or codex) running in a terminal in the project's worktree,
      on the server's machine (core/src/app/agents.rs), newest first, with
-     its live status (core/src/app/agents_statuses.rs), asked again every
-     2 seconds while the page is visible, and New agent. -->
+     its live status and the start of its last message
+     (core/src/app/agents_statuses.rs), asked again every 2 seconds while
+     the page is visible, each opening its page, and New agent. -->
 <script>
   import { t } from "ttag";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { pathParams } from "../../lib/router.js";
-  import { projectsAgentsNewUrl } from "../../lib/routes.js";
+  import { projectsAgentsNewUrl, projectsAgentsShowUrl } from "../../lib/routes.js";
   import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../../lib/arc/repeat_while_visible.js";
   import { Badge, Button, ErrorMessage, Icon, Panel, Text } from "../../lib/components/index.js";
@@ -34,24 +35,30 @@
       <ul class="flex flex-col gap-2">
         {#each agents.value as { agent, status } (agent.id)}
           <li>
-            <Panel layout="row" class="items-center justify-between gap-4">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <Text class="truncate font-medium">{agent.name}</Text>
-                  <AgentStatusBadge {status} />
+            <a href={projectsAgentsShowUrl(projectId, agent.id)} class="block rounded-box hover:bg-base-content/5">
+              <Panel layout="row" class="items-center justify-between gap-4">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <Text class="truncate font-medium">{agent.name}</Text>
+                    <AgentStatusBadge {status} />
+                  </div>
+                  {#if status?.last_message}
+                    <Text tone="muted" size="sm" class="truncate">{status.last_message}</Text>
+                  {:else}
+                    <!-- untranslated: a terminal's session name or id -->
+                    <Text tone="muted" size="sm" class="truncate font-mono">{agent.terminal_session_id}</Text>
+                  {/if}
                 </div>
-                <!-- untranslated: a terminal's session name or id -->
-                <Text tone="muted" size="sm" class="truncate font-mono">{agent.terminal_session_id}</Text>
-              </div>
-              <div class="flex flex-none items-center gap-2">
-                <!-- untranslated: program and terminal names -->
-                <Badge tone="ghost" class="font-mono">{agent.agent}</Badge>
-                <!-- untranslated: a terminal's name -->
-                <Badge tone="ghost" class="font-mono">{agent.terminal}</Badge>
-                <!-- untranslated: an environment variable -->
-                <Badge tone="ghost" class="font-mono">PORT={agent.port}</Badge>
-              </div>
-            </Panel>
+                <div class="flex flex-none items-center gap-2">
+                  <!-- untranslated: program and terminal names -->
+                  <Badge tone="ghost" class="font-mono">{agent.agent}</Badge>
+                  <!-- untranslated: a terminal's name -->
+                  <Badge tone="ghost" class="font-mono">{agent.terminal}</Badge>
+                  <!-- untranslated: an environment variable -->
+                  <Badge tone="ghost" class="font-mono">PORT={agent.port}</Badge>
+                </div>
+              </Panel>
+            </a>
           </li>
         {/each}
       </ul>

@@ -15,6 +15,7 @@
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
+  import { projectsAgentsShowUrl } from "../lib/routes.js";
   import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../lib/arc/repeat_while_visible.js";
   import AgentStatusBadge from "./agents/components/AgentStatusBadge.svelte";
@@ -66,9 +67,11 @@
         {#if agents.value?.length}
           <ul class="flex flex-col gap-1">
             {#each agents.value as { agent, status } (agent.id)}
-              <li class="flex items-center justify-between gap-2">
-                <Text class="truncate">{agent.name}</Text>
-                <AgentStatusBadge {status} />
+              <li>
+                <a href={projectsAgentsShowUrl(id, agent.id)} class="flex items-center justify-between gap-2 rounded px-1 hover:bg-base-content/5">
+                  <Text class="truncate">{agent.name}</Text>
+                  <AgentStatusBadge {status} />
+                </a>
               </li>
             {/each}
           </ul>

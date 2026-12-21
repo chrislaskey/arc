@@ -47,6 +47,8 @@ app-store = ["stripe", "dep:app-store-server-library"]
 # Checked 2026-11-12, see docs/design/purchasing-phones.md
 app-store-server-library = { version = "=6.0.2", features = ["ring", "api-client-reqwest"], optional = true }
 argon2 = "0.6"
+# Markdown in agents' messages, as HTML with raw HTML left out, as in Code Reviewer
+comrak = { version = "0.56", default-features = false }
 # A synced table is a `dyn SyncedTable`, whose async methods need boxed futures
 async-trait = "0.1"
 # A release candidate, pinned exactly: the 1.0 line is the maintained one, see docs/design/purchasing.md

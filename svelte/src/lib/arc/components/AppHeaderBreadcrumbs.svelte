@@ -7,9 +7,10 @@
   import { Icon } from "../../components/index.js";
   import { currentPathname } from "../../router.js";
   import { breadcrumbsFor } from "../breadcrumbs.js";
+  import { currentAgent } from "../current_agent.svelte.js";
   import { currentProject } from "../current_project.svelte.js";
 
-  let breadcrumbs = $derived(breadcrumbsFor(currentPathname(), currentProject.value));
+  let breadcrumbs = $derived(breadcrumbsFor(currentPathname(), currentProject.value, currentAgent.value));
 </script>
 
 <div class="flex min-w-0 items-center gap-3 px-2 max-sm:hidden" data-tauri-drag-region>

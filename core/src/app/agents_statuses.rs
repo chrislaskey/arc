@@ -12,7 +12,7 @@ use crate::app::agents::{self, AgentError, AgentSettings};
 use crate::data::app_agents::{Agent, AgentProgram, AgentTerminal};
 use crate::data::app_users::User;
 use crate::deployment::Deployment;
-use crate::services::agents::claude_code;
+use crate::services::agents::{claude_code, claude_code_transcript};
 use crate::services::processes::{self, Process};
 use crate::services::rex::Foreground;
 use crate::services::tmux::Pane;
@@ -48,6 +48,9 @@ pub struct AgentLiveStatus {
     /// The agent's current session id, when it says: Claude Code's
     /// changes after a `/clear`.
     pub agent_session_id: Option<String>,
+    /// The start of its latest prompt or answer, when its transcript has
+    /// one.
+    pub last_message: Option<String>,
 }
 
 /// The live status of each of the project's agents, newest first.
@@ -144,13 +147,42 @@ pub(crate) async fn list_for(agents: &[Agent], settings: &AgentSettings) -> Vec<
                 }
             }
         };
-        let status = match &processes {
+        let mut status = match &processes {
             Some(processes) => status_of(agent, &found, processes, settings).await,
             None => unknown(agent),
         };
+        status.last_message = last_message(agent, &status, settings).await;
         statuses.push(status);
     }
     statuses
+}
+
+/// The session id the agent's transcript is named by: the one its
+/// status reports, else the one it was started with.
+pub(crate) fn transcript_session_id(agent: &Agent, status: &AgentLiveStatus) -> Option<String> {
+    status
+        .agent_session_id
+        .clone()
+        .or_else(|| agent.agent_session_id.clone())
+}
+
+/// The start of the agent's latest message, read in a blocking task.
+async fn last_message(
+    agent: &Agent,
+    status: &AgentLiveStatus,
+    settings: &AgentSettings,
+) -> Option<String> {
+    if agent.agent != AgentProgram::Claude {
+        return None;
+    }
+    let session_id = transcript_session_id(agent, status)?;
+    let projects = claude_code::projects_directory(settings.claude_directory.as_ref()?);
+    tokio::task::spawn_blocking(move || {
+        claude_code_transcript::read_last_message(&projects, &session_id)
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 fn unknown(agent: &Agent) -> AgentLiveStatus {
@@ -159,6 +191,7 @@ fn unknown(agent: &Agent) -> AgentLiveStatus {
         status: AgentStatus::Unknown,
         status_updated_at: None,
         agent_session_id: None,
+        last_message: None,
     }
 }
 
@@ -175,6 +208,7 @@ async fn status_of(
         status,
         status_updated_at: None,
         agent_session_id: None,
+        last_message: None,
     };
     let process = match found {
         TerminalFound::Gone => return shown(AgentStatus::Stopped),
@@ -192,10 +226,11 @@ async fn status_of(
     if agent.agent != AgentProgram::Claude {
         return shown(AgentStatus::Running);
     }
-    let Some(directory) = &settings.claude_sessions_directory else {
+    let Some(directory) = &settings.claude_directory else {
         return shown(AgentStatus::Running);
     };
-    let Some(session) = claude_code::read_session(directory, process.pid).await else {
+    let sessions = claude_code::sessions_directory(directory);
+    let Some(session) = claude_code::read_session(&sessions, process.pid).await else {
         return shown(AgentStatus::Running);
     };
     AgentLiveStatus {
@@ -203,6 +238,7 @@ async fn status_of(
         status: claude_code_status(session.status.as_deref()),
         status_updated_at: session.status_updated_at,
         agent_session_id: session.session_id,
+        last_message: None,
     }
 }
 
@@ -295,7 +331,7 @@ mod tests {
     fn settings_reading(directory: PathBuf) -> AgentSettings {
         let server = TestServer::start("statuses-unused");
         AgentSettings {
-            claude_sessions_directory: Some(directory),
+            claude_directory: Some(directory),
             ..test_settings(&server)
         }
     }
@@ -311,8 +347,9 @@ mod tests {
     #[tokio::test]
     async fn agents_statuses_status_of_reads_the_agent_on_its_pane() {
         let folder = tempfile::tempdir().expect("a folder");
+        std::fs::create_dir_all(folder.path().join("sessions")).expect("made");
         std::fs::write(
-            folder.path().join("39100.json"),
+            folder.path().join("sessions/39100.json"),
             r#"{"pid":39100,"sessionId":"after-clear","status":"idle","statusUpdatedAt":17}"#,
         )
         .expect("written");

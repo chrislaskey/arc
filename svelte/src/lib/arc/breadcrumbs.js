@@ -3,7 +3,8 @@
 // shows only the app's name. Inside a project, the project's name links
 // to its overview, and the open section follows it:
 // `Projects › Sign-in providers › Agents`. A page inside a section
-// follows that: `… › Agents › New agent`.
+// follows that: `… › Agents › New agent`, or the agent's name on its
+// page, once loaded.
 
 import { t } from "ttag";
 import {
@@ -13,6 +14,7 @@ import {
   SETTINGS_INDEX_PATH,
   homeUrl,
   projectsAgentsNewUrl,
+  projectsAgentsShowUrl,
   projectsShowUrl,
 } from "../routes.js";
 import { projectIdOfPath, projectSections } from "./project_sections.js";
@@ -24,9 +26,10 @@ import { projectIdOfPath, projectSections } from "./project_sections.js";
  * as the header draws, so the labels are translated.
  * @param {string} pathname
  * @param {{id: string, name: string} | null} project the current project, named once loaded
+ * @param {{id: string, name: string} | null} [agent] the current agent, named once loaded
  * @returns {Breadcrumb[]}
  */
-export function breadcrumbsFor(pathname, project) {
+export function breadcrumbsFor(pathname, project, agent = null) {
   const projects = { label: t`Projects`, href: homeUrl() };
   switch (pathname) {
     case PUBLIC_HOME_PATH:
@@ -45,7 +48,7 @@ export function breadcrumbsFor(pathname, project) {
   const section = projectSections(projectId).find(({ id, opens }) => id !== "project" && opens(pathname));
   if (!section) return [projects, { label: name, href: overview }];
   if (pathname === section.href) return [projects, { label: name, href: overview }, { label: section.label }];
-  const page = sectionPageLabel(pathname, projectId);
+  const page = sectionPageLabel(pathname, projectId, agent);
   const sectionCrumb = { label: section.label, href: section.href };
   return page ? [projects, { label: name, href: overview }, sectionCrumb, { label: page }] : [projects, { label: name, href: overview }, sectionCrumb];
 }
@@ -54,8 +57,12 @@ export function breadcrumbsFor(pathname, project) {
  * The name of a page inside a project's section, or "" for none.
  * @param {string} pathname
  * @param {string} projectId
+ * @param {{id: string, name: string} | null} agent
  */
-function sectionPageLabel(pathname, projectId) {
+function sectionPageLabel(pathname, projectId, agent) {
   if (pathname === projectsAgentsNewUrl(projectId)) return t`New agent`;
+  if (/^\/projects\/[^/]+\/agents\/[^/]+$/.test(pathname)) {
+    return agent && pathname === projectsAgentsShowUrl(projectId, agent.id) ? agent.name : t`Agent`;
+  }
   return "";
 }

@@ -100,7 +100,7 @@ msgstr ""
 msgid "Step ${ number } of ${ count }"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:38
+#: src/lib/arc/breadcrumbs.js:41
 #: src/lib/layouts/AppNav.svelte:88
 #: src/lib/layouts/BottomBar.svelte:42
 #: src/projects/ProjectsNewPage.svelte:69
@@ -132,7 +132,7 @@ msgid "Theme"
 msgstr ""
 
 #: src/home/HomePage.svelte:30
-#: src/lib/arc/breadcrumbs.js:30
+#: src/lib/arc/breadcrumbs.js:33
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr ""
@@ -263,44 +263,44 @@ msgstr ""
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:25
+#: src/projects/ProjectsShowPage.svelte:26
 msgid "Active"
 msgstr ""
 
 #: src/home/HomePage.svelte:36
-#: src/projects/ProjectsShowPage.svelte:29
+#: src/projects/ProjectsShowPage.svelte:30
 #: src/projects/components/ProjectsSectionPage.svelte:24
 msgid "Projects need a connection to the server."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:41
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:26
+#: src/projects/ProjectsShowPage.svelte:43
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:28
 msgid "No agents yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:43
+#: src/projects/ProjectsShowPage.svelte:45
 msgid "All agents"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:46
+#: src/projects/ProjectsShowPage.svelte:48
 msgid "No changes yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:48
+#: src/projects/ProjectsShowPage.svelte:50
 msgid "Open diff"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:51
+#: src/projects/ProjectsShowPage.svelte:53
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:7
 msgid "No artifacts yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:53
+#: src/projects/ProjectsShowPage.svelte:55
 msgid "All artifacts"
 msgstr ""
 
 #: src/home/HomePage.svelte:33
-#: src/lib/arc/breadcrumbs.js:36
+#: src/lib/arc/breadcrumbs.js:39
 #: src/projects/ProjectsNewPage.svelte:70
 msgid "New project"
 msgstr ""
@@ -395,14 +395,27 @@ msgstr ""
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:59
+#: src/lib/arc/breadcrumbs.js:65
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:22
+#: src/projects/agents/components/AgentMessage.svelte:16
+msgid "Agent"
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:29
+msgid "No messages yet."
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
+msgid ""
+"The agent's messages show here once it writes its transcript, after the "
+"first prompt."
+msgstr ""
+
+#: src/lib/arc/breadcrumbs.js:63
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
-msgstr ""
-
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-msgid "Agent"
 msgstr ""
 
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
@@ -439,8 +452,13 @@ msgstr ""
 msgid "Agents"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:27
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:29
 msgid "An agent works in this project's worktree, in a terminal of its own."
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:19
+#, javascript-format
+msgid "Context ${ contextPercent }% full"
 msgstr ""
 
 #: src/projects/agents/components/AgentStatusBadge.svelte:16
@@ -465,6 +483,70 @@ msgstr ""
 
 #: src/projects/agents/components/AgentStatusBadge.svelte:26
 msgid "unknown"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:14
+msgid "You"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:18
+msgid "Agent CLI"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:26
+msgid "Context"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:28
+msgid "Conversation summary"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:30
+msgid "Command"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:32
+msgid "Command output"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:34
+msgid "Background task"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:36
+msgid "Interrupted"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:38
+msgid "Note"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:44
+msgid "Cut short, the rest is in the transcript."
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:49
+msgid "Thinking"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:53
+msgid "no result yet"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:54
+msgid "failed"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:55
+msgid "Input"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:56
+msgid "Result"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:57
+msgid "Tool result"
 msgstr ""
 
 #: src/lib/layouts/AccountMenuContent.svelte:39
@@ -949,7 +1031,7 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:42
+#: src/lib/arc/breadcrumbs.js:45
 #: src/lib/arc/project_sections.js:39
 #: src/lib/layouts/AppNav.svelte:33
 #. * @type {Link[]} 
@@ -1110,24 +1192,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:807
+#: src/lib/core/http-api.js:830
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1237
+#: src/lib/core/http-api.js:1260
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1241
+#: src/lib/core/http-api.js:1264
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1245
+#: src/lib/core/http-api.js:1268
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:826
+#: src/lib/core/http-api.js:849
 msgid "Could not copy the image"
 msgstr ""
 
@@ -1136,7 +1218,7 @@ msgstr ""
 msgid "${ label }, digit ${ position } of ${ length }"
 msgstr ""
 
-#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:10
+#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:11
 msgid "Breadcrumbs"
 msgstr ""
 

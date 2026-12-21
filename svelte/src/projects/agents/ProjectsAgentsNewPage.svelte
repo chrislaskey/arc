@@ -3,14 +3,14 @@
      has it, else tmux. Create starts the terminal in the project's
      worktree on the server's machine, with a PORT of its own, and types
      the agent's command into it (core/src/app/agents.rs), then opens the
-     project's agents. -->
+     agent's page. -->
 <script>
   import { t } from "ttag";
   import { agentsCreate, agentsTerminalsList } from "../../lib/core/index.js";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { errorMessageOf } from "../../lib/error_message.js";
   import { navigateToUrl, pathParams } from "../../lib/router.js";
-  import { projectsAgentsIndexUrl } from "../../lib/routes.js";
+  import { projectsAgentsIndexUrl, projectsAgentsShowUrl } from "../../lib/routes.js";
   import { Button, ErrorMessage, Input, Label, Select, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
 
@@ -31,8 +31,8 @@
     creating = true;
     try {
       const projectId = pathParams().id;
-      await agentsCreate(projectId, { name: agent.name, agent: agent.agent, terminal: agent.terminal });
-      await navigateToUrl(projectsAgentsIndexUrl(projectId));
+      const created = await agentsCreate(projectId, { name: agent.name, agent: agent.agent, terminal: agent.terminal });
+      await navigateToUrl(projectsAgentsShowUrl(projectId, created.id));
     } catch (problem) {
       error = errorMessageOf(problem);
       creating = false;

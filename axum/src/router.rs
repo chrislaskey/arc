@@ -23,9 +23,9 @@ use crate::accounts::{
 };
 use crate::api_error::ApiError;
 use crate::app::{
-    agents, agents_statuses, avatars, comments, communities, communities_feed, current_community,
-    current_user, feeds_viewed, files, files_reactions, invites, join_requests, memberships,
-    personal_feed, posts, posts_communities, posts_reactions, projects, repositories,
+    agents, agents_messages, agents_statuses, avatars, comments, communities, communities_feed,
+    current_community, current_user, feeds_viewed, files, files_reactions, invites, join_requests,
+    memberships, personal_feed, posts, posts_communities, posts_reactions, projects, repositories,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -88,6 +88,8 @@ fn app_api() -> Router<AppState> {
         .route("/api/projects", get(projects::list).post(projects::create))
         .route("/api/projects/{id}", get(projects::get))
         .route("/api/agents/terminals", get(agents::terminals_list))
+        .route("/api/agents/{id}", get(agents::get))
+        .route("/api/agents/{id}/messages", get(agents_messages::list))
         .route(
             "/api/projects/{id}/agents",
             get(agents::list).post(agents::create),

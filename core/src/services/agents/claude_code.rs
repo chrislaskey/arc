@@ -33,10 +33,21 @@ pub struct ClaudeCodeSession {
     pub status_updated_at: Option<u64>,
 }
 
-/// Where Claude Code keeps its status files: `~/.claude/sessions`.
-pub fn sessions_directory() -> Option<PathBuf> {
+/// Where Claude Code keeps its files: `~/.claude`.
+pub fn claude_directory() -> Option<PathBuf> {
     let home = std::env::var_os("HOME")?;
-    Some(PathBuf::from(home).join(".claude/sessions"))
+    Some(PathBuf::from(home).join(".claude"))
+}
+
+/// Where Claude Code keeps its status files, in its directory.
+pub fn sessions_directory(claude_directory: &Path) -> PathBuf {
+    claude_directory.join("sessions")
+}
+
+/// Where Claude Code keeps its transcripts, a folder per project, in
+/// its directory.
+pub fn projects_directory(claude_directory: &Path) -> PathBuf {
+    claude_directory.join("projects")
 }
 
 /// The status file of the Claude Code process `pid`, if there is one it

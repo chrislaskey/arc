@@ -101,7 +101,7 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/arc/breadcrumbs.js:38 src/lib/layouts/AppNav.svelte:88
+#: src/lib/arc/breadcrumbs.js:41 src/lib/layouts/AppNav.svelte:88
 #: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:69
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
@@ -128,7 +128,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:30
+#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:33
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr "Proyectos"
@@ -262,42 +262,42 @@ msgstr "Copiando…"
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:25
+#: src/projects/ProjectsShowPage.svelte:26
 msgid "Active"
 msgstr "Activo"
 
-#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:29
+#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:30
 #: src/projects/components/ProjectsSectionPage.svelte:24
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
-#: src/projects/ProjectsShowPage.svelte:41
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:26
+#: src/projects/ProjectsShowPage.svelte:43
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:28
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
-#: src/projects/ProjectsShowPage.svelte:43
+#: src/projects/ProjectsShowPage.svelte:45
 msgid "All agents"
 msgstr "Todos los agentes"
 
-#: src/projects/ProjectsShowPage.svelte:46
+#: src/projects/ProjectsShowPage.svelte:48
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
-#: src/projects/ProjectsShowPage.svelte:48
+#: src/projects/ProjectsShowPage.svelte:50
 msgid "Open diff"
 msgstr "Abrir diff"
 
-#: src/projects/ProjectsShowPage.svelte:51
+#: src/projects/ProjectsShowPage.svelte:53
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:7
 msgid "No artifacts yet."
 msgstr "Todavía no hay artefactos."
 
-#: src/projects/ProjectsShowPage.svelte:53
+#: src/projects/ProjectsShowPage.svelte:55
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
-#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:36
+#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:39
 #: src/projects/ProjectsNewPage.svelte:70
 msgid "New project"
 msgstr "Nuevo proyecto"
@@ -393,15 +393,28 @@ msgstr "Artefactos"
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
-#: src/lib/arc/breadcrumbs.js:59
+#: src/lib/arc/breadcrumbs.js:65
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:22
+#: src/projects/agents/components/AgentMessage.svelte:16
+msgid "Agent"
+msgstr "Agente"
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:29
+msgid "No messages yet."
+msgstr "Aún no hay mensajes."
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
+msgid ""
+"The agent's messages show here once it writes its transcript, after the "
+"first prompt."
+msgstr "Los mensajes del agente aparecen aquí cuando escribe su transcripción, después del primer prompt."
+
+#: src/lib/arc/breadcrumbs.js:63
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
 msgstr "Nuevo agente"
-
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-msgid "Agent"
-msgstr "Agente"
 
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 msgid "Review for bugs"
@@ -441,10 +454,15 @@ msgstr "Iniciar agente"
 msgid "Agents"
 msgstr "Agentes"
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:27
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:29
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 "Un agente trabaja en el worktree de este proyecto, en su propia terminal."
+
+#: src/projects/agents/components/AgentStatusBar.svelte:19
+#, javascript-format
+msgid "Context ${ contextPercent }% full"
+msgstr "Contexto al ${ contextPercent }%"
 
 #: src/projects/agents/components/AgentStatusBadge.svelte:16
 msgid "busy"
@@ -469,6 +487,70 @@ msgstr "detenido"
 #: src/projects/agents/components/AgentStatusBadge.svelte:26
 msgid "unknown"
 msgstr "desconocido"
+
+#: src/projects/agents/components/AgentMessage.svelte:14
+msgid "You"
+msgstr "Tú"
+
+#: src/projects/agents/components/AgentMessage.svelte:18
+msgid "Agent CLI"
+msgstr "CLI del agente"
+
+#: src/projects/agents/components/AgentMessage.svelte:26
+msgid "Context"
+msgstr "Contexto"
+
+#: src/projects/agents/components/AgentMessage.svelte:28
+msgid "Conversation summary"
+msgstr "Resumen de la conversación"
+
+#: src/projects/agents/components/AgentMessage.svelte:30
+msgid "Command"
+msgstr "Comando"
+
+#: src/projects/agents/components/AgentMessage.svelte:32
+msgid "Command output"
+msgstr "Salida del comando"
+
+#: src/projects/agents/components/AgentMessage.svelte:34
+msgid "Background task"
+msgstr "Tarea en segundo plano"
+
+#: src/projects/agents/components/AgentMessage.svelte:36
+msgid "Interrupted"
+msgstr "Interrumpido"
+
+#: src/projects/agents/components/AgentMessage.svelte:38
+msgid "Note"
+msgstr "Nota"
+
+#: src/projects/agents/components/AgentMessage.svelte:44
+msgid "Cut short, the rest is in the transcript."
+msgstr "Recortado, el resto está en la transcripción."
+
+#: src/projects/agents/components/AgentMessage.svelte:49
+msgid "Thinking"
+msgstr "Pensando"
+
+#: src/projects/agents/components/AgentMessage.svelte:53
+msgid "no result yet"
+msgstr "aún sin resultado"
+
+#: src/projects/agents/components/AgentMessage.svelte:54
+msgid "failed"
+msgstr "falló"
+
+#: src/projects/agents/components/AgentMessage.svelte:55
+msgid "Input"
+msgstr "Entrada"
+
+#: src/projects/agents/components/AgentMessage.svelte:56
+msgid "Result"
+msgstr "Resultado"
+
+#: src/projects/agents/components/AgentMessage.svelte:57
+msgid "Tool result"
+msgstr "Resultado de la herramienta"
 
 #: src/lib/layouts/AccountMenuContent.svelte:39
 #: src/profile/ProfileEditPage.svelte:149
@@ -950,7 +1032,7 @@ msgid "Home"
 msgstr "Inicio"
 
 #. * @type {Link[]} 
-#: src/lib/arc/breadcrumbs.js:42 src/lib/arc/project_sections.js:39
+#: src/lib/arc/breadcrumbs.js:45 src/lib/arc/project_sections.js:39
 #: src/lib/layouts/AppNav.svelte:33
 msgid "Project"
 msgstr "Proyecto"
@@ -1120,24 +1202,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:807
+#: src/lib/core/http-api.js:830
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1237
+#: src/lib/core/http-api.js:1260
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1241
+#: src/lib/core/http-api.js:1264
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1245
+#: src/lib/core/http-api.js:1268
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:826
+#: src/lib/core/http-api.js:849
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -1146,7 +1228,7 @@ msgstr "No se pudo copiar la imagen"
 msgid "${ label }, digit ${ position } of ${ length }"
 msgstr "${ label }, dígito ${ position } de ${ length }"
 
-#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:10
+#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:11
 msgid "Breadcrumbs"
 msgstr "Ruta de navegación"
 
@@ -2790,9 +2872,6 @@ msgstr "Publicar"
 #, javascript-format
 #~ msgid "Theme: ${ current }"
 #~ msgstr "Tema: ${ current }"
-
-#~ msgid "Yours"
-#~ msgstr "Tuyas"
 
 #~ msgid "Search emojis and files"
 #~ msgstr "Buscar emojis y archivos"
