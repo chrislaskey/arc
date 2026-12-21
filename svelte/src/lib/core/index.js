@@ -86,6 +86,7 @@ export const projectsCreate = core.projectsCreate;
 export const agentsList = core.agentsList;
 export const agentsCreate = core.agentsCreate;
 export const agentsTerminalsList = core.agentsTerminalsList;
+export const agentsStatusesList = core.agentsStatusesList;
 export const postsList = core.postsList;
 export const postsGet = core.postsGet;
 export const postsCreate = core.postsCreate;

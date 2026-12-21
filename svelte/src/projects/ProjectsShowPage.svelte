@@ -1,7 +1,9 @@
 <!-- A project's overview, at /projects/:id: its name, repository, branch
      and the branch it started from, status and worktree, then a panel
      each for its Agents, Code and Artifacts, linking to their pages (see
-     mockup 8 in docs/suggestions/arc-projects-and-review.md). The
+     mockup 8 in docs/suggestions/arc-projects-and-review.md). The Agents
+     panel lists the agents with their live status, asked again every 2
+     seconds while the page is visible. The
      project's actions, Merge and Close, come here later. -->
 <script>
   import { t } from "ttag";
@@ -13,9 +15,15 @@
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
+  import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../lib/arc/agents_with_statuses.js";
+  import { repeatWhileVisible } from "../lib/arc/repeat_while_visible.js";
+  import AgentStatusBadge from "./agents/components/AgentStatusBadge.svelte";
 
   const id = pathParams().id;
   const project = loaded(() => currentProjectLoad(id), { table: "app_projects" });
+  const agents = loaded(() => agentsWithStatusesList(id), { table: "app_agents" });
+
+  $effect(() => repeatWhileVisible(agents.reload, AGENTS_REFRESH_MS));
 
   let sections = $derived(Object.fromEntries(projectSections(id).map((section) => [section.id, section])));
 
@@ -54,7 +62,19 @@
           <Icon name={sections.agents.icon} class="size-5" />
           <Heading class="grow">{sections.agents.label}</Heading>
         </div>
-        <Text tone="muted">{t`No agents yet.`}</Text>
+        <ErrorMessage message={agents.error} />
+        {#if agents.value?.length}
+          <ul class="flex flex-col gap-1">
+            {#each agents.value as { agent, status } (agent.id)}
+              <li class="flex items-center justify-between gap-2">
+                <Text class="truncate">{agent.name}</Text>
+                <AgentStatusBadge {status} />
+              </li>
+            {/each}
+          </ul>
+        {:else if agents.value}
+          <Text tone="muted">{t`No agents yet.`}</Text>
+        {/if}
         <Button size="sm" class="self-start" href={sections.agents.href}>{t`All agents`}</Button>
       </Panel>
       <Panel as="section">

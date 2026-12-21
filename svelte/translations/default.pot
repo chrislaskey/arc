@@ -263,39 +263,39 @@ msgstr ""
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:19
+#: src/projects/ProjectsShowPage.svelte:25
 msgid "Active"
 msgstr ""
 
 #: src/home/HomePage.svelte:36
-#: src/projects/ProjectsShowPage.svelte:23
+#: src/projects/ProjectsShowPage.svelte:29
 #: src/projects/components/ProjectsSectionPage.svelte:24
 msgid "Projects need a connection to the server."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:33
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:21
+#: src/projects/ProjectsShowPage.svelte:41
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:26
 msgid "No agents yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:35
+#: src/projects/ProjectsShowPage.svelte:43
 msgid "All agents"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:38
+#: src/projects/ProjectsShowPage.svelte:46
 msgid "No changes yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:40
+#: src/projects/ProjectsShowPage.svelte:48
 msgid "Open diff"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:43
+#: src/projects/ProjectsShowPage.svelte:51
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:7
 msgid "No artifacts yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:45
+#: src/projects/ProjectsShowPage.svelte:53
 msgid "All artifacts"
 msgstr ""
 
@@ -396,7 +396,7 @@ msgid "Plans, screenshots and pages the agents make go in:"
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:59
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:13
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
 msgstr ""
@@ -435,12 +435,36 @@ msgid "Start agent"
 msgstr ""
 
 #: src/lib/arc/project_sections.js:46
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:14
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:19
 msgid "Agents"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:22
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:27
 msgid "An agent works in this project's worktree, in a terminal of its own."
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:16
+msgid "busy"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:18
+msgid "idle"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:20
+msgid "running"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:22
+msgid "no agent"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:24
+msgid "stopped"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:26
+msgid "unknown"
 msgstr ""
 
 #: src/lib/layouts/AccountMenuContent.svelte:39
@@ -1086,24 +1110,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:795
+#: src/lib/core/http-api.js:807
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1225
+#: src/lib/core/http-api.js:1237
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1229
+#: src/lib/core/http-api.js:1241
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1233
+#: src/lib/core/http-api.js:1245
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:814
+#: src/lib/core/http-api.js:826
 msgid "Could not copy the image"
 msgstr ""
 

@@ -1,6 +1,6 @@
 # Arc: agents (plan)
 
-Status: steps 1 and 2 are built (2026-12-20), see "Built" below; the
+Status: steps 1 to 3 are built (2026-12-20), see "Built" below; the
 rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
@@ -26,6 +26,32 @@ Items marked **Question** need the user's answer before they are built.
   `GET /api/agents/terminals` (`agents_terminals_list`). A Rex agent
   keeps Rex's session id and block id. `services/rex.rs` from Code
   Reviewer, as a `Rex` client with the CLI's path.
+
+- **Step 3, status** (2026-12-20). `core/src/app/agents_statuses.rs`
+  looks up each agent's status: its terminal by the stored ids (tmux's
+  panes, or Rex's terminals and the block's foreground), the `claude` or
+  `codex` process on it (`services/processes.rs`), and Claude Code's
+  status file `~/.claude/sessions/<pid>.json`
+  (`services/agents/claude_code.rs`). `GET
+  /api/projects/:id/agents/statuses` (`agents_statuses_list`). The
+  Agents page and the overview's Agents panel show it, asked again every
+  2 seconds while visible.
+
+### Deviations from the plan in step 3
+
+- **The statuses** are busy, idle, running, no agent, stopped and
+  unknown. There is no "waiting for you": Claude Code's status file
+  says only `busy`, `idle` and `shell` (a command running, shown as
+  busy). "Running" is an agent that reports no status, as Codex until
+  step 6. "No agent" is a terminal whose agent exited.
+- **The agent's process is found on its terminal**, not by the stored
+  session id: after a `/clear`, Claude Code's session id changes. The
+  status carries the current one, for the transcript in step 4.
+- **The index shows no last message yet**: that comes with the
+  transcripts, in step 4.
+- **The shell, tmux and Rex are found once per run** and kept, as in
+  Code Reviewer, since the status is asked every 2 seconds. This
+  replaces step 1's detection at each create.
 
 ### Deviations from the plan in step 2
 
@@ -57,17 +83,14 @@ Items marked **Question** need the user's answer before they are built.
   until step 6.
 - **The agent's session id is a UUIDv7**, which Claude Code accepts;
   the core crate has no v4 feature.
-- **The shell and tmux are detected at each create** (the login shell
-  is asked where tmux is), where Code Reviewer detects them once per
-  run. Creates are rare, so it is not cached; see Ideas.
+- **The shell and tmux were detected at each create**; since step 3,
+  once per run.
 - **Tests** start agents on a tmux server of their own, with `echo` for
   the agent, so nothing real runs. The web server's route test covers
   the bearer token and a missing project, not a real create.
 
 ## Ideas (not planned)
 
-- Keep the detected shell and tmux in the server's state, as Code
-  Reviewer does, if detecting at each create proves slow.
 - New agent could show the name a blank one gets (`claude 3`), asked of
   the server.
 

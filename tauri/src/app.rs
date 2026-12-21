@@ -3,6 +3,7 @@
 //! the web server's route module for the same resource.
 
 pub mod agents;
+pub mod agents_statuses;
 pub mod avatars;
 pub mod comments;
 pub mod communities;

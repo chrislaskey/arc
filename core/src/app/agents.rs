@@ -13,12 +13,13 @@
 //! that no live agent holds. The status and messages are looked up, never
 //! stored; they come later, as do Stop and Continue.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use thiserror::Error;
+use tokio::sync::OnceCell;
 use uuid::Uuid;
 
 use crate::app::projects;
@@ -32,6 +33,7 @@ use crate::data::app_users::User;
 use crate::database::Transaction;
 use crate::deployment::{Deployment, Role, now};
 use crate::helpers::json;
+use crate::services::agents::claude_code;
 use crate::services::login_shells;
 use crate::services::rex::Rex;
 use crate::services::tmux::{self, Tmux};
@@ -66,29 +68,43 @@ pub struct AgentNew {
     pub terminal: AgentTerminal,
 }
 
-/// Where the server starts agents: its tmux, its Rex when installed,
-/// the shell a tmux session runs, and the command typed in for each
-/// agent. Typed into a login shell, so the commands are found on the
-/// person's own PATH.
+/// The settings the server found, once per run, see
+/// `AgentSettings::detected`.
+static DETECTED: OnceCell<AgentSettings> = OnceCell::const_new();
+
+/// Where the server runs agents and reads their files: its tmux, its Rex
+/// when installed, the shell a tmux session runs, the command typed in
+/// for each agent, and where Claude Code keeps its status files. Typed
+/// into a login shell, so the commands are found on the person's own
+/// PATH.
 #[derive(Clone, Debug)]
-pub struct TerminalSettings {
+pub struct AgentSettings {
     pub tmux: Tmux,
     pub rex: Option<Rex>,
     pub shell: String,
     pub claude_command: String,
     pub codex_command: String,
+    pub claude_sessions_directory: Option<PathBuf>,
 }
 
-impl TerminalSettings {
-    /// The server's own: the person's shell and the tmux it finds.
-    pub async fn detect() -> TerminalSettings {
+impl AgentSettings {
+    /// The server's own, found the first time they are asked for and
+    /// kept while it runs, as Code Reviewer does: finding tmux asks the
+    /// login shell, too slow for every status.
+    pub async fn detected() -> &'static AgentSettings {
+        DETECTED.get_or_init(AgentSettings::detect).await
+    }
+
+    /// The person's shell, the tmux it finds, and Rex when installed.
+    async fn detect() -> AgentSettings {
         let shell = login_shells::detect().await;
-        TerminalSettings {
+        AgentSettings {
             tmux: Tmux::detect(&shell).await,
             rex: Rex::find(),
             shell,
             claude_command: AgentProgram::Claude.as_str().to_string(),
             codex_command: AgentProgram::Codex.as_str().to_string(),
+            claude_sessions_directory: claude_code::sessions_directory(),
         }
     }
 
@@ -209,12 +225,12 @@ pub async fn create(
 
 /// `create`, with the terminal settings given, or detected on the
 /// server when none are.
-async fn create_with(
+pub(crate) async fn create_with(
     deployment: &Deployment,
     user: &User,
     project_id: Uuid,
     new: &AgentNew,
-    settings: Option<TerminalSettings>,
+    settings: Option<AgentSettings>,
 ) -> Result<Agent, AgentError> {
     let name = new.name.trim();
     if !name.is_empty() {
@@ -240,7 +256,7 @@ async fn create_with(
 
 /// Whether this deployment asks the server for agents: a device does,
 /// but a local user's, which has no server.
-async fn asks_the_server(deployment: &Deployment) -> Result<bool, AgentError> {
+pub(crate) async fn asks_the_server(deployment: &Deployment) -> Result<bool, AgentError> {
     if deployment.role == Role::Server {
         return Ok(false);
     }
@@ -260,7 +276,7 @@ async fn written(
     deployment: &Deployment,
     user: &User,
     event: Event,
-    settings: Option<TerminalSettings>,
+    settings: Option<AgentSettings>,
 ) -> Result<Written, AgentError> {
     if asks_the_server(deployment).await? {
         let row = online_writes::send(deployment, user, event).await?;
@@ -272,7 +288,7 @@ async fn written(
     }
     let settings = match settings {
         Some(settings) => settings,
-        None => TerminalSettings::detect().await,
+        None => AgentSettings::detected().await.clone(),
     };
     let mut tx = deployment.begin().await?;
     let applied = apply_in(&mut tx, deployment.role, user, &event, &settings).await?;
@@ -402,7 +418,7 @@ enum StartError {
 /// its window labelled with the port. A terminal left half started is
 /// ended.
 async fn start_terminal(
-    settings: &TerminalSettings,
+    settings: &AgentSettings,
     agent: &Agent,
     project: &Project,
 ) -> Result<StartedTerminal, StartError> {
@@ -451,7 +467,7 @@ async fn start_terminal(
 
 /// Ends the terminal an agent was started in, when its row could not be
 /// written.
-async fn stop_terminal(settings: &TerminalSettings, agent: &Agent) {
+async fn stop_terminal(settings: &AgentSettings, agent: &Agent) {
     let _ = match (agent.terminal, &settings.rex) {
         (AgentTerminal::Tmux, _) => settings
             .tmux
@@ -482,7 +498,7 @@ async fn apply_in(
     role: Role,
     user: &User,
     event: &Event,
-    settings: &TerminalSettings,
+    settings: &AgentSettings,
 ) -> Result<Applied, AgentError> {
     if role == Role::Device {
         return rejected(event, "online_only", None);
@@ -627,13 +643,13 @@ impl EventTable for Online {
         if role == Role::Device {
             return Ok(Answer::rejected(event.id, "online_only", None));
         }
-        let settings = TerminalSettings::detect().await;
-        Ok(apply_in(tx, role, user, event, &settings).await?.answer)
+        let settings = AgentSettings::detected().await;
+        Ok(apply_in(tx, role, user, event, settings).await?.answer)
     }
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use chrono::Utc;
 
     use super::*;
@@ -684,19 +700,24 @@ mod tests {
 
     /// Settings starting agents on the test's own tmux server, in
     /// `/bin/sh`, with `echo` for each agent, so nothing real starts.
-    fn test_settings(server: &TestServer) -> TerminalSettings {
-        TerminalSettings {
+    pub(crate) fn test_settings(server: &TestServer) -> AgentSettings {
+        AgentSettings {
             tmux: server.tmux.clone(),
             rex: None,
             shell: "/bin/sh".to_string(),
             claude_command: "echo claude".to_string(),
             codex_command: "echo codex".to_string(),
+            claude_sessions_directory: None,
         }
     }
 
     /// A project of Alice's, with its worktree, in a repository in the
     /// folder.
-    async fn project_in(deployment: &Deployment, alice: &User, folder: &Path) -> Project {
+    pub(crate) async fn project_in(
+        deployment: &Deployment,
+        alice: &User,
+        folder: &Path,
+    ) -> Project {
         let repository = init_repository(folder, "arc").await;
         let community = personal(deployment, alice).await;
         let settings = CommunitySettings {
@@ -720,7 +741,7 @@ mod tests {
             .expect("a project")
     }
 
-    fn new_agent(name: &str, agent: AgentProgram) -> AgentNew {
+    pub(crate) fn new_agent(name: &str, agent: AgentProgram) -> AgentNew {
         AgentNew {
             name: name.to_string(),
             agent,
@@ -746,7 +767,7 @@ mod tests {
             let deployment = Deployment::new(database, Role::Server);
             let alice = user(&deployment, "alice@example.com").await;
             let project = project_in(&deployment, &alice, folder.path()).await;
-            let settings = TerminalSettings {
+            let settings = AgentSettings {
                 rex: Some(fake.rex.clone()),
                 ..test_settings(&terminals)
             };

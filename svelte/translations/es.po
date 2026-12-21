@@ -262,38 +262,38 @@ msgstr "Copiando…"
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:19
+#: src/projects/ProjectsShowPage.svelte:25
 msgid "Active"
 msgstr "Activo"
 
-#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:23
+#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:29
 #: src/projects/components/ProjectsSectionPage.svelte:24
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
-#: src/projects/ProjectsShowPage.svelte:33
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:21
+#: src/projects/ProjectsShowPage.svelte:41
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:26
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
-#: src/projects/ProjectsShowPage.svelte:35
+#: src/projects/ProjectsShowPage.svelte:43
 msgid "All agents"
 msgstr "Todos los agentes"
 
-#: src/projects/ProjectsShowPage.svelte:38
+#: src/projects/ProjectsShowPage.svelte:46
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
-#: src/projects/ProjectsShowPage.svelte:40
+#: src/projects/ProjectsShowPage.svelte:48
 msgid "Open diff"
 msgstr "Abrir diff"
 
-#: src/projects/ProjectsShowPage.svelte:43
+#: src/projects/ProjectsShowPage.svelte:51
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:7
 msgid "No artifacts yet."
 msgstr "Todavía no hay artefactos."
 
-#: src/projects/ProjectsShowPage.svelte:45
+#: src/projects/ProjectsShowPage.svelte:53
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
@@ -394,7 +394,7 @@ msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
 #: src/lib/arc/breadcrumbs.js:59
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:13
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
 msgstr "Nuevo agente"
@@ -437,14 +437,38 @@ msgid "Start agent"
 msgstr "Iniciar agente"
 
 #: src/lib/arc/project_sections.js:46
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:14
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:19
 msgid "Agents"
 msgstr "Agentes"
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:22
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:27
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 "Un agente trabaja en el worktree de este proyecto, en su propia terminal."
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:16
+msgid "busy"
+msgstr "ocupado"
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:18
+msgid "idle"
+msgstr "inactivo"
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:20
+msgid "running"
+msgstr "en ejecución"
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:22
+msgid "no agent"
+msgstr "sin agente"
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:24
+msgid "stopped"
+msgstr "detenido"
+
+#: src/projects/agents/components/AgentStatusBadge.svelte:26
+msgid "unknown"
+msgstr "desconocido"
 
 #: src/lib/layouts/AccountMenuContent.svelte:39
 #: src/profile/ProfileEditPage.svelte:149
@@ -1096,24 +1120,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:795
+#: src/lib/core/http-api.js:807
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1225
+#: src/lib/core/http-api.js:1237
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1229
+#: src/lib/core/http-api.js:1241
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1233
+#: src/lib/core/http-api.js:1245
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:814
+#: src/lib/core/http-api.js:826
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

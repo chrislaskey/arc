@@ -523,6 +523,8 @@ export function projectsCreate(project) {
 /**
  * @typedef {{id: string, project_id: string, user_id: string, name: string, agent: "claude" | "codex", terminal: "tmux" | "rex", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, port: number, inserted_at: string, updated_at: string, version: number}} Agent
  * @typedef {{name: string, agent: "claude" | "codex", terminal: "tmux" | "rex"}} AgentNew
+ * @typedef {"busy" | "idle" | "running" | "no_agent" | "stopped" | "unknown"} AgentStatus
+ * @typedef {{agent_id: string, status: AgentStatus, status_updated_at: number | null, agent_session_id: string | null}} AgentLiveStatus
  */
 
 // Agents are online: each call asks the server at once.
@@ -534,6 +536,16 @@ export function projectsCreate(project) {
  */
 export function agentsTerminalsList() {
   return invoke("agents_terminals_list");
+}
+
+/**
+ * The live status of each of the project's agents, looked up on the
+ * server's machine.
+ * @param {string} projectId
+ * @returns {Promise<AgentLiveStatus[]>}
+ */
+export function agentsStatusesList(projectId) {
+  return invoke("agents_statuses_list", { projectId });
 }
 
 /**
