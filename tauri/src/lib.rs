@@ -141,6 +141,7 @@ pub fn run() {
             app::agents_prompts::agents_prompts_create,
             app::agents_prompt_images::agents_prompt_images_create,
             app::agents_terminal_windows::agents_terminal_windows_create,
+            app::agents_terminals::agents_terminals_create,
             app::agents_statuses::agents_statuses_list,
             app::posts::posts_get,
             app::posts::posts_create,

@@ -238,6 +238,24 @@ pub(crate) async fn delete(
     get(tx, id).await?.ok_or(sqlx::Error::RowNotFound)
 }
 
+/// Keeps the ids of the agent's new terminal, as Continue started it,
+/// and records its change in `app_sync_changes` on the server. Answers
+/// the row as it now is.
+pub(crate) async fn update_terminal(
+    tx: &mut Transaction,
+    role: Role,
+    id: Uuid,
+    terminal_session_id: &str,
+    terminal_block_id: Option<&str>,
+) -> Result<Agent, sqlx::Error> {
+    app_sync_changes::record(tx, role, TABLE, id).await?;
+    query!(
+        tx,
+        update_terminal(id, terminal_session_id, terminal_block_id, Utc::now())
+    )?;
+    get(tx, id).await?.ok_or(sqlx::Error::RowNotFound)
+}
+
 /// Keeps the agent's current session id, as its own files report it:
 /// Codex's once found, Claude Code's after a `/clear`. A change the
 /// server finds, not one a person makes, so no event; the row's version

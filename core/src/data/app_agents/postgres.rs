@@ -184,3 +184,22 @@ pub async fn delete(
     .await?;
     Ok(())
 }
+
+pub async fn update_terminal(
+    connection: &mut PgConnection,
+    id: Uuid,
+    terminal_session_id: &str,
+    terminal_block_id: Option<&str>,
+    now: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE app_agents SET terminal_session_id = $2, terminal_block_id = $3, updated_at = $4, version = version + 1 WHERE id = $1",
+    )
+    .bind(id)
+    .bind(terminal_session_id)
+    .bind(terminal_block_id)
+    .bind(now)
+    .execute(connection)
+    .await?;
+    Ok(())
+}

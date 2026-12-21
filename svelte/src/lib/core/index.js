@@ -93,6 +93,7 @@ export const agentsMessagesList = core.agentsMessagesList;
 export const agentsPromptsCreate = core.agentsPromptsCreate;
 export const agentsPromptImagesCreate = core.agentsPromptImagesCreate;
 export const agentsTerminalWindowsCreate = core.agentsTerminalWindowsCreate;
+export const agentsTerminalsCreate = core.agentsTerminalsCreate;
 export const postsList = core.postsList;
 export const postsGet = core.postsGet;
 export const postsCreate = core.postsCreate;

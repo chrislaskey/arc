@@ -588,6 +588,17 @@ export function agentsPromptImagesCreate(agentId, image) {
 }
 
 /**
+ * Continue: starts a new terminal for a stopped agent on the server's
+ * machine, resuming its session, and answers the agent with the new
+ * terminal's ids.
+ * @param {string} agentId
+ * @returns {Promise<Agent>}
+ */
+export function agentsTerminalsCreate(agentId) {
+  return send("POST", `/api/agents/${encodeURIComponent(agentId)}/terminal`);
+}
+
+/**
  * Show in terminal: brings the agent's terminal to the front on the
  * server's machine.
  * @param {string} agentId

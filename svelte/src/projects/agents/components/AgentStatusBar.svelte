@@ -1,12 +1,14 @@
 <!-- An agent's status bar, at the top of its page: its live status, the
      agent and its terminal, the terminal's session, how full its context
      window is, Show in terminal, which brings the terminal to the front
-     on the server's machine, and Stop, which ends the terminal and
-     deletes the agent once confirmed, then calls `onstopped`. From Code
-     Reviewer's SessionStatusBar. -->
+     on the server's machine, or, once its terminal is gone, Continue,
+     which starts a new one resuming the agent's session and calls
+     `oncontinued`, and Stop, which ends the terminal and deletes the
+     agent once confirmed, then calls `onstopped`. From Code Reviewer's
+     SessionStatusBar. -->
 <script>
   import { t } from "ttag";
-  import { agentsDelete, agentsTerminalWindowsCreate } from "../../../lib/core/index.js";
+  import { agentsDelete, agentsTerminalsCreate, agentsTerminalWindowsCreate } from "../../../lib/core/index.js";
   import { errorMessageOf } from "../../../lib/error_message.js";
   import { Badge, Button, ConfirmDialog, ErrorMessage, Icon, Panel, Text } from "../../../lib/components/index.js";
   import AgentStatusBadge from "./AgentStatusBadge.svelte";
@@ -17,9 +19,25 @@
    *   status: import("../../../lib/core/http-api.js").AgentLiveStatus | null,
    *   contextPercent?: number | null,
    *   onstopped: () => void,
+   *   oncontinued: () => void,
    * }}
    */
-  let { agent, status, contextPercent = null, onstopped } = $props();
+  let { agent, status, contextPercent = null, onstopped, oncontinued } = $props();
+
+  let continuing = $state(false);
+
+  async function continueAgent() {
+    continuing = true;
+    error = "";
+    try {
+      await agentsTerminalsCreate(agent.id);
+      oncontinued();
+    } catch (problem) {
+      error = errorMessageOf(problem);
+    } finally {
+      continuing = false;
+    }
+  }
 
   let stopping = $state(false);
   let stopBusy = $state(false);
@@ -69,10 +87,17 @@
     {#if contextPercent !== null}
       <Text tone="muted" size="sm">{t`Context ${contextPercent}% full`}</Text>
     {/if}
-    <Button size="sm" disabled={showing || status?.status === "stopped"} onclick={showInTerminal}>
-      <Icon name="hero-command-line-micro" class="size-4" />
-      {t`Show in terminal`}
-    </Button>
+    {#if status?.status === "stopped"}
+      <Button size="sm" variant="primary" disabled={continuing} onclick={continueAgent}>
+        <Icon name="hero-play-micro" class="size-4" />
+        {continuing ? t`Continuing…` : t`Continue`}
+      </Button>
+    {:else}
+      <Button size="sm" disabled={showing} onclick={showInTerminal}>
+        <Icon name="hero-command-line-micro" class="size-4" />
+        {t`Show in terminal`}
+      </Button>
+    {/if}
     <Button size="sm" variant="danger" onclick={() => (stopping = true)}>
       <Icon name="hero-stop-micro" class="size-4" />
       {t`Stop`}

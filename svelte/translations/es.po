@@ -394,8 +394,8 @@ msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:27
-msgid "The agent's terminal is gone."
-msgstr "La terminal del agente ya no existe."
+msgid "The agent's terminal is gone. Continue starts a new one."
+msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:27
 msgid "The agent isn't running in its terminal."
@@ -408,11 +408,11 @@ msgstr "El agente no se está ejecutando en su terminal."
 msgid "Agent"
 msgstr "Agente"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:59
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:60
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:60
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:61
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -512,37 +512,48 @@ msgstr "Enviar"
 msgid "Could not add ${ name }: ${ error }"
 msgstr "No se pudo añadir ${ name }: ${ error }"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:55
+#: src/projects/agents/components/AgentStatusBar.svelte:71
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr "Contexto al ${ contextPercent }%"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:58
+#: src/projects/agents/components/AgentStatusBar.svelte:74
+msgid "Continuing…"
+msgstr "Continuando…"
+
+#: src/accounts/components/AccountsSignInSteps.svelte:95
+#: src/projects/agents/components/AgentStatusBar.svelte:74
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/projects/agents/components/AgentStatusBar.svelte:77
 msgid "Show in terminal"
 msgstr "Mostrar en la terminal"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:60
+#: src/projects/agents/components/AgentStatusBar.svelte:79
 msgid "Stop"
 msgstr "Detener"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:62
+#: src/projects/agents/components/AgentStatusBar.svelte:81
 #, javascript-format
 msgid "Stop ${ name }?"
 msgstr "¿Detener ${ name }?"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:63
+#: src/projects/agents/components/AgentStatusBar.svelte:82
 msgid "Stop agent"
 msgstr "Detener agente"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:64
+#: src/projects/agents/components/AgentStatusBar.svelte:83
 msgid "Keep running"
 msgstr "Seguir ejecutando"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:69
+#: src/projects/agents/components/AgentStatusBar.svelte:88
 msgid ""
 "Its terminal is ended, with the agent in it, and it leaves the project's "
 "agents. Its transcript stays where the agent wrote it."
-msgstr "Se cierra su terminal, con el agente dentro, y sale de los agentes del proyecto. Su transcripción se queda donde el agente la escribió."
+msgstr ""
+"Se cierra su terminal, con el agente dentro, y sale de los agentes del "
+"proyecto. Su transcripción se queda donde el agente la escribió."
 
 #: src/projects/agents/components/AgentStatusBadge.svelte:16
 msgid "busy"
@@ -1282,24 +1293,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:876
+#: src/lib/core/http-api.js:887
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1306
+#: src/lib/core/http-api.js:1317
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1310
+#: src/lib/core/http-api.js:1321
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1314
+#: src/lib/core/http-api.js:1325
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:895
+#: src/lib/core/http-api.js:906
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -2665,10 +2676,6 @@ msgstr "Comprobando el código…"
 #: src/accounts/components/AccountsSignInSteps.svelte:92
 msgid "A new code is on its way; the old one no longer works."
 msgstr "Un código nuevo va en camino; el anterior ya no funciona."
-
-#: src/accounts/components/AccountsSignInSteps.svelte:95
-msgid "Continue"
-msgstr "Continuar"
 
 #: src/accounts/components/AccountsSignInDialog.svelte:36
 msgid "Finish logging in in your browser"

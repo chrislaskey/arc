@@ -8,6 +8,7 @@ pub mod agents_prompt_images;
 pub mod agents_prompts;
 pub mod agents_statuses;
 pub mod agents_terminal_windows;
+pub mod agents_terminals;
 pub mod avatars;
 pub mod comments;
 pub mod communities;

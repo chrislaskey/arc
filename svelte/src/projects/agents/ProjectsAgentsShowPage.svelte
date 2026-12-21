@@ -32,7 +32,7 @@
   let transcript = $derived(messages.value?.transcript ?? null);
   let liveStatus = $derived(messages.value?.status.status);
   let promptDisabledReason = $derived(
-    liveStatus === "stopped" ? t`The agent's terminal is gone.` : liveStatus === "no_agent" ? t`The agent isn't running in its terminal.` : "",
+    liveStatus === "stopped" ? t`The agent's terminal is gone. Continue starts a new one.` : liveStatus === "no_agent" ? t`The agent isn't running in its terminal.` : "",
   );
   let sendError = $state("");
 
@@ -66,6 +66,7 @@
         status={messages.value?.status ?? null}
         contextPercent={transcript?.context_usage?.percent_used ?? null}
         onstopped={() => navigateToUrl(projectsAgentsIndexUrl(pathParams().id))}
+        oncontinued={() => Promise.all([agent.reload(), messages.reload()])}
       />
     {/if}
     <ErrorMessage message={messages.error} />

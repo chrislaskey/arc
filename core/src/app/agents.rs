@@ -131,6 +131,21 @@ impl AgentSettings {
             (AgentProgram::Codex, _) => self.codex_command.clone(),
         }
     }
+
+    /// What is typed into a new terminal to resume the agent's session:
+    /// `claude --resume <id>`, `codex resume <id>`, or the agent anew
+    /// when its session id isn't known.
+    pub(crate) fn resume_command(
+        &self,
+        agent: AgentProgram,
+        agent_session_id: Option<&str>,
+    ) -> String {
+        match (agent, agent_session_id) {
+            (AgentProgram::Claude, Some(id)) => format!("{} --resume {id}", self.claude_command),
+            (AgentProgram::Codex, Some(id)) => format!("{} resume {id}", self.codex_command),
+            (program, None) => self.command(program, None),
+        }
+    }
 }
 
 #[derive(Debug, Error)]
@@ -153,6 +168,8 @@ pub enum AgentError {
     NotRunning,
     #[error("the agent's terminal is gone")]
     TerminalGone,
+    #[error("the agent's terminal is still running")]
+    TerminalRunning,
     #[error("{0}")]
     Image(String),
     #[error("{0}")]
@@ -458,14 +475,14 @@ async fn free_session_name(tmux: &Tmux, name: &str) -> Result<String, tmux::Tmux
 
 /// The terminal an agent was started in: tmux's session name, or Rex's
 /// session and block ids.
-struct StartedTerminal {
-    session_id: String,
-    block_id: Option<String>,
+pub(crate) struct StartedTerminal {
+    pub(crate) session_id: String,
+    pub(crate) block_id: Option<String>,
 }
 
 /// Why an agent's terminal did not start.
 #[derive(Debug, Error)]
-enum StartError {
+pub(crate) enum StartError {
     #[error(transparent)]
     Tmux(#[from] tmux::TmuxError),
     #[error(transparent)]
@@ -479,14 +496,14 @@ enum StartError {
 /// project and agent, its window titled, or a Rex session labelled so,
 /// its window labelled with the port. A terminal left half started is
 /// ended.
-async fn start_terminal(
+pub(crate) async fn start_terminal(
     settings: &AgentSettings,
     agent: &Agent,
     project: &Project,
+    command: &str,
 ) -> Result<StartedTerminal, StartError> {
     let port = agent.port.to_string();
     let environment = [(PORT_VARIABLE, port.as_str())];
-    let command = settings.command(agent.agent, agent.agent_session_id.as_deref());
     let label = session_name_for(project, &agent.name);
     let worktree = &project.worktree_path;
     match agent.terminal {
@@ -497,7 +514,7 @@ async fn start_terminal(
                 .await?;
             let started = async {
                 tmux.show_session_in_window_title(&name).await?;
-                tmux.send_command(&name, &command).await
+                tmux.send_command(&name, command).await
             }
             .await;
             if let Err(error) = started {
@@ -515,7 +532,7 @@ async fn start_terminal(
             let created = rex
                 .create_session(&label, &window_label, worktree, &environment)
                 .await?;
-            if let Err(error) = rex.send_command(&created.block_id, &command).await {
+            if let Err(error) = rex.send_command(&created.block_id, command).await {
                 let _ = rex.kill_session(&created.session_id).await;
                 return Err(error.into());
             }
@@ -530,7 +547,7 @@ async fn start_terminal(
 /// Ends the terminal an agent was started in: when its row could not be
 /// written, and when it is stopped. Ending one that is gone does
 /// nothing.
-async fn stop_terminal(settings: &AgentSettings, agent: &Agent) {
+pub(crate) async fn stop_terminal(settings: &AgentSettings, agent: &Agent) {
     let _ = match (agent.terminal, &settings.rex) {
         (AgentTerminal::Tmux, _) => settings
             .tmux
@@ -618,7 +635,8 @@ async fn apply_in(
     if agent.agent == AgentProgram::Claude {
         agent.agent_session_id = Some(Uuid::now_v7().to_string());
     }
-    let started = match start_terminal(settings, &agent, &project).await {
+    let command = settings.command(agent.agent, agent.agent_session_id.as_deref());
+    let started = match start_terminal(settings, &agent, &project, &command).await {
         Ok(started) => started,
         Err(error) => return rejected(event, format!("{TERMINAL_REFUSAL}{error}"), None),
     };

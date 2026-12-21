@@ -1,6 +1,6 @@
 # Arc: agents (plan)
 
-Status: steps 1 to 7 are built (2026-12-20), see "Built" below; the
+Status: steps 1 to 8 are built (2026-12-20), see "Built" below; the
 rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
@@ -76,6 +76,24 @@ Items marked **Question** need the user's answer before they are built.
   be gone already, and soft-deletes the agent, an update event setting
   `deleted_at` (`agents::delete`, `DELETE /api/agents/:id`, bearer token
   alone, `agents_delete`). Its port is free again; its transcript stays.
+
+- **Step 8, Continue** (2026-12-20). An agent whose terminal is gone,
+  as after a restart, shows as stopped, and its status bar offers
+  Continue: a new terminal in the worktree, with the agent's port and
+  session name, typing `claude --resume <id>` or `codex resume <id>`
+  (`core/src/app/agents_terminals.rs`, `POST /api/agents/:id/terminal`,
+  bearer token alone, `agents_terminals_create`). The row keeps the new
+  terminal's ids.
+
+### Deviations from the plan in step 8
+
+- **Continue is a server action, not an event**, as prompts are: the
+  server writes the new terminal's ids itself
+  (`app_agents::update_terminal`).
+- **It resumes the session the row keeps**, which follows Claude Code's
+  `/clear` (step 6). A Codex whose session id was never found starts
+  anew, as `codex`.
+- **Continue is on the agent's page only**, not on the index.
 
 ### Deviations from the plan in step 6
 
