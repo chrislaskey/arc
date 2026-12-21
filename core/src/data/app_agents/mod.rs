@@ -225,6 +225,23 @@ pub(crate) async fn create(
     Ok(agent)
 }
 
+/// Keeps the agent's current session id, as its own files report it:
+/// Codex's once found, Claude Code's after a `/clear`. A change the
+/// server finds, not one a person makes, so no event; the row's version
+/// goes up and its change is recorded, for the updates.
+pub(crate) async fn update_agent_session_id(
+    tx: &mut Transaction,
+    role: Role,
+    id: Uuid,
+    agent_session_id: &str,
+) -> Result<(), sqlx::Error> {
+    app_sync_changes::record(tx, role, TABLE, id).await?;
+    query!(
+        tx,
+        update_agent_session_id(id, agent_session_id, Utc::now())
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

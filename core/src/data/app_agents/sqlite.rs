@@ -156,3 +156,20 @@ pub async fn insert(connection: &mut SqliteConnection, agent: &Agent) -> Result<
     .await?;
     Ok(())
 }
+
+pub async fn update_agent_session_id(
+    connection: &mut SqliteConnection,
+    id: Uuid,
+    agent_session_id: &str,
+    now: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE app_agents SET agent_session_id = $2, updated_at = $3, version = version + 1 WHERE id = $1",
+    )
+    .bind(id.hyphenated())
+    .bind(agent_session_id)
+    .bind(now)
+    .execute(connection)
+    .await?;
+    Ok(())
+}

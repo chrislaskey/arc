@@ -1,8 +1,9 @@
 //! An agent's messages: what its transcript holds, the prompts sent and
 //! the agent's answers, read on the server's machine and never stored,
-//! see `docs/suggestions/arc-agents.md`. Claude Code's transcript is
-//! found by the session id its status reports, else the one Arc started
-//! it with. Codex's comes later. A device asks the server.
+//! see `docs/suggestions/arc-agents.md`. The transcript is found by the
+//! session id the agent's status reports, else the one its row keeps:
+//! Claude Code's in `~/.claude/projects`, Codex's rollout in
+//! `~/.codex/sessions`. A device asks the server.
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -13,8 +14,8 @@ use crate::data::app_agents::{Agent, AgentProgram};
 use crate::data::app_users::User;
 use crate::deployment::Deployment;
 use crate::services::agents::claude_code;
-use crate::services::agents::claude_code_transcript;
 use crate::services::agents::messages::{Transcript, TranscriptError};
+use crate::services::agents::{claude_code_transcript, codex_transcript};
 use crate::sync::online_reads;
 
 /// What an agent's page shows of it, live: its status and its messages.
@@ -22,7 +23,7 @@ use crate::sync::online_reads;
 pub struct AgentMessages {
     pub status: AgentLiveStatus,
     /// None until the agent writes its transcript, as before the first
-    /// prompt, and for Codex until its transcripts are read.
+    /// prompt, or while Codex's session id is not found yet.
     pub transcript: Option<Transcript>,
 }
 
@@ -37,7 +38,14 @@ pub async fn list(
         return Ok(online_reads::get(deployment, &path).await?);
     }
     let agent = agents::get(deployment, user, agent_id).await?;
-    list_for(&agent, AgentSettings::detected().await).await
+    let listed = list_for(&agent, AgentSettings::detected().await).await?;
+    agents_statuses::keep_session_ids(
+        deployment,
+        std::slice::from_ref(&agent),
+        std::slice::from_ref(&listed.status),
+    )
+    .await?;
+    Ok(listed)
 }
 
 /// The agent's status and messages, with the settings given.
@@ -60,20 +68,30 @@ async fn transcript_of(
     status: &AgentLiveStatus,
     settings: &AgentSettings,
 ) -> Result<Option<Transcript>, AgentError> {
-    if agent.agent != AgentProgram::Claude {
-        return Ok(None);
-    }
-    let (Some(session_id), Some(directory)) = (
-        agents_statuses::transcript_session_id(agent, status),
-        &settings.claude_directory,
-    ) else {
+    let Some(session_id) = agents_statuses::transcript_session_id(agent, status) else {
         return Ok(None);
     };
-    let projects = claude_code::projects_directory(directory);
-    let read = tokio::task::spawn_blocking(move || {
-        claude_code_transcript::read_transcript(&projects, &session_id)
-    })
-    .await
+    let read = match (
+        agent.agent,
+        &settings.claude_directory,
+        &settings.codex_sessions_directory,
+    ) {
+        (AgentProgram::Claude, Some(directory), _) => {
+            let projects = claude_code::projects_directory(directory);
+            tokio::task::spawn_blocking(move || {
+                claude_code_transcript::read_transcript(&projects, &session_id)
+            })
+            .await
+        }
+        (AgentProgram::Codex, _, Some(sessions)) => {
+            let sessions = sessions.clone();
+            tokio::task::spawn_blocking(move || {
+                codex_transcript::read_transcript(&sessions, &session_id)
+            })
+            .await
+        }
+        _ => return Ok(None),
+    }
     .map_err(|error| AgentError::Transcript(error.to_string()))?;
     match read {
         Ok(transcript) => Ok(Some(transcript)),
@@ -155,6 +173,76 @@ mod tests {
             );
             let stranger = agents::get(&deployment, &bob, agent.id).await;
             assert!(matches!(stranger, Err(AgentError::NotFound { .. })));
+        })
+        .await;
+    }
+
+    const ROLLOUT: &str = r#"{"timestamp":"2026-11-14T14:30:12.001Z","type":"session_meta","payload":{"id":"5973b6c0-94b8-487b-a530-2aeb6098ae0e","cwd":"/repo"}}
+{"timestamp":"2026-11-14T14:30:20.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Review the diff"}]}}
+{"timestamp":"2026-11-14T14:30:40.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Looks right."}]}}
+"#;
+
+    #[tokio::test]
+    async fn agents_messages_read_codex_by_the_kept_session_id() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let codex_sessions = tempfile::tempdir().expect("Codex's folder");
+            let terminals = TestServer::start("agents-codex");
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let settings = AgentSettings {
+                codex_sessions_directory: Some(codex_sessions.path().to_path_buf()),
+                ..test_settings(&terminals)
+            };
+            let agent = agents::create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new_agent("", AgentProgram::Codex),
+                Some(settings.clone()),
+            )
+            .await
+            .expect("an agent");
+            assert_eq!(agent.agent_session_id, None, "Codex picks its own");
+            let session_id = "5973b6c0-94b8-487b-a530-2aeb6098ae0e";
+            let day = codex_sessions.path().join("2026/11/14");
+            std::fs::create_dir_all(&day).expect("made");
+            std::fs::write(
+                day.join(format!("rollout-2026-11-14T14-30-12-{session_id}.jsonl")),
+                ROLLOUT,
+            )
+            .expect("written");
+
+            let found = AgentLiveStatus {
+                agent_session_id: Some(session_id.to_string()),
+                ..list_for(&agent, &settings).await.expect("read").status
+            };
+            agents_statuses::keep_session_ids(
+                &deployment,
+                std::slice::from_ref(&agent),
+                std::slice::from_ref(&found),
+            )
+            .await
+            .expect("kept");
+            let kept = agents::get(&deployment, &alice, agent.id)
+                .await
+                .expect("shown");
+            assert_eq!(kept.agent_session_id.as_deref(), Some(session_id));
+            assert_eq!(kept.version, agent.version + 1);
+
+            let read = list_for(&kept, &settings).await.expect("read");
+            let transcript = read.transcript.expect("the rollout");
+            let roles: Vec<_> = transcript
+                .messages
+                .iter()
+                .map(|message| message.role)
+                .collect();
+            assert_eq!(roles, [MessageRole::User, MessageRole::Assistant]);
+            assert_eq!(read.status.last_message.as_deref(), Some("Looks right."));
         })
         .await;
     }

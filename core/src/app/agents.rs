@@ -33,7 +33,7 @@ use crate::data::app_users::User;
 use crate::database::Transaction;
 use crate::deployment::{Deployment, Role, now};
 use crate::helpers::json;
-use crate::services::agents::claude_code;
+use crate::services::agents::{claude_code, codex};
 use crate::services::login_shells;
 use crate::services::rex::Rex;
 use crate::services::terminal_app::{self, TerminalApp};
@@ -86,6 +86,8 @@ pub struct AgentSettings {
     pub claude_command: String,
     pub codex_command: String,
     pub claude_directory: Option<PathBuf>,
+    /// Where Codex keeps its rollouts, `~/.codex/sessions`.
+    pub codex_sessions_directory: Option<PathBuf>,
     /// The terminal app Show in terminal opens a tmux session in.
     pub terminal_app: TerminalApp,
 }
@@ -108,6 +110,7 @@ impl AgentSettings {
             claude_command: AgentProgram::Claude.as_str().to_string(),
             codex_command: AgentProgram::Codex.as_str().to_string(),
             claude_directory: claude_code::claude_directory(),
+            codex_sessions_directory: codex::sessions_directory(),
             terminal_app: terminal_app::list_terminal_apps()
                 .await
                 .into_iter()
@@ -737,6 +740,7 @@ pub(crate) mod tests {
             claude_command: "echo claude".to_string(),
             codex_command: "echo codex".to_string(),
             claude_directory: None,
+            codex_sessions_directory: None,
             terminal_app: TerminalApp::Terminal,
         }
     }

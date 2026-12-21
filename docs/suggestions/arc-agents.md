@@ -1,6 +1,6 @@
 # Arc: agents (plan)
 
-Status: steps 1 to 5 are built (2026-12-20), see "Built" below; the
+Status: steps 1 to 6 are built (2026-12-20), see "Built" below; the
 rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
@@ -63,6 +63,30 @@ Items marked **Question** need the user's answer before they are built.
   `services/terminal_app.rs`, `PromptForm`, `prompt_images.js` and
   `prompt_draft.js` (as `prompt_drafts.js`).
 
+- **Step 6, Codex** (2026-12-20). A running Codex is found by the
+  rollout its process has open (`lsof`), which names its session id;
+  it is busy when that rollout was written to in the last 10 seconds,
+  else idle, as in Code Reviewer. The session id is kept in the row once
+  found, and the agent's page and the index read the rollout by it
+  (`services/agents/codex.rs`, `codex_transcript.rs`, from Code
+  Reviewer's `codex.rs`, `recent_writes.rs` and `codex_chat.rs`).
+
+### Deviations from the plan in step 6
+
+- **Not checked against a real Codex**: Codex isn't installed on this
+  machine. The readers are Code Reviewer's, with its tests.
+- **Codex's local server is left out** (Code Reviewer's
+  `codex_local.rs`), which a daemon-backed Codex uses instead of an open
+  rollout. Such a Codex shows as running, with no messages, until it is
+  added.
+- **No cache of open files**: `lsof` runs on each status asked for a
+  running Codex, rather than keeping what it found in memory, since
+  core keeps no state between requests.
+- **The kept session id is written without an event**, as a change the
+  server finds rather than one a person makes
+  (`app_agents::update_agent_session_id`). Claude Code's is kept too
+  when a `/clear` changes it, so the transcript and Continue follow it.
+
 ### Deviations from the plan in step 5
 
 - **A device asks the server through its HTTP client**
@@ -103,8 +127,8 @@ Items marked **Question** need the user's answer before they are built.
 - **The statuses** are busy, idle, running, no agent, stopped and
   unknown. There is no "waiting for you": Claude Code's status file
   says only `busy`, `idle` and `shell` (a command running, shown as
-  busy). "Running" is an agent that reports no status, as Codex until
-  step 6. "No agent" is a terminal whose agent exited.
+  busy). "Running" is an agent that reports no status, as a Codex
+  whose rollout isn't open yet. "No agent" is a terminal whose agent exited.
 - **The agent's process is found on its terminal**, not by the stored
   session id: after a `/clear`, Claude Code's session id changes. The
   status carries the current one, for the transcript in step 4.

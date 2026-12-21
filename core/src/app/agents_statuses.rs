@@ -9,10 +9,10 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::app::agents::{self, AgentError, AgentSettings};
-use crate::data::app_agents::{Agent, AgentProgram, AgentTerminal};
+use crate::data::app_agents::{self, Agent, AgentProgram, AgentTerminal};
 use crate::data::app_users::User;
 use crate::deployment::Deployment;
-use crate::services::agents::{claude_code, claude_code_transcript};
+use crate::services::agents::{claude_code, claude_code_transcript, codex, codex_transcript};
 use crate::services::processes::{self, Process};
 use crate::services::rex::Foreground;
 use crate::services::tmux::Pane;
@@ -64,7 +64,37 @@ pub async fn list(
         return Ok(online_reads::get(deployment, &path).await?);
     }
     let listed = agents::list(deployment, user, project_id).await?;
-    Ok(list_for(&listed, AgentSettings::detected().await).await)
+    let statuses = list_for(&listed, AgentSettings::detected().await).await;
+    keep_session_ids(deployment, &listed, &statuses).await?;
+    Ok(statuses)
+}
+
+/// Keeps each agent's session id that its status reports, when its row
+/// has another or none: Codex's once found, Claude Code's after a
+/// `/clear`, so its transcript is found, and Continue resumes it, once
+/// it has stopped.
+pub(crate) async fn keep_session_ids(
+    deployment: &Deployment,
+    agents: &[Agent],
+    statuses: &[AgentLiveStatus],
+) -> Result<(), AgentError> {
+    let changed: Vec<(&Agent, &str)> = agents
+        .iter()
+        .filter_map(|agent| {
+            let status = statuses.iter().find(|status| status.agent_id == agent.id)?;
+            let reported = status.agent_session_id.as_deref()?;
+            (agent.agent_session_id.as_deref() != Some(reported)).then_some((agent, reported))
+        })
+        .collect();
+    if changed.is_empty() {
+        return Ok(());
+    }
+    let mut tx = deployment.begin().await?;
+    for (agent, session_id) in changed {
+        app_agents::update_agent_session_id(&mut tx, deployment.role, agent.id, session_id).await?;
+    }
+    tx.commit().await?;
+    Ok(())
 }
 
 /// What was found of an agent's terminal.
@@ -235,17 +265,24 @@ async fn last_message(
     status: &AgentLiveStatus,
     settings: &AgentSettings,
 ) -> Option<String> {
-    if agent.agent != AgentProgram::Claude {
-        return None;
-    }
     let session_id = transcript_session_id(agent, status)?;
-    let projects = claude_code::projects_directory(settings.claude_directory.as_ref()?);
-    tokio::task::spawn_blocking(move || {
-        claude_code_transcript::read_last_message(&projects, &session_id)
-    })
-    .await
-    .ok()
-    .flatten()
+    let read = match agent.agent {
+        AgentProgram::Claude => {
+            let projects = claude_code::projects_directory(settings.claude_directory.as_ref()?);
+            tokio::task::spawn_blocking(move || {
+                claude_code_transcript::read_last_message(&projects, &session_id)
+            })
+            .await
+        }
+        AgentProgram::Codex => {
+            let sessions = settings.codex_sessions_directory.clone()?;
+            tokio::task::spawn_blocking(move || {
+                codex_transcript::read_last_message(&sessions, &session_id)
+            })
+            .await
+        }
+    };
+    read.ok().flatten()
 }
 
 fn unknown(agent: &Agent) -> AgentLiveStatus {
@@ -286,8 +323,21 @@ async fn status_of(
     let Some(process) = process else {
         return shown(AgentStatus::NoAgent);
     };
-    if agent.agent != AgentProgram::Claude {
-        return shown(AgentStatus::Running);
+    if agent.agent == AgentProgram::Codex {
+        let Some(session) = codex::read_session(process.pid).await else {
+            return shown(AgentStatus::Running);
+        };
+        return AgentLiveStatus {
+            agent_id: agent.id,
+            status: if session.busy {
+                AgentStatus::Busy
+            } else {
+                AgentStatus::Idle
+            },
+            status_updated_at: session.updated_at,
+            agent_session_id: session.session_id,
+            last_message: None,
+        };
     }
     let Some(directory) = &settings.claude_directory else {
         return shown(AgentStatus::Running);
