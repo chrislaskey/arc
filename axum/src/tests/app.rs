@@ -1639,6 +1639,13 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     assert_eq!(shown, created);
     let (status, _) = get(&router, &format!("/api/projects/{MISSING_ID}")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let (status, changes) = get(&router, &format!("{path}/code_changes")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(changes["files"], json!([]), "a new branch changed nothing");
+    let path = format!("/api/projects/{MISSING_ID}/code_changes");
+    let (status, _) = get(&router, &path).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
     std::fs::remove_dir_all(&folder).expect("removed");
 }
 

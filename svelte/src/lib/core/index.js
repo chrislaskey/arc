@@ -82,6 +82,7 @@ export const localUsersKeepSeparate = core.localUsersKeepSeparate;
 export const repositoriesList = core.repositoriesList;
 export const projectsList = core.projectsList;
 export const projectsGet = core.projectsGet;
+export const codeChangesList = core.codeChangesList;
 export const projectsCreate = core.projectsCreate;
 export const agentsList = core.agentsList;
 export const agentsCreate = core.agentsCreate;

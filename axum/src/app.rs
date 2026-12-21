@@ -9,6 +9,7 @@ pub mod agents_statuses;
 pub mod agents_terminal_windows;
 pub mod agents_terminals;
 pub mod avatars;
+pub mod code_changes;
 pub mod comments;
 pub mod communities;
 pub mod communities_feed;

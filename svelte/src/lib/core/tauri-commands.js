@@ -512,6 +512,25 @@ export function projectsGet(id) {
 }
 
 /**
+ * @typedef {{kind: "context" | "added" | "removed", old_number: number | null, new_number: number | null, text: string}} DiffLine
+ * @typedef {{path: string, previous_path: string | null, status: "added" | "modified" | "removed" | "renamed", is_binary: boolean, added_line_count: number, removed_line_count: number, lines: DiffLine[], omitted_line_count: number}} FileChange
+ * @typedef {{base_branch: string, base_commit: string, files: FileChange[]}} CodeChanges
+ */
+
+// A project's code changes are read on the server's disk, see
+// core/src/app/code_changes.rs.
+
+/**
+ * What the project's worktree changed against its base branch, file by
+ * file: each change with the lines around it, or its whole function.
+ * @param {string} projectId
+ * @returns {Promise<CodeChanges>}
+ */
+export function codeChangesList(projectId) {
+  return invoke("code_changes_list", { projectId });
+}
+
+/**
  * A new project and its worktree, made on the server's machine.
  * @param {ProjectNew} project
  * @returns {Promise<Project>}

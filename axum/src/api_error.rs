@@ -28,6 +28,7 @@ use app_core::accounts::user_product_grants::UserProductGrantError;
 use app_core::accounts::user_roles::UserRoleError;
 use app_core::app::agents::AgentError;
 use app_core::app::avatars::AvatarError;
+use app_core::app::code_changes::CodeChangesError;
 use app_core::app::comments::CommentError;
 use app_core::app::communities::CommunityError;
 use app_core::app::current_community::CurrentCommunityError;
@@ -52,6 +53,7 @@ use app_core::helpers::field_errors::FieldErrors;
 use app_core::notifications::NotificationListError;
 use app_core::services::app_store::AppStoreError;
 use app_core::services::backend::BackendError;
+use app_core::services::git_diffs::GitDiffError;
 use app_core::services::stripe::StripeError;
 use app_core::setup_guide::SetupGuideError;
 use app_core::sync::SyncError;
@@ -191,6 +193,19 @@ impl From<ProjectError> for ApiError {
             | ProjectError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         ApiError::new(status, error.to_string())
+    }
+}
+
+impl From<CodeChangesError> for ApiError {
+    fn from(error: CodeChangesError) -> Self {
+        match error {
+            CodeChangesError::Project(error) => ApiError::from(error),
+            CodeChangesError::Git(GitDiffError::BaseMissing(_)) => {
+                ApiError::new(StatusCode::UNPROCESSABLE_ENTITY, error.to_string())
+            }
+            // Online reads are a device's; the server answers its own
+            error => ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, error.to_string()),
+        }
     }
 }
 

@@ -132,6 +132,7 @@ pub fn run() {
             app::projects::projects_list,
             app::projects::projects_get,
             app::projects::projects_create,
+            app::code_changes::code_changes_list,
             app::agents::agents_list,
             app::agents::agents_create,
             app::agents::agents_terminals_list,
