@@ -36,6 +36,7 @@ use crate::helpers::json;
 use crate::services::agents::claude_code;
 use crate::services::login_shells;
 use crate::services::rex::Rex;
+use crate::services::terminal_app::{self, TerminalApp};
 use crate::services::tmux::{self, Tmux};
 use crate::sync::event_table::{EventTable, Mode, Owner};
 use crate::sync::events::{self, Answer, AnswerStatus};
@@ -85,6 +86,8 @@ pub struct AgentSettings {
     pub claude_command: String,
     pub codex_command: String,
     pub claude_directory: Option<PathBuf>,
+    /// The terminal app Show in terminal opens a tmux session in.
+    pub terminal_app: TerminalApp,
 }
 
 impl AgentSettings {
@@ -105,6 +108,11 @@ impl AgentSettings {
             claude_command: AgentProgram::Claude.as_str().to_string(),
             codex_command: AgentProgram::Codex.as_str().to_string(),
             claude_directory: claude_code::claude_directory(),
+            terminal_app: terminal_app::list_terminal_apps()
+                .await
+                .into_iter()
+                .find(|app| app.path.is_some())
+                .map_or(TerminalApp::Terminal, |app| app.id),
         }
     }
 
@@ -134,6 +142,14 @@ pub enum AgentError {
     Terminal(String),
     #[error("the agent's messages could not be read: {0}")]
     Transcript(String),
+    #[error("the prompt is empty")]
+    PromptEmpty,
+    #[error("the agent isn't running in its terminal")]
+    NotRunning,
+    #[error("the agent's terminal is gone")]
+    TerminalGone,
+    #[error("{0}")]
+    Image(String),
     #[error("{0}")]
     Invalid(String),
     #[error("the change was refused: {0}")]
@@ -721,6 +737,7 @@ pub(crate) mod tests {
             claude_command: "echo claude".to_string(),
             codex_command: "echo codex".to_string(),
             claude_directory: None,
+            terminal_app: TerminalApp::Terminal,
         }
     }
 

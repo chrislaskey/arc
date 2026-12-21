@@ -395,18 +395,26 @@ msgstr ""
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr ""
 
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:26
+msgid "The agent's terminal is gone."
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:26
+msgid "The agent isn't running in its terminal."
+msgstr ""
+
 #: src/lib/arc/breadcrumbs.js:65
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:22
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:50
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:29
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:57
 msgid "No messages yet."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:58
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -456,9 +464,51 @@ msgstr ""
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:19
+#: src/projects/agents/components/prompt_images.js:47
+#, javascript-format
+msgid "Reading ${ fileName } was cancelled"
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:68
+msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:113
+msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:119
+msgid "Add an image: its path is put in the prompt. You can also paste or drop one."
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:122
+msgid "Adding…"
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:122
+msgid "Add image"
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:124
+msgid "Sending…"
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:124
+msgid "Send"
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:56
+#, javascript-format
+msgid "Could not add ${ name }: ${ error }"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:36
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
+msgstr ""
+
+#: src/projects/agents/components/AgentStatusBar.svelte:39
+msgid "Show in terminal"
 msgstr ""
 
 #: src/projects/agents/components/AgentStatusBadge.svelte:16
@@ -1192,24 +1242,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:830
+#: src/lib/core/http-api.js:866
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1260
+#: src/lib/core/http-api.js:1296
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1264
+#: src/lib/core/http-api.js:1300
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1268
+#: src/lib/core/http-api.js:1304
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:849
+#: src/lib/core/http-api.js:885
 msgid "Could not copy the image"
 msgstr ""
 

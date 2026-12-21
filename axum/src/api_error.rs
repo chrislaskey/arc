@@ -204,6 +204,10 @@ impl From<AgentError> for ApiError {
             | AgentError::Invalid(_)
             | AgentError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
             AgentError::Transcript(_) => StatusCode::INTERNAL_SERVER_ERROR,
+            AgentError::PromptEmpty
+            | AgentError::NotRunning
+            | AgentError::TerminalGone
+            | AgentError::Image(_) => StatusCode::UNPROCESSABLE_ENTITY,
             AgentError::Record(error) => return ApiError::from_record(error),
             // Online reads and writes are a device's; the server answers its own
             AgentError::User(_)

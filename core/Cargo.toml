@@ -22,7 +22,7 @@ mail-resend = ["dep:reqwest", "dep:secrecy"]
 # Pushing notifications to iPhones through Apple's service, APNs, for the server; never in the Tauri app
 apple-push = ["dep:reqwest", "reqwest/http2", "dep:secrecy", "dep:jsonwebtoken"]
 # Uploads straight to S3-style object storage, for the server; never in the Tauri app
-object-storage = ["dep:object_store", "dep:secrecy", "dep:futures-util", "dep:reqwest", "dep:base64"]
+object-storage = ["dep:object_store", "dep:secrecy", "dep:futures-util", "dep:reqwest"]
 # Taking payments through Stripe, for the server; never in the Tauri app
 stripe = [
     "dep:async-stripe",
@@ -61,7 +61,8 @@ async-stripe-product = { version = "=1.0.0-rc.10", features = ["deserialize", "p
 async-stripe-shared = { version = "=1.0.0-rc.10", features = ["deserialize"], optional = true }
 async-stripe-types = { version = "=1.0.0-rc.10", optional = true }
 async-stripe-webhook = { version = "=1.0.0-rc.10", optional = true }
-base64 = { version = "0.22", optional = true }
+# Images pasted into an agent's prompt travel as base64 in JSON
+base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 # Checks a reaction is one emoji, see docs/design/reactions.md
 emojis = "0.9"

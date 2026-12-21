@@ -175,6 +175,11 @@ impl Tmux {
         Tmux::new(program)
     }
 
+    /// The tmux program this client runs.
+    pub fn program(&self) -> &str {
+        &self.program
+    }
+
     /// Every session. No tmux server running means none.
     pub async fn list_sessions(&self) -> Result<Vec<Session>, TmuxError> {
         let lines = self.list("list-sessions", &[], &SESSION_FIELDS).await?;

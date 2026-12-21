@@ -530,6 +530,10 @@ export function projectsCreate(project) {
  * @typedef {{id: string, role: "user" | "assistant" | "note", timestamp: string | null, note: {kind: string, summary: string} | null, parts: MessagePart[]}} Message
  * @typedef {{agent: "claude" | "codex", path: string, has_tool_results: boolean, messages: Message[], context_usage: {used_tokens: number, window_tokens: number | null, percent_used: number | null} | null}} Transcript
  * @typedef {{status: AgentLiveStatus, transcript: Transcript | null}} AgentMessages
+ * @typedef {{prompt: string}} PromptNew
+ * @typedef {{media_type: string, data_base64: string}} PromptImageNew
+ * @typedef {{path: string}} PromptImage
+ * @typedef {{outcome: "focused" | "opened"}} TerminalWindow
  */
 
 // Agents are online: each call asks the server at once.
@@ -559,6 +563,38 @@ export function agentsGet(id) {
  */
 export function agentsMessagesList(agentId) {
   return invoke("agents_messages_list", { agentId });
+}
+
+/**
+ * Types the prompt into the agent's terminal on the server's machine.
+ * The server takes it from the apps alone, by their bearer token.
+ * @param {string} agentId
+ * @param {PromptNew} prompt
+ * @returns {Promise<void>}
+ */
+export function agentsPromptsCreate(agentId, prompt) {
+  return invoke("agents_prompts_create", { agentId, prompt });
+}
+
+/**
+ * Saves an image pasted into a prompt in the project's artifacts
+ * directory on the server's machine, and answers its path.
+ * @param {string} agentId
+ * @param {PromptImageNew} image
+ * @returns {Promise<PromptImage>}
+ */
+export function agentsPromptImagesCreate(agentId, image) {
+  return invoke("agents_prompt_images_create", { agentId, image });
+}
+
+/**
+ * Show in terminal: brings the agent's terminal to the front on the
+ * server's machine.
+ * @param {string} agentId
+ * @returns {Promise<TerminalWindow>}
+ */
+export function agentsTerminalWindowsCreate(agentId) {
+  return invoke("agents_terminal_windows_create", { agentId });
 }
 
 /**

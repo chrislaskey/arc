@@ -1685,4 +1685,25 @@ async fn agents_create_with_the_bearer_token_alone_and_list() {
     assert_eq!(status, StatusCode::NOT_FOUND);
     let (status, _) = get(&router, &format!("/api/agents/{MISSING_ID}/messages")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+
+    for path in ["prompts", "prompt_images", "terminal_window"] {
+        let path = format!("/api/agents/{MISSING_ID}/{path}");
+        let body = json!({ "prompt": "Fix it", "media_type": "image/png", "data_base64": "" });
+        let (status, _, _) = send_with(
+            &router.router,
+            None,
+            Some(&cookie),
+            Method::POST,
+            &path,
+            Some(body.clone()),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::UNAUTHORIZED,
+            "{path}: the cookie is not read"
+        );
+        let (status, _) = send(&router, Method::POST, &path, Some(body)).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+    }
 }

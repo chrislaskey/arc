@@ -19,5 +19,6 @@ pub mod sign_in_providers;
 pub mod storage;
 #[cfg(feature = "stripe")]
 pub mod stripe;
+pub mod terminal_app;
 pub mod tmux;
 pub mod web_server;

@@ -1,6 +1,6 @@
 # Arc: agents (plan)
 
-Status: steps 1 to 4 are built (2026-12-20), see "Built" below; the
+Status: steps 1 to 5 are built (2026-12-20), see "Built" below; the
 rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
@@ -48,6 +48,38 @@ Items marked **Question** need the user's answer before they are built.
   Brought over: `services/agents/messages.rs` and
   `claude_code_transcript.rs` (Code Reviewer's `chat.rs` and
   `claude_code_chat.rs`), and `ChatMessage` as `AgentMessage`.
+
+- **Step 5, prompts** (2026-12-20). The prompt form below the messages
+  types the prompt into the agent's terminal: pasted into its tmux pane,
+  or sent to its Rex block once its process is still the agent
+  (`core/src/app/agents_prompts.rs`, `POST /api/agents/:id/prompts`,
+  `agents_prompts_create`). Images pasted, dropped or picked are saved
+  in the project's artifacts directory, in `prompt-images/`, made then
+  (`agents_prompt_images.rs`, `POST /api/agents/:id/prompt_images`),
+  and their paths put in the prompt. Show in terminal brings the
+  terminal to the front on the server's machine
+  (`agents_terminal_windows.rs`, `POST /api/agents/:id/terminal_window`).
+  The unsent prompt is kept on the device per agent. Brought over:
+  `services/terminal_app.rs`, `PromptForm`, `prompt_images.js` and
+  `prompt_draft.js` (as `prompt_drafts.js`).
+
+### Deviations from the plan in step 5
+
+- **A device asks the server through its HTTP client**
+  (`create_on_device`, as `avatars::update_on_device` does), since a
+  prompt, an image or Show in terminal is no row of a table. All three
+  routes take the bearer token alone, as they act on the server's
+  machine.
+- **`base64` is now a dependency of core** in every build, not only
+  with object storage, for the pasted images.
+- **Show in terminal opens the window on the server's machine**, in
+  the terminal app found there first (Ghostty, kitty, WezTerm, iTerm2,
+  then Terminal), as in Code Reviewer. There is no setting to pick one.
+- **Prompt images go in `<artifacts directory>/prompt-images/`**, the
+  project's own directory, where Code Reviewer used a folder per
+  repository and worktree, and wrote a `.gitignore`.
+- **Code Reviewer's prompt layout toggles** (pin, taller box) are left
+  out.
 
 ### Deviations from the plan in step 4
 

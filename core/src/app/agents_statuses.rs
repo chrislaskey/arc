@@ -157,6 +157,69 @@ pub(crate) async fn list_for(agents: &[Agent], settings: &AgentSettings) -> Vec<
     statuses
 }
 
+/// Where an agent's process runs, to type a prompt into.
+pub(crate) struct AgentProcess {
+    pub pid: u32,
+    /// The tmux pane it runs in, like `%60`; none in Rex.
+    pub tmux_pane_id: Option<String>,
+}
+
+/// The agent's process on its terminal, if it runs there.
+pub(crate) async fn agent_process(
+    agent: &Agent,
+    settings: &AgentSettings,
+) -> Result<AgentProcess, AgentError> {
+    let terminal_error = |error: String| AgentError::Terminal(error);
+    let processes = processes::list()
+        .await
+        .map_err(|error| terminal_error(error.to_string()))?;
+    match agent.terminal {
+        AgentTerminal::Tmux => {
+            let panes: Vec<Pane> = settings
+                .tmux
+                .list_panes()
+                .await
+                .map_err(|error| terminal_error(error.to_string()))?
+                .into_iter()
+                .filter(|pane| pane.session_name == agent.terminal_session_id)
+                .collect();
+            if panes.is_empty() {
+                return Err(AgentError::TerminalGone);
+            }
+            let process =
+                process_in_panes(agent.agent, &panes, &processes).ok_or(AgentError::NotRunning)?;
+            let pane = panes
+                .iter()
+                .find(|pane| process.tty.as_deref() == Some(pane.tty.as_str()))
+                .ok_or(AgentError::NotRunning)?;
+            Ok(AgentProcess {
+                pid: process.pid,
+                tmux_pane_id: Some(pane.id.clone()),
+            })
+        }
+        AgentTerminal::Rex => {
+            let rex = settings
+                .rex
+                .as_ref()
+                .ok_or_else(|| terminal_error("Rex isn't installed on the server".to_string()))?;
+            let block_id = agent.terminal_block_id.as_deref().unwrap_or_default();
+            let foreground = rex
+                .get_foreground(block_id)
+                .await
+                .map_err(|_| AgentError::TerminalGone)?
+                .ok_or(AgentError::NotRunning)?;
+            processes
+                .iter()
+                .find(|process| process.pid == foreground.pid && runs(agent.agent, process))
+                .map(|process| AgentProcess {
+                    pid: process.pid,
+                    tmux_pane_id: None,
+                })
+                .ok_or(AgentError::NotRunning)
+        }
+    }
+}
+
 /// The session id the agent's transcript is named by: the one its
 /// status reports, else the one it was started with.
 pub(crate) fn transcript_session_id(agent: &Agent, status: &AgentLiveStatus) -> Option<String> {
