@@ -20,6 +20,10 @@ const BUNDLED_CLI: &str =
 const INSTALLED_CLI: &str = "Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex";
 /// The creator of Rex's terminal blocks.
 const TERMINAL_CREATOR: &str = "com.superlogical.terminal";
+/// Variables Rex sets in its own terminals. The CLI scopes `-b` to the
+/// session they name, so a server started in a Rex terminal could not
+/// reach the blocks of the sessions it creates.
+const SESSION_VARIABLES: [&str; 2] = ["REX_BLOCK", "REX_SESSION"];
 
 /// Why Rex did not do what it was asked.
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -172,6 +176,9 @@ impl Rex {
 
     fn command(&self, args: &[&str]) -> Command {
         let mut command = Command::new(&self.program);
+        for variable in SESSION_VARIABLES {
+            command.env_remove(variable);
+        }
         command
             .args(["--autostart=false", "--timeout", "3s"])
             .args(args)
@@ -461,6 +468,18 @@ pub(crate) mod tests {
                 "--autostart=false --timeout 3s kill session-1",
             ]
         );
+    }
+
+    #[test]
+    fn rex_command_clears_the_terminal_it_was_started_in() {
+        let command = Rex::new("rex").command(&["ls"]);
+        let removed: Vec<_> = command
+            .as_std()
+            .get_envs()
+            .filter(|(_, value)| value.is_none())
+            .map(|(name, _)| name.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(removed, SESSION_VARIABLES);
     }
 
     #[tokio::test]
