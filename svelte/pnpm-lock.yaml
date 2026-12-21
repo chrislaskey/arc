@@ -23,6 +23,9 @@ importers:
       emojibase-data:
         specifier: 18.0.0
         version: 18.0.0(emojibase@18.0.0)
+      highlight.js:
+        specifier: ^11.12.0
+        version: 11.13.0
       simplex-noise:
         specifier: ^4.0.3
         version: 4.0.3
@@ -1406,6 +1409,10 @@ packages:
 
   heroicons@2.2.0:
     resolution: {integrity: sha512-yOwvztmNiBWqR946t+JdgZmyzEmnRMC2nxvHFC90bF1SUttwB6yJKYeme1JeEcBfobdOs827nCyiWBS2z/brog==}
+
+  highlight.js@11.13.0:
+    resolution: {integrity: sha512-eyn4tCkC3kKevzvqd8cCxa2q32BRvWj9unB3+4X+2O1JYYuet+bOcKi5eSmnj/T4efffovvinVoYZa0qO/PgQw==}
+    engines: {node: '>=20.0.0'}
 
   http-assert@1.5.0:
     resolution: {integrity: sha512-uPpH7OKX4H25hBmU6G1jWNaqJGpTXxey+YOUizJUAgu0AjLUeC8D73hTrhvDS5D+GJN1DN1+hhc/eF/wpxtp0w==}
@@ -3648,6 +3655,8 @@ snapshots:
       function-bind: 1.1.2
 
   heroicons@2.2.0: {}
+
+  highlight.js@11.13.0: {}
 
   http-assert@1.5.0:
     dependencies:

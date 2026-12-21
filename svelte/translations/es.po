@@ -281,6 +281,7 @@ msgid "All agents"
 msgstr "Todos los agentes"
 
 #: src/projects/ProjectsShowPage.svelte:48
+#: src/projects/code/ProjectsCodeShowPage.svelte:19
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
@@ -383,18 +384,75 @@ msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
 
 #: src/lib/arc/project_sections.js:53 src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:6
+#: src/projects/code/ProjectsCodeShowPage.svelte:16
 msgid "Code"
 msgstr "Código"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:7
-msgid "The diff isn't built yet."
-msgstr "El diff aún no está hecho."
+#: src/projects/code/ProjectsCodeShowPage.svelte:18
+msgid "Reading the changes…"
+msgstr "Leyendo los cambios…"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:8
+#: src/projects/code/ProjectsCodeShowPage.svelte:20
 #, javascript-format
-msgid "It will show this branch's changes against ${ baseBranch }."
-msgstr "Mostrará los cambios de esta rama frente a ${ baseBranch }."
+msgid "This branch has nothing new against ${ baseBranch }."
+msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:21
+#, javascript-format
+msgid "${ files.length } changed file against ${ baseBranch }"
+msgid_plural "${ files.length } changed files against ${ baseBranch }"
+msgstr[0] "${ files.length } archivo cambiado frente a ${ baseBranch }"
+msgstr[1] "${ files.length } archivos cambiados frente a ${ baseBranch }"
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:28
+#: src/projects/code/ProjectsCodeShowPage.svelte:29
+msgid "Show the files"
+msgstr "Mostrar los archivos"
+
+#: src/projects/code/components/change_styles.js:20
+msgid "added"
+msgstr "añadido"
+
+#: src/projects/code/components/change_styles.js:21
+msgid "modified"
+msgstr "modificado"
+
+#: src/projects/code/components/change_styles.js:22
+msgid "removed"
+msgstr "eliminado"
+
+#: src/projects/code/components/change_styles.js:23
+msgid "renamed"
+msgstr "renombrado"
+
+#: src/projects/code/components/LineCounts.svelte:8
+msgid "Lines added and removed"
+msgstr "Líneas añadidas y eliminadas"
+
+#: src/files/FilesIndexPage.svelte:76 src/files/FilesNewPage.svelte:334
+#: src/projects/code/components/CodeFilesPanel.svelte:32
+msgid "Files"
+msgstr "Archivos"
+
+#: src/projects/code/components/CodeFilesPanel.svelte:35
+#: src/projects/code/components/CodeFilesPanel.svelte:36
+msgid "Hide the files"
+msgstr "Ocultar los archivos"
+
+#: src/projects/code/components/CodeFile.svelte:31
+msgid "The contents of a binary file are not shown."
+msgstr "El contenido de un archivo binario no se muestra."
+
+#: src/projects/code/components/CodeFile.svelte:32
+msgid "No lines changed."
+msgstr "No cambió ninguna línea."
+
+#: src/projects/code/components/CodeFile.svelte:34
+#, javascript-format
+msgid "${ file.omitted_line_count } more line is not shown."
+msgid_plural "${ file.omitted_line_count } more lines are not shown."
+msgstr[0] "No se muestra ${ file.omitted_line_count } línea más."
+msgstr[1] "No se muestran ${ file.omitted_line_count } líneas más."
 
 #: src/lib/arc/project_sections.js:60
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:6
@@ -1367,24 +1425,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:887
+#: src/lib/core/http-api.js:906
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1317
+#: src/lib/core/http-api.js:1336
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1321
+#: src/lib/core/http-api.js:1340
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1325
+#: src/lib/core/http-api.js:1344
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:906
+#: src/lib/core/http-api.js:925
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -1522,10 +1580,6 @@ msgstr "Nuevos archivos"
 #: src/files/FilesNewPage.svelte:329
 msgid "Files to create"
 msgstr "Archivos para crear"
-
-#: src/files/FilesIndexPage.svelte:76 src/files/FilesNewPage.svelte:334
-msgid "Files"
-msgstr "Archivos"
 
 #: src/files/FilesNewPage.svelte:337
 #, javascript-format
@@ -3004,6 +3058,9 @@ msgctxt "verb"
 msgid "Post"
 msgstr "Publicar"
 
+#~ msgid "The diff isn't built yet."
+#~ msgstr "El diff aún no está hecho."
+
 #~ msgid "Creating projects isn't built yet: this page is a draft of the form."
 #~ msgstr ""
 #~ "Crear proyectos aún no está hecho: esta página es un borrador del "
@@ -3036,9 +3093,6 @@ msgstr "Publicar"
 
 #~ msgid "No matching files."
 #~ msgstr "No se encontraron archivos."
-
-#~ msgid "Show more files"
-#~ msgstr "Mostrar más archivos"
 
 #~ msgid "Emojis"
 #~ msgstr "Emojis"

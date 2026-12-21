@@ -59,4 +59,25 @@ another base, an agents sidebar, comments.
 
 ## Built
 
-(Filled in as the steps land.)
+All five steps (2026-12-20), not yet checked in the app.
+
+- **Core.** `services/git_diffs.rs` and `app/code_changes.rs` as
+  planned. A file that can't be read (a submodule, say) shows as binary
+  rather than failing the page. A diff that takes over 2 seconds
+  settles for a rougher one (`similar`'s timeout).
+- **Whole functions.** `app/code_changes/function_ranges.rs` rather
+  than `helpers/`, which is a framework file. A Rust `fn` anywhere
+  (modules, `impl`s, `mod tests`), from its `///` and `#[...]` lines;
+  an Elixir `def`/`defp`/`defmacro`/`defguard`/`defdelegate`/`test`,
+  from its `@doc`/`@spec`/`@impl`/`@deprecated` lines, clauses side by
+  side joined. A nested function's change shows the outer one whole. A
+  long function shows whole too: a one-line change to Tauri's `run()`
+  shows its 180 lines, as Code Reviewer would.
+- **API.** `GET /api/projects/:id/code_changes`, `code_changes_list`,
+  `codeChangesList`.
+- **Page.** `lib/arc/code.css` (Code Reviewer's syntax colours and
+  dotted grid), `lib/arc/syntax_highlight.js` and
+  `lib/arc/components/CodeLines.svelte` copied as they were;
+  `projects/code/components/` has `CodeFilesPanel`, `CodeFile`,
+  `LineCounts` and `change_styles.js`. The changes load once; reload
+  the page to see new ones.

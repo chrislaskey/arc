@@ -283,6 +283,7 @@ msgid "All agents"
 msgstr ""
 
 #: src/projects/ProjectsShowPage.svelte:48
+#: src/projects/code/ProjectsCodeShowPage.svelte:19
 msgid "No changes yet."
 msgstr ""
 
@@ -385,18 +386,76 @@ msgstr ""
 
 #: src/lib/arc/project_sections.js:53
 #: src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:6
+#: src/projects/code/ProjectsCodeShowPage.svelte:16
 msgid "Code"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:7
-msgid "The diff isn't built yet."
+#: src/projects/code/ProjectsCodeShowPage.svelte:18
+msgid "Reading the changes…"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:8
+#: src/projects/code/ProjectsCodeShowPage.svelte:20
 #, javascript-format
-msgid "It will show this branch's changes against ${ baseBranch }."
+msgid "This branch has nothing new against ${ baseBranch }."
 msgstr ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:21
+#, javascript-format
+msgid "${ files.length } changed file against ${ baseBranch }"
+msgid_plural "${ files.length } changed files against ${ baseBranch }"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:28
+#: src/projects/code/ProjectsCodeShowPage.svelte:29
+msgid "Show the files"
+msgstr ""
+
+#: src/projects/code/components/change_styles.js:20
+msgid "added"
+msgstr ""
+
+#: src/projects/code/components/change_styles.js:21
+msgid "modified"
+msgstr ""
+
+#: src/projects/code/components/change_styles.js:22
+msgid "removed"
+msgstr ""
+
+#: src/projects/code/components/change_styles.js:23
+msgid "renamed"
+msgstr ""
+
+#: src/projects/code/components/LineCounts.svelte:8
+msgid "Lines added and removed"
+msgstr ""
+
+#: src/files/FilesIndexPage.svelte:76
+#: src/files/FilesNewPage.svelte:334
+#: src/projects/code/components/CodeFilesPanel.svelte:32
+msgid "Files"
+msgstr ""
+
+#: src/projects/code/components/CodeFilesPanel.svelte:35
+#: src/projects/code/components/CodeFilesPanel.svelte:36
+msgid "Hide the files"
+msgstr ""
+
+#: src/projects/code/components/CodeFile.svelte:31
+msgid "The contents of a binary file are not shown."
+msgstr ""
+
+#: src/projects/code/components/CodeFile.svelte:32
+msgid "No lines changed."
+msgstr ""
+
+#: src/projects/code/components/CodeFile.svelte:34
+#, javascript-format
+msgid "${ file.omitted_line_count } more line is not shown."
+msgid_plural "${ file.omitted_line_count } more lines are not shown."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/lib/arc/project_sections.js:60
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:6
@@ -1337,24 +1396,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:887
+#: src/lib/core/http-api.js:906
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1317
+#: src/lib/core/http-api.js:1336
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1321
+#: src/lib/core/http-api.js:1340
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1325
+#: src/lib/core/http-api.js:1344
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:906
+#: src/lib/core/http-api.js:925
 msgid "Could not copy the image"
 msgstr ""
 
@@ -1485,11 +1544,6 @@ msgstr ""
 
 #: src/files/FilesNewPage.svelte:329
 msgid "Files to create"
-msgstr ""
-
-#: src/files/FilesIndexPage.svelte:76
-#: src/files/FilesNewPage.svelte:334
-msgid "Files"
 msgstr ""
 
 #: src/files/FilesNewPage.svelte:337

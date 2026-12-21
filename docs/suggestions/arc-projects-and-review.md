@@ -36,6 +36,11 @@ does sessions and artifacts is summarized at the end.
   (with pasted images), Show in terminal, Stop and Continue, and offers
   presets. New project can start an agent. See "Built" in
   `arc-agents.md`.
+- **Code** (2026-12-20): `/projects/:id/code` shows what the worktree
+  changed against its base branch (commits, uncommitted changes and
+  untracked files), file by file, with syntax colours; a change in a
+  Rust or Elixir function shows the whole function. A files panel on
+  the left can be hidden. See `arc-code.md`.
 - **Repositories from the server**: New project's repositories, and the
   directories in Settings with their counts, are found on the server's
   disk; a device asks `GET /api/repositories`.
