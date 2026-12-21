@@ -10,6 +10,7 @@ pub mod git_worktrees;
 pub mod login_shells;
 pub mod mailer;
 pub mod push;
+pub mod rex;
 #[cfg(feature = "sign-in-providers")]
 pub mod sign_in_providers;
 #[cfg(feature = "object-storage")]

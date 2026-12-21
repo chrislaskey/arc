@@ -5,12 +5,13 @@
 //! `sync::online_reads` and `sync::online_writes`. A local user has no
 //! server, so has no agents.
 //!
-//! Creating an agent starts a tmux session in the project's worktree, as
-//! the event is applied, and types the agent's command into it: Claude
-//! Code with a session id Arc picks, so its transcript is found again.
+//! Creating an agent starts a terminal in the project's worktree, a tmux
+//! or a Rex session, as the event is applied, and types the agent's
+//! command into it: Claude Code with a session id Arc picks, so its
+//! transcript is found again.
 //! Each agent's terminal has a `PORT` of its own, the lowest from 4001
 //! that no live agent holds. The status and messages are looked up, never
-//! stored; they come later, as do Rex, Stop and Continue.
+//! stored; they come later, as do Stop and Continue.
 
 use std::path::Path;
 
@@ -32,6 +33,7 @@ use crate::database::Transaction;
 use crate::deployment::{Deployment, Role, now};
 use crate::helpers::json;
 use crate::services::login_shells;
+use crate::services::rex::Rex;
 use crate::services::tmux::{self, Tmux};
 use crate::sync::event_table::{EventTable, Mode, Owner};
 use crate::sync::events::{self, Answer, AnswerStatus};
@@ -42,7 +44,7 @@ use crate::sync::{self, TableRow};
 
 /// The fields an event may set when it creates an agent. The server
 /// sets the terminal, its ids and the port.
-const CREATE_FIELDS: &[&str] = &["project_id", "name", "agent"];
+const CREATE_FIELDS: &[&str] = &["project_id", "name", "agent", "terminal"];
 /// Where a refusal from the terminal starts its reason.
 const TERMINAL_REFUSAL: &str = "terminal: ";
 /// The port the first agent gets, as in Code Reviewer.
@@ -60,14 +62,18 @@ pub struct AgentNew {
     pub name: String,
     #[serde(default)]
     pub agent: AgentProgram,
+    #[serde(default)]
+    pub terminal: AgentTerminal,
 }
 
-/// Where the server starts agents: its tmux, the shell the terminal
-/// runs, and the command typed in for each agent. Typed into a login
-/// shell, so the commands are found on the person's own PATH.
+/// Where the server starts agents: its tmux, its Rex when installed,
+/// the shell a tmux session runs, and the command typed in for each
+/// agent. Typed into a login shell, so the commands are found on the
+/// person's own PATH.
 #[derive(Clone, Debug)]
 pub struct TerminalSettings {
     pub tmux: Tmux,
+    pub rex: Option<Rex>,
     pub shell: String,
     pub claude_command: String,
     pub codex_command: String,
@@ -79,6 +85,7 @@ impl TerminalSettings {
         let shell = login_shells::detect().await;
         TerminalSettings {
             tmux: Tmux::detect(&shell).await,
+            rex: Rex::find(),
             shell,
             claude_command: AgentProgram::Claude.as_str().to_string(),
             codex_command: AgentProgram::Codex.as_str().to_string(),
@@ -172,6 +179,23 @@ pub async fn list(
     Ok(agents)
 }
 
+/// The terminals agents can start in on the server's machine, the one
+/// to offer first first: Rex when installed, then tmux.
+pub async fn terminals_list(deployment: &Deployment) -> Result<Vec<AgentTerminal>, AgentError> {
+    if asks_the_server(deployment).await? {
+        return Ok(online_reads::get(deployment, "/api/agents/terminals").await?);
+    }
+    Ok(terminals_available(Rex::find().is_some()))
+}
+
+fn terminals_available(rex_installed: bool) -> Vec<AgentTerminal> {
+    if rex_installed {
+        vec![AgentTerminal::Rex, AgentTerminal::Tmux]
+    } else {
+        vec![AgentTerminal::Tmux]
+    }
+}
+
 /// Starts an agent in the project's worktree, on the server's machine:
 /// its terminal, with the agent's command typed in, then its row.
 pub async fn create(
@@ -203,6 +227,7 @@ async fn create_with(
             "project_id": project_id,
             "name": name,
             "agent": new.agent,
+            "terminal": new.terminal,
         })),
         now(),
     );
@@ -353,29 +378,92 @@ async fn free_session_name(tmux: &Tmux, name: &str) -> Result<String, tmux::Tmux
     })
 }
 
-/// Starts the agent's tmux session: the shell in the worktree with the
-/// agent's `PORT`, its window titled, and the agent's command typed in.
-/// A session left half started is killed.
+/// The terminal an agent was started in: tmux's session name, or Rex's
+/// session and block ids.
+struct StartedTerminal {
+    session_id: String,
+    block_id: Option<String>,
+}
+
+/// Why an agent's terminal did not start.
+#[derive(Debug, Error)]
+enum StartError {
+    #[error(transparent)]
+    Tmux(#[from] tmux::TmuxError),
+    #[error(transparent)]
+    Rex(#[from] crate::services::rex::RexError),
+    #[error("Rex isn't installed on the server")]
+    RexMissing,
+}
+
+/// Starts the agent's terminal in the worktree with the agent's `PORT`,
+/// and types the agent's command in: a tmux session named for the
+/// project and agent, its window titled, or a Rex session labelled so,
+/// its window labelled with the port. A terminal left half started is
+/// ended.
 async fn start_terminal(
     settings: &TerminalSettings,
     agent: &Agent,
-    worktree: &str,
-) -> Result<(), tmux::TmuxError> {
-    let tmux = &settings.tmux;
-    let name = &agent.terminal_session_id;
+    project: &Project,
+) -> Result<StartedTerminal, StartError> {
     let port = agent.port.to_string();
-    tmux.create_session(name, &settings.shell, worktree, &[(PORT_VARIABLE, &port)])
-        .await?;
+    let environment = [(PORT_VARIABLE, port.as_str())];
     let command = settings.command(agent.agent, agent.agent_session_id.as_deref());
-    let started = async {
-        tmux.show_session_in_window_title(name).await?;
-        tmux.send_command(name, &command).await
+    let label = session_name_for(project, &agent.name);
+    let worktree = &project.worktree_path;
+    match agent.terminal {
+        AgentTerminal::Tmux => {
+            let tmux = &settings.tmux;
+            let name = free_session_name(tmux, &label).await?;
+            tmux.create_session(&name, &settings.shell, worktree, &environment)
+                .await?;
+            let started = async {
+                tmux.show_session_in_window_title(&name).await?;
+                tmux.send_command(&name, &command).await
+            }
+            .await;
+            if let Err(error) = started {
+                let _ = tmux.kill_session(&name).await;
+                return Err(error.into());
+            }
+            Ok(StartedTerminal {
+                session_id: name,
+                block_id: None,
+            })
+        }
+        AgentTerminal::Rex => {
+            let rex = settings.rex.as_ref().ok_or(StartError::RexMissing)?;
+            let window_label = format!("{PORT_VARIABLE}={port}");
+            let created = rex
+                .create_session(&label, &window_label, worktree, &environment)
+                .await?;
+            if let Err(error) = rex.send_command(&created.block_id, &command).await {
+                let _ = rex.kill_session(&created.session_id).await;
+                return Err(error.into());
+            }
+            Ok(StartedTerminal {
+                session_id: created.session_id,
+                block_id: Some(created.block_id),
+            })
+        }
     }
-    .await;
-    if started.is_err() {
-        let _ = tmux.kill_session(name).await;
-    }
-    started
+}
+
+/// Ends the terminal an agent was started in, when its row could not be
+/// written.
+async fn stop_terminal(settings: &TerminalSettings, agent: &Agent) {
+    let _ = match (agent.terminal, &settings.rex) {
+        (AgentTerminal::Tmux, _) => settings
+            .tmux
+            .kill_session(&agent.terminal_session_id)
+            .await
+            .map_err(StartError::from),
+        (AgentTerminal::Rex, Some(rex)) => rex
+            .kill_session(&agent.terminal_session_id)
+            .await
+            .map_err(StartError::from),
+        (AgentTerminal::Rex, None) => Err(StartError::RexMissing),
+    };
 }
 
 /// An event applied: the answer, and the agent as it now stands.
@@ -452,19 +540,20 @@ async fn apply_in(
     if agent.agent == AgentProgram::Claude {
         agent.agent_session_id = Some(Uuid::now_v7().to_string());
     }
-    let session_name = session_name_for(&project, &agent.name);
-    agent.terminal_session_id = match free_session_name(&settings.tmux, &session_name).await {
-        Ok(name) => name,
+    let started = match start_terminal(settings, &agent, &project).await {
+        Ok(started) => started,
         Err(error) => return rejected(event, format!("{TERMINAL_REFUSAL}{error}"), None),
     };
+    agent.terminal_session_id = started.session_id;
+    agent.terminal_block_id = started.block_id;
+    let started_agent = agent.clone();
     let accepted = match AcceptedAgent::new(agent) {
         Ok(accepted) => accepted,
-        Err(error) => return rejected(event, format!("invalid: {error}"), None),
+        Err(error) => {
+            stop_terminal(settings, &started_agent).await;
+            return rejected(event, format!("invalid: {error}"), None);
+        }
     };
-    if let Err(error) = start_terminal(settings, accepted.row(), &project.worktree_path).await {
-        return rejected(event, format!("{TERMINAL_REFUSAL}{error}"), None);
-    }
-    let session_name = accepted.row().terminal_session_id.clone();
     let written = async {
         let agent = app_agents::create(tx, role, accepted).await?;
         let answer = Answer::applied(
@@ -481,7 +570,7 @@ async fn apply_in(
     }
     .await;
     if written.is_err() {
-        let _ = settings.tmux.kill_session(&session_name).await;
+        stop_terminal(settings, &started_agent).await;
     }
     written
 }
@@ -555,6 +644,7 @@ mod tests {
     use crate::app::users;
     use crate::database::with_each_database;
     use crate::services::git_worktrees::tests::init_repository;
+    use crate::services::rex::tests::FakeRex;
     use crate::services::tmux::tests::{TestServer, tmux_installed};
     use crate::services::web_server::{InProcess, OnlineRequests, WebServer};
     use crate::sync::SyncError;
@@ -597,6 +687,7 @@ mod tests {
     fn test_settings(server: &TestServer) -> TerminalSettings {
         TerminalSettings {
             tmux: server.tmux.clone(),
+            rex: None,
             shell: "/bin/sh".to_string(),
             claude_command: "echo claude".to_string(),
             codex_command: "echo codex".to_string(),
@@ -633,7 +724,72 @@ mod tests {
         AgentNew {
             name: name.to_string(),
             agent,
+            terminal: AgentTerminal::Tmux,
         }
+    }
+
+    #[test]
+    fn agents_terminals_available_offer_rex_first() {
+        assert_eq!(
+            terminals_available(true),
+            [AgentTerminal::Rex, AgentTerminal::Tmux]
+        );
+        assert_eq!(terminals_available(false), [AgentTerminal::Tmux]);
+    }
+
+    #[tokio::test]
+    async fn agents_create_in_rex_stores_its_session_and_block() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("agents-rex");
+            let fake = FakeRex::start();
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let settings = TerminalSettings {
+                rex: Some(fake.rex.clone()),
+                ..test_settings(&terminals)
+            };
+            let in_rex = AgentNew {
+                terminal: AgentTerminal::Rex,
+                ..new_agent("", AgentProgram::Claude)
+            };
+
+            let agent = create_with(&deployment, &alice, project.id, &in_rex, Some(settings))
+                .await
+                .expect("an agent");
+
+            assert_eq!(agent.terminal, AgentTerminal::Rex);
+            assert_eq!(agent.terminal_session_id, "session-1");
+            assert_eq!(agent.terminal_block_id.as_deref(), Some("block-1"));
+            let session_id = agent.agent_session_id.clone().expect("a session id");
+            let calls = fake.calls();
+            assert_eq!(
+                calls[0],
+                format!(
+                    "--autostart=false --timeout 3s new sign-in-providers-claude-1 --cwd {} --window PORT=4001 --env PORT=4001 --json",
+                    project.worktree_path
+                )
+            );
+            assert_eq!(
+                calls[1],
+                format!("--autostart=false --timeout 3s send -b block-1 echo claude --session-id {session_id}")
+            );
+
+            let without_rex = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &in_rex,
+                Some(test_settings(&terminals)),
+            )
+            .await;
+            assert!(
+                matches!(&without_rex, Err(AgentError::Terminal(error)) if error.contains("Rex isn't installed")),
+                "{without_rex:?}"
+            );
+        })
+        .await;
     }
 
     #[test]

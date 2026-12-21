@@ -521,11 +521,20 @@ export function projectsCreate(project) {
 }
 
 /**
- * @typedef {{id: string, project_id: string, user_id: string, name: string, agent: "claude" | "codex", terminal: "tmux", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, port: number, inserted_at: string, updated_at: string, version: number}} Agent
- * @typedef {{name: string, agent: "claude" | "codex"}} AgentNew
+ * @typedef {{id: string, project_id: string, user_id: string, name: string, agent: "claude" | "codex", terminal: "tmux" | "rex", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, port: number, inserted_at: string, updated_at: string, version: number}} Agent
+ * @typedef {{name: string, agent: "claude" | "codex", terminal: "tmux" | "rex"}} AgentNew
  */
 
 // Agents are online: each call asks the server at once.
+
+/**
+ * The terminals agents can start in on the server, Rex first when it is
+ * installed there.
+ * @returns {Promise<("tmux" | "rex")[]>}
+ */
+export function agentsTerminalsList() {
+  return invoke("agents_terminals_list");
+}
 
 /**
  * The project's agents, newest first.

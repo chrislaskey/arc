@@ -328,7 +328,7 @@ msgstr ""
 #: src/files/FilesEditPage.svelte:53
 #: src/profile/ProfileEditPage.svelte:158
 #: src/projects/ProjectsNewPage.svelte:80
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:32
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:39
 msgid "Name"
 msgstr ""
 
@@ -354,7 +354,7 @@ msgstr ""
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:90
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:49
 msgid "Cancel"
 msgstr ""
 
@@ -397,36 +397,40 @@ msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:59
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:13
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:29
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:31
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
 msgid "Agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:33
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 msgid "Review for bugs"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:34
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:41
 #, javascript-format
 msgid ""
 "Optional. Left blank, it is named after the agent and a number, such as ${ "
 "agent.agent } 1."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:35
-msgid ""
-"It runs in a tmux session in the project's worktree, with a PORT of its own "
-"for the servers it starts."
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:42
+msgid "Terminal"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:46
+msgid ""
+"It runs in the project's worktree, with a PORT of its own for the servers "
+"it starts."
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:51
 msgid "Starting…"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:51
 msgid "Start agent"
 msgstr ""
 
@@ -1082,24 +1086,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:786
+#: src/lib/core/http-api.js:795
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1216
+#: src/lib/core/http-api.js:1225
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1220
+#: src/lib/core/http-api.js:1229
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1224
+#: src/lib/core/http-api.js:1233
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:805
+#: src/lib/core/http-api.js:814
 msgid "Could not copy the image"
 msgstr ""
 

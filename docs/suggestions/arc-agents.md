@@ -1,7 +1,7 @@
 # Arc: agents (plan)
 
-Status: step 1 is built (2026-12-20), see "Built" below; the rest is a
-plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
+Status: steps 1 and 2 are built (2026-12-20), see "Built" below; the
+rest is a plan. Its questions are answered (2026-12-20). The next area after projects. It covers the
 Agents pages of a project (index, show, new), modeled on Code Reviewer's
 sessions pages, which are the same idea. The decisions it builds on are
 in `arc-projects-and-review.md` ("Agents" and "Terminals for agents").
@@ -21,6 +21,25 @@ Items marked **Question** need the user's answer before they are built.
   `TmuxError`), and the shell and tmux detection, now
   `services/login_shells.rs` and `Tmux::detect`.
 
+- **Step 2, Rex** (2026-12-20). New agent has a Terminal field: Rex
+  first when the server has it, else tmux, from
+  `GET /api/agents/terminals` (`agents_terminals_list`). A Rex agent
+  keeps Rex's session id and block id. `services/rex.rs` from Code
+  Reviewer, as a `Rex` client with the CLI's path.
+
+### Deviations from the plan in step 2
+
+- **Rex's window is labelled `PORT=<port>`**, as in Code Reviewer, and
+  its session `<project>-<agent>` like tmux's, not numbered: Rex labels
+  may repeat, since Arc finds the session by id.
+- **The Rex CLI is also looked for** where the Rex server installs it,
+  under `~/Library/Application Support/com.superlogical.rex/`, beside
+  Code Reviewer's `/Applications/Rex.app` path and the PATH.
+- **Rex's reads run one after another**, not at the same time: core's
+  `futures-util` is optional, and adding it is a dependency change.
+- **Tests** give `Rex` a script standing in for the CLI, which logs its
+  calls, so no Rex session is made.
+
 ### Deviations from the plan in step 1
 
 - **The port is built now**, not in step 9: it fit easily. It is the
@@ -28,7 +47,6 @@ Items marked **Question** need the user's answer before they are built.
   There is no Port field, unlike Code Reviewer's form.
 - **Create opens the agents list**, not the agent's page, until the
   show page (step 4).
-- **No Terminal field yet**: tmux only, until Rex (step 2).
 - **The tmux session's name** is `<project>-<agent>`, each lowercased
   with words joined by `-`, at most 64 characters, as the plan said for
   Rex's label. When tmux already runs one of that name, `-2`, `-3`… is

@@ -47,13 +47,15 @@ impl AgentProgram {
     }
 }
 
-/// The terminal an agent runs in. Rex comes next.
+/// The terminal an agent runs in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AgentTerminal {
     /// A session on the person's tmux server.
     #[default]
     Tmux,
+    /// A session in the Rex app, its terminal found by block id.
+    Rex,
 }
 
 impl AgentTerminal {
@@ -61,6 +63,7 @@ impl AgentTerminal {
     pub fn as_str(self) -> &'static str {
         match self {
             AgentTerminal::Tmux => "tmux",
+            AgentTerminal::Rex => "rex",
         }
     }
 
@@ -68,6 +71,7 @@ impl AgentTerminal {
     pub fn from_stored(stored: &str) -> Option<AgentTerminal> {
         match stored {
             "tmux" => Some(AgentTerminal::Tmux),
+            "rex" => Some(AgentTerminal::Rex),
             _ => None,
         }
     }
@@ -85,7 +89,7 @@ pub struct Agent {
     pub name: String,
     pub agent: AgentProgram,
     pub terminal: AgentTerminal,
-    /// tmux's session name.
+    /// tmux's session name, or Rex's session id.
     pub terminal_session_id: String,
     /// Rex's block id; none for tmux.
     pub terminal_block_id: Option<String>,
@@ -284,10 +288,12 @@ mod tests {
         for program in [AgentProgram::Claude, AgentProgram::Codex] {
             assert_eq!(AgentProgram::from_stored(program.as_str()), Some(program));
         }
-        assert_eq!(
-            AgentTerminal::from_stored(AgentTerminal::Tmux.as_str()),
-            Some(AgentTerminal::Tmux)
-        );
+        for terminal in [AgentTerminal::Tmux, AgentTerminal::Rex] {
+            assert_eq!(
+                AgentTerminal::from_stored(terminal.as_str()),
+                Some(terminal)
+            );
+        }
         assert_eq!(AgentProgram::from_stored("cursor"), None);
     }
 }

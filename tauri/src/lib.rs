@@ -134,6 +134,7 @@ pub fn run() {
             app::projects::projects_create,
             app::agents::agents_list,
             app::agents::agents_create,
+            app::agents::agents_terminals_list,
             app::posts::posts_get,
             app::posts::posts_create,
             app::posts::posts_update,

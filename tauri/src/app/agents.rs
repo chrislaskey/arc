@@ -7,7 +7,7 @@ use tauri::State;
 use uuid::Uuid;
 
 use app_core::app::agents::{self, AgentNew};
-use app_core::data::app_agents::Agent;
+use app_core::data::app_agents::{Agent, AgentTerminal};
 
 use crate::command_error::CommandError;
 use crate::device_accounts::DeviceAccounts;
@@ -21,6 +21,16 @@ pub async fn agents_list(
 ) -> Result<Vec<Agent>, CommandError> {
     let (deployment, user) = signed_in(&device).await?;
     Ok(agents::list(&deployment, &user, project_id).await?)
+}
+
+/// The terminals agents can start in on the server, Rex first when it
+/// is installed there, see `agents::terminals_list`.
+#[tauri::command]
+pub async fn agents_terminals_list(
+    device: State<'_, DeviceAccounts>,
+) -> Result<Vec<AgentTerminal>, CommandError> {
+    let (deployment, _user) = signed_in(&device).await?;
+    Ok(agents::terminals_list(&deployment).await?)
 }
 
 /// A new agent in the project's worktree, its terminal started on the

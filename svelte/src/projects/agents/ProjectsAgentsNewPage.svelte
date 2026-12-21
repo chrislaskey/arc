@@ -1,20 +1,27 @@
-<!-- The New agent page, at /projects/:id/agents/new: its name, optional,
-     and the agent, claude or codex. Create starts a tmux session in the
-     project's worktree on the server's machine, with a PORT of its own,
-     and types the agent's command into it (core/src/app/agents.rs), then
-     opens the project's agents. Rex comes next, see
-     docs/suggestions/arc-agents.md. -->
+<!-- The New agent page, at /projects/:id/agents/new: the agent, claude
+     or codex, its name, optional, and its terminal, Rex when the server
+     has it, else tmux. Create starts the terminal in the project's
+     worktree on the server's machine, with a PORT of its own, and types
+     the agent's command into it (core/src/app/agents.rs), then opens the
+     project's agents. -->
 <script>
   import { t } from "ttag";
-  import { agentsCreate } from "../../lib/core/index.js";
+  import { agentsCreate, agentsTerminalsList } from "../../lib/core/index.js";
+  import { loaded } from "../../lib/loaded.svelte.js";
   import { errorMessageOf } from "../../lib/error_message.js";
   import { navigateToUrl, pathParams } from "../../lib/router.js";
   import { projectsAgentsIndexUrl } from "../../lib/routes.js";
   import { Button, ErrorMessage, Input, Label, Select, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
 
-  /** @type {{name: string, agent: "claude" | "codex"}} */
-  let agent = $state({ name: "", agent: "claude" });
+  /** @type {{name: string, agent: "claude" | "codex", terminal: "tmux" | "rex"}} */
+  let agent = $state({ name: "", agent: "claude", terminal: "tmux" });
+
+  const terminals = loaded(async () => {
+    const found = await agentsTerminalsList();
+    agent.terminal = found[0] ?? "tmux";
+    return found;
+  });
   let creating = $state(false);
   let error = $state("");
 
@@ -24,7 +31,7 @@
     creating = true;
     try {
       const projectId = pathParams().id;
-      await agentsCreate(projectId, { name: agent.name, agent: agent.agent });
+      await agentsCreate(projectId, { name: agent.name, agent: agent.agent, terminal: agent.terminal });
       await navigateToUrl(projectsAgentsIndexUrl(projectId));
     } catch (problem) {
       error = errorMessageOf(problem);
@@ -48,9 +55,18 @@
         <Input bind:value={agent.name} placeholder={t`Review for bugs`} />
         <Text tone="muted" size="sm">{t`Optional. Left blank, it is named after the agent and a number, such as ${agent.agent} 1.`}</Text>
       </Label>
-      <Text tone="muted" size="sm">
-        {t`It runs in a tmux session in the project's worktree, with a PORT of its own for the servers it starts.`}
-      </Text>
+      <Label text={t`Terminal`}>
+        <ErrorMessage message={terminals.error} />
+        <Select bind:value={agent.terminal} required>
+          {#each terminals.value ?? ["tmux"] as terminal (terminal)}
+            <!-- untranslated: a program's name -->
+            <option value={terminal}>{terminal === "rex" ? "Rex" : "tmux"}</option>
+          {/each}
+        </Select>
+        <Text tone="muted" size="sm">
+          {t`It runs in the project's worktree, with a PORT of its own for the servers it starts.`}
+        </Text>
+      </Label>
 
       <ErrorMessage message={error} />
 

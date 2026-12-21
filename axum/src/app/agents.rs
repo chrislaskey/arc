@@ -10,7 +10,7 @@ use axum::http::StatusCode;
 use uuid::Uuid;
 
 use app_core::app::agents::{self, AgentNew};
-use app_core::data::app_agents::Agent;
+use app_core::data::app_agents::{Agent, AgentTerminal};
 use app_core::deployment::Deployment;
 
 use crate::api_error::ApiError;
@@ -23,6 +23,15 @@ pub async fn list(
     Path(project_id): Path<Uuid>,
 ) -> Result<Json<Vec<Agent>>, ApiError> {
     Ok(Json(agents::list(&deployment, &user, project_id).await?))
+}
+
+/// The terminals agents can start in on the server, see
+/// `agents::terminals_list`.
+pub async fn terminals_list(
+    State(deployment): State<Deployment>,
+    CurrentUser(_user): CurrentUser,
+) -> Result<Json<Vec<AgentTerminal>>, ApiError> {
+    Ok(Json(agents::terminals_list(&deployment).await?))
 }
 
 /// A new agent in the project's worktree, see `agents::create`.

@@ -326,7 +326,7 @@ msgstr ""
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
 #: src/projects/ProjectsNewPage.svelte:80
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:32
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:39
 msgid "Name"
 msgstr "Nombre"
 
@@ -354,7 +354,7 @@ msgstr ""
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:90
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:49
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -395,40 +395,44 @@ msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
 #: src/lib/arc/breadcrumbs.js:59
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:13
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:29
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
 msgstr "Nuevo agente"
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:31
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
 msgid "Agent"
 msgstr "Agente"
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:33
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 msgid "Review for bugs"
 msgstr "Revisar errores"
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:34
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:41
 #, javascript-format
 msgid ""
 "Optional. Left blank, it is named after the agent and a number, such as $"
 "{ agent.agent } 1."
 msgstr ""
-"Opcional. Si se deja en blanco, lleva el nombre del agente y un número, "
-"como ${ agent.agent } 1."
+"Opcional. Si se deja en blanco, lleva el nombre del agente y un número, como "
+"${ agent.agent } 1."
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:35
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:42
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:46
 msgid ""
-"It runs in a tmux session in the project's worktree, with a PORT of its own "
-"for the servers it starts."
+"It runs in the project's worktree, with a PORT of its own for the servers it "
+"starts."
 msgstr ""
-"Se ejecuta en una sesión de tmux en el worktree del proyecto, con un PORT "
-"propio para los servidores que inicie."
+"Se ejecuta en el worktree del proyecto, con un PORT propio para los "
+"servidores que inicie."
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:51
 msgid "Starting…"
 msgstr "Iniciando…"
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:51
 msgid "Start agent"
 msgstr "Iniciar agente"
 
@@ -1092,24 +1096,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:786
+#: src/lib/core/http-api.js:795
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1216
+#: src/lib/core/http-api.js:1225
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1220
+#: src/lib/core/http-api.js:1229
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1224
+#: src/lib/core/http-api.js:1233
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:805
+#: src/lib/core/http-api.js:814
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

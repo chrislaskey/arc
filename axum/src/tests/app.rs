@@ -1673,4 +1673,11 @@ async fn agents_create_with_the_bearer_token_alone_and_list() {
     )
     .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "no such agent");
+
+    let (status, terminals) = get(&router, "/api/agents/terminals").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        terminals.as_array().and_then(|all| all.last()),
+        Some(&json!("tmux"))
+    );
 }
