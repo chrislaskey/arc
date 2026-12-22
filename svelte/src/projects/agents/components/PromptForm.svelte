@@ -5,6 +5,8 @@
      pasted, dropped or picked are saved by `onAttachImage` and their
      paths put in the prompt where the cursor is. Above the box, the
      presets: clicking one puts its prompt in the box, to edit and send.
+     `controls` shows on the left of the Send row; `large` makes the box
+     tall, for a long prompt.
      From Code Reviewer, with the mockup's presets. -->
 <script>
   import { t } from "ttag";
@@ -18,11 +20,13 @@
    *   agentId: string,
    *   disabled?: boolean,
    *   disabledReason?: string,
+   *   large?: boolean,
+   *   controls?: import("svelte").Snippet,
    *   onSend: (prompt: string) => Promise<boolean>,
    *   onAttachImage: (file: File) => Promise<string>,
    * }}
    */
-  let { agentId, disabled = false, disabledReason = "", onSend, onAttachImage } = $props();
+  let { agentId, disabled = false, disabledReason = "", large = false, controls, onSend, onAttachImage } = $props();
 
   // The page is shown again for another agent, so the id only matters at the start.
   // svelte-ignore state_referenced_locally
@@ -140,6 +144,7 @@
     <div bind:this={promptBox}>
       <Textarea
         rows={3}
+        class={["resize-y", large && "h-[55dvh]"]}
         placeholder={disabled ? disabledReason : t`Write to the agent. Enter sends, Shift+Enter starts a new line.`}
         bind:value={prompt}
         onkeydown={sendOnEnter}
@@ -149,7 +154,9 @@
       />
     </div>
     <ErrorMessage message={attachmentError} />
-    <div class="flex items-center justify-end gap-2">
+    <div class="flex items-center gap-2">
+      {@render controls?.()}
+      <div class="ml-auto flex flex-none items-center gap-2">
       <FileInput class="hidden" accept="image/png,image/jpeg,image/gif,image/webp" multiple bind:element={imagePicker} onchange={attachPickedImages} />
       <Button
         variant="ghost"
@@ -164,6 +171,7 @@
       <Button variant="primary" type="submit" disabled={!canSend}>
         {sending ? t`Sending…` : t`Send`}
       </Button>
+      </div>
     </div>
   </Panel>
 </form>

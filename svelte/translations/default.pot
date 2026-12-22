@@ -746,26 +746,26 @@ msgstr ""
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
 msgid "The agent's terminal is gone. Continue starts a new one."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
 msgid "The agent isn't running in its terminal."
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:65
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:51
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:69
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:60
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:79
 msgid "No messages yet."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:61
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:80
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -867,79 +867,115 @@ msgstr ""
 msgid "Reading ${ fileName } was cancelled"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:78
+#: src/projects/agents/components/messages_view.js:24
+msgid "Small"
+msgstr ""
+
+#: src/projects/agents/components/messages_view.js:25
+msgid "Medium"
+msgstr ""
+
+#: src/projects/agents/components/messages_view.js:26
+msgid "Large"
+msgstr ""
+
+#: src/projects/agents/components/messages_view.js:27
+msgid "Extra large"
+msgstr ""
+
+#: src/projects/agents/components/message_filters.js:8
+msgid "Every message, with the notes the agent's CLI writes."
+msgstr ""
+
+#: src/projects/agents/components/message_filters.js:9
+msgid "Last"
+msgstr ""
+
+#: src/projects/agents/components/message_filters.js:9
+msgid "Each of your prompts with the agent's final reply to it."
+msgstr ""
+
+#: src/projects/agents/components/message_filters.js:10
+msgid "Yours"
+msgstr ""
+
+#: src/projects/agents/components/message_filters.js:10
+msgid "Only the prompts you wrote."
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:80
 msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:122
+#: src/projects/agents/components/PromptForm.svelte:124
 msgid "Presets"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:127
+#: src/projects/agents/components/PromptForm.svelte:130
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:133
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid "Add an image: its path is put in the prompt. You can also paste or drop one."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:136
+#: src/projects/agents/components/PromptForm.svelte:139
 msgid "Adding…"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:136
+#: src/projects/agents/components/PromptForm.svelte:139
 msgid "Add image"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:138
+#: src/projects/agents/components/PromptForm.svelte:141
 msgid "Sending…"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:138
+#: src/projects/agents/components/PromptForm.svelte:141
 msgid "Send"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:66
+#: src/projects/agents/components/PromptForm.svelte:68
 #, javascript-format
 msgid "Could not add ${ name }: ${ error }"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:71
+#: src/projects/agents/components/AgentStatusBar.svelte:72
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:74
+#: src/projects/agents/components/AgentStatusBar.svelte:75
 msgid "Continuing…"
 msgstr ""
 
 #: src/accounts/components/AccountsSignInSteps.svelte:95
-#: src/projects/agents/components/AgentStatusBar.svelte:74
+#: src/projects/agents/components/AgentStatusBar.svelte:75
 msgid "Continue"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:77
+#: src/projects/agents/components/AgentStatusBar.svelte:78
 msgid "Show in terminal"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:79
+#: src/projects/agents/components/AgentStatusBar.svelte:80
 msgid "Stop"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:81
+#: src/projects/agents/components/AgentStatusBar.svelte:82
 #, javascript-format
 msgid "Stop ${ name }?"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:82
+#: src/projects/agents/components/AgentStatusBar.svelte:83
 msgid "Stop agent"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:83
+#: src/projects/agents/components/AgentStatusBar.svelte:84
 msgid "Keep running"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:88
+#: src/projects/agents/components/AgentStatusBar.svelte:89
 msgid ""
 "Its terminal is ended, with the agent in it, and it leaves the project's "
 "agents. Its transcript stays where the agent wrote it."
@@ -968,6 +1004,61 @@ msgstr ""
 #: src/projects/agents/components/AgentStatusBadge.svelte:26
 msgid "unknown"
 msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:20
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+msgid "Pin the prompt box in view while the messages scroll"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:21
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+msgid "Make the prompt box taller"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:22
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+msgid "Put the prompt box above the messages"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:23
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+msgid "Show the newest message first"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:35
+msgid "The size of the messages' text"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:37
+msgid "The current size."
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:37
+msgid "Makes the messages' text this size."
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:42
+#, javascript-format
+msgid "Show ${ filterLabel }"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:43
+msgid "Which messages show"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:51
+#, javascript-format
+msgid "${ totalCount } message"
+msgid_plural "${ totalCount } messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:52
+#, javascript-format
+msgid "${ shownCount } of ${ totalCount } message"
+msgid_plural "${ shownCount } of ${ totalCount } messages"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/projects/agents/components/AgentMessage.svelte:14
 msgid "You"
@@ -3212,6 +3303,11 @@ msgstr ""
 
 #: src/accounts/checkouts/AccountsCheckoutsShowPage.svelte:62
 msgid "This checkout expired, and nothing was charged."
+msgstr ""
+
+#: src/projects/agents/components/message_filters.js:8
+msgctxt "messages"
+msgid "All"
 msgstr ""
 
 #: src/posts/PostsNewPage.svelte:41

@@ -4,7 +4,8 @@
      on the server's machine, or, once its terminal is gone, Continue,
      which starts a new one resuming the agent's session and calls
      `oncontinued`, and Stop, which ends the terminal and deletes the
-     agent once confirmed, then calls `onstopped`. From Code Reviewer's
+     agent once confirmed, then calls `onstopped`. While the agent is busy,
+     its edge glows in moving colours. From Code Reviewer's
      SessionStatusBar. -->
 <script>
   import { t } from "ttag";
@@ -73,7 +74,7 @@
   }
 </script>
 
-<Panel layout="row" class="flex-wrap items-center gap-2">
+<Panel layout="row" class={["flex-wrap items-center gap-2", status?.status === "busy" && "agent-busy"]}>
   <AgentStatusBadge {status} />
   <!-- untranslated: program and terminal names -->
   <Badge tone="ghost" class="font-mono">{agent.agent}</Badge>
@@ -120,3 +121,87 @@
     <Text>{t`Its terminal is ended, with the agent in it, and it leaves the project's agents. Its transcript stays where the agent wrote it.`}</Text>
   </ConfirmDialog>
 {/if}
+
+<style>
+  /* The glow is a box-shadow: WebKit leaves blurred layers behind as
+     boxes. z-index 1 keeps the messages below from covering it; ::before
+     draws the panel and its rainbow edge. From Code Reviewer. */
+  :global(.panel.agent-busy) {
+    position: relative;
+    z-index: 1;
+    border-color: transparent;
+    background: transparent;
+    animation: agent-busy-glow 8s linear infinite;
+  }
+
+  :global(.panel.agent-busy)::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(90deg, #ff2bd6, #ff4f9a, #c04bff, #7b5cff, #3d8bff, #7b5cff, #c04bff, #ff4f9a, #ff2bd6) border-box;
+    background-size:
+      100% 100%,
+      300% 100%;
+    animation: agent-busy-edge 20s linear infinite;
+  }
+
+  /* One whole repeat, so the loop has no seam. */
+  @keyframes agent-busy-edge {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 150% 0;
+    }
+  }
+
+  @keyframes agent-busy-glow {
+    0%,
+    100% {
+      box-shadow:
+        -6px 0 16px -4px rgb(255 43 214 / 0.4),
+        0 -4px 16px -6px rgb(192 75 255 / 0.4),
+        6px 0 16px -4px rgb(61 139 255 / 0.4),
+        0 4px 16px -6px rgb(255 79 154 / 0.4);
+    }
+    25% {
+      box-shadow:
+        -6px 0 16px -4px rgb(255 79 154 / 0.4),
+        0 -4px 16px -6px rgb(255 43 214 / 0.4),
+        6px 0 16px -4px rgb(192 75 255 / 0.4),
+        0 4px 16px -6px rgb(61 139 255 / 0.4);
+    }
+    50% {
+      box-shadow:
+        -6px 0 16px -4px rgb(61 139 255 / 0.4),
+        0 -4px 16px -6px rgb(255 79 154 / 0.4),
+        6px 0 16px -4px rgb(255 43 214 / 0.4),
+        0 4px 16px -6px rgb(192 75 255 / 0.4);
+    }
+    75% {
+      box-shadow:
+        -6px 0 16px -4px rgb(192 75 255 / 0.4),
+        0 -4px 16px -6px rgb(61 139 255 / 0.4),
+        6px 0 16px -4px rgb(255 79 154 / 0.4),
+        0 4px 16px -6px rgb(255 43 214 / 0.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.panel.agent-busy),
+    :global(.panel.agent-busy)::before {
+      animation: none;
+    }
+
+    :global(.panel.agent-busy) {
+      box-shadow:
+        -6px 0 16px -4px rgb(255 43 214 / 0.4),
+        6px 0 16px -4px rgb(61 139 255 / 0.4);
+    }
+  }
+</style>

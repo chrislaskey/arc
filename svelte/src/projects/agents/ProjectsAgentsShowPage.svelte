@@ -5,7 +5,11 @@
      prompt into the agent's terminal (core/src/app/agents_prompts.rs);
      images pasted into it are saved in the project's artifacts directory
      (core/src/app/agents_prompt_images.rs). Stop, in the status bar,
-     opens the project's agents once the agent is stopped. -->
+     opens the project's agents once the agent is stopped. The controls in
+     the prompt form's bottom row set how the messages show, kept on this
+     device (components/messages_view.js): the prompt box above or below
+     them, pinned in view or not, tall or not, the newest message first or
+     last, which messages, and the size of their text. -->
 <script>
   import { t } from "ttag";
   import { agentsMessagesList, agentsPromptImagesCreate, agentsPromptsCreate } from "../../lib/core/index.js";
@@ -19,6 +23,9 @@
   import { ErrorMessage, Panel, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
   import AgentMessage from "./components/AgentMessage.svelte";
+  import AgentMessagesControls from "./components/AgentMessagesControls.svelte";
+  import { messagesFilter } from "./components/message_filters.js";
+  import { messagesFontSizes, messagesViewGet, messagesViewUpdate } from "./components/messages_view.js";
   import AgentStatusBar from "./components/AgentStatusBar.svelte";
   import PromptForm from "./components/PromptForm.svelte";
   import { readFileAsBase64 } from "./components/prompt_images.js";
@@ -35,6 +42,12 @@
     liveStatus === "stopped" ? t`The agent's terminal is gone. Continue starts a new one.` : liveStatus === "no_agent" ? t`The agent isn't running in its terminal.` : "",
   );
   let sendError = $state("");
+
+  const view = $state(messagesViewGet());
+  $effect(() => messagesViewUpdate($state.snapshot(view)));
+  let fontScale = $derived(messagesFontSizes().find((size) => size.value === view.fontSize)?.scale ?? 1);
+  let filteredMessages = $derived(transcript ? messagesFilter(transcript.messages, view.filter) : []);
+  let shownMessages = $derived(view.newestFirst ? filteredMessages.toReversed() : filteredMessages);
 
   /** @param {string} prompt */
   async function sendPrompt(prompt) {
@@ -57,6 +70,24 @@
   }
 </script>
 
+{#snippet promptForm()}
+  <div class={[view.pinned && (view.promptAtTop ? "pinned-top" : "pinned-bottom")]}>
+    <ErrorMessage message={sendError} />
+    <PromptForm
+      {agentId}
+      disabled={promptDisabledReason !== ""}
+      disabledReason={promptDisabledReason}
+      large={view.large}
+      onSend={sendPrompt}
+      onAttachImage={attachImage}
+    >
+      {#snippet controls()}
+        <AgentMessagesControls {view} shownCount={filteredMessages.length} totalCount={transcript?.messages.length ?? 0} />
+      {/snippet}
+    </PromptForm>
+  </div>
+{/snippet}
+
 <ProjectsSectionPage title={agent.value?.name ?? t`Agent`}>
   {#snippet children()}
     <ErrorMessage message={agent.error} />
@@ -70,9 +101,10 @@
       />
     {/if}
     <ErrorMessage message={messages.error} />
+    {#if view.promptAtTop}{@render promptForm()}{/if}
     {#if transcript?.messages.length}
-      <div class="flex flex-col gap-3">
-        {#each transcript.messages as message (message.id)}
+      <div class="flex flex-col gap-3" style:zoom={fontScale}>
+        {#each shownMessages as message (message.id)}
           <AgentMessage {message} hasToolResults={transcript.has_tool_results} />
         {/each}
       </div>
@@ -82,7 +114,29 @@
         <Text tone="muted">{t`The agent's messages show here once it writes its transcript, after the first prompt.`}</Text>
       </Panel>
     {/if}
-    <ErrorMessage message={sendError} />
-    <PromptForm {agentId} disabled={promptDisabledReason !== ""} disabledReason={promptDisabledReason} onSend={sendPrompt} onAttachImage={attachImage} />
+    {#if !view.promptAtTop}{@render promptForm()}{/if}
   {/snippet}
 </ProjectsSectionPage>
+
+<style>
+  /* Pinned, the prompt box stays in view while the messages scroll under
+     it: below the app's header, which scrolls away on small windows, or
+     above the bottom bar. */
+  .pinned-top {
+    position: sticky;
+    top: calc(var(--app-header-inset-top) + var(--app-header-height) + 0.5rem);
+    z-index: 5;
+  }
+
+  .pinned-bottom {
+    position: sticky;
+    bottom: calc(var(--bottom-bar-height) + 0.5rem);
+    z-index: 5;
+  }
+
+  @media (width < 40rem) {
+    .pinned-top {
+      top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+    }
+  }
+</style>

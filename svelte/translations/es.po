@@ -398,7 +398,9 @@ msgstr "Este proyecto se fusionó en ${ baseBranch }."
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
-msgstr "Se quitó su worktree y se borró su rama, así que no tiene cambios que mostrar."
+msgstr ""
+"Se quitó su worktree y se borró su rama, así que no tiene cambios que "
+"mostrar."
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:46
 msgid "This project was turned into a branch."
@@ -409,7 +411,9 @@ msgstr "Este proyecto se convirtió en una rama."
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
 "changes to show."
-msgstr "Se quitó su worktree y se conservó la rama ${ branch }, así que no tiene cambios que mostrar."
+msgstr ""
+"Se quitó su worktree y se conservó la rama ${ branch }, así que no tiene "
+"cambios que mostrar."
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:50
 msgid "Reading the changes…"
@@ -510,7 +514,8 @@ msgstr[1] "${ git.conflicted } en conflicto"
 #: src/projects/code/components/GitStatusLine.svelte:33
 #, javascript-format
 msgid "${ git.ahead } ahead of, ${ git.behind } behind ${ git.upstream }"
-msgstr "${ git.ahead } por delante y ${ git.behind } por detrás de ${ git.upstream }"
+msgstr ""
+"${ git.ahead } por delante y ${ git.behind } por detrás de ${ git.upstream }"
 
 #: src/projects/code/components/GitMenu.svelte:25
 #, javascript-format
@@ -595,7 +600,9 @@ msgstr "¿Hacer rebase de ${ branch } sobre ${ baseBranch }?"
 msgid ""
 "This replays the commits of ${ branch } on top of the latest $"
 "{ baseBranch }. If they conflict, the rebase is aborted and nothing changes."
-msgstr "Esto vuelve a aplicar los commits de ${ branch } sobre lo último de ${ baseBranch }. Si hay conflictos, el rebase se cancela y nada cambia."
+msgstr ""
+"Esto vuelve a aplicar los commits de ${ branch } sobre lo último de $"
+"{ baseBranch }. Si hay conflictos, el rebase se cancela y nada cambia."
 
 #: src/projects/code/components/GitMenu.svelte:88
 #: src/projects/code/components/GitMenu.svelte:142
@@ -623,7 +630,9 @@ msgstr "¿Fusionar ${ branch } en ${ baseBranch }?"
 msgid ""
 "This fast-forwards ${ baseBranch } with ${ branch }, then removes the "
 "worktree, deletes the branch and stops the project's agents."
-msgstr "Esto avanza ${ baseBranch } hasta ${ branch } (fast-forward) y luego quita el worktree, borra la rama y detiene los agentes del proyecto."
+msgstr ""
+"Esto avanza ${ baseBranch } hasta ${ branch } (fast-forward) y luego quita "
+"el worktree, borra la rama y detiene los agentes del proyecto."
 
 #: src/projects/code/components/GitMenu.svelte:106
 #: src/projects/code/components/GitMenu.svelte:148
@@ -641,7 +650,9 @@ msgstr "¿Convertir ${ branch } en una rama?"
 msgid ""
 "This removes the worktree and stops the project's agents. The branch $"
 "{ branch } is kept."
-msgstr "Esto quita el worktree y detiene los agentes del proyecto. La rama ${ branch } se conserva."
+msgstr ""
+"Esto quita el worktree y detiene los agentes del proyecto. La rama $"
+"{ branch } se conserva."
 
 #: src/projects/code/components/GitMenu.svelte:117
 #: src/projects/code/components/GitMenu.svelte:154
@@ -674,13 +685,17 @@ msgstr "${ git.ahead } por delante, ${ git.behind } por detrás"
 msgid ""
 "Commit or remove the changes before rebasing, merging or turning it into a "
 "branch."
-msgstr "Haz commit de los cambios o quítalos antes de hacer rebase, fusionar o convertirlo en una rama."
+msgstr ""
+"Haz commit de los cambios o quítalos antes de hacer rebase, fusionar o "
+"convertirlo en una rama."
 
 #: src/projects/code/components/GitMenu.svelte:137
 msgid ""
 "Commits every change in the worktree with a message you write, without "
 "asking an agent."
-msgstr "Hace commit de todos los cambios del worktree con un mensaje que escribes tú, sin pedírselo a un agente."
+msgstr ""
+"Hace commit de todos los cambios del worktree con un mensaje que escribes "
+"tú, sin pedírselo a un agente."
 
 #: src/projects/code/components/GitMenu.svelte:143
 #, javascript-format
@@ -688,7 +703,10 @@ msgid ""
 "Replays the commits of ${ branch } on top of the latest ${ baseBranch }, so "
 "it can fast-forward it. A conflict aborts the rebase and leaves the worktree "
 "as it was."
-msgstr "Vuelve a aplicar los commits de ${ branch } sobre lo último de ${ baseBranch }, para poder avanzarla. Un conflicto cancela el rebase y deja el worktree como estaba."
+msgstr ""
+"Vuelve a aplicar los commits de ${ branch } sobre lo último de $"
+"{ baseBranch }, para poder avanzarla. Un conflicto cancela el rebase y deja "
+"el worktree como estaba."
 
 #: src/projects/code/components/GitMenu.svelte:149
 #, javascript-format
@@ -696,14 +714,19 @@ msgid ""
 "Fast-forwards ${ baseBranch } with ${ branch }, then removes the worktree, "
 "deletes the branch and stops the project's agents. The work lives on in $"
 "{ baseBranch }."
-msgstr "Avanza ${ baseBranch } hasta ${ branch } (fast-forward) y luego quita el worktree, borra la rama y detiene los agentes del proyecto. El trabajo sigue en ${ baseBranch }."
+msgstr ""
+"Avanza ${ baseBranch } hasta ${ branch } (fast-forward) y luego quita el "
+"worktree, borra la rama y detiene los agentes del proyecto. El trabajo sigue "
+"en ${ baseBranch }."
 
 #: src/projects/code/components/GitMenu.svelte:155
 #, javascript-format
 msgid ""
 "Removes the worktree and stops the project's agents but keeps the branch $"
 "{ branch }, to check out, merge or delete later."
-msgstr "Quita el worktree y detiene los agentes del proyecto, pero conserva la rama ${ branch } para hacer checkout, fusionarla o borrarla después."
+msgstr ""
+"Quita el worktree y detiene los agentes del proyecto, pero conserva la rama $"
+"{ branch } para hacer checkout, fusionarla o borrarla después."
 
 #: src/projects/code/components/GitMenu.svelte:166
 msgid "Commit message"
@@ -743,26 +766,26 @@ msgstr "Artefactos"
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
 msgid "The agent's terminal is gone. Continue starts a new one."
 msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:27
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
 #: src/lib/arc/breadcrumbs.js:65
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:51
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:69
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr "Agente"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:60
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:79
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:61
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:80
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -882,84 +905,120 @@ msgstr ""
 msgid "Reading ${ fileName } was cancelled"
 msgstr "Se canceló la lectura de ${ fileName }"
 
-#: src/projects/agents/components/PromptForm.svelte:78
+#: src/projects/agents/components/messages_view.js:24
+msgid "Small"
+msgstr "Pequeño"
+
+#: src/projects/agents/components/messages_view.js:25
+msgid "Medium"
+msgstr "Mediano"
+
+#: src/projects/agents/components/messages_view.js:26
+msgid "Large"
+msgstr "Grande"
+
+#: src/projects/agents/components/messages_view.js:27
+msgid "Extra large"
+msgstr "Muy grande"
+
+#: src/projects/agents/components/message_filters.js:8
+msgid "Every message, with the notes the agent's CLI writes."
+msgstr "Todos los mensajes, con las notas que escribe la CLI del agente."
+
+#: src/projects/agents/components/message_filters.js:9
+msgid "Last"
+msgstr "Últimos"
+
+#: src/projects/agents/components/message_filters.js:9
+msgid "Each of your prompts with the agent's final reply to it."
+msgstr "Cada uno de tus prompts con la respuesta final del agente."
+
+#: src/projects/agents/components/message_filters.js:10
+msgid "Yours"
+msgstr "Tuyos"
+
+#: src/projects/agents/components/message_filters.js:10
+msgid "Only the prompts you wrote."
+msgstr "Solo los prompts que escribiste."
+
+#: src/projects/agents/components/PromptForm.svelte:80
 msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
 msgstr ""
 "No se encontró ninguna imagen legible. Elige un archivo PNG, JPEG, GIF o "
 "WebP."
 
-#: src/projects/agents/components/PromptForm.svelte:122
+#: src/projects/agents/components/PromptForm.svelte:124
 msgid "Presets"
 msgstr "Predefinidos"
 
-#: src/projects/agents/components/PromptForm.svelte:127
+#: src/projects/agents/components/PromptForm.svelte:130
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
 msgstr "Escribe al agente. Intro envía, Mayús+Intro empieza una línea nueva."
 
-#: src/projects/agents/components/PromptForm.svelte:133
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid ""
 "Add an image: its path is put in the prompt. You can also paste or drop one."
 msgstr ""
 "Añade una imagen: su ruta se pone en el prompt. También puedes pegarla o "
 "soltarla."
 
-#: src/projects/agents/components/PromptForm.svelte:136
+#: src/projects/agents/components/PromptForm.svelte:139
 msgid "Adding…"
 msgstr "Añadiendo…"
 
-#: src/projects/agents/components/PromptForm.svelte:136
+#: src/projects/agents/components/PromptForm.svelte:139
 msgid "Add image"
 msgstr "Añadir imagen"
 
-#: src/projects/agents/components/PromptForm.svelte:138
+#: src/projects/agents/components/PromptForm.svelte:141
 msgid "Sending…"
 msgstr "Enviando…"
 
-#: src/projects/agents/components/PromptForm.svelte:138
+#: src/projects/agents/components/PromptForm.svelte:141
 msgid "Send"
 msgstr "Enviar"
 
-#: src/projects/agents/components/PromptForm.svelte:66
+#: src/projects/agents/components/PromptForm.svelte:68
 #, javascript-format
 msgid "Could not add ${ name }: ${ error }"
 msgstr "No se pudo añadir ${ name }: ${ error }"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:71
+#: src/projects/agents/components/AgentStatusBar.svelte:72
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr "Contexto al ${ contextPercent }%"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:74
+#: src/projects/agents/components/AgentStatusBar.svelte:75
 msgid "Continuing…"
 msgstr "Continuando…"
 
 #: src/accounts/components/AccountsSignInSteps.svelte:95
-#: src/projects/agents/components/AgentStatusBar.svelte:74
+#: src/projects/agents/components/AgentStatusBar.svelte:75
 msgid "Continue"
 msgstr "Continuar"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:77
+#: src/projects/agents/components/AgentStatusBar.svelte:78
 msgid "Show in terminal"
 msgstr "Mostrar en la terminal"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:79
+#: src/projects/agents/components/AgentStatusBar.svelte:80
 msgid "Stop"
 msgstr "Detener"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:81
+#: src/projects/agents/components/AgentStatusBar.svelte:82
 #, javascript-format
 msgid "Stop ${ name }?"
 msgstr "¿Detener ${ name }?"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:82
+#: src/projects/agents/components/AgentStatusBar.svelte:83
 msgid "Stop agent"
 msgstr "Detener agente"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:83
+#: src/projects/agents/components/AgentStatusBar.svelte:84
 msgid "Keep running"
 msgstr "Seguir ejecutando"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:88
+#: src/projects/agents/components/AgentStatusBar.svelte:89
 msgid ""
 "Its terminal is ended, with the agent in it, and it leaves the project's "
 "agents. Its transcript stays where the agent wrote it."
@@ -990,6 +1049,61 @@ msgstr "detenido"
 #: src/projects/agents/components/AgentStatusBadge.svelte:26
 msgid "unknown"
 msgstr "desconocido"
+
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#: src/projects/agents/components/AgentMessagesControls.svelte:20
+msgid "Pin the prompt box in view while the messages scroll"
+msgstr "Fijar el cuadro del prompt a la vista mientras se desplazan los mensajes"
+
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#: src/projects/agents/components/AgentMessagesControls.svelte:21
+msgid "Make the prompt box taller"
+msgstr "Hacer más alto el cuadro del prompt"
+
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#: src/projects/agents/components/AgentMessagesControls.svelte:22
+msgid "Put the prompt box above the messages"
+msgstr "Poner el cuadro del prompt encima de los mensajes"
+
+#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#: src/projects/agents/components/AgentMessagesControls.svelte:23
+msgid "Show the newest message first"
+msgstr "Mostrar primero el mensaje más reciente"
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:35
+msgid "The size of the messages' text"
+msgstr "El tamaño del texto de los mensajes"
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:37
+msgid "The current size."
+msgstr "El tamaño actual."
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:37
+msgid "Makes the messages' text this size."
+msgstr "Pone el texto de los mensajes de este tamaño."
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:42
+#, javascript-format
+msgid "Show ${ filterLabel }"
+msgstr "Mostrar: ${ filterLabel }"
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:43
+msgid "Which messages show"
+msgstr "Qué mensajes se muestran"
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:51
+#, javascript-format
+msgid "${ totalCount } message"
+msgid_plural "${ totalCount } messages"
+msgstr[0] "${ totalCount } mensaje"
+msgstr[1] "${ totalCount } mensajes"
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:52
+#, javascript-format
+msgid "${ shownCount } of ${ totalCount } message"
+msgid_plural "${ shownCount } of ${ totalCount } messages"
+msgstr[0] "${ shownCount } de ${ totalCount } mensaje"
+msgstr[1] "${ shownCount } de ${ totalCount } mensajes"
 
 #: src/projects/agents/components/AgentMessage.svelte:14
 msgid "You"
@@ -3333,6 +3447,11 @@ msgstr "El pago no se completó y no se cobró nada."
 msgid "This checkout expired, and nothing was charged."
 msgstr "Este pago caducó y no se cobró nada."
 
+#: src/projects/agents/components/message_filters.js:8
+msgctxt "messages"
+msgid "All"
+msgstr "Todos"
+
 #: src/posts/PostsNewPage.svelte:41
 msgctxt "verb"
 msgid "Post"
@@ -3363,10 +3482,6 @@ msgstr "Publicar"
 #, javascript-format
 #~ msgid "Log in, then start with the ${ postsLink }."
 #~ msgstr "Inicia sesión y empieza por las ${ postsLink }."
-
-#, javascript-format
-#~ msgid "Theme: ${ current }"
-#~ msgstr "Tema: ${ current }"
 
 #~ msgid "Search emojis and files"
 #~ msgstr "Buscar emojis y archivos"

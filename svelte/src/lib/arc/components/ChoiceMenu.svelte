@@ -10,7 +10,9 @@
 
   /**
    * @typedef {Object} Props
-   * @property {string} label
+   * @property {string} [label]
+   * @property {string} [icon] an icon before the label, or alone without one
+   * @property {boolean} [caret] the down arrow after the label, on by default
    * @property {string} [title]
    * @property {any} [class]
    * @property {"start" | "end"} [align] which edge of the button the menu lines up with
@@ -18,7 +20,7 @@
    */
 
   /** @type {Props} */
-  let { label, title, class: class_ = "btn btn-sm", align = "end", children } = $props();
+  let { label, icon, caret = true, title, class: class_ = "btn btn-sm", align = "end", children } = $props();
 
   let open = $state(false);
   /** @type {HTMLDetailsElement | undefined} */
@@ -58,9 +60,10 @@
 />
 
 <details class={["dropdown", align === "start" ? "dropdown-start" : "dropdown-end"]} bind:open bind:this={element}>
-  <summary class={class_} {title} bind:this={button}>
-    {label}
-    <Icon name="hero-chevron-down-micro" class="size-4" />
+  <summary class={class_} {title} aria-label={label ? undefined : title} bind:this={button}>
+    {#if icon}<Icon name={icon} class="size-4" />{/if}
+    {label ?? ""}
+    {#if caret}<Icon name="hero-chevron-down-micro" class="size-4" />{/if}
   </summary>
   <ul
     class="dropdown-content menu z-20 mt-1 w-[24rem] rounded-xl border border-base-300 bg-base-100 p-2 shadow-lg max-sm:fixed! max-sm:inset-x-4 max-sm:top-(--menu-top) max-sm:w-auto"
