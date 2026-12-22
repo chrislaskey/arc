@@ -132,3 +132,20 @@ pub async fn insert(connection: &mut PgConnection, project: &Project) -> Result<
     .await?;
     Ok(())
 }
+
+pub async fn update_status(
+    connection: &mut PgConnection,
+    id: Uuid,
+    status: &str,
+    now: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE app_projects SET status = $2, updated_at = $3, version = version + 1 WHERE id = $1",
+    )
+    .bind(id)
+    .bind(status)
+    .bind(now)
+    .execute(connection)
+    .await?;
+    Ok(())
+}

@@ -18,11 +18,13 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::app::projects::{self, ProjectError};
+use crate::data::app_projects::ProjectStatus;
 use crate::data::app_users::User;
 use crate::deployment::Deployment;
 use crate::services::git_diffs::{
     self, ChangedPath, ChangedPathStatus, FileContents, GitDiffError,
 };
+use crate::services::git_statuses::{self, GitStatus};
 use crate::sync::online_reads::{self, OnlineReadError};
 use function_ranges::LineRange;
 
@@ -44,6 +46,8 @@ pub enum CodeChangesError {
     OnlineRead(#[from] OnlineReadError),
     #[error("the changes could not be compared: {0}")]
     Compare(String),
+    #[error("the project is {0}, so it has no worktree to compare")]
+    NotActive(&'static str),
 }
 
 /// The changes of a project's worktree against its base branch.
@@ -54,6 +58,9 @@ pub struct CodeChanges {
     pub base_commit: String,
     /// Sorted by path.
     pub files: Vec<FileChange>,
+    /// The worktree's git status, for the Git menu; `None` when git
+    /// could not tell.
+    pub git: Option<GitStatus>,
 }
 
 /// What happened to a file.
@@ -115,6 +122,9 @@ pub async fn list(
         return Ok(online_reads::get(deployment, &path).await?);
     }
     let project = projects::get(deployment, user, project_id).await?;
+    if project.status != ProjectStatus::Active {
+        return Err(CodeChangesError::NotActive(project.status.as_str()));
+    }
     list_in(Path::new(&project.worktree_path), &project.base_branch).await
 }
 
@@ -132,6 +142,7 @@ pub(crate) async fn list_in(
         base_branch: base_branch.to_string(),
         base_commit,
         files,
+        git: git_statuses::get(directory).await,
     })
 }
 

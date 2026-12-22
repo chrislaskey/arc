@@ -1,0 +1,71 @@
+<!-- A button with a caret that drops down a menu of choices (MenuChoice),
+     each a title with a sentence saying what it does. From Code Reviewer.
+     The menu closes on a click outside it and on Escape; `children` gets
+     `close` to call after a choice. A details element rather than
+     daisyUI's focus-based dropdown, since WebKit doesn't focus a clicked
+     button. On small windows the menu spans the window, just below the
+     button, since it is wider than a phone. -->
+<script>
+  import { Icon } from "../../components/index.js";
+
+  /**
+   * @typedef {Object} Props
+   * @property {string} label
+   * @property {string} [title]
+   * @property {any} [class]
+   * @property {"start" | "end"} [align] which edge of the button the menu lines up with
+   * @property {import("svelte").Snippet<[{ close: () => void }]>} children
+   */
+
+  /** @type {Props} */
+  let { label, title, class: class_ = "btn btn-sm", align = "end", children } = $props();
+
+  let open = $state(false);
+  /** @type {HTMLDetailsElement | undefined} */
+  let element = $state();
+  /** @type {HTMLElement | undefined} */
+  let button = $state();
+  let menuTop = $state(0);
+
+  $effect(() => {
+    if (open) placeMenuBelowButton();
+  });
+
+  function placeMenuBelowButton() {
+    if (open && button) menuTop = button.getBoundingClientRect().bottom;
+  }
+
+  function close() {
+    open = false;
+  }
+
+  /** @param {MouseEvent} event */
+  function closeWhenClickedOutside(event) {
+    if (open && element && event.target instanceof Node && !element.contains(event.target)) open = false;
+  }
+
+  /** @param {KeyboardEvent} event */
+  function closeOnEscape(event) {
+    if (event.key === "Escape") open = false;
+  }
+</script>
+
+<svelte:window
+  onclick={closeWhenClickedOutside}
+  onkeydown={closeOnEscape}
+  onscrollcapture={placeMenuBelowButton}
+  onresize={placeMenuBelowButton}
+/>
+
+<details class={["dropdown", align === "start" ? "dropdown-start" : "dropdown-end"]} bind:open bind:this={element}>
+  <summary class={class_} {title} bind:this={button}>
+    {label}
+    <Icon name="hero-chevron-down-micro" class="size-4" />
+  </summary>
+  <ul
+    class="dropdown-content menu z-20 mt-1 w-[24rem] rounded-xl border border-base-300 bg-base-100 p-2 shadow-lg max-sm:fixed! max-sm:inset-x-4 max-sm:top-(--menu-top) max-sm:w-auto"
+    style:--menu-top="{menuTop}px"
+  >
+    {@render children({ close })}
+  </ul>
+</details>

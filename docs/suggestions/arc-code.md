@@ -83,3 +83,50 @@ All five steps (2026-12-20), not yet checked in the app.
   the page to see new ones.
 - **After a look in the app** (2026-12-21): no dotted background, and
   no margin or padding left of the files panel.
+
+## Git menu (plan, 2026-12-21)
+
+Code Reviewer's Git menu and status line on the Code page, beside its
+title. Decided: all four actions; Merge and Turn into branch end the
+project with a status; Commit takes a message alone (no history).
+
+- **The status line**: the repository, the branch (yellow with
+  changes, green when clean), ✔ staged, ✘ unstaged, ✂ untracked, ⚠
+  conflicted, ↑↓ against the upstream. `services/git_statuses.rs`, as
+  Code Reviewer's `git_status.rs`; read with the code changes, so the
+  page loads once.
+- **With uncommitted changes**: the counts, and **Commit**, which
+  stages every change and commits it with the message written in its
+  dialog. `POST /api/projects/:id/commits`.
+- **When clean**: **Rebase onto** the base branch (aborted on a
+  conflict, leaving the worktree as it was),
+  `POST /api/projects/:id/rebases`; **Merge into** the base branch, a
+  fast-forward, then the worktree removed and the branch deleted, the
+  status `merged`; **Turn into branch**, the worktree removed and the
+  branch kept, the status `closed`. Both stop the project's agents.
+  `POST /api/projects/:id/merge` and `/close`, each an event on the
+  project that changes its status. Code Reviewer offers the main branch
+  as well as the base; Arc offers the project's base branch alone,
+  since it always knows it.
+- A merged or closed project's Code page says so instead of the
+  changes. Commit, Rebase, Merge and Close run git on the server, so
+  their routes take the bearer token alone.
+
+### Built (2026-12-21), not yet checked in the app
+
+- `services/git_statuses.rs`; `git_worktrees.rs` gained `commit_all`,
+  `rebase`, `merge` and `remove` (from Code Reviewer's
+  `git_worktree.rs`).
+- `app_projects` statuses `merged` and `closed` (the column is text, so
+  no migration). `projects::merge` and `projects::close` are updates
+  of the status; git runs first, so a refusal (uncommitted changes, not
+  a fast-forward) stops no agent. `app/projects_commits.rs` and
+  `app/projects_rebases.rs`.
+- The Code page: `GitMenu` and `GitStatusLine` in
+  `projects/code/components/`, and `ChoiceMenu` and `MenuChoice`
+  brought over to `lib/arc/components/`. Each action asks in a
+  `ConfirmDialog`, which shows git's refusal; a commit or rebase then
+  says what it did and reloads the changes.
+- Left for later: the overview and the projects list don't show a
+  merged or closed project's status yet, and New agent on one is
+  refused by the server (its worktree is gone) rather than hidden.

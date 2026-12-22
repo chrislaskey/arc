@@ -12,7 +12,8 @@ use tokio::process::Command;
 /// Where the worktrees go, under the repository's main checkout.
 const WORKTREES_DIRECTORY: &str = ".worktrees";
 
-/// Why a worktree could not be added, in git's words where it said.
+/// Why a worktree could not be added, committed, rebased, merged or
+/// removed, in git's words where it said.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum GitWorktreeError {
     #[error("could not run git: {0}")]
@@ -27,6 +28,27 @@ pub enum GitWorktreeError {
     PathExists(String),
     #[error("git worktree add failed: {0}")]
     AddFailed(String),
+    #[error("there are no changes to commit")]
+    NothingToCommit,
+    #[error("{0} has uncommitted changes, commit or remove them first")]
+    Uncommitted(String),
+    #[error("{0} is not a local branch")]
+    BranchMissing(String),
+    #[error("{0} cannot fast-forward {1}, rebase it onto {1} first")]
+    NotFastForward(String, String),
+    #[error("rebasing {0} onto {1} failed: {2}. {3}")]
+    RebaseFailed(String, String, String, &'static str),
+    #[error("git {0} failed: {1}")]
+    Failed(&'static str, String),
+}
+
+/// What a rebase did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RebaseOutcome {
+    Rebased,
+    /// The branch had every commit of the other already.
+    AlreadyUpToDate,
 }
 
 /// A worktree `add` made.
@@ -159,6 +181,180 @@ async fn exclude_worktrees_directory(repository: &Path) {
     }
 }
 
+/// Stages every change in the worktree and commits it with the message.
+/// Answers the new commit's short hash.
+pub async fn commit_all(worktree: &Path, message: &str) -> Result<String, GitWorktreeError> {
+    run_git(worktree, &["add", "--all"])
+        .await?
+        .map_err(|stderr| GitWorktreeError::Failed("add", stderr))?;
+    if run_git(worktree, &["diff", "--cached", "--quiet"])
+        .await?
+        .is_ok()
+    {
+        return Err(GitWorktreeError::NothingToCommit);
+    }
+    run_git(worktree, &["commit", "--message", message])
+        .await?
+        .map_err(|stderr| GitWorktreeError::Failed("commit", stderr))?;
+    run_git(worktree, &["rev-parse", "--short", "HEAD"])
+        .await?
+        .map(|stdout| stdout.trim().to_string())
+        .map_err(|stderr| GitWorktreeError::Failed("rev-parse", stderr))
+}
+
+/// Rebases the worktree's branch onto the local branch `onto`. Refuses
+/// uncommitted changes. On a conflict the rebase is aborted, so the
+/// worktree is left as it was.
+pub async fn rebase(
+    worktree: &Path,
+    branch: &str,
+    onto: &str,
+) -> Result<RebaseOutcome, GitWorktreeError> {
+    let onto_reference = local_branch(worktree, onto).await?;
+    refuse_uncommitted(worktree, branch).await?;
+    let behind = run_git(
+        worktree,
+        &[
+            "rev-list",
+            "--count",
+            &format!("{branch}..{onto_reference}"),
+        ],
+    )
+    .await?
+    .map_err(|stderr| GitWorktreeError::Failed("rev-list", stderr))?;
+    if behind.trim() == "0" {
+        return Ok(RebaseOutcome::AlreadyUpToDate);
+    }
+    if let Err(stderr) = run_git(worktree, &["rebase", &onto_reference]).await? {
+        let aborted = run_git(worktree, &["rebase", "--abort"]).await?.is_ok();
+        let left = if aborted {
+            "The rebase was aborted and the worktree is as it was"
+        } else {
+            "The rebase could not be aborted, run `git rebase --abort` in the worktree"
+        };
+        return Err(GitWorktreeError::RebaseFailed(
+            branch.to_string(),
+            onto.to_string(),
+            stderr,
+            left,
+        ));
+    }
+    Ok(RebaseOutcome::Rebased)
+}
+
+/// Fast-forwards `into` with the worktree's branch, so `into` never gets
+/// a merge commit or a conflict, then removes the worktree and deletes
+/// the branch. Where `into` is checked out, in the main checkout or
+/// another worktree, the merge runs there; elsewhere the branch is
+/// moved. Refuses uncommitted changes, which would be lost.
+pub async fn merge(
+    repository: &Path,
+    worktree: &Path,
+    branch: &str,
+    into: &str,
+) -> Result<(), GitWorktreeError> {
+    refuse_uncommitted(worktree, branch).await?;
+    let into_reference = local_branch(repository, into).await?;
+    let into_commit = run_git(repository, &["rev-parse", &into_reference])
+        .await?
+        .map(|stdout| stdout.trim().to_string())
+        .map_err(|stderr| GitWorktreeError::Failed("rev-parse", stderr))?;
+    let fast_forward = run_git(
+        repository,
+        &["merge-base", "--is-ancestor", &into_commit, branch],
+    )
+    .await?
+    .is_ok();
+    if !fast_forward {
+        return Err(GitWorktreeError::NotFastForward(
+            branch.to_string(),
+            into.to_string(),
+        ));
+    }
+    match checkout_of(repository, into).await? {
+        Some(checkout) => run_git(&checkout, &["merge", "--ff-only", "--", branch])
+            .await?
+            .map_err(|stderr| GitWorktreeError::Failed("merge", stderr))?,
+        None => run_git(
+            repository,
+            &[
+                "update-ref",
+                "-m",
+                &format!("merge {branch}: Fast-forward"),
+                &into_reference,
+                branch,
+                &into_commit,
+            ],
+        )
+        .await?
+        .map_err(|stderr| GitWorktreeError::Failed("update-ref", stderr))?,
+    };
+    remove_worktree(repository, worktree).await?;
+    // `-D` since `-d` checks the main checkout's HEAD, which may be
+    // another branch; `into` has every commit of `branch` now.
+    run_git(repository, &["branch", "-D", "--", branch])
+        .await?
+        .map(|_| ())
+        .map_err(|stderr| GitWorktreeError::Failed("branch -D", stderr))
+}
+
+/// Removes the worktree and keeps its branch, to check out later.
+/// Refuses uncommitted changes.
+pub async fn remove(
+    repository: &Path,
+    worktree: &Path,
+    branch: &str,
+) -> Result<(), GitWorktreeError> {
+    refuse_uncommitted(worktree, branch).await?;
+    remove_worktree(repository, worktree).await
+}
+
+/// Ignored files in the worktree, like build output, go with it.
+async fn remove_worktree(repository: &Path, worktree: &Path) -> Result<(), GitWorktreeError> {
+    let worktree = worktree.display().to_string();
+    run_git(repository, &["worktree", "remove", "--", &worktree])
+        .await?
+        .map(|_| ())
+        .map_err(|stderr| GitWorktreeError::Failed("worktree remove", stderr))
+}
+
+async fn refuse_uncommitted(worktree: &Path, branch: &str) -> Result<(), GitWorktreeError> {
+    let changes = run_git(worktree, &["status", "--porcelain"])
+        .await?
+        .map_err(|stderr| GitWorktreeError::Failed("status", stderr))?;
+    if changes.trim().is_empty() {
+        Ok(())
+    } else {
+        Err(GitWorktreeError::Uncommitted(branch.to_string()))
+    }
+}
+
+/// `refs/heads/<branch>`, when it is a local branch.
+async fn local_branch(directory: &Path, branch: &str) -> Result<String, GitWorktreeError> {
+    let reference = format!("refs/heads/{branch}");
+    run_git(directory, &["rev-parse", "--verify", "--quiet", &reference])
+        .await?
+        .map(|_| reference)
+        .map_err(|_| GitWorktreeError::BranchMissing(branch.to_string()))
+}
+
+/// The checkout, main or a worktree, that has the branch checked out.
+async fn checkout_of(repository: &Path, branch: &str) -> Result<Option<PathBuf>, GitWorktreeError> {
+    let listed = run_git(repository, &["worktree", "list", "--porcelain"])
+        .await?
+        .map_err(|stderr| GitWorktreeError::Failed("worktree list", stderr))?;
+    let wanted = format!("branch refs/heads/{branch}");
+    let mut path = None;
+    for line in listed.lines() {
+        if let Some(found) = line.strip_prefix("worktree ") {
+            path = Some(PathBuf::from(found));
+        } else if line == wanted {
+            return Ok(path);
+        }
+    }
+    Ok(None)
+}
+
 /// Runs git in the directory: its output when it succeeds, else what it
 /// said on stderr; an error when git could not run at all.
 async fn run_git(
@@ -264,5 +460,139 @@ pub(crate) mod tests {
             add(&repository, "one", "main").await,
             Err(GitWorktreeError::NoCommits(_))
         ));
+    }
+
+    /// Writes the file in the directory and commits it there.
+    async fn commit_file(directory: &Path, name: &str, contents: &str) {
+        std::fs::write(directory.join(name), contents).expect("the file is written");
+        git(directory, &["add", name]).await;
+        git(directory, &["commit", "-q", "-m", name]).await;
+    }
+
+    #[tokio::test]
+    async fn git_worktrees_commit_all_commits_every_change_and_refuses_none() {
+        let folder = tempfile::tempdir().expect("a folder");
+        let repository = init_repository(folder.path(), "repo").await;
+        let worktree = add(&repository, "one", "main").await.expect("added").path;
+        std::fs::write(worktree.join("new.txt"), "new").expect("written");
+        std::fs::write(worktree.join("README.md"), "changed").expect("written");
+
+        let commit = commit_all(&worktree, "Both files")
+            .await
+            .expect("committed");
+        assert_eq!(
+            git(&worktree, &["rev-parse", "--short", "HEAD"])
+                .await
+                .trim(),
+            commit
+        );
+        assert_eq!(git(&worktree, &["status", "--porcelain"]).await, "");
+        assert_eq!(
+            commit_all(&worktree, "Again").await,
+            Err(GitWorktreeError::NothingToCommit)
+        );
+    }
+
+    #[tokio::test]
+    async fn git_worktrees_rebase_onto_a_moved_branch_and_abort_on_a_conflict() {
+        let folder = tempfile::tempdir().expect("a folder");
+        let repository = init_repository(folder.path(), "repo").await;
+        let worktree = add(&repository, "one", "main").await.expect("added").path;
+        commit_file(&worktree, "one.txt", "one").await;
+        assert_eq!(
+            rebase(&worktree, "one", "main").await,
+            Ok(RebaseOutcome::AlreadyUpToDate)
+        );
+
+        commit_file(&repository, "main.txt", "main").await;
+        assert_eq!(
+            rebase(&worktree, "one", "main").await,
+            Ok(RebaseOutcome::Rebased)
+        );
+        assert!(worktree.join("main.txt").exists());
+
+        commit_file(&repository, "one.txt", "main's").await;
+        let before = git(&worktree, &["rev-parse", "HEAD"]).await;
+        assert!(matches!(
+            rebase(&worktree, "one", "main").await,
+            Err(GitWorktreeError::RebaseFailed(_, _, _, _))
+        ));
+        assert_eq!(git(&worktree, &["rev-parse", "HEAD"]).await, before);
+
+        std::fs::write(worktree.join("dirty.txt"), "").expect("written");
+        assert!(matches!(
+            rebase(&worktree, "one", "main").await,
+            Err(GitWorktreeError::Uncommitted(_))
+        ));
+        assert!(matches!(
+            rebase(&worktree, "one", "nowhere").await,
+            Err(GitWorktreeError::BranchMissing(_))
+        ));
+    }
+
+    #[tokio::test]
+    async fn git_worktrees_merge_fast_forwards_then_removes_the_worktree_and_branch() {
+        let folder = tempfile::tempdir().expect("a folder");
+        let repository = init_repository(folder.path(), "repo").await;
+        let worktree = add(&repository, "one", "main").await.expect("added").path;
+        commit_file(&worktree, "one.txt", "one").await;
+        std::fs::write(worktree.join("dirty.txt"), "").expect("written");
+        assert!(matches!(
+            merge(&repository, &worktree, "one", "main").await,
+            Err(GitWorktreeError::Uncommitted(_))
+        ));
+        std::fs::remove_file(worktree.join("dirty.txt")).expect("removed");
+
+        merge(&repository, &worktree, "one", "main")
+            .await
+            .expect("merged");
+        assert!(repository.join("one.txt").exists(), "main checkout moved");
+        assert!(!worktree.exists());
+        assert!(
+            local_branch(&repository, "one").await.is_err(),
+            "the branch is deleted"
+        );
+    }
+
+    #[tokio::test]
+    async fn git_worktrees_merge_moves_a_branch_checked_out_nowhere_and_refuses_a_diverged_one() {
+        let folder = tempfile::tempdir().expect("a folder");
+        let repository = init_repository(folder.path(), "repo").await;
+        git(&repository, &["branch", "base"]).await;
+        let worktree = add(&repository, "one", "base").await.expect("added").path;
+        commit_file(&worktree, "one.txt", "one").await;
+        merge(&repository, &worktree, "one", "base")
+            .await
+            .expect("merged");
+        let base = git(&repository, &["log", "--format=%s", "-1", "base"]).await;
+        assert_eq!(base.trim(), "one.txt");
+
+        let worktree = add(&repository, "two", "main").await.expect("added").path;
+        commit_file(&worktree, "two.txt", "two").await;
+        commit_file(&repository, "main.txt", "main").await;
+        assert!(matches!(
+            merge(&repository, &worktree, "two", "main").await,
+            Err(GitWorktreeError::NotFastForward(_, _))
+        ));
+        assert!(worktree.exists(), "nothing removed");
+    }
+
+    #[tokio::test]
+    async fn git_worktrees_remove_keeps_the_branch() {
+        let folder = tempfile::tempdir().expect("a folder");
+        let repository = init_repository(folder.path(), "repo").await;
+        let worktree = add(&repository, "one", "main").await.expect("added").path;
+        std::fs::write(worktree.join("dirty.txt"), "").expect("written");
+        assert!(matches!(
+            remove(&repository, &worktree, "one").await,
+            Err(GitWorktreeError::Uncommitted(_))
+        ));
+        std::fs::remove_file(worktree.join("dirty.txt")).expect("removed");
+
+        remove(&repository, &worktree, "one")
+            .await
+            .expect("removed");
+        assert!(!worktree.exists());
+        assert!(local_branch(&repository, "one").await.is_ok());
     }
 }

@@ -8,8 +8,9 @@
 //!
 //! Creating a project makes its worktree on the server's machine, as
 //! the event is applied: the repository must be one the community's
-//! settings list, see `app::repositories`. Only creates are built;
-//! Merge and Close come later.
+//! settings list, see `app::repositories`. Merge and Close are
+//! updates of its status: each runs git on the worktree and stops the
+//! project's agents as the event is applied.
 
 use std::path::Path;
 
@@ -19,12 +20,16 @@ use serde_json::{Value, json};
 use thiserror::Error;
 use uuid::Uuid;
 
+use crate::app::agents::{self, AgentSettings};
 use crate::app::memberships;
 use crate::app::repositories;
 use crate::app::users::UserError;
+use crate::data::app_agents;
 use crate::data::app_communities;
 use crate::data::app_events::{self, Conflicts, Event, EventKind, Fields};
-use crate::data::app_projects::{self, AcceptedProject, Project, ProjectInvalid, TABLE};
+use crate::data::app_projects::{
+    self, AcceptedProject, Project, ProjectInvalid, ProjectStatus, TABLE,
+};
 use crate::data::app_users::User;
 use crate::database::Transaction;
 use crate::deployment::{Deployment, Role, now};
@@ -47,6 +52,8 @@ const CREATE_FIELDS: &[&str] = &[
     "base_branch",
     "artifacts_directory",
 ];
+/// The field an event may set when it merges or closes a project.
+const STATUS_FIELDS: &[&str] = &["status"];
 /// Where a refusal from the worktree starts its reason.
 const WORKTREE_REFUSAL: &str = "worktree: ";
 
@@ -173,11 +180,75 @@ pub async fn create(
         })),
         now(),
     );
-    let written = written(deployment, user, event).await?;
+    let written = written(deployment, user, event, None).await?;
     written.checked()?;
     written
         .project
         .ok_or_else(|| ProjectError::Invalid("no project in the answer".to_string()))
+}
+
+/// Merges the project's branch into its base branch, a fast-forward,
+/// then removes the worktree, deletes the branch and stops its agents,
+/// on the server's machine. The project stays, merged.
+pub async fn merge(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+) -> Result<Project, ProjectError> {
+    finish_with(deployment, user, id, ProjectStatus::Merged, None).await
+}
+
+/// Removes the project's worktree and stops its agents, on the server's
+/// machine, keeping its branch. The project stays, closed.
+pub async fn close(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+) -> Result<Project, ProjectError> {
+    finish_with(deployment, user, id, ProjectStatus::Closed, None).await
+}
+
+/// `merge` or `close`, with the terminal settings given, or detected on
+/// the server when none are.
+pub(crate) async fn finish_with(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+    status: ProjectStatus,
+    settings: Option<AgentSettings>,
+) -> Result<Project, ProjectError> {
+    let project = get(deployment, user, id).await?;
+    let made_at = now();
+    let event = Event::update(
+        TABLE,
+        project.id,
+        project.version,
+        json::object_fields(json!({ "status": project.status })),
+        json::object_fields(json!({ "status": status })),
+        made_at,
+    );
+    let written = written(deployment, user, event, settings).await?;
+    written.checked()?;
+    written
+        .project
+        .ok_or_else(|| ProjectError::Invalid("no project in the answer".to_string()))
+}
+
+/// The project, when it is active: one merged or closed has no worktree
+/// to run git in.
+pub(crate) async fn get_active(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+) -> Result<Project, ProjectError> {
+    let project = get(deployment, user, id).await?;
+    if project.status != ProjectStatus::Active {
+        let status = project.status.as_str();
+        return Err(ProjectError::Invalid(format!(
+            "the project is {status}, so it has no worktree"
+        )));
+    }
+    Ok(project)
 }
 
 /// The branch made from a project's name: lowercase words joined by `-`.
@@ -211,6 +282,7 @@ async fn written(
     deployment: &Deployment,
     user: &User,
     event: Event,
+    settings: Option<AgentSettings>,
 ) -> Result<Written, ProjectError> {
     if asks_the_server(deployment).await? {
         let row = online_writes::send(deployment, user, event).await?;
@@ -221,7 +293,11 @@ async fn written(
         });
     }
     let mut tx = deployment.begin().await?;
-    let applied = apply_in(&mut tx, deployment.role, user, &event).await?;
+    let settings = match &settings {
+        Some(settings) => settings,
+        None => AgentSettings::detected().await,
+    };
+    let applied = apply_in(&mut tx, deployment.role, user, &event, settings).await?;
     tx.commit().await?;
     Ok(Written {
         answer: Some(applied.answer),
@@ -272,12 +348,13 @@ struct Applied {
 /// fields, that the user is a live member of the community and that the
 /// repository is one its settings list, makes the worktree, writes the
 /// row, and records the answer. A device holds no projects, so applies
-/// none. Projects are not changed yet, so an update is refused.
+/// none. An update merges or closes the project, see `finished_in`.
 async fn apply_in(
     tx: &mut Transaction,
     role: Role,
     user: &User,
     event: &Event,
+    settings: &AgentSettings,
 ) -> Result<Applied, ProjectError> {
     if role == Role::Device {
         return rejected(event, "online_only", None);
@@ -291,8 +368,7 @@ async fn apply_in(
         });
     }
     if event.kind == EventKind::Update {
-        let project = app_projects::get(tx, event.row_id).await?;
-        return rejected(event, "not_editable", project);
+        return finished_in(tx, role, user, event, settings).await;
     }
     if let Some(reason) = events::not_editable(&event.changes, CREATE_FIELDS) {
         return rejected(event, reason, None);
@@ -374,6 +450,62 @@ async fn apply_in(
     })
 }
 
+/// Applies a merge or a close, the one change a project takes: its
+/// status, from active. Runs git on the worktree first, then stops the
+/// project's agents, then writes the status. Git refuses a worktree
+/// with uncommitted changes, and a merge that is not a fast-forward.
+async fn finished_in(
+    tx: &mut Transaction,
+    role: Role,
+    user: &User,
+    event: &Event,
+    settings: &AgentSettings,
+) -> Result<Applied, ProjectError> {
+    if let Some(reason) = events::not_editable(&event.changes, STATUS_FIELDS) {
+        return rejected(event, reason, None);
+    }
+    let status = event
+        .changes
+        .get("status")
+        .and_then(|value| serde_json::from_value::<ProjectStatus>(value.clone()).ok());
+    let Some(status @ (ProjectStatus::Merged | ProjectStatus::Closed)) = status else {
+        return rejected(event, "not_editable", None);
+    };
+    let Some(project) = app_projects::get_visible(tx, user.id, event.row_id).await? else {
+        return rejected(event, "not_found", None);
+    };
+    if project.status != ProjectStatus::Active {
+        return rejected(event, "invalid: the project is not active", Some(project));
+    }
+    let repository = Path::new(&project.repository_path);
+    let worktree = Path::new(&project.worktree_path);
+    let finished = match status {
+        ProjectStatus::Merged => {
+            git_worktrees::merge(repository, worktree, &project.branch, &project.base_branch).await
+        }
+        _ => git_worktrees::remove(repository, worktree, &project.branch).await,
+    };
+    if let Err(error) = finished {
+        return rejected(event, format!("{WORKTREE_REFUSAL}{error}"), Some(project));
+    }
+    for agent in app_agents::list_visible_in_project(tx, user.id, project.id).await? {
+        agents::stop_terminal(settings, &agent).await;
+        app_agents::delete(tx, role, agent.id, now()).await?;
+    }
+    let project = app_projects::update_status(tx, role, project.id, status).await?;
+    let answer = Answer::applied(
+        event.id,
+        project.version,
+        Conflicts::new(),
+        table_row(&project)?,
+    );
+    events::record(tx, user.id, event, &answer).await?;
+    Ok(Applied {
+        answer,
+        project: Some(project),
+    })
+}
+
 fn rejected(
     event: &Event,
     reason: impl Into<String>,
@@ -421,19 +553,24 @@ impl EventTable for Online {
         user: &User,
         event: &Event,
     ) -> Result<Answer, TableError> {
-        Ok(apply_in(tx, role, user, event).await?.answer)
+        let settings = AgentSettings::detected().await;
+        Ok(apply_in(tx, role, user, event, settings).await?.answer)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::agents::tests::{new_agent, project_in, test_settings};
     use crate::app::communities;
     use crate::app::community_settings::CommunitySettings;
     use crate::app::posts::tests::{personal, user};
     use crate::app::users;
+    use crate::data::app_agents::AgentProgram;
     use crate::database::{Database, with_each_database};
+    use crate::services::git_diffs::tests::git;
     use crate::services::git_worktrees::tests::init_repository;
+    use crate::services::tmux::tests::{TestServer, tmux_installed};
     use crate::services::web_server::{InProcess, OnlineRequests, WebServer};
     use crate::sync::SyncError;
     use crate::sync::tests::{device_of, user_with_token};
@@ -652,6 +789,120 @@ mod tests {
                 error,
                 repositories::RepositoryError::OnlineRead(OnlineReadError::NotConnected)
             ));
+        })
+        .await;
+    }
+
+    /// Writes the file in the directory and commits it there.
+    async fn commit_file(directory: &Path, name: &str) {
+        std::fs::write(directory.join(name), name).expect("the file is written");
+        git(directory, &["add", name]).await;
+        git(directory, &["commit", "-q", "-m", name]).await;
+    }
+
+    #[tokio::test]
+    async fn projects_merge_fast_forwards_the_base_and_stops_the_agents() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("projects-merge");
+            let deployment = server(database);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let settings = test_settings(&terminals);
+            let new = new_agent("first", AgentProgram::Claude);
+            let agent = agents::create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new,
+                Some(settings.clone()),
+            )
+            .await
+            .expect("an agent");
+            let worktree = Path::new(&project.worktree_path);
+            commit_file(worktree, "feature.txt").await;
+            std::fs::write(worktree.join("dirty.txt"), "").expect("written");
+
+            let dirty = finish_with(
+                &deployment,
+                &alice,
+                project.id,
+                ProjectStatus::Merged,
+                Some(settings.clone()),
+            )
+            .await;
+            assert!(matches!(dirty, Err(ProjectError::Worktree(_))));
+            assert_eq!(
+                terminals.tmux.has_session(&agent.terminal_session_id).await,
+                Ok(true),
+                "a refused merge stops nothing"
+            );
+            std::fs::remove_file(worktree.join("dirty.txt")).expect("removed");
+
+            let merged = finish_with(
+                &deployment,
+                &alice,
+                project.id,
+                ProjectStatus::Merged,
+                Some(settings.clone()),
+            )
+            .await
+            .expect("merged");
+            assert_eq!(merged.status, ProjectStatus::Merged);
+            assert!(
+                Path::new(&project.repository_path)
+                    .join("feature.txt")
+                    .exists()
+            );
+            assert!(!worktree.exists());
+            assert_eq!(
+                terminals.tmux.has_session(&agent.terminal_session_id).await,
+                Ok(false)
+            );
+            let listed = agents::list(&deployment, &alice, project.id)
+                .await
+                .expect("listed");
+            assert!(listed.is_empty());
+
+            let again = finish_with(
+                &deployment,
+                &alice,
+                project.id,
+                ProjectStatus::Closed,
+                Some(settings),
+            )
+            .await;
+            assert!(matches!(again, Err(ProjectError::Invalid(_))));
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn projects_close_removes_the_worktree_and_keeps_the_branch() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let deployment = server(database);
+            let alice = user(&deployment, "alice@example.com").await;
+            let bob = user(&deployment, "bob@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let stranger = close(&deployment, &bob, project.id).await;
+            assert!(matches!(stranger, Err(ProjectError::NotFound { .. })));
+
+            let closed = close(&deployment, &alice, project.id)
+                .await
+                .expect("closed");
+            assert_eq!(closed.status, ProjectStatus::Closed);
+            assert!(!Path::new(&project.worktree_path).exists());
+            let repository = Path::new(&project.repository_path);
+            let branches = git(repository, &["branch", "--list", &project.branch]).await;
+            assert!(!branches.trim().is_empty(), "the branch is kept");
+            assert_eq!(
+                get(&deployment, &alice, project.id).await.expect("shown"),
+                closed
+            );
         })
         .await;
     }

@@ -17,14 +17,19 @@ pub const TABLE: &str = "app_projects";
 /// The longest name, in characters.
 pub const MAX_NAME_LENGTH: usize = 200;
 
-/// Where a project is in its life. Merge and Close come later, each
-/// with a status of its own.
+/// Where a project is in its life. Merged and closed projects stay as
+/// history, without a worktree.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProjectStatus {
     /// Its worktree is there to work in.
     #[default]
     Active,
+    /// Its branch fast-forwarded the base branch, then the worktree was
+    /// removed and the branch deleted.
+    Merged,
+    /// Its worktree was removed and its branch kept.
+    Closed,
 }
 
 impl ProjectStatus {
@@ -32,6 +37,8 @@ impl ProjectStatus {
     pub fn as_str(self) -> &'static str {
         match self {
             ProjectStatus::Active => "active",
+            ProjectStatus::Merged => "merged",
+            ProjectStatus::Closed => "closed",
         }
     }
 
@@ -39,6 +46,8 @@ impl ProjectStatus {
     pub fn from_stored(stored: &str) -> Option<ProjectStatus> {
         match stored {
             "active" => Some(ProjectStatus::Active),
+            "merged" => Some(ProjectStatus::Merged),
+            "closed" => Some(ProjectStatus::Closed),
             _ => None,
         }
     }
@@ -213,6 +222,19 @@ pub(crate) async fn create(
     app_sync_changes::record(tx, role, TABLE, project.id).await?;
     query!(tx, insert(&project))?;
     Ok(project)
+}
+
+/// Sets the project's status, and records its change in
+/// `app_sync_changes` on the server. Answers the row as it now is.
+pub(crate) async fn update_status(
+    tx: &mut Transaction,
+    role: Role,
+    id: Uuid,
+    status: ProjectStatus,
+) -> Result<Project, sqlx::Error> {
+    app_sync_changes::record(tx, role, TABLE, id).await?;
+    query!(tx, update_status(id, status.as_str(), Utc::now()))?;
+    get(tx, id).await?.ok_or(sqlx::Error::RowNotFound)
 }
 
 #[cfg(test)]

@@ -476,7 +476,7 @@ export function repositoriesList(communityId) {
 }
 
 /**
- * @typedef {{id: string, community_id: string, user_id: string, name: string, repository_path: string, branch: string, base_branch: string, worktree_path: string, artifacts_directory: string, status: "active", inserted_at: string, updated_at: string, version: number}} Project
+ * @typedef {{id: string, community_id: string, user_id: string, name: string, repository_path: string, branch: string, base_branch: string, worktree_path: string, artifacts_directory: string, status: "active" | "merged" | "closed", inserted_at: string, updated_at: string, version: number}} Project
  * @typedef {{community_id: string, name: string, repository_path: string, branch: string, base_branch: string, artifacts_directory: string}} ProjectNew
  */
 
@@ -502,7 +502,12 @@ export function projectsGet(id) {
 /**
  * @typedef {{kind: "context" | "added" | "removed", old_number: number | null, new_number: number | null, text: string}} DiffLine
  * @typedef {{path: string, previous_path: string | null, status: "added" | "modified" | "removed" | "renamed", is_binary: boolean, added_line_count: number, removed_line_count: number, lines: DiffLine[], omitted_line_count: number}} FileChange
- * @typedef {{base_branch: string, base_commit: string, files: FileChange[]}} CodeChanges
+ * @typedef {"conflicted" | "unstaged" | "untracked" | "staged"} GitChange
+ * @typedef {{repository_name: string | null, branch: string | null, commit: string | null, upstream: string | null, ahead: number, behind: number, staged: number, unstaged: number, untracked: number, conflicted: number, dirty: boolean, most_important_change: GitChange | null}} GitStatus
+ * @typedef {{base_branch: string, base_commit: string, files: FileChange[], git: GitStatus | null}} CodeChanges
+ * @typedef {{message: string}} CommitNew
+ * @typedef {{commit: string}} CommitCreated
+ * @typedef {{outcome: "rebased" | "already_up_to_date"}} RebaseCreated
  */
 
 // A project's code changes are read on the server's disk, see
@@ -526,6 +531,48 @@ export function codeChangesList(projectId) {
  */
 export function projectsCreate(project) {
   return send("POST", "/api/projects", project);
+}
+
+/**
+ * Commits every change in the project's worktree, on the server. It
+ * takes it from the apps alone, by their bearer token.
+ * @param {string} projectId
+ * @param {CommitNew} commit
+ * @returns {Promise<CommitCreated>}
+ */
+export function projectsCommitsCreate(projectId, commit) {
+  return send("POST", `/api/projects/${encodeURIComponent(projectId)}/commits`, commit);
+}
+
+/**
+ * Rebases the project's branch onto its base branch, on the server. It
+ * takes it from the apps alone, by their bearer token.
+ * @param {string} projectId
+ * @returns {Promise<RebaseCreated>}
+ */
+export function projectsRebasesCreate(projectId) {
+  return send("POST", `/api/projects/${encodeURIComponent(projectId)}/rebases`);
+}
+
+/**
+ * Merges the project into its base branch, a fast-forward, then removes
+ * its worktree and branch and stops its agents. It takes it from the
+ * apps alone, by their bearer token.
+ * @param {string} projectId
+ * @returns {Promise<Project>}
+ */
+export function projectsMerge(projectId) {
+  return send("POST", `/api/projects/${encodeURIComponent(projectId)}/merge`);
+}
+
+/**
+ * Removes the project's worktree, keeping its branch, and stops its
+ * agents. It takes it from the apps alone, by their bearer token.
+ * @param {string} projectId
+ * @returns {Promise<Project>}
+ */
+export function projectsClose(projectId) {
+  return send("POST", `/api/projects/${encodeURIComponent(projectId)}/close`);
 }
 
 /**

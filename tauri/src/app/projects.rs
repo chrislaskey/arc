@@ -47,3 +47,25 @@ pub async fn projects_create(
     sync::run_when_pending(&app, &deployment).await;
     Ok(projects::create(&deployment, &user, &project).await?)
 }
+
+/// Merges the project into its base branch on the server's machine, see
+/// `projects::merge`.
+#[tauri::command]
+pub async fn projects_merge(
+    device: State<'_, DeviceAccounts>,
+    id: Uuid,
+) -> Result<Project, CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(projects::merge(&deployment, &user, id).await?)
+}
+
+/// Removes the project's worktree on the server's machine and keeps its
+/// branch, see `projects::close`.
+#[tauri::command]
+pub async fn projects_close(
+    device: State<'_, DeviceAccounts>,
+    id: Uuid,
+) -> Result<Project, CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(projects::close(&deployment, &user, id).await?)
+}

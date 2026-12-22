@@ -281,7 +281,7 @@ msgid "All agents"
 msgstr "Todos los agentes"
 
 #: src/projects/ProjectsShowPage.svelte:48
-#: src/projects/code/ProjectsCodeShowPage.svelte:19
+#: src/projects/code/ProjectsCodeShowPage.svelte:57
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
@@ -336,6 +336,7 @@ msgid "Sign-in providers"
 msgstr "Proveedores de inicio de sesión"
 
 #: src/projects/ProjectsNewPage.svelte:95
+#: src/projects/code/components/GitMenu.svelte:127
 msgid "Branch"
 msgstr "Rama"
 
@@ -384,28 +385,50 @@ msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
 
 #: src/lib/arc/project_sections.js:53 src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:16
+#: src/projects/code/ProjectsCodeShowPage.svelte:39
 msgid "Code"
 msgstr "Código"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:18
+#: src/projects/code/ProjectsCodeShowPage.svelte:44
+#, javascript-format
+msgid "This project was merged into ${ baseBranch }."
+msgstr "Este proyecto se fusionó en ${ baseBranch }."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:45
+msgid ""
+"Its worktree was removed and its branch deleted, so it has no changes to "
+"show."
+msgstr "Se quitó su worktree y se borró su rama, así que no tiene cambios que mostrar."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:46
+msgid "This project was turned into a branch."
+msgstr "Este proyecto se convirtió en una rama."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:47
+#, javascript-format
+msgid ""
+"Its worktree was removed and the branch ${ branch } kept, so it has no "
+"changes to show."
+msgstr "Se quitó su worktree y se conservó la rama ${ branch }, así que no tiene cambios que mostrar."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:50
 msgid "Reading the changes…"
 msgstr "Leyendo los cambios…"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:20
-#, javascript-format
-msgid "This branch has nothing new against ${ baseBranch }."
-msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
-
-#: src/projects/code/ProjectsCodeShowPage.svelte:21
+#: src/projects/code/ProjectsCodeShowPage.svelte:52
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] "${ files.length } archivo cambiado frente a ${ baseBranch }"
 msgstr[1] "${ files.length } archivos cambiados frente a ${ baseBranch }"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:28
-#: src/projects/code/ProjectsCodeShowPage.svelte:29
+#: src/projects/code/ProjectsCodeShowPage.svelte:58
+#, javascript-format
+msgid "This branch has nothing new against ${ baseBranch }."
+msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:61
+#: src/projects/code/ProjectsCodeShowPage.svelte:62
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
@@ -428,6 +451,263 @@ msgstr "renombrado"
 #: src/projects/code/components/LineCounts.svelte:8
 msgid "Lines added and removed"
 msgstr "Líneas añadidas y eliminadas"
+
+#: src/projects/code/components/GitStatusLine.svelte:12
+msgid "no commits"
+msgstr "sin commits"
+
+#: src/projects/code/components/GitStatusLine.svelte:15
+#, javascript-format
+msgid "Branch ${ branch }, tracking ${ upstream }"
+msgstr "Rama ${ branch }, que sigue a ${ upstream }"
+
+#: src/projects/code/components/GitStatusLine.svelte:15
+#, javascript-format
+msgid "Branch ${ branch }"
+msgstr "Rama ${ branch }"
+
+#: src/projects/code/components/GitStatusLine.svelte:16
+#, javascript-format
+msgid "Detached HEAD at ${ commit }"
+msgstr "HEAD separado en ${ commit }"
+
+#: src/projects/code/components/GitStatusLine.svelte:16
+msgid "Detached HEAD"
+msgstr "HEAD separado"
+
+#. * @type {[number, string, string, string][]} 
+#: src/projects/code/components/GitStatusLine.svelte:20
+#, javascript-format
+msgid "${ git.staged } staged"
+msgid_plural "${ git.staged } staged"
+msgstr[0] "${ git.staged } preparado"
+msgstr[1] "${ git.staged } preparados"
+
+#. * @type {[number, string, string, string][]} 
+#: src/projects/code/components/GitStatusLine.svelte:21
+#, javascript-format
+msgid "${ git.unstaged } unstaged"
+msgid_plural "${ git.unstaged } unstaged"
+msgstr[0] "${ git.unstaged } sin preparar"
+msgstr[1] "${ git.unstaged } sin preparar"
+
+#. * @type {[number, string, string, string][]} 
+#: src/projects/code/components/GitStatusLine.svelte:22
+#, javascript-format
+msgid "${ git.untracked } untracked"
+msgid_plural "${ git.untracked } untracked"
+msgstr[0] "${ git.untracked } sin seguimiento"
+msgstr[1] "${ git.untracked } sin seguimiento"
+
+#. * @type {[number, string, string, string][]} 
+#: src/projects/code/components/GitStatusLine.svelte:23
+#, javascript-format
+msgid "${ git.conflicted } conflicted"
+msgid_plural "${ git.conflicted } conflicted"
+msgstr[0] "${ git.conflicted } en conflicto"
+msgstr[1] "${ git.conflicted } en conflicto"
+
+#: src/projects/code/components/GitStatusLine.svelte:33
+#, javascript-format
+msgid "${ git.ahead } ahead of, ${ git.behind } behind ${ git.upstream }"
+msgstr "${ git.ahead } por delante y ${ git.behind } por detrás de ${ git.upstream }"
+
+#: src/projects/code/components/GitMenu.svelte:25
+#, javascript-format
+msgid "${ git.conflicted } conflicted file"
+msgid_plural "${ git.conflicted } conflicted files"
+msgstr[0] "${ git.conflicted } archivo en conflicto"
+msgstr[1] "${ git.conflicted } archivos en conflicto"
+
+#: src/projects/code/components/GitMenu.svelte:26
+#, javascript-format
+msgid "${ git.unstaged } unstaged change"
+msgid_plural "${ git.unstaged } unstaged changes"
+msgstr[0] "${ git.unstaged } cambio sin preparar"
+msgstr[1] "${ git.unstaged } cambios sin preparar"
+
+#: src/projects/code/components/GitMenu.svelte:27
+#, javascript-format
+msgid "${ git.untracked } untracked file"
+msgid_plural "${ git.untracked } untracked files"
+msgstr[0] "${ git.untracked } archivo sin seguimiento"
+msgstr[1] "${ git.untracked } archivos sin seguimiento"
+
+#: src/projects/code/components/GitMenu.svelte:28
+#, javascript-format
+msgid "${ git.staged } staged change"
+msgid_plural "${ git.staged } staged changes"
+msgstr[0] "${ git.staged } cambio preparado"
+msgstr[1] "${ git.staged } cambios preparados"
+
+#: src/projects/code/components/GitMenu.svelte:29
+msgid "no changes"
+msgstr "sin cambios"
+
+#: src/projects/code/components/GitMenu.svelte:31
+#, javascript-format
+msgid "detached at ${ git.commit }"
+msgstr "separado en ${ git.commit }"
+
+#: src/projects/code/components/GitMenu.svelte:34
+msgid "Conflicted"
+msgstr "En conflicto"
+
+#: src/projects/code/components/GitMenu.svelte:35
+msgid "Unstaged"
+msgstr "Sin preparar"
+
+#: src/projects/code/components/GitMenu.svelte:36
+msgid "Untracked"
+msgstr "Sin seguimiento"
+
+#: src/projects/code/components/GitMenu.svelte:37
+msgid "Staged"
+msgstr "Preparados"
+
+#: src/projects/code/components/GitMenu.svelte:71
+#, javascript-format
+msgid "Commit the changes of ${ branch }?"
+msgstr "¿Hacer commit de los cambios de ${ branch }?"
+
+#: src/projects/code/components/GitMenu.svelte:72
+#, javascript-format
+msgid "This commits every change in the worktree: ${ summary }."
+msgstr "Esto hace commit de todos los cambios del worktree: ${ summary }."
+
+#: src/projects/code/components/GitMenu.svelte:73
+#: src/projects/code/components/GitMenu.svelte:136
+msgid "Commit"
+msgstr "Hacer commit"
+
+#: src/projects/code/components/GitMenu.svelte:79
+#, javascript-format
+msgid "Committed ${ commit }."
+msgstr "Commit ${ commit } hecho."
+
+#: src/projects/code/components/GitMenu.svelte:86
+#, javascript-format
+msgid "Rebase ${ branch } onto ${ baseBranch }?"
+msgstr "¿Hacer rebase de ${ branch } sobre ${ baseBranch }?"
+
+#: src/projects/code/components/GitMenu.svelte:87
+#, javascript-format
+msgid ""
+"This replays the commits of ${ branch } on top of the latest $"
+"{ baseBranch }. If they conflict, the rebase is aborted and nothing changes."
+msgstr "Esto vuelve a aplicar los commits de ${ branch } sobre lo último de ${ baseBranch }. Si hay conflictos, el rebase se cancela y nada cambia."
+
+#: src/projects/code/components/GitMenu.svelte:88
+#: src/projects/code/components/GitMenu.svelte:142
+#, javascript-format
+msgid "Rebase onto ${ baseBranch }"
+msgstr "Rebase sobre ${ baseBranch }"
+
+#: src/projects/code/components/GitMenu.svelte:95
+#, javascript-format
+msgid "Rebased ${ branch } onto ${ baseBranch }."
+msgstr "Rebase de ${ branch } sobre ${ baseBranch } hecho."
+
+#: src/projects/code/components/GitMenu.svelte:96
+#, javascript-format
+msgid "${ branch } already has every commit of ${ baseBranch }."
+msgstr "${ branch } ya tiene todos los commits de ${ baseBranch }."
+
+#: src/projects/code/components/GitMenu.svelte:104
+#, javascript-format
+msgid "Merge ${ branch } into ${ baseBranch }?"
+msgstr "¿Fusionar ${ branch } en ${ baseBranch }?"
+
+#: src/projects/code/components/GitMenu.svelte:105
+#, javascript-format
+msgid ""
+"This fast-forwards ${ baseBranch } with ${ branch }, then removes the "
+"worktree, deletes the branch and stops the project's agents."
+msgstr "Esto avanza ${ baseBranch } hasta ${ branch } (fast-forward) y luego quita el worktree, borra la rama y detiene los agentes del proyecto."
+
+#: src/projects/code/components/GitMenu.svelte:106
+#: src/projects/code/components/GitMenu.svelte:148
+#, javascript-format
+msgid "Merge into ${ baseBranch }"
+msgstr "Fusionar en ${ baseBranch }"
+
+#: src/projects/code/components/GitMenu.svelte:115
+#, javascript-format
+msgid "Turn ${ branch } into a branch?"
+msgstr "¿Convertir ${ branch } en una rama?"
+
+#: src/projects/code/components/GitMenu.svelte:116
+#, javascript-format
+msgid ""
+"This removes the worktree and stops the project's agents. The branch $"
+"{ branch } is kept."
+msgstr "Esto quita el worktree y detiene los agentes del proyecto. La rama ${ branch } se conserva."
+
+#: src/projects/code/components/GitMenu.svelte:117
+#: src/projects/code/components/GitMenu.svelte:154
+msgid "Turn into branch"
+msgstr "Convertir en rama"
+
+#: src/projects/code/components/GitMenu.svelte:124
+msgid "Git"
+msgstr "Git"
+
+#: src/projects/code/components/GitMenu.svelte:125
+#, javascript-format
+msgid "Git: ${ summary }"
+msgstr "Git: ${ summary }"
+
+#: src/projects/code/components/GitMenu.svelte:129
+msgid "Upstream"
+msgstr "Upstream"
+
+#: src/projects/code/components/GitMenu.svelte:131
+msgid "Commits"
+msgstr "Commits"
+
+#: src/projects/code/components/GitMenu.svelte:132
+#, javascript-format
+msgid "${ git.ahead } ahead, ${ git.behind } behind"
+msgstr "${ git.ahead } por delante, ${ git.behind } por detrás"
+
+#: src/projects/code/components/GitMenu.svelte:135
+msgid ""
+"Commit or remove the changes before rebasing, merging or turning it into a "
+"branch."
+msgstr "Haz commit de los cambios o quítalos antes de hacer rebase, fusionar o convertirlo en una rama."
+
+#: src/projects/code/components/GitMenu.svelte:137
+msgid ""
+"Commits every change in the worktree with a message you write, without "
+"asking an agent."
+msgstr "Hace commit de todos los cambios del worktree con un mensaje que escribes tú, sin pedírselo a un agente."
+
+#: src/projects/code/components/GitMenu.svelte:143
+#, javascript-format
+msgid ""
+"Replays the commits of ${ branch } on top of the latest ${ baseBranch }, so "
+"it can fast-forward it. A conflict aborts the rebase and leaves the worktree "
+"as it was."
+msgstr "Vuelve a aplicar los commits de ${ branch } sobre lo último de ${ baseBranch }, para poder avanzarla. Un conflicto cancela el rebase y deja el worktree como estaba."
+
+#: src/projects/code/components/GitMenu.svelte:149
+#, javascript-format
+msgid ""
+"Fast-forwards ${ baseBranch } with ${ branch }, then removes the worktree, "
+"deletes the branch and stops the project's agents. The work lives on in $"
+"{ baseBranch }."
+msgstr "Avanza ${ baseBranch } hasta ${ branch } (fast-forward) y luego quita el worktree, borra la rama y detiene los agentes del proyecto. El trabajo sigue en ${ baseBranch }."
+
+#: src/projects/code/components/GitMenu.svelte:155
+#, javascript-format
+msgid ""
+"Removes the worktree and stops the project's agents but keeps the branch $"
+"{ branch }, to check out, merge or delete later."
+msgstr "Quita el worktree y detiene los agentes del proyecto, pero conserva la rama ${ branch } para hacer checkout, fusionarla o borrarla después."
+
+#: src/projects/code/components/GitMenu.svelte:166
+msgid "Commit message"
+msgstr "Mensaje del commit"
 
 #: src/files/FilesIndexPage.svelte:76 src/files/FilesNewPage.svelte:334
 #: src/projects/code/components/CodeFilesPanel.svelte:32
@@ -1425,24 +1705,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:906
+#: src/lib/core/http-api.js:953
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1336
+#: src/lib/core/http-api.js:1383
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1340
+#: src/lib/core/http-api.js:1387
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1344
+#: src/lib/core/http-api.js:1391
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:925
+#: src/lib/core/http-api.js:972
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

@@ -203,6 +203,9 @@ impl From<CodeChangesError> for ApiError {
             CodeChangesError::Git(GitDiffError::BaseMissing(_)) => {
                 ApiError::new(StatusCode::UNPROCESSABLE_ENTITY, error.to_string())
             }
+            CodeChangesError::NotActive(_) => {
+                ApiError::new(StatusCode::CONFLICT, error.to_string())
+            }
             // Online reads are a device's; the server answers its own
             error => ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, error.to_string()),
         }

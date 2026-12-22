@@ -1643,9 +1643,48 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     let (status, changes) = get(&router, &format!("{path}/code_changes")).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(changes["files"], json!([]), "a new branch changed nothing");
-    let path = format!("/api/projects/{MISSING_ID}/code_changes");
-    let (status, _) = get(&router, &path).await;
+    assert_eq!(changes["git"]["branch"], json!("sign-in-providers"));
+    let missing = format!("/api/projects/{MISSING_ID}/code_changes");
+    let (status, _) = get(&router, &missing).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let worktree = repository.join(".worktrees/sign-in-providers");
+    std::fs::write(worktree.join("new.txt"), "new").expect("written");
+    let message = json!({ "message": "A new file" });
+    let commits = format!("{path}/commits");
+    let (status, _, _) = send_with(
+        &router.router,
+        None,
+        Some(&cookie),
+        Method::POST,
+        &commits,
+        Some(message.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "the cookie is not read");
+    let (status, committed) = send(&router, Method::POST, &commits, Some(message.clone())).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert!(committed["commit"].is_string());
+    let (status, _) = send(&router, Method::POST, &commits, Some(message)).await;
+    assert_eq!(
+        status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "nothing to commit"
+    );
+
+    let (status, rebased) = send(&router, Method::POST, &format!("{path}/rebases"), None).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(rebased["outcome"], json!("already_up_to_date"));
+
+    let (status, merged) = send(&router, Method::POST, &format!("{path}/merge"), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(merged["status"], json!("merged"));
+    assert!(repository.join("new.txt").exists(), "main moved");
+    assert!(!worktree.exists());
+    let (status, _) = get(&router, &format!("{path}/code_changes")).await;
+    assert_eq!(status, StatusCode::CONFLICT, "no worktree to compare");
+    let (status, _) = send(&router, Method::POST, &format!("{path}/close"), None).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "merged already");
     std::fs::remove_dir_all(&folder).expect("removed");
 }
 

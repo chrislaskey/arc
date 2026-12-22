@@ -36,6 +36,8 @@ pub mod posts;
 pub mod posts_communities;
 pub mod posts_reactions;
 pub mod projects;
+pub mod projects_commits;
+pub mod projects_rebases;
 pub mod reactions;
 pub mod repositories;
 pub mod server_settings;
