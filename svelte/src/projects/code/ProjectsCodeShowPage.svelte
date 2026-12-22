@@ -1,7 +1,7 @@
 <!-- The project's code, at /projects/:id/code: what its worktree changed
      against its base branch, commits and uncommitted changes alike, read
-     on the server's disk (core/src/app/code_changes.rs). On a dotted
-     background, the files panel on the left, which can be hidden, and
+     on the server's disk (core/src/app/code_changes.rs). The files panel
+     on the left, which can be hidden, and
      each file's code on the right, a change in a Rust or Elixir function
      shown with the whole function. -->
 <script>
@@ -41,7 +41,7 @@
           files.length,
         )}
       </Text>
-      <div class="dot-grid -mx-2 flex items-start gap-4 rounded-2xl p-2 sm:p-4 max-sm:flex-col">
+      <div class="flex items-start gap-4 max-sm:flex-col">
         {#if filesOpen}
           <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
         {:else}

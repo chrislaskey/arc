@@ -76,8 +76,10 @@ All five steps (2026-12-20), not yet checked in the app.
 - **API.** `GET /api/projects/:id/code_changes`, `code_changes_list`,
   `codeChangesList`.
 - **Page.** `lib/arc/code.css` (Code Reviewer's syntax colours and
-  dotted grid), `lib/arc/syntax_highlight.js` and
+  dotted grid, since removed), `lib/arc/syntax_highlight.js` and
   `lib/arc/components/CodeLines.svelte` copied as they were;
   `projects/code/components/` has `CodeFilesPanel`, `CodeFile`,
   `LineCounts` and `change_styles.js`. The changes load once; reload
   the page to see new ones.
+- **After a look in the app** (2026-12-21): no dotted background, and
+  no margin or padding left of the files panel.

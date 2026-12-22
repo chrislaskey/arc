@@ -1,5 +1,5 @@
-/* What the pages that show code share: the dotted background and the
-   syntax colours. From Code Reviewer's code_page.css. */
+/* What the pages that show code share: the syntax colours. From Code
+   Reviewer's code_page.css. */
 
 @theme {
   /* Syntax colours, from GitHub's light and dark themes. light-dark() picks
@@ -13,12 +13,6 @@
   --syntax-tag: light-dark(#116329, #7ee787);
   --syntax-heading: light-dark(#0550ae, #1f6feb);
   --syntax-list: light-dark(#735c0f, #f2cc60);
-}
-
-/* A dotted grid behind code, as in Code Reviewer. */
-.dot-grid {
-  background-image: radial-gradient(circle, color-mix(in oklab, var(--color-base-content) 40%, transparent) 0.5px, transparent 0.5px);
-  background-size: 18px 18px;
 }
 
 /* Syntax highlighting for code. The classes come from highlight.js. */

@@ -1,5 +1,5 @@
-<!-- The changed files, a rounded section on the left of the Code page's
-     dotted background: each file's status, name and line counts. A
+<!-- The changed files, a rounded section on the left of the Code page:
+     each file's status, name and line counts. A
      click scrolls to the file's code. Close hides the panel. -->
 <script>
   import { t } from "ttag";

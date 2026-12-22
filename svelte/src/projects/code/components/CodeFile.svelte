@@ -1,5 +1,5 @@
-<!-- One changed file of the Code page, a rounded section on the dotted
-     background, as Code Reviewer's ledger shows a file: a header with its
+<!-- One changed file of the Code page, a rounded section, as Code
+     Reviewer's ledger shows a file: a header with its
      status, path and line counts, which opens and closes it, then its
      lines with syntax colours. -->
 <script>
