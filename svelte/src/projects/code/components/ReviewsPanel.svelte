@@ -1,0 +1,55 @@
+<!-- The project's reviews, a rounded section under the files on the left
+     of the Code page, newest first: each review's name, "Not sent" for
+     the draft, then a row per comment, `prompts.rs:14`, which shows the
+     comment in the code. A resolved comment's row is struck through;
+     it opens the comment again. -->
+<script>
+  import { t } from "ttag";
+  import { Text } from "../../../lib/components/index.js";
+  import { fileName, reviewName } from "./reviews.js";
+
+  /**
+   * @type {{
+   *   reviews: import("../../../lib/core/http-api.js").ReviewWithComments[],
+   *   onshowcomment: (comment: import("../../../lib/core/http-api.js").ReviewComment) => void,
+   * }}
+   */
+  let { reviews, onshowcomment } = $props();
+</script>
+
+<section class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
+  <div class="flex h-11 shrink-0 items-center gap-2 border-b border-base-content/10 px-4">
+    <span class="text-sm font-semibold">{t`Reviews`}</span>
+    <span class="font-mono text-[11px] text-base-content/50">{reviews.length}</span>
+  </div>
+  <ul class="flex flex-col gap-1 overflow-y-auto p-1.5">
+    {#each reviews as { review, comments } (review.id)}
+      <li class="rounded-lg px-2.5 pt-1.5 pb-2">
+        <div class="flex items-baseline gap-2">
+          <span class="text-[13px] font-semibold">{reviewName(review)}</span>
+          {#if review.submitted_at === null}
+            <Text as="span" tone="muted" class="text-xs">{t`Not sent`}</Text>
+          {/if}
+        </div>
+        <ul class="mt-0.5">
+          {#each comments as comment (comment.id)}
+            <li>
+              <button
+                type="button"
+                onclick={() => onshowcomment(comment)}
+                title={comment.path}
+                class={[
+                  "w-full cursor-pointer truncate rounded px-0.5 text-left font-mono text-[11.5px] hover:bg-base-content/5",
+                  comment.resolved_at && "text-base-content/35 line-through",
+                ]}
+              >
+                <!-- untranslated: a file name and line number -->
+                {fileName(comment.path)}:{comment.end_line > comment.line ? `${comment.line}–${comment.end_line}` : comment.line}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </li>
+    {/each}
+  </ul>
+</section>

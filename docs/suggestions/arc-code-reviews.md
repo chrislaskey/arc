@@ -105,8 +105,8 @@ from the transcript. The options were:
    (each review with its comments), comment create, update, delete and
    resolve; the Tauri commands; both `lib/core` files.
 4. **The Code page: comments and drafts.** The `+`, the comment box,
-   draft comments under their lines, the Reviews panel, the Submit bar
-   (Submit disabled until step 5).
+   draft comments under their lines, the Reviews panel. (The Submit bar
+   comes with step 5, which makes it work.)
 5. **Submit.** Starts the review's agent with the prompt, sets
    `agent_id` and `submitted_at`. Tests with a fake terminal.
 6. **Answers.** Read from the agent's transcript, per comment; a comment
@@ -138,3 +138,14 @@ from the transcript. The options were:
   `PUT /api/reviews_comments/:id/resolved` with `{resolved}`
   (`reviews_comments_resolve`). A device asks the server for each, tested
   through `ServerWithReviewRoutes`.
+- **Step 4, the Code page: comments and drafts** (2026-12-22).
+  `CodeLines` takes optional `onaddcomment`, `onselectline`, `selected`
+  and a `belowLine` snippet, drawn at the box's visible width while the
+  code scrolls sideways. A line's + opens `ReviewsCommentForm` under it;
+  its new line number selects it, shift-click a range, and a + inside
+  the selection comments on the range. `ReviewsCommentBox` shows a
+  comment under its last line, or after the file's lines when the diff
+  no longer shows that line: a draft's with Edit and Delete, a sent
+  one's with Resolve. `ReviewsPanel` sits under Files in the sticky
+  left column, which hides with the files; a row shows its comment, a
+  resolved one too, with Reopen.

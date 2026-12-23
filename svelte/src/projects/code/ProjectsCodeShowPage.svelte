@@ -4,13 +4,16 @@
      title, the Git menu; above the code, the git status line. The files
      panel on the left, which can be hidden, and
      each file's code on the right, a change in a Rust or Elixir function
-     shown with the whole function. A merged or closed project has no
-     worktree, so its page says so instead. -->
+     shown with the whole function. A line's + opens a new review comment
+     under it, after its number selects it, or a range with shift-click;
+     the comments show under their lines, and the Reviews panel, under
+     the files, lists them (core/src/app/reviews.rs). A merged or closed
+     project has no worktree, so its page says so instead. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { pathParams } from "../../lib/router.js";
-  import { codeChangesList } from "../../lib/core/index.js";
+  import { codeChangesList, reviewsList } from "../../lib/core/index.js";
   import { currentProject } from "../../lib/arc/current_project.svelte.js";
   import { Alert, ErrorMessage, Icon, Panel, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
@@ -18,9 +21,72 @@
   import CodeFilesPanel from "./components/CodeFilesPanel.svelte";
   import GitMenu from "./components/GitMenu.svelte";
   import GitStatusLine from "./components/GitStatusLine.svelte";
+  import ReviewsPanel from "./components/ReviewsPanel.svelte";
+  import { reviewCommentElementId, reviewName } from "./components/reviews.js";
 
   const projectId = pathParams().id;
   const changes = loaded(() => codeChangesList(projectId), { table: "app_projects" });
+  const reviews = loaded(() => reviewsList(projectId), { table: "app_reviews_comments" });
+
+  /** @typedef {{ path: string, start: number, end: number }} LineRange */
+  /**
+   * The lines selected by their numbers, and the line a range started at.
+   * @type {(LineRange & { from: number }) | null}
+   */
+  let selection = $state(null);
+  /** @type {LineRange | null} */
+  let composer = $state(null);
+  /** @type {{ path: string, commentId: string } | null} */
+  let revealed = $state(null);
+
+  let shownReviews = $derived((reviews.value ?? []).filter((listed) => listed.comments.length > 0));
+  let draftName = $derived.by(() => {
+    const draft = reviews.value?.find((listed) => listed.review.submitted_at === null);
+    if (draft) return reviewName(draft.review);
+    const number = Math.max(0, ...(reviews.value ?? []).map((listed) => listed.review.number)) + 1;
+    return t`Review ${number}`;
+  });
+
+  /**
+   * @param {string} path
+   * @param {number} line
+   * @param {boolean} extend
+   */
+  function selectLine(path, line, extend) {
+    if (extend && selection?.path === path) {
+      const from = selection.from;
+      selection = { path, from, start: Math.min(from, line), end: Math.max(from, line) };
+    } else if (selection?.path === path && selection.start === line && selection.end === line) {
+      selection = null;
+    } else {
+      selection = { path, from: line, start: line, end: line };
+    }
+  }
+
+  /**
+   * A new comment on the line, or on the selection when the line is in it.
+   * @param {string} path
+   * @param {number} line
+   */
+  function addComment(path, line) {
+    const inSelection = selection?.path === path && line >= selection.start && line <= selection.end;
+    composer = inSelection && selection ? { path, start: selection.start, end: selection.end } : { path, start: line, end: line };
+  }
+
+  async function commentsChanged() {
+    composer = null;
+    selection = null;
+    await reviews.reload();
+  }
+
+  /** @param {import("../../lib/core/http-api.js").ReviewComment} comment */
+  function showComment(comment) {
+    filesOpen = true;
+    revealed = { path: comment.path, commentId: comment.id };
+    requestAnimationFrame(() => {
+      document.getElementById(reviewCommentElementId(comment.id))?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
 
   let filesOpen = $state(true);
   /** What the last commit or rebase did. */
@@ -98,9 +164,17 @@
             <Text tone="muted">{t`This branch has nothing new against ${baseBranch}.`}</Text>
           </Panel>
         {:else}
+          <ErrorMessage message={reviews.error} />
           <div class="flex items-start gap-4 max-sm:flex-col">
             {#if filesOpen}
-              <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
+              <div
+                class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-64 shrink-0 flex-col gap-4 max-sm:static max-sm:max-h-none max-sm:w-full"
+              >
+                <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
+                {#if shownReviews.length > 0}
+                  <ReviewsPanel reviews={shownReviews} onshowcomment={showComment} />
+                {/if}
+              </div>
             {:else}
               <button
                 type="button"
@@ -114,7 +188,20 @@
             {/if}
             <div class="flex w-full min-w-0 flex-1 flex-col gap-4">
               {#each files as file, index (file.path)}
-                <CodeFile {file} {index} />
+                <CodeFile
+                  {file}
+                  {index}
+                  {projectId}
+                  reviews={reviews.value ?? []}
+                  {draftName}
+                  {selection}
+                  {composer}
+                  {revealed}
+                  onaddcomment={addComment}
+                  onselectline={selectLine}
+                  oncancelcomment={() => (composer = null)}
+                  onchanged={commentsChanged}
+                />
               {/each}
             </div>
           </div>

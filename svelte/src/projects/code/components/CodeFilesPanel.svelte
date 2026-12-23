@@ -1,4 +1,5 @@
-<!-- The changed files, a rounded section on the left of the Code page:
+<!-- The changed files, a rounded section on the left of the Code page,
+     in its sticky column:
      each file's status, name and line counts. A
      click scrolls to the file's code. Close hides the panel. -->
 <script>
@@ -33,9 +34,7 @@
   }
 </script>
 
-<aside
-  class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-64 shrink-0 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm max-sm:static max-sm:max-h-none max-sm:w-full"
->
+<aside class="flex min-h-0 shrink flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
   <div class="flex h-11 shrink-0 items-center gap-2 border-b border-base-content/10 pr-1.5 pl-4">
     <span class="text-sm font-semibold">{t`Files`}</span>
     <span class="font-mono text-[11px] text-base-content/50">{files.length}</span>

@@ -203,6 +203,7 @@ msgstr ""
 #: src/communities/CommunitiesEditPage.svelte:54
 #: src/files/FilesEditPage.svelte:59
 #: src/posts/PostsEditPage.svelte:44
+#: src/projects/code/components/ReviewsCommentBox.svelte:59
 #: src/settings/projects/SettingsProjectsEditPage.svelte:81
 msgid "Save"
 msgstr ""
@@ -269,7 +270,7 @@ msgstr ""
 
 #: src/home/HomePage.svelte:36
 #: src/projects/ProjectsShowPage.svelte:30
-#: src/projects/components/ProjectsSectionPage.svelte:24
+#: src/projects/components/ProjectsSectionPage.svelte:25
 msgid "Projects need a connection to the server."
 msgstr ""
 
@@ -283,7 +284,7 @@ msgid "All agents"
 msgstr ""
 
 #: src/projects/ProjectsShowPage.svelte:48
-#: src/projects/code/ProjectsCodeShowPage.svelte:57
+#: src/projects/code/ProjectsCodeShowPage.svelte:120
 msgid "No changes yet."
 msgstr ""
 
@@ -369,6 +370,8 @@ msgstr ""
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:106
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:49
+#: src/projects/code/components/ReviewsCommentBox.svelte:57
+#: src/projects/code/components/ReviewsCommentForm.svelte:61
 msgid "Cancel"
 msgstr ""
 
@@ -385,52 +388,58 @@ msgstr ""
 msgid "Log in to create a project."
 msgstr ""
 
+#: src/projects/code/ProjectsCodeShowPage.svelte:36
+#: src/projects/code/components/reviews.js:16
+#, javascript-format
+msgid "Review ${ number }"
+msgstr ""
+
 #: src/lib/arc/project_sections.js:53
 #: src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:39
+#: src/projects/code/ProjectsCodeShowPage.svelte:102
 msgid "Code"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:44
+#: src/projects/code/ProjectsCodeShowPage.svelte:107
 #, javascript-format
 msgid "This project was merged into ${ baseBranch }."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:45
+#: src/projects/code/ProjectsCodeShowPage.svelte:108
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:46
+#: src/projects/code/ProjectsCodeShowPage.svelte:109
 msgid "This project was turned into a branch."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:47
+#: src/projects/code/ProjectsCodeShowPage.svelte:110
 #, javascript-format
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
 "changes to show."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:50
+#: src/projects/code/ProjectsCodeShowPage.svelte:113
 msgid "Reading the changes…"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:52
+#: src/projects/code/ProjectsCodeShowPage.svelte:115
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:58
+#: src/projects/code/ProjectsCodeShowPage.svelte:121
 #, javascript-format
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:61
-#: src/projects/code/ProjectsCodeShowPage.svelte:62
+#: src/projects/code/ProjectsCodeShowPage.svelte:127
+#: src/projects/code/ProjectsCodeShowPage.svelte:128
 msgid "Show the files"
 msgstr ""
 
@@ -448,6 +457,86 @@ msgstr ""
 
 #: src/projects/code/components/change_styles.js:23
 msgid "renamed"
+msgstr ""
+
+#: src/projects/code/components/ReviewsPanel.svelte:14
+msgid "Reviews"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:61
+#: src/projects/code/components/ReviewsPanel.svelte:17
+msgid "Not sent"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentForm.svelte:25
+#, javascript-format
+msgid "lines ${ line }–${ endLine }"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentForm.svelte:25
+#, javascript-format
+msgid "line ${ line }"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentForm.svelte:49
+msgid "New comment"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentForm.svelte:54
+msgid "Leave a comment or a question"
+msgstr ""
+
+#: src/posts/components/PostsComments.svelte:69
+#: src/projects/code/components/ReviewsCommentBox.svelte:52
+#: src/projects/code/components/ReviewsCommentForm.svelte:55
+msgid "Comment"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentForm.svelte:58
+#, javascript-format
+msgid "Goes into ${ draftName }, sent when you submit it."
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentForm.svelte:63
+msgid "Add to review"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:14
+#: src/projects/code/components/ReviewsCommentBox.svelte:60
+msgid "You"
+msgstr ""
+
+#: src/communities/CommunitiesShowPage.svelte:81
+#: src/files/FilesShowPage.svelte:130
+#: src/posts/PostsShowPage.svelte:94
+#: src/projects/code/components/ReviewsCommentBox.svelte:66
+msgid "Edit"
+msgstr ""
+
+#: src/communities/CommunitiesShowPage.svelte:84
+#: src/files/FilesShowPage.svelte:132
+#: src/posts/PostsShowPage.svelte:96
+#: src/posts/components/PostsComments.svelte:63
+#: src/projects/code/components/ReviewsCommentBox.svelte:69
+msgid "Delete"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:70
+#, javascript-format
+msgid "Resolved, in ${ name }"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:73
+msgid "Reopen"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:74
+#, javascript-format
+msgid "Sent in ${ name }"
+msgstr ""
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:77
+msgid "Resolve"
 msgstr ""
 
 #: src/projects/code/components/LineCounts.svelte:8
@@ -722,15 +811,15 @@ msgstr ""
 msgid "Hide the files"
 msgstr ""
 
-#: src/projects/code/components/CodeFile.svelte:31
+#: src/projects/code/components/CodeFile.svelte:71
 msgid "The contents of a binary file are not shown."
 msgstr ""
 
-#: src/projects/code/components/CodeFile.svelte:32
+#: src/projects/code/components/CodeFile.svelte:72
 msgid "No lines changed."
 msgstr ""
 
-#: src/projects/code/components/CodeFile.svelte:34
+#: src/projects/code/components/CodeFile.svelte:76
 #, javascript-format
 msgid "${ file.omitted_line_count } more line is not shown."
 msgid_plural "${ file.omitted_line_count } more lines are not shown."
@@ -761,11 +850,11 @@ msgstr ""
 msgid "Agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:79
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:81
 msgid "No messages yet."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:80
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:82
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -940,42 +1029,42 @@ msgstr ""
 msgid "Could not add ${ name }: ${ error }"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:72
+#: src/projects/agents/components/AgentStatusBar.svelte:73
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:75
+#: src/projects/agents/components/AgentStatusBar.svelte:76
 msgid "Continuing…"
 msgstr ""
 
 #: src/accounts/components/AccountsSignInSteps.svelte:95
-#: src/projects/agents/components/AgentStatusBar.svelte:75
+#: src/projects/agents/components/AgentStatusBar.svelte:76
 msgid "Continue"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:78
+#: src/projects/agents/components/AgentStatusBar.svelte:79
 msgid "Show in terminal"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:80
+#: src/projects/agents/components/AgentStatusBar.svelte:81
 msgid "Stop"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:82
+#: src/projects/agents/components/AgentStatusBar.svelte:83
 #, javascript-format
 msgid "Stop ${ name }?"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:83
+#: src/projects/agents/components/AgentStatusBar.svelte:84
 msgid "Stop agent"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:84
+#: src/projects/agents/components/AgentStatusBar.svelte:85
 msgid "Keep running"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:89
+#: src/projects/agents/components/AgentStatusBar.svelte:90
 msgid ""
 "Its terminal is ended, with the agent in it, and it leaves the project's "
 "agents. Its transcript stays where the agent wrote it."
@@ -1059,10 +1148,6 @@ msgid "${ shownCount } of ${ totalCount } message"
 msgid_plural "${ shownCount } of ${ totalCount } messages"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/projects/agents/components/AgentMessage.svelte:14
-msgid "You"
-msgstr ""
 
 #: src/projects/agents/components/AgentMessage.svelte:18
 msgid "Agent CLI"
@@ -1214,19 +1299,6 @@ msgstr ""
 msgid "in ${ communityNames }"
 msgstr ""
 
-#: src/communities/CommunitiesShowPage.svelte:81
-#: src/files/FilesShowPage.svelte:130
-#: src/posts/PostsShowPage.svelte:94
-msgid "Edit"
-msgstr ""
-
-#: src/communities/CommunitiesShowPage.svelte:84
-#: src/files/FilesShowPage.svelte:132
-#: src/posts/PostsShowPage.svelte:96
-#: src/posts/components/PostsComments.svelte:63
-msgid "Delete"
-msgstr ""
-
 #: src/posts/PostsShowPage.svelte:98
 #, javascript-format
 msgid "Remove from ${ name }"
@@ -1296,10 +1368,6 @@ msgstr ""
 #: src/posts/components/PostsComments.svelte:66
 #: src/posts/components/PostsComments.svelte:67
 msgid "Add a comment"
-msgstr ""
-
-#: src/posts/components/PostsComments.svelte:69
-msgid "Comment"
 msgstr ""
 
 #: src/posts/components/PostsComments.svelte:45
@@ -1767,30 +1835,43 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:953
+#: src/lib/core/http-api.js:1015
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1383
+#: src/lib/core/http-api.js:1445
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1387
+#: src/lib/core/http-api.js:1449
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1391
+#: src/lib/core/http-api.js:1453
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:972
+#: src/lib/core/http-api.js:1034
 msgid "Could not copy the image"
 msgstr ""
 
 #: src/lib/components/CodeInput.svelte:31
 #, javascript-format
 msgid "${ label }, digit ${ position } of ${ length }"
+msgstr ""
+
+#: src/lib/arc/components/CodeLines.svelte:40
+msgid "Comment on this line"
+msgstr ""
+
+#: src/lib/arc/components/CodeLines.svelte:41
+#, javascript-format
+msgid "Comment on line ${ number }"
+msgstr ""
+
+#: src/lib/arc/components/CodeLines.svelte:48
+msgid "Select this line. Shift-click selects a range."
 msgstr ""
 
 #: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:11
