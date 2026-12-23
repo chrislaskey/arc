@@ -587,6 +587,44 @@ export function reviewsCommentsCreate(projectId, comment) {
 }
 
 /**
+ * @typedef {{from_agent: boolean, text: string, html: string | null, at: string | null}} ReviewAnswerMessage
+ * @typedef {{comment_id: string, messages: ReviewAnswerMessage[], answering: boolean}} ReviewCommentAnswers
+ * @typedef {{review_id: string, agent_id: string, comments: ReviewCommentAnswers[], general: ReviewAnswerMessage[], general_answering: boolean}} ReviewAnswers
+ * @typedef {{id: string, review_id: string, comment_id: string | null, body: string, prompt: string}} ReviewMessage
+ */
+
+/**
+ * What the agents of the project's sent reviews answered, read from
+ * their transcripts: the reviews with a comment not yet resolved.
+ * @param {string} projectId
+ * @returns {Promise<ReviewAnswers[]>}
+ */
+export function reviewsAnswersList(projectId) {
+  return invoke("reviews_answers_list", { projectId });
+}
+
+/**
+ * What a sent review's agent answered.
+ * @param {string} reviewId
+ * @returns {Promise<ReviewAnswers>}
+ */
+export function reviewsAnswersGet(reviewId) {
+  return invoke("reviews_answers_get", { reviewId });
+}
+
+/**
+ * Sends a reply to a comment, or with no comment a message about the
+ * whole review, to the review's agent.
+ * @param {string} reviewId
+ * @param {string | null} commentId
+ * @param {string} body
+ * @returns {Promise<ReviewMessage>}
+ */
+export function reviewsMessagesCreate(reviewId, commentId, body) {
+  return invoke("reviews_messages_create", { reviewId, message: { comment_id: commentId, body } });
+}
+
+/**
  * A draft comment's new body.
  * @param {string} id
  * @param {string} body

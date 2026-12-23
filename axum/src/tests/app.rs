@@ -1697,6 +1697,33 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     )
     .await;
     assert_eq!(status, StatusCode::UNAUTHORIZED, "the cookie is not read");
+    let (status, answers) = get(&router, &format!("{path}/reviews_answers")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(answers, json!([]), "a draft has no answers");
+    let (status, _) = get(&router, &format!("{review_path}/answers")).await;
+    assert_eq!(status, StatusCode::CONFLICT, "a draft has no agent");
+    let (status, _, _) = send_with(
+        &router.router,
+        None,
+        Some(&cookie),
+        Method::POST,
+        &format!("{review_path}/messages"),
+        Some(json!({ "body": "Thanks" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "the cookie is not read");
+    let (status, _) = send(
+        &router,
+        Method::POST,
+        &format!("{review_path}/messages"),
+        Some(json!({ "body": "Thanks" })),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::CONFLICT,
+        "a draft has no agent to send to"
+    );
     let (status, _) = send(&router, Method::DELETE, &comment_path, None).await;
     assert_eq!(status, StatusCode::NO_CONTENT);
     let (status, _) = get(&router, &comment_path).await;

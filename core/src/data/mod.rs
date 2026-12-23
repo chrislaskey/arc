@@ -46,6 +46,7 @@ pub mod app_projects;
 pub mod app_purges;
 pub mod app_reviews;
 pub mod app_reviews_comments;
+pub mod app_reviews_messages;
 pub(crate) mod app_sync_backfills;
 pub(crate) mod app_sync_changes;
 pub mod app_sync_state;

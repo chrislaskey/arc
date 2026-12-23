@@ -27,7 +27,8 @@ use crate::app::{
     agents_terminal_windows, agents_terminals, avatars, code_changes, comments, communities,
     communities_feed, current_community, current_user, feeds_viewed, files, files_reactions,
     invites, join_requests, memberships, personal_feed, posts, posts_communities, posts_reactions,
-    projects, projects_commits, projects_rebases, repositories, reviews, reviews_comments,
+    projects, projects_commits, projects_rebases, repositories, reviews, reviews_answers,
+    reviews_comments, reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -95,6 +96,12 @@ fn app_api() -> Router<AppState> {
         .route("/api/projects/{id}/reviews", get(reviews::list))
         .route("/api/reviews/{id}", get(reviews::get))
         .route("/api/reviews/{id}/submit", post(reviews::submit))
+        .route("/api/reviews/{id}/answers", get(reviews_answers::get))
+        .route("/api/reviews/{id}/messages", post(reviews_messages::create))
+        .route(
+            "/api/projects/{id}/reviews_answers",
+            get(reviews_answers::list),
+        )
         .route(
             "/api/projects/{id}/reviews_comments",
             post(reviews_comments::create),

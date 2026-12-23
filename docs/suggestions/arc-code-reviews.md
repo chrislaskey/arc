@@ -167,3 +167,19 @@ from the transcript. The options were:
   the Reviews panel; once sent, a banner links to the agent.
   The command's `"$(cat …)"` needs a POSIX-style shell: bash, zsh, or
   fish 3.4 and later.
+- **Step 6a, answers and replies in core** (2026-12-22).
+  `app_reviews_messages` keeps what the person sent a review's agent
+  after the submit, and the prompt Arc typed for it:
+  `On 2 (path:line): …` for a reply, the text alone for a message about
+  the whole review (`app/reviews_messages.rs`, typed into the agent's
+  terminal as the event is applied, through `agents_prompts::create_for`).
+  `app/reviews_answers.rs` reads the agent's transcript, cuts it at each
+  prompt, cuts the answer to the review's prompt at its `## N` headings
+  (`#` to `###`, `N.`, `N)` and `N:` too), and finds each message's
+  answer by its prompt's text. The text before the first heading, an
+  answer with no headings, and prompts typed elsewhere (the agent's page)
+  are about the whole review. A comment is being answered while its last
+  prompt has no answer and the agent is busy, or the prompt isn't in the
+  transcript yet. `GET /api/projects/:id/reviews_answers` (sent reviews
+  with an open comment), `GET /api/reviews/:id/answers`, and
+  `POST /api/reviews/:id/messages` by the bearer token alone.
