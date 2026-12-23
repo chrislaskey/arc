@@ -1650,6 +1650,40 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
 
     let worktree = repository.join(".worktrees/sign-in-providers");
     std::fs::write(worktree.join("new.txt"), "new").expect("written");
+    let reviews_comments = format!("{path}/reviews_comments");
+    let new_comment = json!({ "path": "new.txt", "line": 1, "body": "Why new?" });
+    let (status, comment) = send(&router, Method::POST, &reviews_comments, Some(new_comment)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(comment["line_text"], json!("new"));
+    let missing_line = json!({ "path": "new.txt", "line": 5, "body": "Hm" });
+    let (status, _) = send(&router, Method::POST, &reviews_comments, Some(missing_line)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let comment_path = format!("/api/reviews_comments/{}", comment["id"].as_str().unwrap());
+    let edit = json!({ "body": "Why a new file?" });
+    let (status, updated) = send(&router, Method::PUT, &comment_path, Some(edit)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(updated["body"], json!("Why a new file?"));
+    let resolved = json!({ "resolved": true });
+    let (status, _) = send(
+        &router,
+        Method::PUT,
+        &format!("{comment_path}/resolved"),
+        Some(resolved),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::CONFLICT,
+        "a draft's comment isn't resolved"
+    );
+    let (status, reviews) = get(&router, &format!("{path}/reviews")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(reviews[0]["review"]["number"], json!(1));
+    assert_eq!(reviews[0]["comments"], json!([updated]));
+    let (status, _) = send(&router, Method::DELETE, &comment_path, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (status, _) = get(&router, &comment_path).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
     let message = json!({ "message": "A new file" });
     let commits = format!("{path}/commits");
     let (status, _, _) = send_with(

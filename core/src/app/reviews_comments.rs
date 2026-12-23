@@ -522,10 +522,52 @@ mod tests {
     use super::*;
     use crate::app::agents::tests::project_in;
     use crate::app::posts::tests::user;
-    use crate::app::reviews;
+    use crate::app::{reviews, users};
     use crate::data::app_projects::Project;
     use crate::database::{Database, with_each_database};
     use crate::services::git_diffs::tests::git;
+    use crate::services::web_server::{InProcess, OnlineRequests, WebServer};
+    use crate::sync::tests::{device_of, user_with_token};
+    use crate::sync::{self, SyncError};
+
+    /// The server in this process with the routes a device reads reviews
+    /// and comments at, as the web server answers them.
+    struct ServerWithReviewRoutes(Deployment);
+
+    #[async_trait]
+    impl OnlineRequests for ServerWithReviewRoutes {
+        async fn push(
+            &self,
+            token: &str,
+            request: sync::PushRequest,
+        ) -> Result<sync::PushResponse, SyncError> {
+            OnlineRequests::push(&self.0, token, request).await
+        }
+
+        async fn get(&self, token: &str, path: &str) -> Result<Value, SyncError> {
+            let server = &self.0;
+            let user = users::get_by_token(server, token)
+                .await
+                .map_err(|_| SyncError::Unauthorized)?;
+            let refused = |error: ReviewError| SyncError::Refused(error.to_string());
+            let id = |part: &str| {
+                Uuid::parse_str(part).map_err(|error| SyncError::Malformed(error.to_string()))
+            };
+            let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+            let answer = match parts.as_slice() {
+                ["api", "projects", project_id, "reviews"] => serde_json::to_value(
+                    reviews::list(server, &user, id(project_id)?)
+                        .await
+                        .map_err(refused)?,
+                ),
+                ["api", "reviews_comments", comment_id] => serde_json::to_value(
+                    get(server, &user, id(comment_id)?).await.map_err(refused)?,
+                ),
+                _ => return Err(SyncError::Transport(format!("no route {path}"))),
+            };
+            answer.map_err(|error| SyncError::Malformed(error.to_string()))
+        }
+    }
 
     fn server(database: Database) -> Deployment {
         Deployment::new(database, Role::Server)
@@ -657,6 +699,47 @@ mod tests {
                 .await
                 .expect("a comment");
             assert_eq!(again.review_id, listed[0].review.id);
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn reviews_comments_on_a_device_are_asked_of_the_server() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let server = server(database);
+            let (alice, token) = user_with_token(&server, "alice@example.com").await;
+            let project = changed_project(&server, &alice, folder.path()).await;
+            let device = device_of(&alice, &token)
+                .await
+                .with_web_server(WebServer::new(ServerWithReviewRoutes(server.clone())));
+            sync::run(&device, &InProcess { server: &server })
+                .await
+                .expect("a sync");
+
+            let comment = create(&device, &alice, project.id, &new_comment(2, "Why?"))
+                .await
+                .expect("sent to the server");
+            let updated = update(&device, &alice, comment.id, "Why trim?")
+                .await
+                .expect("updated");
+            assert_eq!(updated.body, "Why trim?");
+            let listed = reviews::list(&device, &alice, project.id)
+                .await
+                .expect("listed");
+            assert_eq!(
+                listed,
+                reviews::list(&server, &alice, project.id)
+                    .await
+                    .expect("listed")
+            );
+            assert_eq!(listed[0].comments, vec![updated]);
+            delete(&device, &alice, comment.id).await.expect("deleted");
+            let listed = reviews::list(&server, &alice, project.id)
+                .await
+                .expect("listed");
+            assert!(listed[0].comments.is_empty());
+            assert_eq!(sync::status(&device).await.expect("status").pending, 0);
         })
         .await;
     }

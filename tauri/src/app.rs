@@ -32,4 +32,6 @@ pub mod projects;
 pub mod projects_commits;
 pub mod projects_rebases;
 pub mod repositories;
+pub mod reviews;
+pub mod reviews_comments;
 pub mod setup_guide_facts;

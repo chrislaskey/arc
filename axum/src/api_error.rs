@@ -45,6 +45,7 @@ use app_core::app::posts_communities::PostCommunityError;
 use app_core::app::posts_reactions::PostReactionError;
 use app_core::app::projects::ProjectError;
 use app_core::app::repositories::RepositoryError;
+use app_core::app::reviews::ReviewError;
 use app_core::app::users::UserError;
 use app_core::data::accounts_credentials::CredentialError;
 use app_core::data::accounts_users::AccountUserError;
@@ -191,6 +192,38 @@ impl From<ProjectError> for ApiError {
             | ProjectError::OnlineRead(_)
             | ProjectError::OnlineWrite(_)
             | ProjectError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        ApiError::new(status, error.to_string())
+    }
+}
+
+impl From<ReviewError> for ApiError {
+    fn from(error: ReviewError) -> Self {
+        if let ReviewError::Project(error) = error {
+            return ApiError::from(error);
+        }
+        let status = match &error {
+            ReviewError::NotFound { .. }
+            | ReviewError::CommentNotFound { .. }
+            | ReviewError::ProjectNotFound => StatusCode::NOT_FOUND,
+            ReviewError::NotOwner => StatusCode::FORBIDDEN,
+            ReviewError::ProjectNotActive
+            | ReviewError::ReviewSubmitted
+            | ReviewError::ReviewNotSubmitted => StatusCode::CONFLICT,
+            ReviewError::PathNotChanged
+            | ReviewError::LineMissing(_)
+            | ReviewError::Validation(_)
+            | ReviewError::CommentValidation(_)
+            | ReviewError::Git(_)
+            | ReviewError::Invalid(_)
+            | ReviewError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            ReviewError::Record(error) => return ApiError::from_record(error),
+            // Online reads and writes are a device's; the server answers its own
+            ReviewError::Project(_)
+            | ReviewError::User(_)
+            | ReviewError::OnlineRead(_)
+            | ReviewError::OnlineWrite(_)
+            | ReviewError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         ApiError::new(status, error.to_string())
     }

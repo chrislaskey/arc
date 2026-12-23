@@ -130,3 +130,11 @@ from the transcript. The options were:
   has; the server keeps its line's text and the worktree's `HEAD`
   (`git_diffs::head_commit`). Update and delete only in a draft, resolve
   only once submitted (built, refused until step 5 submits).
+- **Step 3, API, commands and `lib/core`** (2026-12-22).
+  `GET /api/projects/:id/reviews` (`reviews_list`, `reviewsList`);
+  `POST /api/projects/:id/reviews_comments` (`reviews_comments_create`),
+  `GET`, `PUT` and `DELETE /api/reviews_comments/:id`
+  (`reviews_comments_update`, `reviews_comments_delete`), and
+  `PUT /api/reviews_comments/:id/resolved` with `{resolved}`
+  (`reviews_comments_resolve`). A device asks the server for each, tested
+  through `ServerWithReviewRoutes`.

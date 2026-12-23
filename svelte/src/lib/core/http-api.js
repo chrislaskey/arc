@@ -524,6 +524,68 @@ export function codeChangesList(projectId) {
 }
 
 /**
+ * @typedef {{id: string, project_id: string, user_id: string, number: number, note: string, agent_id: string | null, submitted_at: string | null, inserted_at: string, updated_at: string, version: number}} Review
+ * @typedef {{id: string, review_id: string, project_id: string, user_id: string, path: string, line: number, end_line: number, line_text: string, commit_sha: string, body: string, resolved_at: string | null, inserted_at: string, updated_at: string, version: number}} ReviewComment
+ * @typedef {{review: Review, comments: ReviewComment[]}} ReviewWithComments
+ * @typedef {{path: string, line: number, end_line?: number | null, body: string}} ReviewCommentNew
+ */
+
+// Reviews are comments on a project's lines, sent together to an agent,
+// see core/src/app/reviews.rs.
+
+/**
+ * The project's reviews, newest first, each with its comments: every
+ * submitted one, and the person's own draft.
+ * @param {string} projectId
+ * @returns {Promise<ReviewWithComments[]>}
+ */
+export function reviewsList(projectId) {
+  return send("GET", `/api/projects/${encodeURIComponent(projectId)}/reviews`);
+}
+
+/** @param {string} id */
+const reviewCommentPath = (id) => `/api/reviews_comments/${encodeURIComponent(id)}`;
+
+/**
+ * A new comment on a line of the project's code, in the person's draft
+ * review, made with their first comment.
+ * @param {string} projectId
+ * @param {ReviewCommentNew} comment
+ * @returns {Promise<ReviewComment>}
+ */
+export function reviewsCommentsCreate(projectId, comment) {
+  return send("POST", `/api/projects/${encodeURIComponent(projectId)}/reviews_comments`, comment);
+}
+
+/**
+ * A draft comment's new body.
+ * @param {string} id
+ * @param {string} body
+ * @returns {Promise<ReviewComment>}
+ */
+export function reviewsCommentsUpdate(id, body) {
+  return send("PUT", reviewCommentPath(id), { body });
+}
+
+/**
+ * Deletes a draft comment.
+ * @param {string} id
+ */
+export function reviewsCommentsDelete(id) {
+  return send("DELETE", reviewCommentPath(id));
+}
+
+/**
+ * Marks a sent comment resolved, or not resolved again.
+ * @param {string} id
+ * @param {boolean} resolved
+ * @returns {Promise<ReviewComment>}
+ */
+export function reviewsCommentsResolve(id, resolved) {
+  return send("PUT", `${reviewCommentPath(id)}/resolved`, { resolved });
+}
+
+/**
  * A new project and its worktree. The server takes it from the apps
  * alone, by their bearer token, so a browser's page is refused.
  * @param {ProjectNew} project
