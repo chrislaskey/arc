@@ -85,6 +85,15 @@
     }
   }
 
+  // A review's page links here with ?comment=<id>, to show that comment
+  let commentToShow = $state(new URLSearchParams(window.location.search).get("comment"));
+  $effect(() => {
+    if (!commentToShow || !changes.value || !reviews.value) return;
+    const comment = reviews.value.flatMap((listed) => listed.comments).find((listed) => listed.id === commentToShow);
+    commentToShow = null;
+    if (comment) showComment(comment);
+  });
+
   let shownReviews = $derived((reviews.value ?? []).filter((listed) => listed.comments.length > 0));
   let draftName = $derived.by(() => {
     const draft = reviews.value?.find((listed) => listed.review.submitted_at === null);
@@ -228,6 +237,7 @@
                 <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
                 {#if shownReviews.length > 0}
                   <ReviewsPanel
+                    {projectId}
                     reviews={shownReviews}
                     onshowcomment={showComment}
                     onsubmit={submitDraft}

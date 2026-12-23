@@ -9,18 +9,19 @@
      the prompt form's bottom row set how the messages show, kept on this
      device (components/messages_view.js): the prompt box above or below
      them, pinned in view or not, tall or not, the newest message first or
-     last, which messages, and the size of their text. -->
+     last, which messages, and the size of their text. A review's agent
+     has Open the review beside its name. -->
 <script>
   import { t } from "ttag";
-  import { agentsMessagesList, agentsPromptImagesCreate, agentsPromptsCreate } from "../../lib/core/index.js";
+  import { agentsMessagesList, agentsPromptImagesCreate, agentsPromptsCreate, reviewsList } from "../../lib/core/index.js";
   import { errorMessageOf } from "../../lib/error_message.js";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { navigateToUrl, pathParams } from "../../lib/router.js";
-  import { projectsAgentsIndexUrl } from "../../lib/routes.js";
+  import { projectsAgentsIndexUrl, projectsCodeReviewsShowUrl } from "../../lib/routes.js";
   import { currentAgentLoad } from "../../lib/arc/current_agent.svelte.js";
   import { AGENTS_REFRESH_MS } from "../../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../../lib/arc/repeat_while_visible.js";
-  import { ErrorMessage, Panel, Text } from "../../lib/components/index.js";
+  import { Button, ErrorMessage, Panel, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
   import AgentMessage from "./components/AgentMessage.svelte";
   import AgentMessagesControls from "./components/AgentMessagesControls.svelte";
@@ -33,6 +34,9 @@
   const agentId = pathParams().agent_id;
   const agent = loaded(() => currentAgentLoad(agentId), { table: "app_agents" });
   const messages = loaded(() => agentsMessagesList(agentId), { table: "app_agents" });
+  const reviews = loaded(() => reviewsList(pathParams().id), { table: "app_reviews" });
+  /** The review this agent answers, when it is a review's. */
+  let review = $derived(reviews.value?.find((listed) => listed.review.agent_id === agentId)?.review ?? null);
 
   $effect(() => repeatWhileVisible(messages.reload, AGENTS_REFRESH_MS));
 
@@ -89,6 +93,11 @@
 {/snippet}
 
 <ProjectsSectionPage title={agent.value?.name ?? t`Agent`}>
+  {#snippet actions()}
+    {#if review}
+      <Button size="sm" href={projectsCodeReviewsShowUrl(pathParams().id, review.id)}>{t`Open the review`}</Button>
+    {/if}
+  {/snippet}
   {#snippet description()}
     {#if agent.value}
       <!-- untranslated: a terminal's session name or id -->

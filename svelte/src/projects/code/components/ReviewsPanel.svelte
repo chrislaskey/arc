@@ -1,16 +1,18 @@
 <!-- The project's reviews, a rounded section under the files on the left
      of the Code page, newest first: each review's name, "Not sent" for
-     the draft and its Submit, then a row per comment, `prompts.rs:14`,
+     the draft and its Submit (its name opens its page), then a row per comment, `prompts.rs:14`,
      which shows the comment in the code. A review glows while its agent
      is answering one of its comments. A resolved comment's row is struck through;
      it opens the comment again. -->
 <script>
   import { t } from "ttag";
-  import { Button, Text } from "../../../lib/components/index.js";
+  import { Button, Link, Text } from "../../../lib/components/index.js";
+  import { projectsCodeReviewsShowUrl } from "../../../lib/routes.js";
   import { fileName, reviewName } from "./reviews.js";
 
   /**
    * @type {{
+   *   projectId: string,
    *   reviews: import("../../../lib/core/http-api.js").ReviewWithComments[],
    *   onshowcomment: (comment: import("../../../lib/core/http-api.js").ReviewComment) => void,
    *   onsubmit: () => void,
@@ -18,7 +20,7 @@
    *   answeringReviewIds: Set<string>,
    * }}
    */
-  let { reviews, onshowcomment, onsubmit, submitting, answeringReviewIds } = $props();
+  let { projectId, reviews, onshowcomment, onsubmit, submitting, answeringReviewIds } = $props();
 </script>
 
 <section class="flex min-h-0 flex-col rounded-xl border border-base-300 bg-base-100 shadow-sm">
@@ -30,7 +32,7 @@
     {#each reviews as { review, comments } (review.id)}
       <li class={["rounded-lg border border-transparent px-2.5 pt-1.5 pb-2", answeringReviewIds.has(review.id) && "agent-busy"]}>
         <div class="flex items-baseline gap-2">
-          <span class="text-[13px] font-semibold">{reviewName(review)}</span>
+          <Link href={projectsCodeReviewsShowUrl(projectId, review.id)} class="text-[13px] font-semibold no-underline hover:underline">{reviewName(review)}</Link>
           {#if review.submitted_at === null}
             <Text as="span" tone="muted" class="text-xs">{t`Not sent`}</Text>
             <Button size="xs" variant="primary" class="ml-auto" onclick={onsubmit} disabled={submitting}>{t`Submit`}</Button>

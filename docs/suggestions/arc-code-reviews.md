@@ -194,3 +194,15 @@ from the transcript. The options were:
   from `AgentStatusBar.svelte` to `lib/arc/agent_busy.css`, as
   `.agent-busy` in the box's own radius. File boxes no longer clip
   (`overflow-hidden`), so the glow shows.
+- **Step 7, the review's page** (2026-12-22).
+  `/projects/:id/code/reviews/:review_id`
+  (`ProjectsCodeReviewsShowPage`): for a sent review, the note and the
+  messages about the whole review at the top, with a box to write one
+  (`ReviewsGeneralBox`); then each comment, its path and lines, the 3
+  lines above it and its own as the diff shows them now (`CodeLines`),
+  and its box, as on the Code page. A comment the diff no longer shows
+  has its kept line's text instead. A draft's page has the Submit bar.
+  Show in Code opens the Code page at `?comment=<id>`, which shows that
+  comment. A review's name in the Reviews panel opens its page, and a
+  review's agent page has Open the review. Reviews whose comments are
+  all resolved stay in the panel, to open their page.

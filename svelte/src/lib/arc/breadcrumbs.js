@@ -4,7 +4,7 @@
 // to its overview, and the open section follows it:
 // `Projects › Sign-in providers › Agents`. A page inside a section
 // follows that: `… › Agents › New agent`, or the agent's name on its
-// page, once loaded.
+// page, once loaded, or Review on a review's page.
 
 import { t } from "ttag";
 import {
@@ -61,6 +61,7 @@ export function breadcrumbsFor(pathname, project, agent = null) {
  */
 function sectionPageLabel(pathname, projectId, agent) {
   if (pathname === projectsAgentsNewUrl(projectId)) return t`New agent`;
+  if (/^\/projects\/[^/]+\/code\/reviews\/[^/]+$/.test(pathname)) return t`Review`;
   if (/^\/projects\/[^/]+\/agents\/[^/]+$/.test(pathname)) {
     return agent && pathname === projectsAgentsShowUrl(projectId, agent.id) ? agent.name : t`Agent`;
   }

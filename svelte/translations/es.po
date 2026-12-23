@@ -282,7 +282,7 @@ msgid "All agents"
 msgstr "Todos los agentes"
 
 #: src/projects/ProjectsShowPage.svelte:48
-#: src/projects/code/ProjectsCodeShowPage.svelte:166
+#: src/projects/code/ProjectsCodeShowPage.svelte:175
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
@@ -387,23 +387,23 @@ msgstr "Crear proyecto"
 msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:82
+#: src/projects/code/ProjectsCodeShowPage.svelte:91
 #: src/projects/code/components/reviews.js:16
 #, javascript-format
 msgid "Review ${ number }"
 msgstr "Revisión ${ number }"
 
 #: src/lib/arc/project_sections.js:53 src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:148
+#: src/projects/code/ProjectsCodeShowPage.svelte:157
 msgid "Code"
 msgstr "Código"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:153
+#: src/projects/code/ProjectsCodeShowPage.svelte:162
 #, javascript-format
 msgid "This project was merged into ${ baseBranch }."
 msgstr "Este proyecto se fusionó en ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:154
+#: src/projects/code/ProjectsCodeShowPage.svelte:163
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
@@ -411,11 +411,11 @@ msgstr ""
 "Se quitó su worktree y se borró su rama, así que no tiene cambios que "
 "mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:155
+#: src/projects/code/ProjectsCodeShowPage.svelte:164
 msgid "This project was turned into a branch."
 msgstr "Este proyecto se convirtió en una rama."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:156
+#: src/projects/code/ProjectsCodeShowPage.svelte:165
 #, javascript-format
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
@@ -424,37 +424,113 @@ msgstr ""
 "Se quitó su worktree y se conservó la rama ${ branch }, así que no tiene "
 "cambios que mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:159
+#: src/projects/code/ProjectsCodeShowPage.svelte:168
 msgid "Reading the changes…"
 msgstr "Leyendo los cambios…"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:161
+#: src/projects/code/ProjectsCodeShowPage.svelte:170
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] "${ files.length } archivo cambiado frente a ${ baseBranch }"
 msgstr[1] "${ files.length } archivos cambiados frente a ${ baseBranch }"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:167
+#: src/projects/code/ProjectsCodeShowPage.svelte:176
 #, javascript-format
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:169
+#: src/projects/code/ProjectsCodeShowPage.svelte:178
 #, javascript-format
 msgid "Sent ${ name } to its agent. Its answers will show under each comment."
 msgstr ""
 "${ name } se envió a su agente. Sus respuestas aparecerán bajo cada "
 "comentario."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:171
+#: src/projects/code/ProjectsCodeShowPage.svelte:180
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:90
 msgid "Open the agent"
 msgstr "Abrir el agente"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:177
-#: src/projects/code/ProjectsCodeShowPage.svelte:178
+#: src/projects/code/ProjectsCodeShowPage.svelte:186
+#: src/projects/code/ProjectsCodeShowPage.svelte:187
 msgid "Show the files"
 msgstr "Mostrar los archivos"
+
+#: src/lib/arc/breadcrumbs.js:64
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:86
+msgid "Review"
+msgstr "Revisión"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:88
+msgid "Back to Code"
+msgstr "Volver al código"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:93
+#, javascript-format
+msgid "${ count } comment"
+msgid_plural "${ count } comments"
+msgstr[0] "${ count } comentario"
+msgstr[1] "${ count } comentarios"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
+msgid "not sent yet"
+msgstr "sin enviar todavía"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:95
+msgid "all resolved"
+msgstr "todos resueltos"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
+msgid "No comments in this review."
+msgstr "Esta revisión no tiene comentarios."
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:99
+msgid "Press + on a line of the Code page to comment."
+msgstr "Pulsa + en una línea de la página de código para comentar."
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:102
+msgid "Resolved"
+msgstr "Resuelto"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:104
+msgid "Show in Code"
+msgstr "Ver en el código"
+
+#: src/projects/agents/components/AgentMessage.svelte:14
+#: src/projects/code/components/ReviewsCommentBox.svelte:95
+#: src/projects/code/components/ReviewsCommentBox.svelte:108
+#: src/projects/code/components/ReviewsCommentBox.svelte:111
+#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:49
+#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:52
+msgid "You"
+msgstr "Tú"
+
+#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:51
+msgid "No note for the whole review."
+msgstr "Sin nota para toda la revisión."
+
+#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:58
+msgid "About the whole review…"
+msgstr "Sobre toda la revisión…"
+
+#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:59
+msgid "Message about the whole review"
+msgstr "Mensaje sobre toda la revisión"
+
+#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:62
+#, javascript-format
+msgid ""
+"Not about one line. It goes to ${ name }, and shows on its agent's page too."
+msgstr ""
+"No trata de una línea. Va a ${ name } y aparece también en la página de su "
+"agente."
+
+#: src/projects/agents/components/PromptForm.svelte:141
+#: src/projects/code/components/ReviewsCommentBox.svelte:138
+#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:64
+msgid "Send"
+msgstr "Enviar"
 
 #: src/projects/code/components/change_styles.js:20
 msgid "added"
@@ -497,16 +573,16 @@ msgstr "Enviando…"
 msgid "Submit review"
 msgstr "Enviar la revisión"
 
-#: src/projects/code/components/ReviewsPanel.svelte:17
+#: src/projects/code/components/ReviewsPanel.svelte:19
 msgid "Reviews"
 msgstr "Revisiones"
 
 #: src/projects/code/components/ReviewsCommentBox.svelte:109
-#: src/projects/code/components/ReviewsPanel.svelte:21
+#: src/projects/code/components/ReviewsPanel.svelte:24
 msgid "Not sent"
 msgstr "Sin enviar"
 
-#: src/projects/code/components/ReviewsPanel.svelte:24
+#: src/projects/code/components/ReviewsPanel.svelte:27
 msgid "Submit"
 msgstr "Enviar"
 
@@ -542,13 +618,6 @@ msgstr "Va a ${ draftName }, que se envía cuando la mandes."
 #: src/projects/code/components/ReviewsCommentForm.svelte:63
 msgid "Add to review"
 msgstr "Añadir a la revisión"
-
-#: src/projects/agents/components/AgentMessage.svelte:14
-#: src/projects/code/components/ReviewsCommentBox.svelte:95
-#: src/projects/code/components/ReviewsCommentBox.svelte:108
-#: src/projects/code/components/ReviewsCommentBox.svelte:111
-msgid "You"
-msgstr "Tú"
 
 #: src/projects/code/components/ReviewsCommentBox.svelte:97
 #, javascript-format
@@ -604,11 +673,6 @@ msgstr "Resolver"
 #: src/projects/code/components/ReviewsCommentBox.svelte:136
 msgid "Collapse"
 msgstr "Contraer"
-
-#: src/projects/agents/components/PromptForm.svelte:141
-#: src/projects/code/components/ReviewsCommentBox.svelte:138
-msgid "Send"
-msgstr "Enviar"
 
 #: src/projects/code/components/LineCounts.svelte:8
 msgid "Lines added and removed"
@@ -924,26 +988,30 @@ msgstr "Artefactos"
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:33
 msgid "The agent's terminal is gone. Continue starts a new one."
 msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:30
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:33
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
-#: src/lib/arc/breadcrumbs.js:65
+#: src/lib/arc/breadcrumbs.js:66
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:69
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:72
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr "Agente"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:81
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:74
+msgid "Open the review"
+msgstr "Abrir la revisión"
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:82
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:87
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."

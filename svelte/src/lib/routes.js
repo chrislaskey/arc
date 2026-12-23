@@ -32,6 +32,7 @@ export const PROJECTS_AGENTS_INDEX_PATH = "/projects/:id/agents";
 export const PROJECTS_AGENTS_NEW_PATH = "/projects/:id/agents/new";
 export const PROJECTS_AGENTS_SHOW_PATH = "/projects/:id/agents/:agent_id";
 export const PROJECTS_CODE_SHOW_PATH = "/projects/:id/code";
+export const PROJECTS_CODE_REVIEWS_SHOW_PATH = "/projects/:id/code/reviews/:review_id";
 export const PROJECTS_ARTIFACTS_INDEX_PATH = "/projects/:id/artifacts";
 // Where New project finds repositories, in the community's settings.
 export const SETTINGS_PROJECTS_EDIT_PATH = "/settings/projects/edit";
@@ -226,9 +227,23 @@ export function projectsAgentsShowUrl(id, agentId) {
   return PROJECTS_AGENTS_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace(":agent_id", encodeURIComponent(agentId));
 }
 
-/** The project's code: its diff. @param {string} id */
-export function projectsCodeShowUrl(id) {
-  return PROJECTS_CODE_SHOW_PATH.replace(":id", encodeURIComponent(id));
+/**
+ * The project's code: its diff, scrolled to a review comment when one is
+ * given.
+ * @param {string} id
+ * @param {{comment?: string}} [options]
+ */
+export function projectsCodeShowUrl(id, { comment = "" } = {}) {
+  return withQuery(PROJECTS_CODE_SHOW_PATH.replace(":id", encodeURIComponent(id)), { comment });
+}
+
+/**
+ * A review of the project's code: its comments and its agent's answers.
+ * @param {string} id
+ * @param {string} reviewId
+ */
+export function projectsCodeReviewsShowUrl(id, reviewId) {
+  return PROJECTS_CODE_REVIEWS_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace(":review_id", encodeURIComponent(reviewId));
 }
 
 /** The project's artifacts. @param {string} id */
