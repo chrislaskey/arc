@@ -1,7 +1,7 @@
 <!-- The project's reviews, a rounded section under the files on the left
      of the Code page, newest first: each review's name, "Not sent" for
      the draft and its Submit (its name opens its page), then a row per comment, `prompts.rs:14`,
-     which shows the comment in the code. A review glows while its agent
+     which shows the comment in the code, its line as it is now. A review glows while its agent
      is answering one of its comments. A resolved comment's row is struck through;
      it opens the comment again. -->
 <script>
@@ -29,7 +29,7 @@
     <span class="font-mono text-[11px] text-base-content/50">{reviews.length}</span>
   </div>
   <ul class="flex flex-col gap-1 overflow-y-auto p-2.5">
-    {#each reviews as { review, comments } (review.id)}
+    {#each reviews as { review, comments, places } (review.id)}
       <li class={["rounded-lg border border-transparent px-2.5 pt-1.5 pb-2", answeringReviewIds.has(review.id) && "agent-busy"]}>
         <div class="flex items-baseline gap-2">
           <Link href={projectsCodeReviewsShowUrl(projectId, review.id)} class="text-[13px] font-semibold no-underline hover:underline">{reviewName(review)}</Link>
@@ -40,6 +40,7 @@
         </div>
         <ul class="mt-0.5">
           {#each comments as comment (comment.id)}
+            {@const { line, end_line } = places.find((place) => place.comment_id === comment.id) ?? comment}
             <li>
               <button
                 type="button"
@@ -51,7 +52,7 @@
                 ]}
               >
                 <!-- untranslated: a file name and line number -->
-                {fileName(comment.path)}:{comment.end_line > comment.line ? `${comment.line}–${comment.end_line}` : comment.line}
+                {fileName(comment.path)}:{end_line > line ? `${line}–${end_line}` : line}
               </button>
             </li>
           {/each}

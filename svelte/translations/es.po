@@ -202,7 +202,7 @@ msgstr "Guardado."
 
 #: src/communities/CommunitiesEditPage.svelte:54
 #: src/files/FilesEditPage.svelte:59 src/posts/PostsEditPage.svelte:44
-#: src/projects/code/components/ReviewsCommentBox.svelte:107
+#: src/projects/code/components/ReviewsCommentBox.svelte:115
 #: src/settings/projects/SettingsProjectsEditPage.svelte:81
 msgid "Save"
 msgstr "Guardar"
@@ -370,7 +370,7 @@ msgstr "Se inicia en el nuevo worktree y se abre su página."
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:106
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:49
-#: src/projects/code/components/ReviewsCommentBox.svelte:105
+#: src/projects/code/components/ReviewsCommentBox.svelte:113
 #: src/projects/code/components/ReviewsCommentForm.svelte:61
 msgid "Cancel"
 msgstr "Cancelar"
@@ -448,7 +448,7 @@ msgstr ""
 "comentario."
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:180
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:90
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
 msgid "Open the agent"
 msgstr "Abrir el agente"
 
@@ -458,49 +458,49 @@ msgid "Show the files"
 msgstr "Mostrar los archivos"
 
 #: src/lib/arc/breadcrumbs.js:64
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:86
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
 msgid "Review"
 msgstr "Revisión"
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:88
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:96
 msgid "Back to Code"
 msgstr "Volver al código"
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:93
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:101
 #, javascript-format
 msgid "${ count } comment"
 msgid_plural "${ count } comments"
 msgstr[0] "${ count } comentario"
 msgstr[1] "${ count } comentarios"
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:102
 msgid "not sent yet"
 msgstr "sin enviar todavía"
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:95
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:103
 msgid "all resolved"
 msgstr "todos resueltos"
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:106
 msgid "No comments in this review."
 msgstr "Esta revisión no tiene comentarios."
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:99
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:107
 msgid "Press + on a line of the Code page to comment."
 msgstr "Pulsa + en una línea de la página de código para comentar."
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:102
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:110
 msgid "Resolved"
 msgstr "Resuelto"
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:104
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:112
 msgid "Show in Code"
 msgstr "Ver en el código"
 
 #: src/projects/agents/components/AgentMessage.svelte:14
-#: src/projects/code/components/ReviewsCommentBox.svelte:95
-#: src/projects/code/components/ReviewsCommentBox.svelte:108
-#: src/projects/code/components/ReviewsCommentBox.svelte:111
+#: src/projects/code/components/ReviewsCommentBox.svelte:103
+#: src/projects/code/components/ReviewsCommentBox.svelte:122
+#: src/projects/code/components/ReviewsCommentBox.svelte:125
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:49
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:52
 msgid "You"
@@ -527,7 +527,7 @@ msgstr ""
 "agente."
 
 #: src/projects/agents/components/PromptForm.svelte:141
-#: src/projects/code/components/ReviewsCommentBox.svelte:138
+#: src/projects/code/components/ReviewsCommentBox.svelte:152
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:64
 msgid "Send"
 msgstr "Enviar"
@@ -577,7 +577,7 @@ msgstr "Enviar la revisión"
 msgid "Reviews"
 msgstr "Revisiones"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:109
+#: src/projects/code/components/ReviewsCommentBox.svelte:123
 #: src/projects/code/components/ReviewsPanel.svelte:24
 msgid "Not sent"
 msgstr "Sin enviar"
@@ -605,7 +605,7 @@ msgid "Leave a comment or a question"
 msgstr "Deja un comentario o una pregunta"
 
 #: src/posts/components/PostsComments.svelte:69
-#: src/projects/code/components/ReviewsCommentBox.svelte:100
+#: src/projects/code/components/ReviewsCommentBox.svelte:108
 #: src/projects/code/components/ReviewsCommentForm.svelte:55
 msgid "Comment"
 msgstr "Comentar"
@@ -619,58 +619,78 @@ msgstr "Va a ${ draftName }, que se envía cuando la mandes."
 msgid "Add to review"
 msgstr "Añadir a la revisión"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:97
+#: src/projects/code/components/ReviewsCommentBox.svelte:49
+msgid "This line is gone from the code now. Does that answer the comment?"
+msgstr "Esta línea ya no está en el código. ¿Responde eso al comentario?"
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:49
+msgid "This line changed since. Is your answer still right?"
+msgstr "Esta línea ha cambiado desde entonces. ¿Sigue siendo correcta tu respuesta?"
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:105
 #, javascript-format
 msgid "${ answerCount } answer"
 msgid_plural "${ answerCount } answers"
 msgstr[0] "${ answerCount } respuesta"
 msgstr[1] "${ answerCount } respuestas"
 
+#: src/projects/code/components/ReviewsCommentBox.svelte:116
+msgid "This line is gone from the code since you commented."
+msgstr "Esta línea ya no está en el código desde que comentaste."
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:116
+msgid "This line changed since you commented."
+msgstr "Esta línea ha cambiado desde que comentaste."
+
+#: src/projects/code/components/ReviewsCommentBox.svelte:121
+msgid "Ask again"
+msgstr "Volver a preguntar"
+
 #: src/communities/CommunitiesShowPage.svelte:81
 #: src/files/FilesShowPage.svelte:130 src/posts/PostsShowPage.svelte:94
-#: src/projects/code/components/ReviewsCommentBox.svelte:117
+#: src/projects/code/components/ReviewsCommentBox.svelte:131
 msgid "Edit"
 msgstr "Editar"
 
 #: src/communities/CommunitiesShowPage.svelte:84
 #: src/files/FilesShowPage.svelte:132 src/posts/PostsShowPage.svelte:96
 #: src/posts/components/PostsComments.svelte:63
-#: src/projects/code/components/ReviewsCommentBox.svelte:120
+#: src/projects/code/components/ReviewsCommentBox.svelte:134
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:124
+#: src/projects/code/components/ReviewsCommentBox.svelte:138
 msgid "Reply…"
 msgstr "Responder…"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:125
+#: src/projects/code/components/ReviewsCommentBox.svelte:139
 msgid "Reply"
 msgstr "Respuesta"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:127
+#: src/projects/code/components/ReviewsCommentBox.svelte:141
 #, javascript-format
 msgid "Resolved, in ${ name }"
 msgstr "Resuelto, en ${ name }"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:127
+#: src/projects/code/components/ReviewsCommentBox.svelte:141
 #, javascript-format
 msgid "${ name } is answering"
 msgstr "${ name } está respondiendo"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:127
+#: src/projects/code/components/ReviewsCommentBox.svelte:141
 #, javascript-format
 msgid "Replies go to ${ name }"
 msgstr "Las respuestas van a ${ name }"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:130
+#: src/projects/code/components/ReviewsCommentBox.svelte:144
 msgid "Reopen"
 msgstr "Reabrir"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:133
+#: src/projects/code/components/ReviewsCommentBox.svelte:147
 msgid "Resolve"
 msgstr "Resolver"
 
-#: src/projects/code/components/ReviewsCommentBox.svelte:136
+#: src/projects/code/components/ReviewsCommentBox.svelte:150
 msgid "Collapse"
 msgstr "Contraer"
 
@@ -2015,24 +2035,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1074
+#: src/lib/core/http-api.js:1077
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1504
+#: src/lib/core/http-api.js:1507
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1508
+#: src/lib/core/http-api.js:1511
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1512
+#: src/lib/core/http-api.js:1515
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1093
+#: src/lib/core/http-api.js:1096
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

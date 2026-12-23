@@ -526,7 +526,8 @@ export function codeChangesList(projectId) {
 /**
  * @typedef {{id: string, project_id: string, user_id: string, number: number, note: string, agent_id: string | null, submitted_at: string | null, inserted_at: string, updated_at: string, version: number}} Review
  * @typedef {{id: string, review_id: string, project_id: string, user_id: string, path: string, line: number, end_line: number, line_text: string, commit_sha: string, body: string, resolved_at: string | null, inserted_at: string, updated_at: string, version: number}} ReviewComment
- * @typedef {{review: Review, comments: ReviewComment[]}} ReviewWithComments
+ * @typedef {{comment_id: string, state: "same" | "moved" | "changed" | "removed", line: number, end_line: number, line_text: string}} ReviewCommentPlace
+ * @typedef {{review: Review, comments: ReviewComment[], places: ReviewCommentPlace[]}} ReviewWithComments
  * @typedef {{path: string, line: number, end_line?: number | null, body: string}} ReviewCommentNew
  */
 
@@ -606,14 +607,16 @@ export function reviewsAnswersGet(reviewId) {
 
 /**
  * Sends a reply to a comment, or with no comment a message about the
- * whole review, to the review's agent.
+ * whole review, to the review's agent. With `followLine`, a reply first
+ * moves its comment to where its line is now, when it moved or changed.
  * @param {string} reviewId
  * @param {string | null} commentId
  * @param {string} body
+ * @param {{followLine?: boolean}} [options]
  * @returns {Promise<ReviewMessage>}
  */
-export function reviewsMessagesCreate(reviewId, commentId, body) {
-  return send("POST", `/api/reviews/${encodeURIComponent(reviewId)}/messages`, { comment_id: commentId, body });
+export function reviewsMessagesCreate(reviewId, commentId, body, { followLine = false } = {}) {
+  return send("POST", `/api/reviews/${encodeURIComponent(reviewId)}/messages`, { comment_id: commentId, body, follow_line: followLine });
 }
 
 /**

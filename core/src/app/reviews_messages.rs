@@ -4,7 +4,11 @@
 //! reviews are. Applied on the server, the message is typed into the
 //! agent's terminal as a prompt: a reply as `On 2 (path:line): …`, so the
 //! agent knows which comment it is about, and so its answer is found
-//! again in the transcript, see `app::reviews_answers`.
+//! again in the transcript, see `app::reviews_answers`. A reply that
+//! asks again about a line that moved or changed (`follow_line`) moves
+//! its comment to the line as it is now first, see `app::reviews_places`.
+
+use std::path::Path;
 
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
@@ -15,15 +19,18 @@ use crate::app::agents::AgentSettings;
 use crate::app::agents_prompts::{self, PromptNew};
 use crate::app::projects;
 use crate::app::reviews::{ReviewError, refused};
+use crate::app::reviews_places::{self, ReviewCommentPlaceState};
 use crate::data::app_agents;
 use crate::data::app_events::{self, Conflicts, Event, EventKind, Fields};
-use crate::data::app_reviews;
-use crate::data::app_reviews_comments::{self, ReviewComment};
+use crate::data::app_projects;
+use crate::data::app_reviews::{self, Review};
+use crate::data::app_reviews_comments::{self, AcceptedReviewComment, ReviewComment};
 use crate::data::app_reviews_messages::{self, AcceptedReviewMessage, ReviewMessage, TABLE};
 use crate::data::app_users::User;
 use crate::database::Transaction;
 use crate::deployment::{Deployment, Role, now};
 use crate::helpers::json;
+use crate::services::git_diffs;
 use crate::sync::TableRow;
 use crate::sync::event_table::{EventTable, Mode, Owner};
 use crate::sync::events::{self, Answer, AnswerStatus};
@@ -32,7 +39,7 @@ use crate::sync::synced_table::TableError;
 
 /// The fields an event may set when it creates a message. The server
 /// writes the prompt.
-const CREATE_FIELDS: &[&str] = &["review_id", "comment_id", "body"];
+const CREATE_FIELDS: &[&str] = &["review_id", "comment_id", "body", "follow_line"];
 /// Where a refusal from the agent's terminal starts its reason.
 const TERMINAL_REFUSAL: &str = "terminal: ";
 
@@ -42,6 +49,10 @@ pub struct ReviewMessageNew {
     #[serde(default)]
     pub comment_id: Option<Uuid>,
     pub body: String,
+    /// For a reply: move the comment to where its line is now, when the
+    /// line moved or changed, before asking.
+    #[serde(default)]
+    pub follow_line: bool,
 }
 
 /// Sends the message to the review's agent, typed into its terminal on
@@ -73,6 +84,7 @@ pub(crate) async fn create_with(
             "review_id": review_id,
             "comment_id": new.comment_id,
             "body": body,
+            "follow_line": new.follow_line,
         })),
         now(),
     );
@@ -179,7 +191,13 @@ async fn apply_in(
             let Some(index) = comments.iter().position(|comment| comment.id == comment_id) else {
                 return rejected(event, "unknown_comment");
             };
-            reply_prompt(index + 1, &comments[index], &message.body)
+            let following = event.changes.get("follow_line").and_then(Value::as_bool) == Some(true);
+            let comment = if following {
+                followed(tx, role, &review, &comments[index]).await?
+            } else {
+                comments[index].clone()
+            };
+            reply_prompt(index + 1, &comment, &message.body)
         }
         None => message.body.clone(),
     };
@@ -207,6 +225,43 @@ async fn apply_in(
     );
     events::record(tx, user.id, event, &answer).await?;
     Ok((answer, Some(message)))
+}
+
+/// The comment moved to where its line is now in the project's
+/// worktree, at its commit now, when the line moved or changed; else as
+/// it is.
+async fn followed(
+    tx: &mut Transaction,
+    role: Role,
+    review: &Review,
+    comment: &ReviewComment,
+) -> Result<ReviewComment, ReviewError> {
+    let Some(project) = app_projects::get(tx, review.project_id).await? else {
+        return Ok(comment.clone());
+    };
+    let worktree = Path::new(&project.worktree_path);
+    let Some(place) = reviews_places::list_in(worktree, std::slice::from_ref(comment))
+        .await
+        .pop()
+    else {
+        return Ok(comment.clone());
+    };
+    if !matches!(
+        place.state,
+        ReviewCommentPlaceState::Moved | ReviewCommentPlaceState::Changed
+    ) {
+        return Ok(comment.clone());
+    }
+    let moved = ReviewComment {
+        line: place.line,
+        end_line: place.end_line,
+        line_text: place.line_text,
+        commit_sha: git_diffs::head_commit(worktree).await?,
+        updated_at: now(),
+        version: comment.version + 1,
+        ..comment.clone()
+    };
+    Ok(app_reviews_comments::update_place(tx, role, AcceptedReviewComment::new(moved)?).await?)
 }
 
 fn rejected(
@@ -286,6 +341,7 @@ mod tests {
             let reply = ReviewMessageNew {
                 comment_id: Some(comment.id),
                 body: "And tabs?".to_string(),
+                follow_line: false,
             };
             let draft = create_with(
                 &deployment,
@@ -342,6 +398,43 @@ mod tests {
                     .expect("listed")
             };
             assert_eq!(messages, vec![message]);
+
+            // A line added above moves the comment's line down one
+            std::fs::write(
+                Path::new(&project.worktree_path).join("src/prompts.rs"),
+                "// Prompts\nfn create() {\n    let text = prompt.trim();\n}\n",
+            )
+            .expect("written");
+            let listed = reviews::list(&deployment, &alice, project.id)
+                .await
+                .expect("listed");
+            let place = &listed[0].places[0];
+            assert_eq!(
+                (place.state, place.line),
+                (ReviewCommentPlaceState::Moved, 3)
+            );
+            let again = ReviewMessageNew {
+                body: "Still so?".to_string(),
+                follow_line: true,
+                ..reply
+            };
+            let asked = create_with(
+                &deployment,
+                &alice,
+                comment.review_id,
+                &again,
+                Some(settings),
+            )
+            .await;
+            assert_eq!(
+                asked.expect("sent").prompt,
+                "On 1 (src/prompts.rs:3): Still so?"
+            );
+            let listed = reviews::list(&deployment, &alice, project.id)
+                .await
+                .expect("listed");
+            assert_eq!(listed[0].comments[0].line, 3);
+            assert_eq!(listed[0].places[0].state, ReviewCommentPlaceState::Same);
         })
         .await;
     }

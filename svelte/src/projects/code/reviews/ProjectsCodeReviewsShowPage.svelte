@@ -82,14 +82,22 @@
   function linesOf(comment) {
     const file = changes.value?.files.find((changed) => changed.path === comment.path);
     if (!file) return [];
-    return file.lines.filter(
-      (line) => line.new_number !== null && line.new_number >= comment.line - LINES_ABOVE && line.new_number <= comment.end_line,
-    );
+    const { line, end_line } = placeOf(comment) ?? comment;
+    return file.lines.filter((shown) => shown.new_number !== null && shown.new_number >= line - LINES_ABOVE && shown.new_number <= end_line);
+  }
+
+  /**
+   * Where the comment's line is now, when the server says.
+   * @param {import("../../../lib/core/http-api.js").ReviewComment} comment
+   */
+  function placeOf(comment) {
+    return shown.value?.places.find((place) => place.comment_id === comment.id) ?? null;
   }
 
   /** @param {import("../../../lib/core/http-api.js").ReviewComment} comment */
   function lineLabel(comment) {
-    return comment.end_line > comment.line ? `${comment.line}–${comment.end_line}` : `${comment.line}`;
+    const { line, end_line } = placeOf(comment) ?? comment;
+    return end_line > line ? `${line}–${end_line}` : `${line}`;
   }
 </script>
 
@@ -139,12 +147,12 @@
                 <Text tone="muted" size="sm" class="px-4 pb-1 font-mono text-[11px] whitespace-pre">{comment.line_text}</Text>
               {/if}
               {#snippet belowLine(/** @type {number} */ number)}
-                {#if number === comment.end_line}
-                  <ReviewsCommentBox {comment} {review} answers={answersByComment.get(comment.id)} onchanged={changed} />
+                {#if number === (placeOf(comment)?.end_line ?? comment.end_line)}
+                  <ReviewsCommentBox {comment} {review} place={placeOf(comment)} answers={answersByComment.get(comment.id)} onchanged={changed} />
                 {/if}
               {/snippet}
               {#if lines.length === 0}
-                <ReviewsCommentBox {comment} {review} answers={answersByComment.get(comment.id)} onchanged={changed} />
+                <ReviewsCommentBox {comment} {review} place={placeOf(comment)} answers={answersByComment.get(comment.id)} onchanged={changed} />
               {/if}
             </div>
           </section>

@@ -44,6 +44,7 @@ pub mod reviews;
 pub mod reviews_answers;
 pub mod reviews_comments;
 pub mod reviews_messages;
+pub mod reviews_places;
 pub mod server_settings;
 pub mod server_state;
 pub mod server_tasks;

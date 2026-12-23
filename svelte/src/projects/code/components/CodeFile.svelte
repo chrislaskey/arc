@@ -65,8 +65,8 @@
 </script>
 
 {#snippet belowLine(/** @type {number} */ number)}
-  {#each comments.byLine.get(number) ?? [] as { comment, review } (comment.id)}
-    <ReviewsCommentBox {comment} {review} answers={answersByComment.get(comment.id)} {onchanged} />
+  {#each comments.byLine.get(number) ?? [] as { comment, review, place } (comment.id)}
+    <ReviewsCommentBox {comment} {review} {place} answers={answersByComment.get(comment.id)} {onchanged} />
   {/each}
   {#if composer?.path === file.path && composer.end === number}
     <ReviewsCommentForm
@@ -112,8 +112,8 @@
           onselectline={(line, extend) => onselectline(file.path, line, extend)}
           {belowLine}
         />
-        {#each comments.elsewhere as { comment, review } (comment.id)}
-          <ReviewsCommentBox {comment} {review} answers={answersByComment.get(comment.id)} {onchanged} />
+        {#each comments.elsewhere as { comment, review, place } (comment.id)}
+          <ReviewsCommentBox {comment} {review} {place} answers={answersByComment.get(comment.id)} {onchanged} />
         {/each}
       {/if}
       {#if file.omitted_line_count > 0}

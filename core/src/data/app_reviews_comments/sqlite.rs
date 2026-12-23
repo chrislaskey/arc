@@ -169,3 +169,22 @@ pub async fn update(
     .await?;
     Ok(())
 }
+
+pub async fn update_place(
+    connection: &mut SqliteConnection,
+    comment: &ReviewComment,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE app_reviews_comments SET line = $2, end_line = $3, line_text = $4, commit_sha = $5, updated_at = $6, version = $7 WHERE id = $1",
+    )
+    .bind(comment.id.hyphenated())
+    .bind(comment.line)
+    .bind(comment.end_line)
+    .bind(&comment.line_text)
+    .bind(&comment.commit_sha)
+    .bind(comment.updated_at)
+    .bind(comment.version)
+    .execute(connection)
+    .await?;
+    Ok(())
+}

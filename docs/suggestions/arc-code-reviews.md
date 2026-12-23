@@ -1,7 +1,8 @@
 # Arc: reviews on the Code page (plan)
 
-Status: planned 2026-12-22; the answers question and the tables were
-agreed the same day. It covers commenting on lines of the Code
+Status: built, all eight steps (2026-12-22), not yet checked in the
+app; see "Built". The answers question and the tables were agreed the
+same day. It covers commenting on lines of the Code
 page, `/projects/:id/code`, in reviews, each answered by an agent of its
 own. The flow was settled in mockups: `docs/mockups/arc-code-reviews/`
 (the chosen flow, round 3) and `docs/mockups/arc-code-conversations/`
@@ -206,3 +207,23 @@ from the transcript. The options were:
   comment. A review's name in the Reviews panel opens its page, and a
   review's agent page has Open the review. Reviews whose comments are
   all resolved stay in the panel, to open their page.
+- **Step 8, following lines** (2026-12-22). `app/reviews_places.rs`
+  places each comment in the working tree by its kept first line's
+  text: the same line, else the nearest line with that text (moved),
+  else the line within 4 whose words are most alike, at least 35% shared
+  (changed), else gone, placed after the line before where it was.
+  `reviews::list` and `get` answer `places` beside the comments. The
+  Code page, the Reviews panel and the review's page show each comment
+  at its place. A changed or gone line says so in the comment, with the
+  old and new code. Ask again sends a reply with `follow_line`, which
+  first moves the comment to its line as it is now, at the worktree's
+  commit then.
+
+## Ideas (not planned)
+
+- The review prompt, and the reply and Ask again prompts, are English
+  for the agent; the person's words are in their language.
+- The glow of a comment is clipped a little at its sides, inside the
+  code box that scrolls sideways.
+- A review whose agent was stopped can't take replies; Continue on its
+  agent page starts it again.

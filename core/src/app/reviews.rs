@@ -21,6 +21,7 @@ use uuid::Uuid;
 
 use crate::app::agents::{self, AgentError, AgentSettings, AgentStart};
 use crate::app::projects::{self, ProjectError};
+use crate::app::reviews_places::{self, ReviewCommentPlace};
 use crate::app::users::UserError;
 use crate::data::app_agents::{AgentProgram, AgentTerminal};
 use crate::data::app_events::{self, Conflicts, Event, EventKind};
@@ -52,11 +53,15 @@ pub struct ReviewSubmit {
     pub note: String,
 }
 
-/// A review with its live comments, by file, then line.
+/// A review with its live comments, by file, then line, and where each
+/// comment's line is now in the working tree: none when the project has
+/// no worktree.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReviewWithComments {
     pub review: Review,
     pub comments: Vec<ReviewComment>,
+    #[serde(default)]
+    pub places: Vec<ReviewCommentPlace>,
 }
 
 #[derive(Debug, Error)]
@@ -175,23 +180,57 @@ pub async fn list(
     let reviews = app_reviews::list_visible_in_project(&mut tx, user.id, project_id).await?;
     let comments =
         app_reviews_comments::list_visible_in_project(&mut tx, user.id, project_id).await?;
+    let project = app_projects::get_visible(&mut tx, user.id, project_id).await?;
     tx.commit().await?;
-    Ok(with_comments(reviews, comments))
+    let places = places_in(project.as_ref(), &comments).await;
+    Ok(with_comments(reviews, comments, &places))
 }
 
-/// Each review with its own comments, in the order given.
-fn with_comments(reviews: Vec<Review>, comments: Vec<ReviewComment>) -> Vec<ReviewWithComments> {
+/// Each review with its own comments and their places, in the order
+/// given.
+fn with_comments(
+    reviews: Vec<Review>,
+    comments: Vec<ReviewComment>,
+    places: &[ReviewCommentPlace],
+) -> Vec<ReviewWithComments> {
     reviews
         .into_iter()
         .map(|review| {
-            let comments = comments
+            let comments: Vec<ReviewComment> = comments
                 .iter()
                 .filter(|comment| comment.review_id == review.id)
                 .cloned()
                 .collect();
-            ReviewWithComments { review, comments }
+            let places = places
+                .iter()
+                .filter(|place| {
+                    comments
+                        .iter()
+                        .any(|comment| comment.id == place.comment_id)
+                })
+                .cloned()
+                .collect();
+            ReviewWithComments {
+                review,
+                comments,
+                places,
+            }
         })
         .collect()
+}
+
+/// Where the comments' lines are now in the project's worktree: none
+/// when it is merged or closed, so has none.
+async fn places_in(
+    project: Option<&Project>,
+    comments: &[ReviewComment],
+) -> Vec<ReviewCommentPlace> {
+    match project {
+        Some(project) if project.status == ProjectStatus::Active => {
+            reviews_places::list_in(Path::new(&project.worktree_path), comments).await
+        }
+        _ => Vec::new(),
+    }
 }
 
 /// One review the user sees, with its comments.
@@ -209,8 +248,14 @@ pub async fn get(
         return Err(ReviewError::NotFound { id });
     };
     let comments = app_reviews_comments::list_in_review(&mut tx, review.id).await?;
+    let project = app_projects::get_visible(&mut tx, user.id, review.project_id).await?;
     tx.commit().await?;
-    Ok(ReviewWithComments { review, comments })
+    let places = places_in(project.as_ref(), &comments).await;
+    Ok(ReviewWithComments {
+        review,
+        comments,
+        places,
+    })
 }
 
 /// Sends the user's draft review to a new agent of the project, started

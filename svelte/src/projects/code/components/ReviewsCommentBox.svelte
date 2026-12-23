@@ -3,7 +3,10 @@
      answers and the person's replies, and a box to reply, which goes to
      the review's agent. The box glows while an answer is coming. Once the
      person collapsed it, having read every answer, it is one line until
-     the next answer, kept on this device. A draft's comment is edited or
+     the next answer, kept on this device. When the comment's line changed
+     or is gone since (`place`), it says so, with the old and new code,
+     and a sent one has Ask again, which moves the comment to the line as
+     it is now and asks the agent. A draft's comment is edited or
      deleted here; a sent one is resolved, or reopened when the Reviews
      panel shows it resolved. `onchanged` is called after each change, so
      the page reads the reviews again. -->
@@ -30,10 +33,11 @@
    *   comment: import("../../../lib/core/http-api.js").ReviewComment,
    *   review: import("../../../lib/core/http-api.js").Review,
    *   answers?: import("../../../lib/core/http-api.js").ReviewCommentAnswers | null,
+   *   place?: import("../../../lib/core/http-api.js").ReviewCommentPlace | null,
    *   onchanged: () => Promise<void> | void,
    * }}
    */
-  let { comment, review, answers = null, onchanged } = $props();
+  let { comment, review, answers = null, place = null, onchanged } = $props();
 
   let editing = $state(false);
   let body = $state("");
@@ -50,6 +54,13 @@
   let answerCount = $derived(messages.filter((message) => message.from_agent).length);
   let answering = $derived(answers?.answering ?? false);
   let collapsed = $derived(!opened && !answering && answerCount > 0 && answerCount <= readCount);
+
+  let drift = $derived(place?.state === "changed" || place?.state === "removed" ? place.state : null);
+
+  function askAgain() {
+    const question = drift === "removed" ? t`This line is gone from the code now. Does that answer the comment?` : t`This line changed since. Is your answer still right?`;
+    return run(() => reviewsMessagesCreate(review.id, comment.id, question, { followLine: true }));
+  }
 
   function edit() {
     body = comment.body;
@@ -125,6 +136,15 @@
     </form>
   {:else}
     <div class="flex flex-col gap-2.5 px-3.5 pt-2.5 pb-1">
+      {#if drift && place}
+        <div class="flex flex-col gap-1 rounded-lg border border-base-content/10 bg-base-200/60 px-2.5 py-2 text-xs">
+          <Text as="span" class="text-xs">{drift === "removed" ? t`This line is gone from the code since you commented.` : t`This line changed since you commented.`}</Text>
+          <pre class="overflow-x-auto rounded-md font-mono text-[11px] leading-[18px]"><span class="block bg-error/15 px-2">{comment.line_text}</span>{#if drift === "changed"}<span class="block bg-success/15 px-2">{place.line_text}</span>{/if}</pre>
+          {#if !isDraft && !comment.resolved_at}
+            <div><Button size="xs" onclick={askAgain} disabled={busy || answering}>{t`Ask again`}</Button></div>
+          {/if}
+        </div>
+      {/if}
       <div class="flex flex-col gap-0.5">
         <Text class="text-xs font-semibold">
           {t`You`}

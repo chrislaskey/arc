@@ -177,6 +177,21 @@ pub(crate) async fn update(
     Ok(comment)
 }
 
+/// Moves the comment to where its line is now: its lines, the line's
+/// text and the commit, and records its change. A change the server
+/// finds as it applies a message (`app::reviews_messages`), so no event
+/// of its own.
+pub(crate) async fn update_place(
+    tx: &mut Transaction,
+    role: Role,
+    comment: AcceptedReviewComment,
+) -> Result<ReviewComment, sqlx::Error> {
+    let comment = comment.into_row();
+    app_sync_changes::record(tx, role, TABLE, comment.id).await?;
+    query!(tx, update_place(&comment))?;
+    Ok(comment)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
