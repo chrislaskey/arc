@@ -16,6 +16,7 @@
 use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use thiserror::Error;
@@ -617,28 +618,129 @@ async fn apply_in(
         version: 1,
         deleted_at: None,
     };
-    let mut agent = match blank.with_fields(&event.changes) {
+    let asked = match blank.with_fields(&event.changes) {
         Ok(agent) => agent,
         Err(error) => return rejected(event, format!("invalid: {error}"), None),
     };
-    let Some(project) = app_projects::get_visible(tx, user.id, agent.project_id).await? else {
+    let Some(project) = app_projects::get_visible(tx, user.id, asked.project_id).await? else {
         return rejected(event, "project_not_found", None);
     };
+    let start = AgentStart {
+        id: asked.id,
+        name: &asked.name,
+        agent: asked.agent,
+        terminal: asked.terminal,
+        inserted_at: asked.inserted_at,
+        first_prompt_file: None,
+    };
+    let agent = match start_in(tx, role, user, &project, &start, settings).await? {
+        Ok(agent) => agent,
+        Err(refusal) => return rejected(event, refusal.reason(), None),
+    };
+    let recorded = async {
+        let answer = Answer::applied(
+            event.id,
+            agent.version,
+            Conflicts::new(),
+            table_row(&agent)?,
+        );
+        events::record(tx, user.id, event, &answer).await?;
+        Ok::<_, AgentError>(answer)
+    }
+    .await;
+    match recorded {
+        Ok(answer) => Ok(Applied {
+            answer,
+            agent: Some(agent),
+        }),
+        Err(error) => {
+            stop_terminal(settings, &agent).await;
+            Err(error)
+        }
+    }
+}
+
+/// What starting an agent takes, beside its project. A blank name is
+/// `<agent> <n>`.
+pub(crate) struct AgentStart<'a> {
+    pub(crate) id: Uuid,
+    pub(crate) name: &'a str,
+    pub(crate) agent: AgentProgram,
+    pub(crate) terminal: AgentTerminal,
+    pub(crate) inserted_at: DateTime<Utc>,
+    /// A file whose text the agent starts with, as its first prompt.
+    pub(crate) first_prompt_file: Option<&'a Path>,
+}
+
+/// Why an agent was not started, as an event's refusal says it.
+#[derive(Debug)]
+pub(crate) enum StartRefusal {
+    WorktreeMissing,
+    Terminal(String),
+    Invalid(String),
+}
+
+impl StartRefusal {
+    /// The refusal's reason, as `refused` reads it.
+    pub(crate) fn reason(&self) -> String {
+        match self {
+            StartRefusal::WorktreeMissing => "worktree_missing".to_string(),
+            StartRefusal::Terminal(error) => format!("{TERMINAL_REFUSAL}{error}"),
+            StartRefusal::Invalid(error) => format!("invalid: {error}"),
+        }
+    }
+}
+
+/// Starts an agent in the project's worktree, in the transaction, on
+/// the server: names it, picks its port and session id, starts its
+/// terminal with the agent's command, and writes its row. Records no
+/// event: the caller's event is the one that started it. The terminal
+/// is ended when the row can't be written.
+pub(crate) async fn start_in(
+    tx: &mut Transaction,
+    role: Role,
+    user: &User,
+    project: &Project,
+    start: &AgentStart<'_>,
+    settings: &AgentSettings,
+) -> Result<Result<Agent, StartRefusal>, AgentError> {
     if !Path::new(&project.worktree_path).is_dir() {
-        return rejected(event, "worktree_missing", None);
+        return Ok(Err(StartRefusal::WorktreeMissing));
     }
-    if agent.name.trim().is_empty() {
-        let count = app_agents::count_in_project(tx, project.id, agent.agent).await?;
-        agent.name = default_name(agent.agent, count);
+    let mut name = start.name.trim().to_string();
+    if name.is_empty() {
+        let count = app_agents::count_in_project(tx, project.id, start.agent).await?;
+        name = default_name(start.agent, count);
     }
-    agent.port = lowest_free_port(&app_agents::list_live_ports(tx).await?);
-    if agent.agent == AgentProgram::Claude {
-        agent.agent_session_id = Some(Uuid::now_v7().to_string());
+    let agent_session_id =
+        (start.agent == AgentProgram::Claude).then(|| Uuid::now_v7().to_string());
+    let now = now();
+    let mut agent = Agent {
+        id: start.id,
+        project_id: project.id,
+        user_id: user.id,
+        name,
+        agent: start.agent,
+        terminal: start.terminal,
+        terminal_session_id: String::new(),
+        terminal_block_id: None,
+        agent_session_id,
+        port: lowest_free_port(&app_agents::list_live_ports(tx).await?),
+        inserted_at: start.inserted_at,
+        updated_at: now,
+        version: 1,
+        deleted_at: None,
+    };
+    let mut command = settings.command(agent.agent, agent.agent_session_id.as_deref());
+    if let Some(file) = start.first_prompt_file {
+        command.push_str(&format!(
+            " \"$(cat {})\"",
+            shell_quoted(&file.display().to_string())
+        ));
     }
-    let command = settings.command(agent.agent, agent.agent_session_id.as_deref());
-    let started = match start_terminal(settings, &agent, &project, &command).await {
+    let started = match start_terminal(settings, &agent, project, &command).await {
         Ok(started) => started,
-        Err(error) => return rejected(event, format!("{TERMINAL_REFUSAL}{error}"), None),
+        Err(error) => return Ok(Err(StartRefusal::Terminal(error.to_string()))),
     };
     agent.terminal_session_id = started.session_id;
     agent.terminal_block_id = started.block_id;
@@ -647,28 +749,21 @@ async fn apply_in(
         Ok(accepted) => accepted,
         Err(error) => {
             stop_terminal(settings, &started_agent).await;
-            return rejected(event, format!("invalid: {error}"), None);
+            return Ok(Err(StartRefusal::Invalid(error.to_string())));
         }
     };
-    let written = async {
-        let agent = app_agents::create(tx, role, accepted).await?;
-        let answer = Answer::applied(
-            event.id,
-            agent.version,
-            Conflicts::new(),
-            table_row(&agent)?,
-        );
-        events::record(tx, user.id, event, &answer).await?;
-        Ok::<_, AgentError>(Applied {
-            answer,
-            agent: Some(agent),
-        })
+    match app_agents::create(tx, role, accepted).await {
+        Ok(agent) => Ok(Ok(agent)),
+        Err(error) => {
+            stop_terminal(settings, &started_agent).await;
+            Err(error.into())
+        }
     }
-    .await;
-    if written.is_err() {
-        stop_terminal(settings, &started_agent).await;
-    }
-    written
+}
+
+/// The text in single quotes, as a POSIX shell reads it whole.
+fn shell_quoted(text: &str) -> String {
+    format!("'{}'", text.replace('\'', "'\\''"))
 }
 
 /// Applies a delete, the one change an agent takes: sets its

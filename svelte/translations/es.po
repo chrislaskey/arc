@@ -282,7 +282,7 @@ msgid "All agents"
 msgstr "Todos los agentes"
 
 #: src/projects/ProjectsShowPage.svelte:48
-#: src/projects/code/ProjectsCodeShowPage.svelte:120
+#: src/projects/code/ProjectsCodeShowPage.svelte:149
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
@@ -387,23 +387,23 @@ msgstr "Crear proyecto"
 msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:36
+#: src/projects/code/ProjectsCodeShowPage.svelte:65
 #: src/projects/code/components/reviews.js:16
 #, javascript-format
 msgid "Review ${ number }"
 msgstr "Revisión ${ number }"
 
 #: src/lib/arc/project_sections.js:53 src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:102
+#: src/projects/code/ProjectsCodeShowPage.svelte:131
 msgid "Code"
 msgstr "Código"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:107
+#: src/projects/code/ProjectsCodeShowPage.svelte:136
 #, javascript-format
 msgid "This project was merged into ${ baseBranch }."
 msgstr "Este proyecto se fusionó en ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:108
+#: src/projects/code/ProjectsCodeShowPage.svelte:137
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
@@ -411,11 +411,11 @@ msgstr ""
 "Se quitó su worktree y se borró su rama, así que no tiene cambios que "
 "mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:109
+#: src/projects/code/ProjectsCodeShowPage.svelte:138
 msgid "This project was turned into a branch."
 msgstr "Este proyecto se convirtió en una rama."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:110
+#: src/projects/code/ProjectsCodeShowPage.svelte:139
 #, javascript-format
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
@@ -424,24 +424,33 @@ msgstr ""
 "Se quitó su worktree y se conservó la rama ${ branch }, así que no tiene "
 "cambios que mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:113
+#: src/projects/code/ProjectsCodeShowPage.svelte:142
 msgid "Reading the changes…"
 msgstr "Leyendo los cambios…"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:115
+#: src/projects/code/ProjectsCodeShowPage.svelte:144
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] "${ files.length } archivo cambiado frente a ${ baseBranch }"
 msgstr[1] "${ files.length } archivos cambiados frente a ${ baseBranch }"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:121
+#: src/projects/code/ProjectsCodeShowPage.svelte:150
 #, javascript-format
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:127
-#: src/projects/code/ProjectsCodeShowPage.svelte:128
+#: src/projects/code/ProjectsCodeShowPage.svelte:152
+#, javascript-format
+msgid "Sent ${ name } to its agent. Its answers will show under each comment."
+msgstr "${ name } se envió a su agente. Sus respuestas aparecerán bajo cada comentario."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:154
+msgid "Open the agent"
+msgstr "Abrir el agente"
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:160
+#: src/projects/code/ProjectsCodeShowPage.svelte:161
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
@@ -461,14 +470,43 @@ msgstr "eliminado"
 msgid "renamed"
 msgstr "renombrado"
 
-#: src/projects/code/components/ReviewsPanel.svelte:14
+#: src/projects/code/components/ReviewsSubmitBar.svelte:25
+#, javascript-format
+msgid "${ commentCount } comment"
+msgid_plural "${ commentCount } comments"
+msgstr[0] "${ commentCount } comentario"
+msgstr[1] "${ commentCount } comentarios"
+
+#: src/projects/code/components/ReviewsSubmitBar.svelte:26
+msgid "A note for the whole review (optional)"
+msgstr "Una nota para toda la revisión (opcional)"
+
+#: src/projects/agents/components/AgentMessage.svelte:38
+#: src/projects/code/components/ReviewsSubmitBar.svelte:27
+msgid "Note"
+msgstr "Nota"
+
+#: src/projects/agents/components/PromptForm.svelte:141
+#: src/projects/code/components/ReviewsSubmitBar.svelte:30
+msgid "Sending…"
+msgstr "Enviando…"
+
+#: src/projects/code/components/ReviewsSubmitBar.svelte:30
+msgid "Submit review"
+msgstr "Enviar la revisión"
+
+#: src/projects/code/components/ReviewsPanel.svelte:16
 msgid "Reviews"
 msgstr "Revisiones"
 
 #: src/projects/code/components/ReviewsCommentBox.svelte:61
-#: src/projects/code/components/ReviewsPanel.svelte:17
+#: src/projects/code/components/ReviewsPanel.svelte:19
 msgid "Not sent"
 msgstr "Sin enviar"
+
+#: src/projects/code/components/ReviewsPanel.svelte:22
+msgid "Submit"
+msgstr "Enviar"
 
 #: src/projects/code/components/ReviewsCommentForm.svelte:25
 #, javascript-format
@@ -1058,10 +1096,6 @@ msgid "Add image"
 msgstr "Añadir imagen"
 
 #: src/projects/agents/components/PromptForm.svelte:141
-msgid "Sending…"
-msgstr "Enviando…"
-
-#: src/projects/agents/components/PromptForm.svelte:141
 msgid "Send"
 msgstr "Enviar"
 
@@ -1220,10 +1254,6 @@ msgstr "Tarea en segundo plano"
 #: src/projects/agents/components/AgentMessage.svelte:36
 msgid "Interrupted"
 msgstr "Interrumpido"
-
-#: src/projects/agents/components/AgentMessage.svelte:38
-msgid "Note"
-msgstr "Nota"
 
 #: src/projects/agents/components/AgentMessage.svelte:44
 msgid "Cut short, the rest is in the transcript."
@@ -1888,24 +1918,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1015
+#: src/lib/core/http-api.js:1036
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1445
+#: src/lib/core/http-api.js:1466
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1449
+#: src/lib/core/http-api.js:1470
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1453
+#: src/lib/core/http-api.js:1474
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1034
+#: src/lib/core/http-api.js:1055
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

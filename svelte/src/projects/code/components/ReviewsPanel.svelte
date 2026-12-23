@@ -1,20 +1,22 @@
 <!-- The project's reviews, a rounded section under the files on the left
      of the Code page, newest first: each review's name, "Not sent" for
-     the draft, then a row per comment, `prompts.rs:14`, which shows the
-     comment in the code. A resolved comment's row is struck through;
+     the draft and its Submit, then a row per comment, `prompts.rs:14`,
+     which shows the comment in the code. A resolved comment's row is struck through;
      it opens the comment again. -->
 <script>
   import { t } from "ttag";
-  import { Text } from "../../../lib/components/index.js";
+  import { Button, Text } from "../../../lib/components/index.js";
   import { fileName, reviewName } from "./reviews.js";
 
   /**
    * @type {{
    *   reviews: import("../../../lib/core/http-api.js").ReviewWithComments[],
    *   onshowcomment: (comment: import("../../../lib/core/http-api.js").ReviewComment) => void,
+   *   onsubmit: () => void,
+   *   submitting: boolean,
    * }}
    */
-  let { reviews, onshowcomment } = $props();
+  let { reviews, onshowcomment, onsubmit, submitting } = $props();
 </script>
 
 <section class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
@@ -29,6 +31,7 @@
           <span class="text-[13px] font-semibold">{reviewName(review)}</span>
           {#if review.submitted_at === null}
             <Text as="span" tone="muted" class="text-xs">{t`Not sent`}</Text>
+            <Button size="xs" variant="primary" class="ml-auto" onclick={onsubmit} disabled={submitting}>{t`Submit`}</Button>
           {/if}
         </div>
         <ul class="mt-0.5">

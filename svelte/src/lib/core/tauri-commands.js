@@ -556,6 +556,26 @@ export function reviewsList(projectId) {
 }
 
 /**
+ * One review, with its comments.
+ * @param {string} id
+ * @returns {Promise<ReviewWithComments>}
+ */
+export function reviewsGet(id) {
+  return invoke("reviews_get", { id });
+}
+
+/**
+ * Sends the draft review to a new agent of the project, which answers
+ * each comment. It starts a terminal: made on the server's machine.
+ * @param {string} id
+ * @param {string} note about the whole review, may be blank
+ * @returns {Promise<ReviewWithComments>}
+ */
+export function reviewsSubmit(id, note) {
+  return invoke("reviews_submit", { id, submit: { note } });
+}
+
+/**
  * A new comment on a line of the project's code, in the person's draft
  * review, made with their first comment.
  * @param {string} projectId

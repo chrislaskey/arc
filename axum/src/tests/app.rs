@@ -1680,6 +1680,23 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(reviews[0]["review"]["number"], json!(1));
     assert_eq!(reviews[0]["comments"], json!([updated]));
+    let review_path = format!(
+        "/api/reviews/{}",
+        reviews[0]["review"]["id"].as_str().unwrap()
+    );
+    let (status, review) = get(&router, &review_path).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(review, reviews[0]);
+    let (status, _, _) = send_with(
+        &router.router,
+        None,
+        Some(&cookie),
+        Method::POST,
+        &format!("{review_path}/submit"),
+        Some(json!({ "note": "" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "the cookie is not read");
     let (status, _) = send(&router, Method::DELETE, &comment_path, None).await;
     assert_eq!(status, StatusCode::NO_CONTENT);
     let (status, _) = get(&router, &comment_path).await;

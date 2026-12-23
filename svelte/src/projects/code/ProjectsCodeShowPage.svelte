@@ -13,15 +13,18 @@
   import { msgid, ngettext, t } from "ttag";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { pathParams } from "../../lib/router.js";
-  import { codeChangesList, reviewsList } from "../../lib/core/index.js";
+  import { codeChangesList, reviewsList, reviewsSubmit } from "../../lib/core/index.js";
+  import { errorMessageOf } from "../../lib/error_message.js";
+  import { projectsAgentsShowUrl } from "../../lib/routes.js";
   import { currentProject } from "../../lib/arc/current_project.svelte.js";
-  import { Alert, ErrorMessage, Icon, Panel, Text } from "../../lib/components/index.js";
+  import { Alert, ErrorMessage, Icon, Link, Panel, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
   import CodeFile from "./components/CodeFile.svelte";
   import CodeFilesPanel from "./components/CodeFilesPanel.svelte";
   import GitMenu from "./components/GitMenu.svelte";
   import GitStatusLine from "./components/GitStatusLine.svelte";
   import ReviewsPanel from "./components/ReviewsPanel.svelte";
+  import ReviewsSubmitBar from "./components/ReviewsSubmitBar.svelte";
   import { reviewCommentElementId, reviewName } from "./components/reviews.js";
 
   const projectId = pathParams().id;
@@ -38,6 +41,32 @@
   let composer = $state(null);
   /** @type {{ path: string, commentId: string } | null} */
   let revealed = $state(null);
+
+  let draft = $derived(reviews.value?.find((listed) => listed.review.submitted_at === null && listed.comments.length > 0) ?? null);
+  let submitNote = $state("");
+  let submitting = $state(false);
+  let submitError = $state("");
+  /**
+   * The review just sent, to link to its agent.
+   * @type {import("../../lib/core/http-api.js").Review | null}
+   */
+  let submitted = $state(null);
+
+  async function submitDraft() {
+    if (!draft) return;
+    submitting = true;
+    submitError = "";
+    try {
+      const sent = await reviewsSubmit(draft.review.id, submitNote);
+      submitted = sent.review;
+      submitNote = "";
+      await reviews.reload();
+    } catch (problem) {
+      submitError = errorMessageOf(problem);
+    } finally {
+      submitting = false;
+    }
+  }
 
   let shownReviews = $derived((reviews.value ?? []).filter((listed) => listed.comments.length > 0));
   let draftName = $derived.by(() => {
@@ -165,6 +194,15 @@
           </Panel>
         {:else}
           <ErrorMessage message={reviews.error} />
+          {#if submitted}
+            {@const name = reviewName(submitted)}
+            <Alert tone="success" class="mb-3">
+              <span>{t`Sent ${name} to its agent. Its answers will show under each comment.`}</span>
+              {#if submitted.agent_id}
+                <Link href={projectsAgentsShowUrl(projectId, submitted.agent_id)}>{t`Open the agent`}</Link>
+              {/if}
+            </Alert>
+          {/if}
           <div class="flex items-start gap-4 max-sm:flex-col">
             {#if filesOpen}
               <div
@@ -172,7 +210,7 @@
               >
                 <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
                 {#if shownReviews.length > 0}
-                  <ReviewsPanel reviews={shownReviews} onshowcomment={showComment} />
+                  <ReviewsPanel reviews={shownReviews} onshowcomment={showComment} onsubmit={submitDraft} {submitting} />
                 {/if}
               </div>
             {:else}
@@ -203,6 +241,16 @@
                   onchanged={commentsChanged}
                 />
               {/each}
+              {#if draft}
+                <ReviewsSubmitBar
+                  name={reviewName(draft.review)}
+                  commentCount={draft.comments.length}
+                  bind:note={submitNote}
+                  busy={submitting}
+                  error={submitError}
+                  onsubmit={submitDraft}
+                />
+              {/if}
             </div>
           </div>
         {/if}

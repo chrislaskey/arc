@@ -199,9 +199,11 @@ impl From<ProjectError> for ApiError {
 
 impl From<ReviewError> for ApiError {
     fn from(error: ReviewError) -> Self {
-        if let ReviewError::Project(error) = error {
-            return ApiError::from(error);
-        }
+        let error = match error {
+            ReviewError::Project(error) => return ApiError::from(error),
+            ReviewError::Agent(error) => return ApiError::from(error),
+            error => error,
+        };
         let status = match &error {
             ReviewError::NotFound { .. }
             | ReviewError::CommentNotFound { .. }
@@ -209,17 +211,20 @@ impl From<ReviewError> for ApiError {
             ReviewError::NotOwner => StatusCode::FORBIDDEN,
             ReviewError::ProjectNotActive
             | ReviewError::ReviewSubmitted
-            | ReviewError::ReviewNotSubmitted => StatusCode::CONFLICT,
+            | ReviewError::ReviewNotSubmitted
+            | ReviewError::ReviewEmpty => StatusCode::CONFLICT,
             ReviewError::PathNotChanged
             | ReviewError::LineMissing(_)
             | ReviewError::Validation(_)
             | ReviewError::CommentValidation(_)
             | ReviewError::Git(_)
+            | ReviewError::Terminal(_)
             | ReviewError::Invalid(_)
             | ReviewError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
             ReviewError::Record(error) => return ApiError::from_record(error),
             // Online reads and writes are a device's; the server answers its own
             ReviewError::Project(_)
+            | ReviewError::Agent(_)
             | ReviewError::User(_)
             | ReviewError::OnlineRead(_)
             | ReviewError::OnlineWrite(_)

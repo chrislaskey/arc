@@ -149,3 +149,21 @@ from the transcript. The options were:
   one's with Resolve. `ReviewsPanel` sits under Files in the sticky
   left column, which hides with the files; a row shows its comment, a
   resolved one too, with Reopen.
+- **Step 5, Submit** (2026-12-22). `reviews::submit` is an update of
+  `app_reviews` (`note`, `submitted_at`), now an online table too. Applied
+  on the server, it writes the prompt to
+  `<artifacts>/reviews/<number>/prompt.md`, starts a Claude agent named
+  `Review <number>` (in Rex when the server has it, else tmux) with
+  `claude --session-id <id> "$(cat '<prompt file>')"`, then keeps the
+  agent's id. `agents::start_in` is the part of an agent's create that
+  starts it, shared with the review, which records its own event. The
+  prompt says what the review is, asks for an answer per comment under
+  `## 1`, `## 2`…, without changing files unless asked, then the note
+  and each comment: `## 1. path:line (at <commit>)`, its lines as the
+  working tree has them now, in a fence, and its words.
+  `GET /api/reviews/:id` (`reviews_get`), `POST /api/reviews/:id/submit`
+  with `{note}`, by the bearer token alone (`reviews_submit`). The Code
+  page has the Submit bar under the code, with the note, and Submit in
+  the Reviews panel; once sent, a banner links to the agent.
+  The command's `"$(cat …)"` needs a POSIX-style shell: bash, zsh, or
+  fish 3.4 and later.

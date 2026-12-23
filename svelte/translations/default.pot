@@ -284,7 +284,7 @@ msgid "All agents"
 msgstr ""
 
 #: src/projects/ProjectsShowPage.svelte:48
-#: src/projects/code/ProjectsCodeShowPage.svelte:120
+#: src/projects/code/ProjectsCodeShowPage.svelte:149
 msgid "No changes yet."
 msgstr ""
 
@@ -388,7 +388,7 @@ msgstr ""
 msgid "Log in to create a project."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:36
+#: src/projects/code/ProjectsCodeShowPage.svelte:65
 #: src/projects/code/components/reviews.js:16
 #, javascript-format
 msgid "Review ${ number }"
@@ -396,50 +396,59 @@ msgstr ""
 
 #: src/lib/arc/project_sections.js:53
 #: src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:102
+#: src/projects/code/ProjectsCodeShowPage.svelte:131
 msgid "Code"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:107
+#: src/projects/code/ProjectsCodeShowPage.svelte:136
 #, javascript-format
 msgid "This project was merged into ${ baseBranch }."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:108
+#: src/projects/code/ProjectsCodeShowPage.svelte:137
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:109
+#: src/projects/code/ProjectsCodeShowPage.svelte:138
 msgid "This project was turned into a branch."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:110
+#: src/projects/code/ProjectsCodeShowPage.svelte:139
 #, javascript-format
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
 "changes to show."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:113
+#: src/projects/code/ProjectsCodeShowPage.svelte:142
 msgid "Reading the changes…"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:115
+#: src/projects/code/ProjectsCodeShowPage.svelte:144
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:121
+#: src/projects/code/ProjectsCodeShowPage.svelte:150
 #, javascript-format
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:127
-#: src/projects/code/ProjectsCodeShowPage.svelte:128
+#: src/projects/code/ProjectsCodeShowPage.svelte:152
+#, javascript-format
+msgid "Sent ${ name } to its agent. Its answers will show under each comment."
+msgstr ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:154
+msgid "Open the agent"
+msgstr ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:160
+#: src/projects/code/ProjectsCodeShowPage.svelte:161
 msgid "Show the files"
 msgstr ""
 
@@ -459,13 +468,42 @@ msgstr ""
 msgid "renamed"
 msgstr ""
 
-#: src/projects/code/components/ReviewsPanel.svelte:14
+#: src/projects/code/components/ReviewsSubmitBar.svelte:25
+#, javascript-format
+msgid "${ commentCount } comment"
+msgid_plural "${ commentCount } comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/code/components/ReviewsSubmitBar.svelte:26
+msgid "A note for the whole review (optional)"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:38
+#: src/projects/code/components/ReviewsSubmitBar.svelte:27
+msgid "Note"
+msgstr ""
+
+#: src/projects/agents/components/PromptForm.svelte:141
+#: src/projects/code/components/ReviewsSubmitBar.svelte:30
+msgid "Sending…"
+msgstr ""
+
+#: src/projects/code/components/ReviewsSubmitBar.svelte:30
+msgid "Submit review"
+msgstr ""
+
+#: src/projects/code/components/ReviewsPanel.svelte:16
 msgid "Reviews"
 msgstr ""
 
 #: src/projects/code/components/ReviewsCommentBox.svelte:61
-#: src/projects/code/components/ReviewsPanel.svelte:17
+#: src/projects/code/components/ReviewsPanel.svelte:19
 msgid "Not sent"
+msgstr ""
+
+#: src/projects/code/components/ReviewsPanel.svelte:22
+msgid "Submit"
 msgstr ""
 
 #: src/projects/code/components/ReviewsCommentForm.svelte:25
@@ -1017,10 +1055,6 @@ msgid "Add image"
 msgstr ""
 
 #: src/projects/agents/components/PromptForm.svelte:141
-msgid "Sending…"
-msgstr ""
-
-#: src/projects/agents/components/PromptForm.svelte:141
 msgid "Send"
 msgstr ""
 
@@ -1175,10 +1209,6 @@ msgstr ""
 
 #: src/projects/agents/components/AgentMessage.svelte:36
 msgid "Interrupted"
-msgstr ""
-
-#: src/projects/agents/components/AgentMessage.svelte:38
-msgid "Note"
 msgstr ""
 
 #: src/projects/agents/components/AgentMessage.svelte:44
@@ -1835,24 +1865,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1015
+#: src/lib/core/http-api.js:1036
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1445
+#: src/lib/core/http-api.js:1466
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1449
+#: src/lib/core/http-api.js:1470
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1453
+#: src/lib/core/http-api.js:1474
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1034
+#: src/lib/core/http-api.js:1055
 msgid "Could not copy the image"
 msgstr ""
 

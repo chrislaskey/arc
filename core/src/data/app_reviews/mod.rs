@@ -146,6 +146,25 @@ pub(crate) async fn create(
     Ok(review)
 }
 
+/// Marks the draft submitted: its note, its agent and when, and records
+/// its change in `app_sync_changes` on the server. Answers the row as it
+/// now is.
+pub(crate) async fn update_submitted(
+    tx: &mut Transaction,
+    role: Role,
+    id: Uuid,
+    note: &str,
+    agent_id: Uuid,
+    submitted_at: DateTime<Utc>,
+) -> Result<Review, sqlx::Error> {
+    app_sync_changes::record(tx, role, TABLE, id).await?;
+    query!(
+        tx,
+        update_submitted(id, note, agent_id, submitted_at, Utc::now())
+    )?;
+    get(tx, id).await?.ok_or(sqlx::Error::RowNotFound)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

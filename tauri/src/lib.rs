@@ -138,6 +138,8 @@ pub fn run() {
             app::projects_rebases::projects_rebases_create,
             app::code_changes::code_changes_list,
             app::reviews::reviews_list,
+            app::reviews::reviews_get,
+            app::reviews::reviews_submit,
             app::reviews_comments::reviews_comments_create,
             app::reviews_comments::reviews_comments_update,
             app::reviews_comments::reviews_comments_delete,

@@ -518,7 +518,7 @@ impl EventTable for Online {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::app::agents::tests::project_in;
     use crate::app::posts::tests::user;
@@ -574,7 +574,11 @@ mod tests {
     }
 
     /// A project whose worktree changed `src/prompts.rs`, three lines.
-    async fn changed_project(deployment: &Deployment, alice: &User, folder: &Path) -> Project {
+    pub(crate) async fn changed_project(
+        deployment: &Deployment,
+        alice: &User,
+        folder: &Path,
+    ) -> Project {
         let project = project_in(deployment, alice, folder).await;
         let worktree = Path::new(&project.worktree_path);
         std::fs::create_dir_all(worktree.join("src")).expect("a folder");
@@ -586,7 +590,7 @@ mod tests {
         project
     }
 
-    fn new_comment(line: i32, body: &str) -> ReviewCommentNew {
+    pub(crate) fn new_comment(line: i32, body: &str) -> ReviewCommentNew {
         ReviewCommentNew {
             path: "src/prompts.rs".to_string(),
             line,

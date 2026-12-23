@@ -143,3 +143,24 @@ pub async fn insert(connection: &mut PgConnection, review: &Review) -> Result<()
     .await?;
     Ok(())
 }
+
+pub async fn update_submitted(
+    connection: &mut PgConnection,
+    id: Uuid,
+    note: &str,
+    agent_id: Uuid,
+    submitted_at: DateTime<Utc>,
+    now: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE app_reviews SET note = $2, agent_id = $3, submitted_at = $4, updated_at = $5, version = version + 1 WHERE id = $1",
+    )
+    .bind(id)
+    .bind(note)
+    .bind(agent_id)
+    .bind(submitted_at)
+    .bind(now)
+    .execute(connection)
+    .await?;
+    Ok(())
+}

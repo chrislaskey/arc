@@ -543,6 +543,27 @@ export function reviewsList(projectId) {
   return send("GET", `/api/projects/${encodeURIComponent(projectId)}/reviews`);
 }
 
+/**
+ * One review, with its comments.
+ * @param {string} id
+ * @returns {Promise<ReviewWithComments>}
+ */
+export function reviewsGet(id) {
+  return send("GET", `/api/reviews/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Sends the draft review to a new agent of the project, which answers
+ * each comment. It starts a terminal: the server takes it from the apps alone, by their bearer token,
+ * so a browser's page is refused.
+ * @param {string} id
+ * @param {string} note about the whole review, may be blank
+ * @returns {Promise<ReviewWithComments>}
+ */
+export function reviewsSubmit(id, note) {
+  return send("POST", `/api/reviews/${encodeURIComponent(id)}/submit`, { note });
+}
+
 /** @param {string} id */
 const reviewCommentPath = (id) => `/api/reviews_comments/${encodeURIComponent(id)}`;
 

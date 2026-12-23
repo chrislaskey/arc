@@ -93,6 +93,8 @@ fn app_api() -> Router<AppState> {
         .route("/api/projects/{id}/commits", post(projects_commits::create))
         .route("/api/projects/{id}/rebases", post(projects_rebases::create))
         .route("/api/projects/{id}/reviews", get(reviews::list))
+        .route("/api/reviews/{id}", get(reviews::get))
+        .route("/api/reviews/{id}/submit", post(reviews::submit))
         .route(
             "/api/projects/{id}/reviews_comments",
             post(reviews_comments::create),
