@@ -70,6 +70,14 @@ pub async fn merge_base(directory: &Path, base_branch: &str) -> Result<String, G
     Ok(merge_base.trim().to_string())
 }
 
+/// The commit the worktree is at, `HEAD`, as a full commit id.
+pub async fn head_commit(directory: &Path) -> Result<String, GitDiffError> {
+    let head = run_git(directory, &["rev-parse", "--verify", "HEAD"])
+        .await?
+        .map_err(GitDiffError::Failed)?;
+    Ok(head.trim().to_string())
+}
+
 /// Every path that differs between `base_commit` and the working tree,
 /// renames followed, with untracked files as added. Sorted by path.
 pub async fn changed_paths(

@@ -40,6 +40,8 @@ pub mod projects_commits;
 pub mod projects_rebases;
 pub mod reactions;
 pub mod repositories;
+pub mod reviews;
+pub mod reviews_comments;
 pub mod server_settings;
 pub mod server_state;
 pub mod server_tasks;

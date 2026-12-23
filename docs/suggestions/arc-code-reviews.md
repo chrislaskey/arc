@@ -96,8 +96,8 @@ from the transcript. The options were:
 ## Steps
 
 1. **Plan** (this doc) and the mockups.
-2. **Core: the tables.** `app_reviews`, `app_reviews_comments`,
-   `app_reviews_messages`: migrations, `data/` contexts, online tables
+2. **Core: the tables.** `app_reviews` and `app_reviews_comments`
+   (`app_reviews_messages` comes with step 6, which uses it): migrations, `data/` contexts, online tables
    (`app/reviews.rs`, `app/reviews_comments.rs`). A comment is created,
    edited and deleted in the draft review, made with the first comment.
    Tests.
@@ -120,4 +120,13 @@ from the transcript. The options were:
 
 ## Built
 
-Nothing yet.
+- **Step 2, the tables** (2026-12-22). `app_reviews` and
+  `app_reviews_comments`, with their `data/` contexts. Reviews have no
+  events of their own yet: the server makes a person's draft with their
+  first comment in a project (`app/reviews_comments.rs`), numbered one
+  past the project's highest. `reviews::list` answers each review the
+  person sees (every submitted one, and their own draft) with its
+  comments. A comment's file must be one the branch changed and still
+  has; the server keeps its line's text and the worktree's `HEAD`
+  (`git_diffs::head_commit`). Update and delete only in a draft, resolve
+  only once submitted (built, refused until step 5 submits).
