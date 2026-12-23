@@ -108,6 +108,7 @@ pub fn read_transcript(
         summary: summarize_messages(&messages),
         messages,
         context_usage: read_context_usage(&contents),
+        model: read_model(&contents),
     })
 }
 
@@ -172,6 +173,41 @@ fn read_context_usage(contents: &str) -> Option<ContextUsage> {
         let window_tokens = message.model.as_deref().and_then(claude_context_window);
         Some(ContextUsage::new(used_tokens, window_tokens))
     })
+}
+
+/// How Claude Code's `/model` says which model it switched to, or kept.
+const MODEL_COMMAND_OUTPUTS: [&str; 2] = ["Set model to ", "Kept model as "];
+
+/// The model of the latest main assistant message, or the one a later
+/// `/model` switched to, whichever is newer. Claude Code writes
+/// `<synthetic>` as the model of messages it makes itself, like an API
+/// error, so those are skipped.
+fn read_model(contents: &str) -> Option<String> {
+    contents.lines().rev().find_map(|line| {
+        let line = serde_json::from_str::<TranscriptLine>(line).ok()?;
+        if line.is_sidechain {
+            return None;
+        }
+        let message = line.message?;
+        match line.kind.as_str() {
+            "assistant" => message.model.filter(|model| !model.starts_with('<')),
+            "user" => model_command_output_model(message.content.as_str()?),
+            _ => None,
+        }
+    })
+}
+
+/// The model named in the output of `/model`, like
+/// ``<local-command-stdout>Set model to `Opus 5.5` and saved as your
+/// default…</local-command-stdout>``. Older versions bold the name with
+/// terminal codes instead of backticks.
+fn model_command_output_model(content: &str) -> Option<String> {
+    let output = strip_terminal_styles(&tag_contents(content, "local-command-stdout")?);
+    let rest = MODEL_COMMAND_OUTPUTS
+        .iter()
+        .find_map(|prefix| output.strip_prefix(prefix))?;
+    let name = rest.split(" and ").next()?.trim().trim_matches('`').trim();
+    (!name.is_empty()).then(|| name.to_string())
 }
 
 /// The context window of a Claude model id, like `claude-opus-5-5`, also
@@ -625,6 +661,39 @@ mod tests {
         assert_eq!(usage, ContextUsage::new(80_002, Some(1_000_000)));
         assert_eq!(usage.percent_used, Some(9));
         assert_eq!(read_context_usage(TRANSCRIPT), None);
+    }
+
+    #[test]
+    fn claude_code_transcript_reads_the_model_of_the_latest_main_reply() {
+        let transcript = r#"{"type":"assistant","message":{"id":"m1","model":"claude-sonnet-5-5","content":[]}}
+{"type":"assistant","message":{"id":"m2","model":"claude-opus-5-5","content":[]}}
+{"type":"assistant","isSidechain":true,"message":{"id":"m3","model":"claude-haiku-5-5","content":[]}}
+{"type":"assistant","message":{"id":"m4","model":"<synthetic>","content":[]}}
+{"type":"user","message":{"content":"next"}}"#;
+
+        assert_eq!(read_model(transcript).as_deref(), Some("claude-opus-5-5"));
+        assert_eq!(read_model(TRANSCRIPT), None);
+    }
+
+    #[test]
+    fn claude_code_transcript_reads_the_model_a_later_model_command_switched_to() {
+        let switched = r#"{"type":"assistant","message":{"id":"m1","model":"claude-opus-5-5","content":[]}}
+{"type":"user","message":{"content":"<local-command-stdout>Set model to `Sonnet 5.5` and saved as your default for new sessions</local-command-stdout>"}}"#;
+        let bolded = r#"{"type":"assistant","message":{"id":"m1","model":"claude-opus-5-5","content":[]}}
+{"type":"user","message":{"content":"<local-command-stdout>Set model to \u001b[1mFable 5\u001b[22m and saved as your default for new sessions</local-command-stdout>"}}"#;
+        let kept = r#"{"type":"user","message":{"content":"<local-command-stdout>Kept model as `Opus 5.5`</local-command-stdout>"}}"#;
+        let answered_after = format!(
+            "{switched}\n{}",
+            r#"{"type":"assistant","message":{"id":"m2","model":"claude-sonnet-5-5","content":[]}}"#
+        );
+
+        assert_eq!(read_model(switched).as_deref(), Some("Sonnet 5.5"));
+        assert_eq!(read_model(bolded).as_deref(), Some("Fable 5"));
+        assert_eq!(read_model(kept).as_deref(), Some("Opus 5.5"));
+        assert_eq!(
+            read_model(&answered_after).as_deref(),
+            Some("claude-sonnet-5-5")
+        );
     }
 
     #[test]

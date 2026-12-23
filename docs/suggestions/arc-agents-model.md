@@ -1,6 +1,6 @@
 # Showing an agent's current model
 
-Not built yet. These are the places Arc could read the model from, checked on 2026-12-21.
+These are the places Arc could read the model from, checked on 2026-12-21. The recommended ones were built the same day: `read_model` in `claude_code_transcript.rs` and `codex_transcript.rs` fills `Transcript::model`, shown as a badge in the agent's status bar. The Codex one is still unchecked against a real rollout.
 
 ## Claude Code
 

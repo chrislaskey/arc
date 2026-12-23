@@ -57,6 +57,7 @@ pub fn read_transcript(
         summary: summarize_messages(&messages),
         messages,
         context_usage: read_context_usage(&contents),
+        model: read_model(&contents),
     })
 }
 
@@ -100,6 +101,20 @@ fn read_context_usage(contents: &str) -> Option<ContextUsage> {
             .as_u64()?;
         let window_tokens = info.get("model_context_window").and_then(Value::as_u64);
         Some(ContextUsage::new(used_tokens, window_tokens))
+    })
+}
+
+/// The model of the rollout's latest `turn_context` line, which Codex
+/// writes at the start of each turn, so a `/model` switch shows from the
+/// next turn on.
+fn read_model(contents: &str) -> Option<String> {
+    contents.lines().rev().find_map(|line| {
+        let line = serde_json::from_str::<Value>(line).ok()?;
+        if line.get("type")?.as_str()? != "turn_context" {
+            return None;
+        }
+        let model = line.get("payload")?.get("model")?.as_str()?;
+        (!model.is_empty()).then(|| model.to_string())
     })
 }
 
@@ -692,5 +707,17 @@ mod tests {
         assert_eq!(usage, ContextUsage::new(95_000, Some(475_000)));
         assert_eq!(usage.percent_used, Some(20));
         assert_eq!(read_context_usage(""), None);
+    }
+
+    #[test]
+    fn codex_transcript_reads_the_model_of_the_latest_turn_context() {
+        let rollout = r#"{"type":"session_meta","payload":{"id":"5973b6c0-94b8-487b-a530-2aeb6098ae0e","model_provider":"openai"}}
+{"type":"turn_context","payload":{"cwd":"/code/arc","model":"gpt-5-codex","effort":"medium"}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[]}}
+{"type":"turn_context","payload":{"cwd":"/code/arc","model":"gpt-5.5","effort":"high"}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[]}}"#;
+
+        assert_eq!(read_model(rollout).as_deref(), Some("gpt-5.5"));
+        assert_eq!(read_model(""), None);
     }
 }

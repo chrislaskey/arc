@@ -1,5 +1,5 @@
 <!-- An agent's status bar, at the top of its page: its live status, the
-     agent and its terminal, the terminal's session, how full its context
+     agent and the model it uses now, when its transcript says, its terminal, how full its context
      window is, Show in terminal, which brings the terminal to the front
      on the server's machine, or, once its terminal is gone, Continue,
      which starts a new one resuming the agent's session and calls
@@ -19,11 +19,12 @@
    *   agent: import("../../../lib/core/http-api.js").Agent,
    *   status: import("../../../lib/core/http-api.js").AgentLiveStatus | null,
    *   contextPercent?: number | null,
+   *   model?: string | null,
    *   onstopped: () => void,
    *   oncontinued: () => void,
    * }}
    */
-  let { agent, status, contextPercent = null, onstopped, oncontinued } = $props();
+  let { agent, status, contextPercent = null, model = null, onstopped, oncontinued } = $props();
 
   let continuing = $state(false);
 
@@ -78,12 +79,14 @@
   <AgentStatusBadge {status} />
   <!-- untranslated: program and terminal names -->
   <Badge tone="ghost" class="font-mono">{agent.agent}</Badge>
+  {#if model}
+    <!-- untranslated: a model's id or name -->
+    <Badge tone="ghost" class="font-mono">{model}</Badge>
+  {/if}
   <!-- untranslated: a terminal's name -->
   <Badge tone="ghost" class="font-mono">{agent.terminal}</Badge>
   <!-- untranslated: an environment variable -->
   <Badge tone="ghost" class="font-mono">PORT={agent.port}</Badge>
-  <!-- untranslated: a terminal's session name or id -->
-  <Text tone="muted" size="sm" class="min-w-0 truncate font-mono">{agent.terminal_session_id}</Text>
   <div class="ml-auto flex items-center gap-2">
     {#if contextPercent !== null}
       <Text tone="muted" size="sm">{t`Context ${contextPercent}% full`}</Text>

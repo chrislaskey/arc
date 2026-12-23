@@ -89,6 +89,12 @@
 {/snippet}
 
 <ProjectsSectionPage title={agent.value?.name ?? t`Agent`}>
+  {#snippet description()}
+    {#if agent.value}
+      <!-- untranslated: a terminal's session name or id -->
+      <span class="truncate font-mono">{agent.value.terminal_session_id}</span>
+    {/if}
+  {/snippet}
   {#snippet children()}
     <ErrorMessage message={agent.error} />
     {#if agent.value}
@@ -96,6 +102,7 @@
         agent={agent.value}
         status={messages.value?.status ?? null}
         contextPercent={transcript?.context_usage?.percent_used ?? null}
+        model={transcript?.model ?? null}
         onstopped={() => navigateToUrl(projectsAgentsIndexUrl(pathParams().id))}
         oncontinued={() => Promise.all([agent.reload(), messages.reload()])}
       />

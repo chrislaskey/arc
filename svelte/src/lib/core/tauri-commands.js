@@ -591,7 +591,7 @@ export function projectsClose(projectId) {
  * @typedef {{text: string, truncated: boolean}} ToolText
  * @typedef {{type: "text", html: string, markdown: string} | {type: "plain_text", text: ToolText} | {type: "thinking", text: string} | {type: "tool_use", id: string, name: string, summary: string, input: ToolText, result: {output: ToolText, is_error: boolean} | null} | {type: "tool_result", tool_use_id: string | null, result: {output: ToolText, is_error: boolean}}} MessagePart
  * @typedef {{id: string, role: "user" | "assistant" | "note", timestamp: string | null, note: {kind: string, summary: string} | null, parts: MessagePart[]}} Message
- * @typedef {{agent: "claude" | "codex", path: string, has_tool_results: boolean, messages: Message[], context_usage: {used_tokens: number, window_tokens: number | null, percent_used: number | null} | null}} Transcript
+ * @typedef {{agent: "claude" | "codex", path: string, has_tool_results: boolean, messages: Message[], context_usage: {used_tokens: number, window_tokens: number | null, percent_used: number | null} | null, model: string | null}} Transcript
  * @typedef {{status: AgentLiveStatus, transcript: Transcript | null}} AgentMessages
  * @typedef {{prompt: string}} PromptNew
  * @typedef {{media_type: string, data_base64: string}} PromptImageNew

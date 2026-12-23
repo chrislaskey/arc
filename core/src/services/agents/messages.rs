@@ -57,6 +57,10 @@ pub struct Transcript {
     /// How full the agent's context window was after its latest reply, when
     /// the transcript says.
     pub context_usage: Option<ContextUsage>,
+    /// The model the agent uses now, when the transcript says: an id like
+    /// `claude-opus-5-5` or `gpt-5-codex`, or a name like `Opus 5.5` the
+    /// agent's CLI printed when it was switched to.
+    pub model: Option<String>,
 }
 
 /// The tokens in an agent's context window after its latest reply.
