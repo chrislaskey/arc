@@ -16,3 +16,4 @@
 @import "./styles.css" layer(base);
 @import "./lib/arc/waves.css" layer(base);
 @import "./lib/arc/code.css" layer(base);
+@import "./lib/arc/agent_busy.css" layer(base);

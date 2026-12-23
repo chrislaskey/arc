@@ -1,7 +1,8 @@
 <!-- The project's reviews, a rounded section under the files on the left
      of the Code page, newest first: each review's name, "Not sent" for
      the draft and its Submit, then a row per comment, `prompts.rs:14`,
-     which shows the comment in the code. A resolved comment's row is struck through;
+     which shows the comment in the code. A review glows while its agent
+     is answering one of its comments. A resolved comment's row is struck through;
      it opens the comment again. -->
 <script>
   import { t } from "ttag";
@@ -14,19 +15,20 @@
    *   onshowcomment: (comment: import("../../../lib/core/http-api.js").ReviewComment) => void,
    *   onsubmit: () => void,
    *   submitting: boolean,
+   *   answeringReviewIds: Set<string>,
    * }}
    */
-  let { reviews, onshowcomment, onsubmit, submitting } = $props();
+  let { reviews, onshowcomment, onsubmit, submitting, answeringReviewIds } = $props();
 </script>
 
-<section class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
+<section class="flex min-h-0 flex-col rounded-xl border border-base-300 bg-base-100 shadow-sm">
   <div class="flex h-11 shrink-0 items-center gap-2 border-b border-base-content/10 px-4">
     <span class="text-sm font-semibold">{t`Reviews`}</span>
     <span class="font-mono text-[11px] text-base-content/50">{reviews.length}</span>
   </div>
-  <ul class="flex flex-col gap-1 overflow-y-auto p-1.5">
+  <ul class="flex flex-col gap-1 overflow-y-auto p-2.5">
     {#each reviews as { review, comments } (review.id)}
-      <li class="rounded-lg px-2.5 pt-1.5 pb-2">
+      <li class={["rounded-lg border border-transparent px-2.5 pt-1.5 pb-2", answeringReviewIds.has(review.id) && "agent-busy"]}>
         <div class="flex items-baseline gap-2">
           <span class="text-[13px] font-semibold">{reviewName(review)}</span>
           {#if review.submitted_at === null}

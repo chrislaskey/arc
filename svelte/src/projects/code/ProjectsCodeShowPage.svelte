@@ -13,7 +13,9 @@
   import { msgid, ngettext, t } from "ttag";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { pathParams } from "../../lib/router.js";
-  import { codeChangesList, reviewsList, reviewsSubmit } from "../../lib/core/index.js";
+  import { codeChangesList, reviewsAnswersList, reviewsList, reviewsSubmit } from "../../lib/core/index.js";
+  import { AGENTS_REFRESH_MS } from "../../lib/arc/agents_with_statuses.js";
+  import { repeatWhileVisible } from "../../lib/arc/repeat_while_visible.js";
   import { errorMessageOf } from "../../lib/error_message.js";
   import { projectsAgentsShowUrl } from "../../lib/routes.js";
   import { currentProject } from "../../lib/arc/current_project.svelte.js";
@@ -30,6 +32,21 @@
   const projectId = pathParams().id;
   const changes = loaded(() => codeChangesList(projectId), { table: "app_projects" });
   const reviews = loaded(() => reviewsList(projectId), { table: "app_reviews_comments" });
+  const answers = loaded(() => reviewsAnswersList(projectId), { table: "app_reviews_messages" });
+
+  // The agents' answers come as they write them
+  $effect(() => repeatWhileVisible(answers.reload, AGENTS_REFRESH_MS));
+
+  let answersByComment = $derived(
+    new Map((answers.value ?? []).flatMap((review) => review.comments.map((comment) => [comment.comment_id, comment]))),
+  );
+  let answeringReviewIds = $derived(
+    new Set(
+      (answers.value ?? [])
+        .filter((review) => review.general_answering || review.comments.some((comment) => comment.answering))
+        .map((review) => review.review_id),
+    ),
+  );
 
   /** @typedef {{ path: string, start: number, end: number }} LineRange */
   /**
@@ -60,7 +77,7 @@
       const sent = await reviewsSubmit(draft.review.id, submitNote);
       submitted = sent.review;
       submitNote = "";
-      await reviews.reload();
+      await Promise.all([reviews.reload(), answers.reload()]);
     } catch (problem) {
       submitError = errorMessageOf(problem);
     } finally {
@@ -105,7 +122,7 @@
   async function commentsChanged() {
     composer = null;
     selection = null;
-    await reviews.reload();
+    await Promise.all([reviews.reload(), answers.reload()]);
   }
 
   /** @param {import("../../lib/core/http-api.js").ReviewComment} comment */
@@ -210,7 +227,13 @@
               >
                 <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
                 {#if shownReviews.length > 0}
-                  <ReviewsPanel reviews={shownReviews} onshowcomment={showComment} onsubmit={submitDraft} {submitting} />
+                  <ReviewsPanel
+                    reviews={shownReviews}
+                    onshowcomment={showComment}
+                    onsubmit={submitDraft}
+                    {submitting}
+                    {answeringReviewIds}
+                  />
                 {/if}
               </div>
             {:else}
@@ -231,6 +254,7 @@
                   {index}
                   {projectId}
                   reviews={reviews.value ?? []}
+                  {answersByComment}
                   {draftName}
                   {selection}
                   {composer}

@@ -1,0 +1,83 @@
+/* The glow of an agent at work: on the agent's status bar, and on a
+   review's comment and its row in the Reviews panel while its answer is
+   coming. A box-shadow, as WebKit leaves blurred layers behind as boxes.
+   z-index 1 keeps what follows from covering it; ::before draws the box
+   and its rainbow edge, in the box's own radius. From Code Reviewer. */
+.agent-busy {
+  position: relative;
+  z-index: 1;
+  border-color: transparent;
+  background: transparent;
+  animation: agent-busy-glow 8s linear infinite;
+}
+
+.agent-busy::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(90deg, #ff2bd6, #ff4f9a, #c04bff, #7b5cff, #3d8bff, #7b5cff, #c04bff, #ff4f9a, #ff2bd6) border-box;
+  background-size:
+    100% 100%,
+    300% 100%;
+  animation: agent-busy-edge 20s linear infinite;
+}
+
+/* One whole repeat, so the loop has no seam. */
+@keyframes agent-busy-edge {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+
+@keyframes agent-busy-glow {
+  0%,
+  100% {
+    box-shadow:
+      -6px 0 16px -4px rgb(255 43 214 / 0.4),
+      0 -4px 16px -6px rgb(192 75 255 / 0.4),
+      6px 0 16px -4px rgb(61 139 255 / 0.4),
+      0 4px 16px -6px rgb(255 79 154 / 0.4);
+  }
+  25% {
+    box-shadow:
+      -6px 0 16px -4px rgb(255 79 154 / 0.4),
+      0 -4px 16px -6px rgb(255 43 214 / 0.4),
+      6px 0 16px -4px rgb(192 75 255 / 0.4),
+      0 4px 16px -6px rgb(61 139 255 / 0.4);
+  }
+  50% {
+    box-shadow:
+      -6px 0 16px -4px rgb(61 139 255 / 0.4),
+      0 -4px 16px -6px rgb(255 79 154 / 0.4),
+      6px 0 16px -4px rgb(255 43 214 / 0.4),
+      0 4px 16px -6px rgb(192 75 255 / 0.4);
+  }
+  75% {
+    box-shadow:
+      -6px 0 16px -4px rgb(192 75 255 / 0.4),
+      0 -4px 16px -6px rgb(61 139 255 / 0.4),
+      6px 0 16px -4px rgb(255 79 154 / 0.4),
+      0 4px 16px -6px rgb(255 43 214 / 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-busy,
+  .agent-busy::before {
+    animation: none;
+  }
+
+  .agent-busy {
+    box-shadow:
+      -6px 0 16px -4px rgb(255 43 214 / 0.4),
+      6px 0 16px -4px rgb(61 139 255 / 0.4);
+  }
+}

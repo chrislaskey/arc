@@ -60,3 +60,23 @@ export function commentsInFile(reviews, path, shownLines, revealedCommentId) {
   }
   return { byLine, elsewhere };
 }
+
+const READ_KEY_PREFIX = "arc.reviews.comments.read.";
+
+/**
+ * How many of the agent's answers to the comment the person has read,
+ * kept on this device.
+ * @param {string} commentId
+ */
+export function reviewCommentReadCountGet(commentId) {
+  return Number(localStorage.getItem(READ_KEY_PREFIX + commentId) ?? 0);
+}
+
+/**
+ * Keeps how many of the comment's answers the person has read.
+ * @param {string} commentId
+ * @param {number} count
+ */
+export function reviewCommentReadCountUpdate(commentId, count) {
+  localStorage.setItem(READ_KEY_PREFIX + commentId, String(count));
+}

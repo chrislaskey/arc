@@ -25,6 +25,7 @@
    * @property {number} index the file's place in the list, for its element id
    * @property {string} projectId
    * @property {import("../../../lib/core/http-api.js").ReviewWithComments[]} reviews
+   * @property {Map<string, import("../../../lib/core/http-api.js").ReviewCommentAnswers>} answersByComment
    * @property {string} draftName what the next comment's review is called
    * @property {LineRange | null} selection the lines selected, in any file
    * @property {LineRange | null} composer where a new comment is being written, in any file
@@ -41,6 +42,7 @@
     index,
     projectId,
     reviews,
+    answersByComment,
     draftName,
     selection,
     composer,
@@ -64,7 +66,7 @@
 
 {#snippet belowLine(/** @type {number} */ number)}
   {#each comments.byLine.get(number) ?? [] as { comment, review } (comment.id)}
-    <ReviewsCommentBox {comment} {review} {onchanged} />
+    <ReviewsCommentBox {comment} {review} answers={answersByComment.get(comment.id)} {onchanged} />
   {/each}
   {#if composer?.path === file.path && composer.end === number}
     <ReviewsCommentForm
@@ -79,7 +81,7 @@
   {/if}
 {/snippet}
 
-<section id={codeFileElementId(index)} class="scroll-mt-4 overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
+<section id={codeFileElementId(index)} class="scroll-mt-4 rounded-xl border border-base-300 bg-base-100 shadow-sm">
   <button
     type="button"
     onclick={() => (open = !open)}
@@ -111,7 +113,7 @@
           {belowLine}
         />
         {#each comments.elsewhere as { comment, review } (comment.id)}
-          <ReviewsCommentBox {comment} {review} {onchanged} />
+          <ReviewsCommentBox {comment} {review} answers={answersByComment.get(comment.id)} {onchanged} />
         {/each}
       {/if}
       {#if file.omitted_line_count > 0}

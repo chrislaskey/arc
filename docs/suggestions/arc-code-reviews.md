@@ -183,3 +183,14 @@ from the transcript. The options were:
   transcript yet. `GET /api/projects/:id/reviews_answers` (sent reviews
   with an open comment), `GET /api/reviews/:id/answers`, and
   `POST /api/reviews/:id/messages` by the bearer token alone.
+- **Step 6b, answers on the Code page** (2026-12-22). The page asks for
+  the answers every 2 seconds while it is visible, as the agent page
+  does. A sent comment's box shows the agent's answers (its Markdown as
+  the server's HTML) and the replies, a reply box (Send, or Cmd+Enter),
+  Resolve, and Collapse once it has an answer. A collapsed comment is
+  one line until its next answer; how many answers were read is kept
+  on the device (`localStorage`). While an answer is coming the box
+  glows, and so does its review in the Reviews panel. The glow moved
+  from `AgentStatusBar.svelte` to `lib/arc/agent_busy.css`, as
+  `.agent-busy` in the box's own radius. File boxes no longer clip
+  (`overflow-hidden`), so the glow shows.
