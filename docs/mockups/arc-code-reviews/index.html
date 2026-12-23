@@ -1,0 +1,832 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arc: Code Reviews Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Reviews on the Code page, drawn as Arc draws its pages: the header, the gutter's tabs,
+   the page with its title, the files panel and the file boxes of CodeFile.svelte.
+   Colours are daisyUI's light and dark themes. The only status is the glow of a working agent,
+   copied from AgentStatusBar.svelte. The agents are fake: each answer takes a few seconds. */
+:root {
+  --base-100: #ffffff; --base-200: #f8f8f8; --base-300: #ededed; --content: #18181b;
+  --primary: #4a2fd6; --success: #00a86b; --error: #e5484d;
+  --c35: rgb(24 24 27 / 0.35); --c50: rgb(24 24 27 / 0.5); --c60: rgb(24 24 27 / 0.6); --c70: rgb(24 24 27 / 0.7);
+  --c5: rgb(24 24 27 / 0.05); --c10: rgb(24 24 27 / 0.1);
+  --add: rgb(0 168 107 / 0.13); --del: rgb(229 72 77 / 0.13); --flash: #fff1b8;
+  --kw: #cf222e; --en: #8250df; --const: #0550ae; --str: #0a3069; --com: #6e7781;
+  --gutter-bg: color-mix(in oklab, var(--base-100) 55%, var(--base-200));
+  --ring: rgb(0 0 0 / 0.06); --gshadow: rgb(0 0 0 / 0.1);
+  --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:root[data-theme="dark"] {
+  --base-100: #1d232a; --base-200: #191e24; --base-300: #15191e; --content: #dfe5ec;
+  --primary: #7c6cff; --success: #2fd197; --error: #ff6b6f;
+  --c35: rgb(223 229 236 / 0.35); --c50: rgb(223 229 236 / 0.5); --c60: rgb(223 229 236 / 0.6); --c70: rgb(223 229 236 / 0.7);
+  --c5: rgb(223 229 236 / 0.05); --c10: rgb(223 229 236 / 0.1);
+  --add: rgb(47 209 151 / 0.13); --del: rgb(255 107 111 / 0.14); --flash: #4a3f12;
+  --kw: #ff7b72; --en: #d2a8ff; --const: #79c0ff; --str: #a5d6ff; --com: #8b949e;
+  --ring: rgb(255 255 255 / 0.08); --gshadow: rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e4e6ea; color: #18181b; font-family: var(--sans); font-size: 14px; line-height: 1.45; padding: 16px 16px 40px; }
+:root[data-theme="dark"] body { background: #0b0d10; color: #dfe5ec; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- Mockup chrome (outside the Arc window) ---------- */
+.mock { max-width: 1280px; margin: 0 auto 12px; }
+.mock-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 10px; }
+.mock-title { font-weight: 700; font-size: 18px; }
+.mock-title span { font-weight: 500; opacity: 0.6; font-size: 14px; margin-left: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 3px; background: rgb(0 0 0 / 0.07); padding: 3px; border-radius: 9px; }
+:root[data-theme="dark"] .seg { background: rgb(255 255 255 / 0.08); }
+.seg button { border: 0; background: transparent; padding: 4px 10px; border-radius: 7px; font-weight: 600; font-size: 12.5px; opacity: 0.65; }
+.seg button b { font-family: var(--mono); font-size: 11px; font-weight: 500; margin-right: 5px; }
+.seg button.on { background: var(--base-100); color: var(--content); opacity: 1; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+.seg button:disabled { opacity: 0.3; cursor: default; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; align-items: center; }
+.opt { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.opt > span:first-child { opacity: 0.6; }
+.notes { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; background: var(--base-100); color: var(--content); border-radius: 12px; padding: 14px 16px; }
+.notes h2 { margin: 0 0 4px; font-size: 16px; }
+.notes h3 { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c60); }
+.notes p { margin: 0; color: var(--c70); }
+.notes ul { margin: 0; padding-left: 18px; }
+.stage-scroll { overflow-x: auto; padding-bottom: 8px; }
+#stage { width: max-content; margin: 0 auto; }
+
+/* ---------- Arc's window: header, gutter, page ---------- */
+.window { width: 1280px; height: 800px; background: var(--gutter-bg); color: var(--content); border-radius: 12px; box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.35); overflow: hidden; display: grid; grid-template-rows: 44px 1fr; grid-template-columns: 84px 1fr; position: relative; }
+.app-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 12px; }
+.traffic { display: flex; gap: 8px; width: 72px; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; background: var(--c10); display: block; }
+.hbtn { border: 0; background: none; width: 28px; height: 28px; border-radius: 6px; color: var(--c60); display: grid; place-items: center; }
+.crumbs { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--c60); margin-left: 4px; }
+.crumbs b { color: var(--content); font-weight: 600; }
+.avatar { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in oklab, var(--primary) 18%, var(--base-100)); color: var(--primary); font-weight: 700; font-size: 11px; display: grid; place-items: center; }
+.app-gutter { display: flex; flex-direction: column; padding-top: 1.5rem; padding-bottom: 10px; }
+.tile { position: relative; height: 62px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; font-size: 11px; color: var(--c60); }
+.tile svg { width: 22px; height: 22px; }
+.tile:not(.current):hover::before { content: ""; position: absolute; inset: 4px 7px; border-radius: 10px; background: var(--c5); }
+.tile.current { color: var(--content); background: var(--base-100); border-radius: 10px 0 0 10px; margin-left: 6px; box-shadow: -1px 0 0 var(--ring), 0 -1px 0 var(--ring), 0 1px 0 var(--ring), -3px 1px 7px -2px var(--gshadow); clip-path: inset(-10px 0 -10px -10px); }
+.tile.current svg { color: var(--primary); }
+.gline { height: 1px; background: var(--c10); margin: 6px 22px; }
+.gspacer { flex: 1; }
+.page-area { background: var(--base-100); border-top-left-radius: 10px; box-shadow: -1px 0 0 var(--ring), 0 -1px 0 var(--ring), -3px 1px 7px var(--gshadow); min-width: 0; min-height: 0; display: flex; position: relative; z-index: 1; }
+.main { flex: 1; min-width: 0; overflow: auto; position: relative; }
+.page { padding: 1.5rem; max-width: 100%; }
+.page-header { padding-bottom: 1.5rem; }
+.page-header h1 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 600; }
+.page-desc { margin-top: 4px; display: flex; align-items: flex-start; gap: 24px; color: var(--c70); }
+.page-desc .branch { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 13px; }
+.page-desc .actions { margin-left: auto; display: flex; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--base-300); background: var(--base-100); font-weight: 600; font-size: 13px; white-space: nowrap; box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); }
+.btn:hover { background: var(--base-200); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--c70); }
+.btn.ghost:hover { background: var(--c5); color: var(--content); }
+.btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.linkish { border: 0; background: none; padding: 0; color: var(--c60); font-size: 12px; font-weight: 600; }
+.linkish:hover { color: var(--content); text-decoration: underline; }
+.status-row { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; font-size: 12px; color: var(--c60); }
+.layout { display: flex; align-items: flex-start; gap: 16px; }
+.text-muted { color: var(--c60); }
+.mono { font-family: var(--mono); }
+
+/* Panels: the files panel, the reviews and the file boxes, as rounded-xl border-base-300 shadow-sm */
+.side { position: sticky; top: 16px; width: 256px; flex: none; display: flex; flex-direction: column; gap: 12px; max-height: calc(800px - 44px - 32px); }
+.box { border: 1px solid var(--base-300); border-radius: 12px; background: var(--base-100); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.side .box { min-height: 0; }
+.box-head { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--c10); font-size: 14px; font-weight: 600; }
+.box-head .n { font-family: var(--mono); font-size: 11px; color: var(--c50); font-weight: 400; }
+.box-head .hbtn { margin-left: auto; }
+.flist { list-style: none; margin: 0; padding: 6px; }
+.fitem { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; text-align: left; border-radius: 6px; padding: 4px 8px; }
+.fitem:hover { background: var(--c5); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #f5a524; }
+.fname { flex: 1; min-width: 0; line-height: 16px; }
+.fname b { display: block; font-family: var(--mono); font-size: 12px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fname span { display: block; font-family: var(--mono); font-size: 10px; color: var(--c50); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.counts { display: flex; gap: 6px; font-family: var(--mono); font-size: 11px; flex: none; }
+.counts .a { color: var(--success); } .counts .d { color: var(--error); }
+.subhead { padding: 10px 16px 4px; font-size: 14px; font-weight: 600; border-top: 1px solid var(--c10); }
+
+/* A review in the sidebar: its name, then its files with their line numbers */
+.rv { margin: 6px; padding: 7px 10px 8px; border-radius: 10px; border: 1px solid transparent; }
+.rv + .rv { margin-top: 2px; }
+.rv-head { display: flex; align-items: baseline; gap: 8px; }
+.rv-name { border: 0; background: none; padding: 0; font-weight: 600; font-size: 13px; text-align: left; }
+.rv-name:hover { text-decoration: underline; }
+.rv-head .note { font-size: 11.5px; color: var(--c50); }
+.rv-head .btn { margin-left: auto; }
+.rv-file { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-top: 3px; font-family: var(--mono); font-size: 11.5px; }
+.rv-file .fn { color: var(--c70); margin-right: 2px; }
+.rv-file.rows { display: block; }
+.ln-link { border: 0; background: none; padding: 0 2px; border-radius: 4px; font-family: var(--mono); font-size: 11.5px; color: var(--content); }
+.ln-link:hover { background: var(--c10); }
+.ln-link.done { color: var(--c35); text-decoration: line-through; }
+.rv-row { display: flex; gap: 6px; width: 100%; border: 0; background: none; text-align: left; padding: 1px 2px; border-radius: 4px; font-family: var(--mono); font-size: 11.5px; }
+.rv-row:hover { background: var(--c5); }
+.rv-row.done { color: var(--c35); text-decoration: line-through; }
+.rv-empty { font-size: 12px; color: var(--c50); padding: 2px 16px 12px; }
+
+/* File boxes and their lines, as CodeFile.svelte and CodeLines.svelte. Not overflow: hidden, so a comment's glow shows. */
+.codecol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.cfile-head { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.cfile-head .chev { color: var(--c50); width: 16px; height: 16px; }
+.cfile-head .counts { margin-left: auto; font-weight: 400; }
+.cfile-lines { border-top: 1px solid var(--c10); padding: 8px 0 8px; font-family: var(--mono); font-size: 11px; line-height: 20px; }
+.ln { display: flex; position: relative; }
+.ln .num { width: 36px; flex: none; padding-right: 8px; text-align: right; color: var(--c35); user-select: none; }
+.ln .num.click { cursor: pointer; }
+.ln .num.click:hover { color: var(--content); }
+.ln .sign { width: 16px; flex: none; text-align: center; font-weight: 700; user-select: none; }
+.ln code { font-family: inherit; white-space: pre; padding-right: 16px; }
+.ln.add { background: var(--add); } .ln.add .sign { color: var(--success); }
+.ln.del { background: var(--del); } .ln.del .sign { color: var(--error); }
+.ln.sel { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+.ln.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background: var(--flash); } }
+.plus { position: absolute; left: 4px; top: 1px; width: 18px; height: 18px; border-radius: 5px; border: 0; background: var(--primary); color: #fff; font: 700 14px/18px var(--sans); display: none; padding: 0; }
+.ln:hover .plus, .ln.sel-end .plus { display: block; }
+.plus:hover { transform: scale(1.12); }
+.gap-row { padding-left: 80px; color: var(--c35); background: var(--c5); user-select: none; }
+.t-kw { color: var(--kw); } .t-en { color: var(--en); } .t-const { color: var(--const); } .t-str { color: var(--str); } .t-com { color: var(--com); }
+
+/* A comment and its answers, full width under its line */
+.cm { font-family: var(--sans); font-size: 13px; line-height: 1.5; margin: 6px 8px 8px; background: var(--base-100); border: 1px solid var(--base-300); border-radius: 10px; }
+.style-band .cm { margin: 0; border-radius: 0; border-left: 0; border-right: 0; background: var(--base-200); }
+.style-band .cm.busy { margin: 4px 0; }
+.cm-body { padding: 10px 14px 4px; display: flex; flex-direction: column; gap: 10px; }
+.msg .who { font-weight: 600; font-size: 12px; }
+.msg .who span { font-weight: 400; color: var(--c50); margin-left: 6px; }
+.msg .tx { overflow-wrap: anywhere; white-space: pre-wrap; }
+.msg .tx code, .notes code { font-family: var(--mono); font-size: 11.5px; background: var(--c5); padding: 0 4px; border-radius: 4px; }
+.cm-foot { padding: 6px 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+.cm-foot .acts { display: flex; gap: 6px; align-items: center; }
+.cm-foot .acts .hint { margin-right: auto; font-size: 11.5px; color: var(--c50); }
+textarea.ta { width: 100%; resize: vertical; min-height: 36px; height: 36px; border: 1px solid var(--base-300); border-radius: 8px; padding: 7px 10px; background: var(--base-100); font-size: 13px; }
+textarea.ta.big { height: 64px; }
+textarea.ta:focus { height: 64px; }
+.cm.closed { cursor: pointer; }
+.cm.closed .cm-body { padding: 8px 14px; flex-direction: row; gap: 10px; align-items: baseline; }
+.cm.closed .peek { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm.closed .peek b { font-weight: 600; }
+.cm.closed .more { color: var(--c50); font-size: 12px; flex: none; }
+.drift { font-size: 12px; color: var(--c70); }
+.drift pre { margin: 4px 0 0; font-family: var(--mono); font-size: 11px; line-height: 18px; border-radius: 6px; overflow: hidden; }
+.drift pre span { display: block; padding: 0 8px; white-space: pre-wrap; }
+.drift .was { background: var(--del); } .drift .now { background: var(--add); }
+
+/* The working glow, from AgentStatusBar.svelte */
+.busy { position: relative; z-index: 1; border-color: transparent !important; background: transparent !important; animation: agent-busy-glow 8s linear infinite; }
+.busy::before { content: ""; position: absolute; inset: -1px; z-index: -1; border: 1px solid transparent; border-radius: inherit;
+  background: linear-gradient(var(--fill, var(--base-100)), var(--fill, var(--base-100))) padding-box, linear-gradient(90deg, #ff2bd6, #ff4f9a, #c04bff, #7b5cff, #3d8bff, #7b5cff, #c04bff, #ff4f9a, #ff2bd6) border-box;
+  background-size: 100% 100%, 300% 100%; animation: agent-busy-edge 20s linear infinite; }
+.style-band .cm.busy { --fill: var(--base-200); border-radius: 10px; }
+@keyframes agent-busy-edge { from { background-position: 0 0; } to { background-position: 150% 0; } }
+@keyframes agent-busy-glow {
+  0%, 100% { box-shadow: -6px 0 16px -4px rgb(255 43 214 / 0.4), 0 -4px 16px -6px rgb(192 75 255 / 0.4), 6px 0 16px -4px rgb(61 139 255 / 0.4), 0 4px 16px -6px rgb(255 79 154 / 0.4); }
+  25% { box-shadow: -6px 0 16px -4px rgb(255 79 154 / 0.4), 0 -4px 16px -6px rgb(255 43 214 / 0.4), 6px 0 16px -4px rgb(192 75 255 / 0.4), 0 4px 16px -6px rgb(61 139 255 / 0.4); }
+  50% { box-shadow: -6px 0 16px -4px rgb(61 139 255 / 0.4), 0 -4px 16px -6px rgb(255 79 154 / 0.4), 6px 0 16px -4px rgb(255 43 214 / 0.4), 0 4px 16px -6px rgb(192 75 255 / 0.4); }
+  75% { box-shadow: -6px 0 16px -4px rgb(192 75 255 / 0.4), 0 -4px 16px -6px rgb(61 139 255 / 0.4), 6px 0 16px -4px rgb(255 79 154 / 0.4), 0 4px 16px -6px rgb(255 43 214 / 0.4); }
+}
+
+/* The submit bar, at the bottom of the code */
+.submitbar { position: sticky; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; background: var(--base-100); border: 1px solid var(--base-300); border-radius: 12px; box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.25); }
+.submitbar input { flex: 1; min-width: 0; height: 32px; border: 1px solid var(--base-300); border-radius: 8px; padding: 0 10px; background: var(--base-100); font-size: 13px; }
+
+/* A review's own page and the agents page */
+.rp-item { margin-bottom: 16px; }
+.rp-loc { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 0 16px; height: 40px; display: flex; align-items: center; gap: 10px; }
+.rp-loc .linkish { margin-left: auto; font-family: var(--sans); }
+.rp-summary { margin-bottom: 16px; padding: 12px 16px; }
+.agents { display: flex; flex-direction: column; gap: 10px; max-width: 980px; }
+.agent-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; }
+.agent-row .nm { font-weight: 600; }
+.agent-row .sub { font-size: 12px; color: var(--c60); font-family: var(--mono); }
+.agent-row .last { flex: 1; min-width: 0; font-size: 12.5px; color: var(--c60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Agent pages, as ProjectsAgentsShowPage.svelte: the status bar, the messages, the prompt form */
+.badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-family: var(--mono); font-size: 11.5px; color: var(--c70); background: transparent; border: 1px solid transparent; }
+.badge:hover { background: var(--c5); }
+.small { font-size: 12px; }
+.btn.danger { color: var(--error); }
+button.agent-row { width: 100%; text-align: left; font: inherit; color: inherit; }
+button.agent-row:hover { background: var(--base-200); }
+.statusbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; max-width: 980px; }
+.amsgs { display: flex; flex-direction: column; gap: 12px; max-width: 980px; margin-bottom: 20px; }
+.amsg { display: flex; flex-direction: column; gap: 8px; padding: 13px 17px; border-radius: 16px; background: var(--base-100); line-height: 1.7; overflow-wrap: anywhere; }
+.amsg.user { box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
+.amsg.assistant { border: 1px solid var(--c10); }
+.amsg header { display: flex; align-items: baseline; gap: 8px; font-size: 12px; }
+.amsg header time { color: var(--c60); }
+.amsg code { font-family: var(--mono); font-size: 11.5px; background: var(--c5); padding: 0 4px; border-radius: 4px; }
+.plist { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.pref { display: flex; align-items: baseline; gap: 6px; font-weight: 600; }
+.tool-text { margin: 4px 0; padding: 8px 12px; border-radius: 6px; background: var(--c5); font-family: var(--mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.chip { border: 0; background: var(--c5); border-radius: 5px; padding: 0 6px; font-family: var(--mono); font-size: 11.5px; color: var(--content); font-weight: 500; }
+.chip:hover { background: var(--c10); text-decoration: underline; }
+.promptform { padding: 12px 16px; border-radius: 10px; max-width: 980px; display: flex; flex-direction: column; gap: 8px; }
+.promptform .acts { display: flex; align-items: center; gap: 8px; }
+.promptform .acts .hint { margin-right: auto; font-size: 11.5px; color: var(--c50); }
+.rp-summary { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; }
+.rp-resolved .cfile-lines, .rp-resolved .rp-loc { opacity: 0.7; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #18181b; color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 60; }
+@media (prefers-reduced-motion: reduce) { .busy, .busy::before { animation: none; } }
+</style>
+
+<div class="mock">
+  <div class="mock-top">
+    <div class="mock-title">Arc: reviews on the Code page<span>round 3</span></div>
+    <div class="seg" id="theme" style="margin-left:auto"></div>
+  </div>
+  <div class="opts" id="opts"></div>
+  <section class="notes" id="notes"></section>
+</div>
+<div class="stage-scroll"><div id="stage"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ---------- The code, at two commits ----------
+const RUST = "core/src/app/agents_prompts.rs";
+const SVELTE = "svelte/src/projects/agents/components/PromptForm.svelte";
+const COMMITS = { 1: "a367a9e", 2: "f81c2d0" };
+const RUST_V1 = [
+  " //! Typing a prompt into an agent's terminal.",
+  " ",
+  " use crate::deployment::Deployment;",
+  "+use crate::services::terminals;",
+  " use crate::data::app_agents;",
+  " ",
+  " /// Types `prompt` into the agent's terminal, then presses Enter.",
+  " pub async fn create(deployment: &Deployment, user: &User, agent_id: Uuid, prompt: &str) -> Result<(), PromptsError> {",
+  "     let agent = app_agents::get(deployment, user, agent_id).await?;",
+  "-    let session = agent.terminal_session_id.clone();",
+  "+    let session = agent.terminal_session_id.as_deref().ok_or(PromptsError::NoTerminal)?;",
+  "+    if prompt.trim().is_empty() {",
+  "+        return Err(PromptsError::Empty);",
+  "+    }",
+  "+    let text = prompt.replace('\\r', \"\");",
+  "-    terminals::send_keys(&session, prompt).await?;",
+  "+    terminals::send_keys(session, &text).await?;",
+  "+    tokio::time::sleep(PASTE_SETTLE).await;",
+  "     terminals::send_enter(session).await?;",
+  "     Ok(())",
+  " }",
+  " ",
+  "+/// How long the terminal takes to show a pasted prompt before Enter.",
+  "+const PASTE_SETTLE: Duration = Duration::from_millis(120);",
+];
+const RUST_V2 = [
+  ...RUST_V1.slice(0, 4),
+  "+use std::time::Duration;",
+  ...RUST_V1.slice(4, 14),
+  "+    let text = prompt.replace(\"\\r\\n\", \"\\n\").replace('\\r', \"\\n\");",
+  ...RUST_V1.slice(15, 17),
+  "-    terminals::send_enter(session).await?;",
+  "+    terminals::send_enter_when_idle(session, PASTE_SETTLE).await?;",
+  ...RUST_V1.slice(19),
+];
+const SVELTE_SPEC = [
+  " <script>",
+  "   let { disabled, disabledReason, onSend } = $props();",
+  "   let prompt = $state(\"\");",
+  "+  let sending = $state(false);",
+  " ",
+  "   async function send() {",
+  "+    if (sending) return;",
+  "+    sending = true;",
+  "     const sent = await onSend(prompt);",
+  "+    sending = false;",
+  "     if (sent) prompt = \"\";",
+  "   }",
+  " <\/script>",
+];
+function buildFile(path, spec, start) {
+  let o = start, n = start;
+  const lines = spec.map((raw) => {
+    const sign = raw[0], text = raw.slice(1);
+    if (sign === "+") return { kind: "add", o: null, n: n++, text };
+    if (sign === "-") return { kind: "del", o: o++, n: null, text };
+    return { kind: "ctx", o: o++, n: n++, text };
+  });
+  return { path, lines, add: lines.filter((l) => l.kind === "add").length, del: lines.filter((l) => l.kind === "del").length };
+}
+function files(version = S.version) { return [buildFile(RUST, version === 1 ? RUST_V1 : RUST_V2, 1), buildFile(SVELTE, SVELTE_SPEC, 12)]; }
+function newSide(path, version = S.version) { return files(version).find((f) => f.path === path).lines.filter((l) => l.n !== null); }
+function lineText(path, n, version = S.version) { return newSide(path, version).find((l) => l.n === n)?.text ?? ""; }
+const base = (p) => p.split("/").pop();
+const dir = (p) => p.slice(0, p.lastIndexOf("/"));
+
+// ---------- Following a line to the next commit ----------
+function tokens(s) { return new Set(s.split(/[^A-Za-z0-9_]+/).filter(Boolean)); }
+function similarity(a, b) { const x = tokens(a), y = tokens(b); const both = [...x].filter((t) => y.has(t)).length; return both / (new Set([...x, ...y]).size || 1); }
+function resolve(anchor) {
+  if (anchor.version === S.version) return { line: anchor.line, state: "same" };
+  const lines = newSide(anchor.path);
+  const exact = lines.filter((l) => l.text === anchor.text);
+  if (exact.length) {
+    const best = exact.reduce((a, b) => (Math.abs(a.n - anchor.line) <= Math.abs(b.n - anchor.line) ? a : b));
+    return { line: best.n, state: "same" };
+  }
+  let best = null, score = 0;
+  for (const l of lines) { if (Math.abs(l.n - anchor.line) > 4) continue; const s = similarity(l.text, anchor.text); if (s > score) { score = s; best = l; } }
+  if (best && score >= 0.35) return { line: best.n, state: "changed", now: best.text };
+  const near = lines.filter((l) => l.n <= anchor.line).pop() ?? lines[0];
+  return { line: near.n, state: "removed" };
+}
+
+// ---------- Fake answers ----------
+const CANNED = [
+  "This runs once per prompt, after the agent is found, so the `?` above already covers a missing agent. One caller: `axum/src/app/agents_prompts.rs`.",
+  "It's safe as written. The case I'd test is a prompt of only spaces and newlines.",
+  "I can change this. Keep the old behaviour for Codex agents, or replace it for both?",
+  "Two ways: poll `capture-pane` until the text shows, or wait for the pane to go quiet. Polling is more reliable.",
+];
+const CANNED_GENERAL = [
+  "Of the comments so far, 2 and 3 are the same worry: the paste and Enter racing. One fix covers both.",
+  "Nothing else in the branch depends on the 120 ms; it's only in `agents_prompts.rs`.",
+];
+let cannedIndex = 0;
+let generalIndex = 0;
+let uid = 100;
+let seq = 1;
+const id = (p) => `${p}${uid++}`;
+const message = (who, text) => ({ who, text, seq: seq++ });
+
+// ---------- State ----------
+let THEME = "light";
+let S;
+
+function anchorAt(path, needle) {
+  const line = newSide(path, 1).find((l) => l.text.includes(needle)).n;
+  return { path, line, text: lineText(path, line, 1), version: 1 };
+}
+function comment(reviewId, anchor, question, answer, extra = {}) {
+  const msgs = [message("you", question)];
+  if (answer) msgs.push(message("agent", answer));
+  return { id: id("c"), reviewId, anchor, msgs, working: false, read: true, open: false, resolved: false, ...extra };
+}
+function seed() {
+  const s = { version: 1, view: "code", reviews: [], comments: [], composer: null, sel: null, replyText: {}, generalText: "", promptText: "", submitNote: "", buildWorking: true };
+  S = s;
+  const r1 = { id: id("r"), n: 1, sent: true, note: "", general: [], generalWorking: false };
+  const r2 = { id: id("r"), n: 2, sent: true, note: "Second pass, after the empty-prompt check.", general: [], generalWorking: false };
+  s.reviews.push(r1, r2);
+  s.comments.push(comment(r1.id, anchorAt(RUST, "ok_or"), "Where does NoTerminal reach the person?", "It maps to 409 in `axum/src/app/agents_prompts.rs`, and the prompt form shows it as \"The agent isn't running in its terminal.\"", { resolved: true }));
+  s.comments.push(comment(r1.id, anchorAt(SVELTE, "let sending"), "Is a flag enough here, or should the button be disabled too?", "The button is disabled already while `sending`: `canSend` checks it. The flag only guards Enter.", { resolved: true }));
+  s.comments.push(comment(r2.id, anchorAt(RUST, "tokio::time::sleep"), "Why a fixed 120 ms sleep? Is there a way to know the paste landed?", "Not from tmux: `send-keys` returns before the pane redraws. We could poll `capture-pane` until the text shows, or wait for the pane to go quiet. I'd cap either at 1 s."));
+  s.comments.push(comment(r2.id, anchorAt(RUST, "prompt.replace"), "Should this also normalise \\r\\n?", "Yes. A lone `\\r` is dropped here, which joins two lines. Turning `\\r\\n` and `\\r` into `\\n` keeps the breaks. Want me to change it?", { read: false }));
+  s.comments.push(comment(r2.id, anchorAt(RUST, "const PASTE_SETTLE"), "\"Settle\" reads odd for a delay. PASTE_DELAY?", null, { working: true }));
+  r1.sentSeq = 0;
+  r2.sentSeq = 0;
+  const r3 = { id: id("r"), n: 3, sent: false, note: "", general: [], generalWorking: false };
+  s.reviews.push(r3);
+  s.comments.push(comment(r3.id, anchorAt(SVELTE, "if (sending) return"), "Does anything show while a prompt is sending?", null));
+  return s;
+}
+
+// ---------- Derived ----------
+const reviewOf = (rid) => S.reviews.find((r) => r.id === rid);
+const commentsOf = (rid) => S.comments.filter((c) => c.reviewId === rid);
+const draftReview = () => S.reviews.find((r) => !r.sent);
+const reviewWorking = (r) => r.generalWorking || commentsOf(r.id).some((c) => c.working);
+const reviewName = (r) => `Review ${r.n}`;
+const allResolved = (r) => commentsOf(r.id).every((c) => c.resolved);
+/** The sidebar shows a review while it has a comment that is not resolved. */
+const reviewShown = (r) => commentsOf(r.id).some((c) => !c.resolved);
+const commentNumber = (c) => commentsOf(c.reviewId).indexOf(c) + 1;
+
+function answerLater(c, delay, text) {
+  const state = S;
+  c.working = true;
+  setTimeout(() => {
+    c.msgs.push(message("agent", text ?? CANNED[cannedIndex++ % CANNED.length]));
+    c.working = false;
+    c.read = false;
+    if (S === state) render();
+  }, delay);
+}
+function answerGeneralLater(r, delay) {
+  const state = S;
+  r.generalWorking = true;
+  setTimeout(() => {
+    r.general.push(message("agent", CANNED_GENERAL[generalIndex++ % CANNED_GENERAL.length]));
+    r.generalWorking = false;
+    if (S === state) render();
+  }, delay);
+}
+
+// ---------- Helpers ----------
+function esc(s) { return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]); }
+function md(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+const A = (act, a, b) => `data-act="${act}"${a !== undefined ? ` data-a="${esc(a)}"` : ""}${b !== undefined ? ` data-b="${esc(b)}"` : ""}`;
+function highlight(text) {
+  const re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(use|pub|async|fn|let|if|return|const|await|crate|function|sending)\b|\b([A-Z][A-Za-z0-9_]*)\b|\b([a-z_][a-z0-9_]*)(?=\()|\b(\d+)\b/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(text))) {
+    out += esc(text.slice(last, m.index));
+    const cls = m[1] ? "com" : m[2] ? "str" : m[3] ? "kw" : m[4] ? "const" : m[5] ? "en" : "const";
+    out += `<span class="t-${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(text.slice(last));
+}
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  agents: '<path d="M4 5h16v11H8l-4 4z"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  artifacts: '<path d="M4 4h16v16H4zM4 15l5-5 4 4 2-2 5 5"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  branch: '<path d="M7 16V4m0 0L4 7m3-3 3 3M17 8v12m0 0-3-3m3 3 3-3"/>',
+  chevDown: '<path d="m6 9 6 6 6-6"/>',
+  chevLeft: '<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  fwd: '<path d="m9 18 6-6-6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+const svg = (name, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[name]}</svg>`;
+
+// ---------- Rendering ----------
+function render() {
+  const keep = saveView();
+  document.documentElement.dataset.theme = THEME;
+  renderChrome();
+  document.getElementById("stage").innerHTML = renderWindow();
+  restoreView(keep);
+}
+function saveView() {
+  const main = document.getElementById("main"), ae = document.activeElement;
+  return { scroll: main?.scrollTop ?? 0, view: S.view, focus: ae?.dataset?.bind, a: ae?.selectionStart, b: ae?.selectionEnd };
+}
+function restoreView(k) {
+  const main = document.getElementById("main");
+  if (main && k.view === S.view) main.scrollTop = k.scroll;
+  if (k.focus) { const el = document.querySelector(`[data-bind="${k.focus}"]`); if (el) { el.focus(); if (k.a != null) el.setSelectionRange(k.a, k.b); } }
+}
+
+function renderChrome() {
+  document.getElementById("theme").innerHTML = ["light", "dark"].map((t) => `<button class="${t === THEME ? "on" : ""}" ${A("theme", t)}>${t === "light" ? "Light" : "Dark"}</button>`).join("");
+  document.getElementById("opts").innerHTML = `
+    <span class="opt"><span>Code</span>${S.version === 1 ? `<button class="btn sm" ${A("commit")}>Simulate a new commit</button>` : `<button class="btn sm" ${A("uncommit")}>Back to ${COMMITS[1]}</button>`}</span>
+    <span class="opt"><span>Go to</span><span class="seg">
+      <button class="${S.view === "code" ? "on" : ""}" ${A("view", "code")}>Code</button>
+      <button class="${S.view.startsWith("review:") ? "on" : ""}" ${A("openreview", S.reviews[1].id)}>Review 2's page</button>
+      <button class="${S.view === "agents" ? "on" : ""}" ${A("view", "agents")}>Agents</button>
+      <button class="${S.view.startsWith("agent:") ? "on" : ""}" ${A("openagent", S.reviews[1].id)}>Review 2's agent</button></span></span>
+    <span class="opt" style="margin-left:auto"><button class="btn sm ghost" ${A("reset")}>Reset</button></span>`;
+  document.getElementById("notes").innerHTML = NOTES;
+}
+
+function renderWindow() {
+  const inAgents = S.view === "agents" || S.view.startsWith("agent:");
+  let crumb = "Code", page;
+  if (S.view === "agents") { crumb = "Agents"; page = renderAgentsPage(); }
+  else if (S.view.startsWith("agent:")) { const key = S.view.slice(6); crumb = `Agents › ${key === "build" ? "build" : reviewName(reviewOf(key))}`; page = renderAgentShowPage(key); }
+  else if (S.view.startsWith("review:")) { const r = reviewOf(S.view.slice(7)); crumb = `Code › ${reviewName(r)}`; page = renderReviewPage(r); }
+  else page = renderCodePage();
+  const tile = (name, label, current, act) => `<button class="tile ${current ? "current" : ""}" ${act ? A("view", act) : ""}>${svg(name)}${label}</button>`;
+  return `<div class="window">
+    <header class="app-header"><div class="traffic"><i></i><i></i><i></i></div>
+      <button class="hbtn">${svg("back", 'width="18" height="18"')}</button><button class="hbtn">${svg("fwd", 'width="18" height="18"')}</button>
+      <span class="crumbs">Projects › prompt-retries › <b>${esc(crumb)}</b></span><span class="avatar">CL</span></header>
+    <nav class="app-gutter">${tile("home", "Home")}<div class="gline"></div>${tile("folder", "Project")}${tile("agents", "Agents", inAgents, "agents")}${tile("code", "Code", !inAgents, "code")}${tile("artifacts", "Artifacts")}<div class="gspacer"></div>${tile("settings", "Settings")}</nav>
+    <div class="page-area"><div class="main" id="main"><div class="page">${page}</div></div></div>
+  </div>`;
+}
+
+function pageHeader(title, actions = "", extra = "") {
+  return `<header class="page-header"><h1>${esc(title)}</h1><div class="page-desc"><span class="branch">${svg("branch", 'width="16" height="16"')}prompt-retries${extra}</span>
+    <div class="actions">${actions}</div></div></header>`;
+}
+
+function renderCodePage() {
+  const draft = draftReview();
+  const draftCount = draft ? commentsOf(draft.id).length : 0;
+  const bar = draftCount
+    ? `<div class="submitbar"><b style="font-size:13px">${reviewName(draft)}</b><span class="text-muted" style="font-size:12.5px">${draftCount} comment${draftCount > 1 ? "s" : ""}</span>
+        <input data-bind="submitNote" placeholder="A note for the whole review (optional)" value="${esc(S.submitNote)}"><button class="btn primary" ${A("submit")}>Submit review</button></div>` : "";
+  const fs = files();
+  return `${pageHeader("Code", `<button class="btn">Git ${svg("chevDown", 'width="14" height="14"')}</button>`)}
+    <div class="status-row"><span>2 commits ahead of main · ${COMMITS[S.version]}</span><span>2 changed files against main</span></div>
+    <div class="layout">${renderSide(fs)}<div class="codecol">${fs.map(renderFile).join("")}${bar}</div></div>`;
+}
+
+function renderSide(fs) {
+  const filesList = `<ul class="flist">${fs.map((f) => `<li><button class="fitem" ${A("scrollfile", f.path)}><span class="dot"></span>
+      <span class="fname"><b>${esc(base(f.path))}</b><span>${esc(dir(f.path))}</span></span><span class="counts"><span class="a">+${f.add}</span><span class="d">−${f.del}</span></span></button></li>`).join("")}</ul>`;
+  const shown = S.reviews.filter(reviewShown).reverse();
+  const reviewsHtml = shown.map(renderSideReview).join("") || `<p class="rv-empty">Press + on a line to comment.</p>`;
+  return `<aside class="side"><div class="box" style="flex:none"><div class="box-head">Files <span class="n">${fs.length}</span><button class="hbtn" title="Hide the files">${svg("chevLeft", 'width="16" height="16"')}</button></div>${filesList}</div>
+    <div class="box"><div class="box-head">Reviews <span class="n">${shown.length}</span></div>${reviewsHtml}</div></aside>`;
+}
+
+function renderSideReview(r) {
+  const cs = commentsOf(r.id).map((c) => ({ c, line: resolve(c.anchor).line }));
+  cs.sort((a, b) => (a.c.anchor.path === b.c.anchor.path ? a.line - b.line : a.c.anchor.path < b.c.anchor.path ? -1 : 1));
+  const rows = cs.map(({ c, line }) => `<button class="rv-row ${c.resolved ? "done" : ""}" ${A("focus", c.id)}>${esc(base(c.anchor.path))}:${line}</button>`).join("");
+  const submit = !r.sent ? `<button class="btn sm primary" ${A("submit")}>Submit</button>` : "";
+  return `<div class="rv ${reviewWorking(r) ? "busy" : ""}"><div class="rv-head"><button class="rv-name" ${A("openreview", r.id)}>${reviewName(r)}</button>${!r.sent ? `<span class="note">Not sent</span>` : ""}${submit}</div>
+    <div class="rv-file rows">${rows}</div></div>`;
+}
+
+function renderFile(f) {
+  const here = new Map();
+  for (const c of S.comments) {
+    if (c.anchor.path !== f.path || c.resolved) continue;
+    const r = resolve(c.anchor);
+    if (!here.has(r.line)) here.set(r.line, []);
+    here.get(r.line).push({ c, r });
+  }
+  const rows = f.lines.map((l) => {
+    const sel = S.sel && S.sel.path === f.path && l.n !== null && l.n >= S.sel.start && l.n <= S.sel.end;
+    const line = `<div class="ln ${l.kind} ${sel ? "sel" : ""} ${sel && S.sel.end === l.n ? "sel-end" : ""}" data-line="${esc(f.path)}:${l.n ?? `d${l.o}`}">
+      ${l.n !== null ? `<button class="plus" title="Comment on this line" ${A("plus", f.path, l.n)}>+</button>` : ""}
+      <span class="num">${l.o ?? ""}</span><span class="num ${l.n !== null ? "click" : ""}" ${l.n !== null ? A("select", f.path, l.n) : ""}>${l.n ?? ""}</span>
+      <span class="sign">${l.kind === "add" ? "+" : l.kind === "del" ? "−" : ""}</span><code>${highlight(l.text)}</code></div>`;
+    let below = "";
+    if (l.n !== null) for (const { c, r } of here.get(l.n) ?? []) below += renderComment(c, r);
+    if (S.composer && S.composer.path === f.path && S.composer.end === l.n) below += renderComposer();
+    return line + below;
+  }).join("");
+  return `<section class="box" id="file-${esc(f.path)}"><div class="cfile-head">${svg("chevDown", 'class="chev"')}<span class="dot"></span><span>${esc(f.path)}</span>
+    <span class="counts"><span class="a">+${f.add}</span><span class="d">−${f.del}</span></span></div><div class="cfile-lines">${rows}</div></section>`;
+}
+
+function renderComment(c, r, { forceOpen = false } = {}) {
+  const review = reviewOf(c.reviewId);
+  const agentName = reviewName(review);
+  const collapsed = !forceOpen && !c.open && !c.working && c.read && review.sent;
+  if (collapsed) {
+    const replies = c.msgs.length - 1;
+    return `<div class="cm closed" ${A("opencomment", c.id)} data-comment="${c.id}"><div class="cm-body"><span class="peek"><b>You</b> ${md(c.msgs[0].text)}</span>
+      <span class="more">${replies ? `${replies} repl${replies > 1 ? "ies" : "y"}` : ""}</span></div></div>`;
+  }
+  const msgHtml = c.msgs.map((m, i) => `<div class="msg"><div class="who">${m.who === "you" ? "You" : esc(agentName)}${i === 0 && !review.sent ? "<span>Not sent</span>" : ""}</div><div class="tx">${md(m.text)}</div></div>`).join("");
+  let drift = "";
+  if (r.state === "changed") drift = `<div class="drift">This line changed after you asked.<pre><span class="was">${esc(c.anchor.text)}</span><span class="now">${esc(r.now)}</span></pre></div>`;
+  if (r.state === "removed") drift = `<div class="drift">The line you asked about, ${c.anchor.line}, was removed by ${COMMITS[S.version]}.<pre><span class="was">${esc(c.anchor.text)}</span></pre></div>`;
+  const draft = !review.sent;
+  const hint = draft ? "" : c.working ? `${esc(agentName)} is answering` : `Replies go to ${esc(agentName)}`;
+  const actions = draft
+    ? `<button class="btn sm ghost" ${A("deletecomment", c.id)}>Delete</button>`
+    : `${r.state !== "same" ? `<button class="btn sm" ${A("askagain", c.id)}>Ask again</button>` : ""}<button class="btn sm ghost" ${A("resolve", c.id)}>Resolve</button>${forceOpen ? "" : `<button class="btn sm ghost" ${A("collapse", c.id)}>Collapse</button>`}`;
+  const reply = draft ? "" : `<textarea class="ta" data-bind="reply:${c.id}" placeholder="Reply…">${esc(S.replyText[c.id] ?? "")}</textarea>`;
+  return `<div class="cm ${c.working ? "busy" : ""}" data-comment="${c.id}"><div class="cm-body">${drift}${msgHtml}</div>
+    <div class="cm-foot">${reply}<div class="acts"><span class="hint">${hint}</span>${actions}${draft ? "" : `<button class="btn sm primary" ${A("reply", c.id)} data-submit>Send</button>`}</div></div></div>`;
+}
+
+function renderComposer() {
+  const c = S.composer;
+  const target = draftReview();
+  const range = c.end > c.start ? `lines ${c.start}–${c.end}` : `line ${c.start}`;
+  return `<div class="cm" data-comment="composer"><div class="cm-body"><div class="msg"><div class="who">New comment<span>${esc(base(c.path))}, ${range}</span></div></div></div>
+    <div class="cm-foot"><textarea class="ta big" data-bind="composer" placeholder="Leave a comment or a question">${esc(c.text)}</textarea>
+      <div class="acts"><span class="hint">Goes into ${target ? reviewName(target) : `Review ${S.reviews.length + 1}`}, sent when you submit.</span><button class="btn sm ghost" ${A("cancel")}>Cancel</button><button class="btn sm primary" ${A("addcomment")} data-submit>Add to review</button></div></div></div>`;
+}
+
+function renderReviewPage(r) {
+  const cs = commentsOf(r.id);
+  const items = cs.map((c) => {
+    const res = resolve(c.anchor);
+    const lines = newSide(c.anchor.path).filter((l) => l.n >= res.line - 3 && l.n <= res.line);
+    const code = lines.map((l) => `<div class="ln ${l.kind}"><span class="num"></span><span class="num">${l.n}</span><span class="sign">${l.kind === "add" ? "+" : ""}</span><code>${highlight(l.text)}</code></div>`).join("");
+    return `<section class="box rp-item ${c.resolved ? "rp-resolved" : ""}"><div class="rp-loc">${esc(c.anchor.path)}:${res.line}${c.resolved ? `<span class="text-muted" style="font-family:var(--sans);font-weight:400">Resolved</span>` : ""}<button class="linkish" ${A("focus", c.id)}>Show in Code</button></div>
+      <div class="cfile-lines">${code}${renderComment(c, res, { forceOpen: true })}</div></section>`;
+  }).join("");
+  const general = r.sent ? `<div class="box rp-summary ${r.generalWorking ? "busy" : ""}">
+      <div class="msg"><div class="who">You</div><div class="tx">${esc(r.note || "No note for the whole review.")}</div></div>
+      ${r.general.map((m) => `<div class="msg"><div class="who">${m.who === "you" ? "You" : reviewName(r)}</div><div class="tx">${md(m.text)}</div></div>`).join("")}
+      <div class="cm-foot" style="padding:4px 0 0"><textarea class="ta" data-bind="general:${r.id}" placeholder="About the whole review…">${esc(S.generalText)}</textarea>
+      <div class="acts"><span class="hint">Not about one line. It shows on ${reviewName(r)}'s agent page too.</span><button class="btn sm primary" ${A("sendgeneral", r.id)} data-submit>Send</button></div></div></div>` : "";
+  const actions = `<button class="btn" ${A("view", "code")}>Back to Code</button>${r.sent ? `<button class="btn" ${A("openagent", r.id)}>Open agent</button>` : ""}${!r.sent && cs.length ? `<button class="btn primary" ${A("submit")}>Submit review</button>` : ""}`;
+  return `${pageHeader(reviewName(r), actions)}
+    <div class="status-row"><span>${cs.length} comment${cs.length === 1 ? "" : "s"}${r.sent ? "" : ", not sent yet"}${allResolved(r) && cs.length ? ", all resolved" : ""}</span><span>${COMMITS[S.version]}</span></div>
+    <div style="max-width:980px">${general}${items}</div>`;
+}
+
+function renderAgentsPage() {
+  const rows = [`<button class="box agent-row ${S.buildWorking ? "busy" : ""}" ${A("openagent", "build")}><span class="nm">build</span><span class="last">Adding a retry for prompts that don't reach the terminal…</span>
+    <span class="badge">claude</span><span class="badge">tmux</span></button>`];
+  for (const r of S.reviews.filter((x) => x.sent).reverse()) {
+    const transcript = transcriptOf(r);
+    const last = transcript.filter((m) => m.who === "agent").at(-1)?.text ?? "";
+    rows.push(`<button class="box agent-row ${reviewWorking(r) ? "busy" : ""}" ${A("openagent", r.id)}><span class="nm">${reviewName(r)}</span>
+      <span class="last">${esc(last.replace(/`/g, ""))}</span><span class="badge">claude</span><span class="badge">tmux</span></button>`);
+  }
+  return `${pageHeader("Agents", `<button class="btn primary">${svg("plus", 'width="14" height="14"')}New agent</button>`)}<div class="agents">${rows.join("")}</div>`;
+}
+
+/** The review's agent transcript: the prompt Arc typed at submit, then each answer and reply in order. */
+function transcriptOf(r) {
+  const cs = commentsOf(r.id);
+  const out = [];
+  const prompt = cs.map((c, i) => ({ i: i + 1, c }));
+  out.push({ who: "you", seq: 0, kind: "prompt", prompt, note: r.note });
+  cs.forEach((c, i) => c.msgs.slice(1).forEach((m) => out.push({ ...m, kind: "line", number: i + 1, c })));
+  r.general.forEach((m) => out.push({ ...m, kind: "general" }));
+  return out.sort((a, b) => a.seq - b.seq);
+}
+function lineRef(c) {
+  const res = resolve(c.anchor);
+  return `<button class="chip" ${A("focus", c.id)} title="Show in Code">${esc(base(c.anchor.path))}:${res.line}</button>`;
+}
+function renderAgentShowPage(key) {
+  if (key === "build") {
+    return `${pageHeader("build", "", ` <span class="mono" style="margin-left:12px">arc-build</span>`)}${statusBar(S.buildWorking, "")}
+      <div class="amsgs"><article class="amsg user"><header><b>You</b><time>10:02</time></header><div>Add a retry for prompts that don't reach the terminal.</div></article>
+      <article class="amsg assistant"><header><b>Agent</b><time>10:03</time></header><div>On it. Reading <code>core/src/app/agents_prompts.rs</code> first.</div></article></div>${promptForm("build")}`;
+  }
+  const r = reviewOf(key);
+  const msgs = transcriptOf(r).map((m) => {
+    if (m.kind === "prompt") {
+      const items = m.prompt.map(({ i, c }) => `<li><div class="pref">${i}. ${lineRef(c)} <span class="text-muted">at ${COMMITS[c.anchor.version]}</span></div>
+        <pre class="tool-text">${esc(c.anchor.text.trim())}</pre><div>${md(c.msgs[0].text)}</div></li>`).join("");
+      return `<article class="amsg user"><header><b>You</b><time>10:41</time><span class="text-muted">Submitted from Code</span></header>
+        <div>${esc(reviewName(r))} of the branch. Answer each comment on its own, starting with its number.${m.note ? `<br><br>${esc(m.note)}` : ""}</div><ol class="plist">${items}</ol></article>`;
+    }
+    if (m.kind === "line") {
+      const label = m.who === "you" ? "You" : "Agent";
+      return `<article class="amsg ${m.who === "you" ? "user" : "assistant"}"><header><b>${label}</b><span class="text-muted">On ${m.number}</span>${lineRef(m.c)}</header><div>${md(m.text)}</div></article>`;
+    }
+    return `<article class="amsg ${m.who === "you" ? "user" : "assistant"}"><header><b>${m.who === "you" ? "You" : "Agent"}</b><span class="text-muted">About the whole review</span></header><div>${md(m.text)}</div></article>`;
+  }).join("");
+  return `${pageHeader(reviewName(r), "", ` <span class="mono" style="margin-left:12px">arc-review-${r.n}</span>`)}${statusBar(reviewWorking(r), r.id)}
+    <div class="amsgs">${msgs}</div>${promptForm(r.id)}`;
+}
+function statusBar(working, rid) {
+  return `<div class="box statusbar ${working ? "busy" : ""}"><span class="badge">claude</span><span class="badge">opus-5-5</span><span class="badge">tmux</span><span class="badge">PORT=4012</span>
+    <span style="margin-left:auto" class="text-muted small">Context 18% full</span>${rid ? `<button class="btn sm" ${A("openreview", rid)}>Open review</button>` : ""}<button class="btn sm">Show in terminal</button><button class="btn sm danger">Stop</button></div>`;
+}
+function promptForm(key) {
+  return `<div class="box promptform"><textarea class="ta" style="height:72px" data-bind="prompt:${key}" placeholder="Write to the agent. Enter sends, Shift+Enter starts a new line.">${esc(S.promptText)}</textarea>
+    <div class="acts"><span class="hint">${key === "build" ? "" : "Not tied to a line; it shows at the top of the review's page."}</span><button class="btn sm primary" ${A("sendprompt", key)} data-submit>Send</button></div></div>`;
+}
+
+// ---------- Actions ----------
+const ACT = {};
+ACT.theme = ({ a }) => { THEME = a; render(); };
+ACT.reset = () => { seed(); startSeeded(); render(); };
+ACT.view = ({ a }) => { S.view = a; render(); document.getElementById("main").scrollTop = 0; };
+ACT.commit = () => { S.version = 2; render(); toast(`New commit ${COMMITS[2]}. The comments followed their lines.`); };
+ACT.uncommit = () => { S.version = 1; render(); };
+ACT.select = ({ a, b }, ev) => {
+  const n = Number(b);
+  if (ev.shiftKey && S.sel && S.sel.path === a) S.sel = { path: a, start: Math.min(S.sel.from, n), end: Math.max(S.sel.from, n), from: S.sel.from };
+  else if (S.sel && S.sel.start === n && S.sel.end === n && S.sel.path === a) S.sel = null;
+  else S.sel = { path: a, start: n, end: n, from: n };
+  render();
+};
+ACT.plus = ({ a, b }) => {
+  const n = Number(b);
+  const inSel = S.sel && S.sel.path === a && n >= S.sel.start && n <= S.sel.end;
+  S.composer = { path: a, start: inSel ? S.sel.start : n, end: inSel ? S.sel.end : n, text: "" };
+  render();
+  document.querySelector('[data-bind="composer"]')?.focus();
+};
+ACT.cancel = () => { S.composer = null; render(); };
+ACT.addcomment = () => {
+  const c = S.composer;
+  const text = c.text.trim();
+  if (!text) return;
+  const anchor = { path: c.path, line: c.start, text: lineText(c.path, c.start), version: S.version };
+  let review = draftReview();
+  if (!review) {
+    review = { id: id("r"), n: S.reviews.length + 1, sent: false, note: "", general: [], generalWorking: false };
+    S.reviews.push(review);
+  }
+  S.comments.push({ id: id("c"), reviewId: review.id, anchor, msgs: [message("you", text)], working: false, read: true, open: true, resolved: false });
+  S.composer = null;
+  S.sel = null;
+  render();
+};
+ACT.submit = () => {
+  const r = draftReview();
+  if (!r) return;
+  const cs = commentsOf(r.id);
+  if (!cs.length) return;
+  r.sent = true; r.note = S.submitNote;
+  seq++;
+  S.submitNote = "";
+  cs.forEach((c, i) => { c.open = true; answerLater(c, 2400 + i * 1500); });
+  render();
+  toast(`Sent ${reviewName(r)} to a new agent. Its answers arrive on each line.`);
+};
+ACT.reply = ({ a }) => {
+  const c = S.comments.find((x) => x.id === a);
+  const text = (S.replyText[a] ?? "").trim();
+  if (!text) return;
+  S.replyText[a] = "";
+  c.msgs.push(message("you", text));
+  answerLater(c, 2200);
+  render();
+};
+ACT.sendgeneral = ({ a }) => {
+  const r = reviewOf(a);
+  const text = S.generalText.trim();
+  if (!text) return;
+  S.generalText = "";
+  r.general.push(message("you", text));
+  answerGeneralLater(r, 2400);
+  render();
+};
+ACT.sendprompt = ({ a }) => {
+  const text = S.promptText.trim();
+  if (!text) return;
+  S.promptText = "";
+  if (a === "build") { toast("The build agent is a regular agent; nothing changes here in the mockup."); render(); return; }
+  const r = reviewOf(a);
+  r.general.push(message("you", text));
+  answerGeneralLater(r, 2400);
+  render();
+};
+ACT.askagain = ({ a }) => {
+  const c = S.comments.find((x) => x.id === a);
+  const r = resolve(c.anchor);
+  c.msgs.push(message("you", r.state === "removed" ? `${COMMITS[S.version]} removed this line. Does it answer the question?` : "The line changed. Is your answer still right?"));
+  answerLater(c, 2200, r.state === "removed" ? "Yes. `send_enter_when_idle` waits for the pane to go quiet instead of a fixed sleep, which is what I suggested." : "Yes, that's the change I proposed: both `\\r\\n` and `\\r` become `\\n`.");
+  c.anchor = { ...c.anchor, line: r.line, text: r.now ?? lineText(c.anchor.path, r.line), version: S.version };
+  render();
+};
+ACT.resolve = ({ a }) => {
+  const c = S.comments.find((x) => x.id === a);
+  c.resolved = true;
+  const r = reviewOf(c.reviewId);
+  render();
+  if (allResolved(r)) toast(`Every comment of ${reviewName(r)} is resolved, so it leaves the sidebar. Its page and agent stay.`);
+};
+ACT.deletecomment = ({ a }) => { S.comments = S.comments.filter((c) => c.id !== a); render(); };
+ACT.opencomment = ({ a }) => { const c = S.comments.find((x) => x.id === a); c.open = true; c.read = true; render(); };
+ACT.collapse = ({ a }) => { const c = S.comments.find((x) => x.id === a); c.open = false; c.read = true; render(); };
+ACT.scrollfile = ({ a }) => document.getElementById(`file-${a}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+ACT.openreview = ({ a }) => { S.view = `review:${a}`; render(); document.getElementById("main").scrollTop = 0; };
+ACT.openagent = ({ a }) => { S.view = `agent:${a}`; render(); const main = document.getElementById("main"); main.scrollTop = main.scrollHeight; };
+ACT.focus = ({ a }) => {
+  const c = S.comments.find((x) => x.id === a);
+  S.view = "code";
+  if (c.resolved) c.resolved = false;
+  c.open = true; c.read = true;
+  render();
+  const r = resolve(c.anchor);
+  const line = document.querySelector(`[data-line="${CSS.escape(c.anchor.path)}:${r.line}"]`);
+  line?.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (line) { line.classList.remove("flash"); void line.offsetWidth; line.classList.add("flash"); }
+};
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el.dataset, ev);
+});
+document.addEventListener("input", (ev) => {
+  const bind = ev.target.dataset?.bind;
+  if (!bind) return;
+  if (bind === "composer") S.composer.text = ev.target.value;
+  else if (bind === "submitNote") S.submitNote = ev.target.value;
+  else if (bind.startsWith("reply:")) S.replyText[bind.slice(6)] = ev.target.value;
+  else if (bind.startsWith("general:")) S.generalText = ev.target.value;
+  else if (bind.startsWith("prompt:")) S.promptText = ev.target.value;
+});
+document.addEventListener("keydown", (ev) => {
+  const t = ev.target;
+  if (t.matches?.("textarea, input") && ev.key === "Enter" && (ev.metaKey || ev.ctrlKey || (t.dataset.bind?.startsWith("prompt:") && !ev.shiftKey))) {
+    ev.preventDefault();
+    t.closest(".cm, .submitbar, .promptform, .rp-summary")?.querySelector("[data-submit], .btn.primary")?.click();
+  }
+  if (ev.key === "Escape" && S.composer) { S.composer = null; render(); }
+});
+let toastTimer;
+function toast(text) {
+  const el = document.getElementById("toast");
+  el.innerHTML = `<div class="toast">${esc(text)}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.innerHTML = ""), 3600);
+}
+
+// ---------- Notes ----------
+const NOTES = `<div><h2>Draft, then a review page, with its agent</h2><p>Comments wait in Review 3 until you submit, from the bar under the code or the sidebar. Each review is one agent. Its answers show on their lines in Code, on the review's page, and in order on the agent's own page.</p></div>
+  <div><h3>New this round</h3><ul>
+    <li>Review 1 is fully resolved, so it isn't in the sidebar. Its page and agent stay (Agents).</li>
+    <li>A review's agent page: the prompt Arc typed at submit, then each answer marked "On 2" with a link to its line.</li>
+    <li>A message from the agent page, or the box at the top of the review page, isn't about one line. It shows in both places.</li></ul></div>
+  <div><h3>Try</h3><ul>
+    <li>Resolve both open comments of Review 2 and watch it leave the sidebar.</li>
+    <li>Reply on a line in Code, then open Review 2's agent: the reply is there as "On 2".</li>
+    <li><b>Simulate a new commit</b>, then look at the review page and the agent page.</li></ul></div>`;
+
+// ---------- Start ----------
+function startSeeded() { for (const c of S.comments) if (c.working) answerLater(c, 4000, "Agreed. `PASTE_DELAY` says what it is; I'd rename it with its doc comment."); }
+seed();
+startSeeded();
+render();
+</script>

@@ -1,0 +1,1167 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arc: Code Conversations Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Mockups for talking to agents about lines on the Code page.
+   The mockup bar on top picks a flow and the layout options. Below it is a clickable Arc window.
+   The agents are fake: each one "works" for a few seconds, then answers with canned text. */
+:root {
+  --bg: #e9ecf1; --surface: #ffffff; --surface-2: #f5f6f9; --surface-3: #eceff4;
+  --line: #dfe3ea; --line-strong: #c9cfd9; --fg: #1a2130; --muted: #646f82;
+  --accent: #2a49c6; --accent-soft: #e7ecff; --ink: #1a2130; --ink-fg: #ffffff;
+  --working: #0b7285; --working-soft: #ddf3f7; --waiting: #c2410c; --waiting-soft: #ffeee3;
+  --idle: #5f6b7d; --idle-soft: #edf0f4; --ok: #157a3c; --ok-soft: #e3f5e9; --danger: #b42318;
+  --draft: #8a6d00; --draft-soft: #fff6d6;
+  --add-bg: #e6f6eb; --add-fg: #14532d; --del-bg: #fcebeb; --del-fg: #8c1d1d; --sel-bg: #fff4c7; --flash: #ffe58a;
+  --kw: #8a3ffc; --str: #0f7b47; --com: #7b8494; --ty: #0b5cad; --num: #b45309;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 10px 30px -8px rgb(16 24 40 / 0.18);
+  --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  --bg: #0d1014; --surface: #161a21; --surface-2: #1b2029; --surface-3: #222833; --line: #2a303c; --line-strong: #3a4250;
+  --fg: #e5e8ee; --muted: #98a2b3; --accent: #8aa0ff; --accent-soft: #232c4d; --ink: #e5e8ee; --ink-fg: #12161c;
+  --working: #3cc4d9; --working-soft: #12313a; --waiting: #ff9a5c; --waiting-soft: #3a2216; --idle: #9aa5b6; --idle-soft: #232934;
+  --ok: #5ad07f; --ok-soft: #15301f; --danger: #ff7b6e; --draft: #f0cf5a; --draft-soft: #3a3315;
+  --add-bg: #13301f; --add-fg: #9be3b4; --del-bg: #3a1a1c; --del-fg: #ffb4b0; --sel-bg: #3a3315; --flash: #5c4b10;
+  --kw: #c4a2ff; --str: #7fd8a4; --com: #7b8494; --ty: #7cb7ff; --num: #f5b86b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.45; padding: 16px 16px 40px; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.mono { font-family: var(--mono); font-size: 0.86em; }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); color: var(--muted); }
+
+/* ---------- Mockup chrome ---------- */
+.mock { max-width: 1240px; margin: 0 auto 12px; }
+.mock-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 10px; }
+.mock-title { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+.mock-title span { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 3px; background: var(--surface-3); padding: 3px; border-radius: 9px; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; border-radius: 7px; font-weight: 600; font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+.seg button b { font-family: var(--mono); font-size: 11px; font-weight: 500; opacity: 0.8; }
+.seg button.on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.seg button:disabled { opacity: 0.4; cursor: default; }
+.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 10px; }
+.opt { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.notes { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.notes h2 { margin: 0 0 4px; font-size: 16px; letter-spacing: -0.01em; text-wrap: balance; }
+.notes h3 { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.notes p { margin: 0; color: var(--muted); }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin: 2px 0; }
+@media (max-width: 900px) { .notes { grid-template-columns: 1fr 1fr; } }
+.stage-scroll { overflow-x: auto; padding-bottom: 8px; }
+#stage { width: max-content; margin: 0 auto; }
+
+/* ---------- Buttons and pills ---------- */
+.btn { border: 1px solid var(--line-strong); background: var(--surface); padding: 5px 11px; border-radius: 8px; font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn.ink { background: var(--ink); border-color: var(--ink); color: var(--ink-fg); }
+.btn.ink:hover { filter: brightness(1.15); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.ghost:hover { background: var(--surface-3); color: var(--fg); }
+.btn.sm { padding: 2px 8px; font-size: 12px; border-radius: 7px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: block; }
+.pill.working { background: var(--working-soft); color: var(--working); }
+.pill.working i { animation: pulse 1.2s ease-in-out infinite; }
+.pill.needs { background: var(--waiting-soft); color: var(--waiting); }
+.pill.idle { background: var(--idle-soft); color: var(--idle); }
+.pill.draft { background: var(--draft-soft); color: var(--draft); }
+.pill.moved { background: var(--accent-soft); color: var(--accent); }
+.pill.changed { background: var(--waiting-soft); color: var(--waiting); }
+.pill.removed { background: transparent; color: var(--idle); border: 1px dashed var(--line-strong); }
+.pill.resolved { background: var(--ok-soft); color: var(--ok); }
+.pill.plain { background: var(--surface-3); color: var(--muted); }
+@keyframes pulse { 50% { opacity: 0.35; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes flash { from { background: var(--flash); } }
+select.sel { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; font-weight: 600; }
+
+/* ---------- The Arc window ---------- */
+.window { width: 1240px; height: 780px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.win-head { height: 44px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.traffic { display: flex; gap: 7px; margin-right: 4px; }
+.traffic i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-strong); display: block; }
+.brand { font-weight: 700; }
+.crumbs { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.crumbs b { color: var(--fg); font-weight: 600; }
+.avatar { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 11px; display: grid; place-items: center; }
+.ptabs { flex: none; display: flex; gap: 2px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.ptabs button { border: 0; background: none; padding: 10px 12px 9px; font-weight: 600; font-size: 13px; color: var(--muted); border-bottom: 2px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+.ptabs button.on { color: var(--fg); border-bottom-color: var(--fg); }
+.count { font-size: 11px; background: var(--surface-3); border-radius: 999px; padding: 0 6px; color: var(--muted); }
+.count.hot { background: var(--waiting-soft); color: var(--waiting); }
+.win-body { flex: 1; min-height: 0; display: flex; }
+.win-body.dock-bottom { flex-direction: column; }
+.main { flex: 1; min-width: 0; min-height: 0; overflow: auto; position: relative; }
+.page { padding: 14px 18px 24px; }
+.page-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.page-head h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+.gitline { font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.gitline .sha { font-family: var(--mono); color: var(--fg); background: var(--surface-3); padding: 0 6px; border-radius: 5px; }
+.layout { display: flex; align-items: flex-start; gap: 14px; }
+
+/* Files panel with the conversations under the files */
+.fpanel { position: sticky; top: 0; width: 250px; flex: none; max-height: calc(780px - 44px - 42px - 60px); overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px rgb(16 24 40 / 0.05); }
+.fpanel h4 { margin: 0; padding: 9px 12px 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.fpanel h4 .btn { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.fitem { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; text-align: left; padding: 5px 12px; font-size: 12.5px; }
+.fitem:hover { background: var(--surface-2); }
+.fitem .st { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ok); width: 12px; }
+.fitem .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; }
+.fitem .ct { font-family: var(--mono); font-size: 10.5px; }
+.ct .a { color: var(--ok); } .ct .d { color: var(--danger); }
+.citem { display: grid; grid-template-columns: 18px 1fr; gap: 2px 8px; width: 100%; border: 0; background: none; text-align: left; padding: 6px 12px; font-size: 12px; }
+.citem:hover { background: var(--surface-2); }
+.citem .loc { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.citem .q { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cgroup { padding: 4px 12px 2px; font-size: 11px; font-weight: 700; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.sep { border-top: 1px solid var(--line); margin: 6px 0; }
+
+/* Status marks: the gutter's + turns into one of these */
+.mark { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; position: relative; font-size: 10px; font-weight: 800; line-height: 1; }
+.mark.working { border: 2px solid var(--working-soft); border-top-color: var(--working); animation: spin 0.9s linear infinite; }
+.mark.needs { background: var(--waiting); color: #fff; }
+.mark.unread { background: var(--accent); color: #fff; }
+.mark.unread::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.mark.idle { background: var(--idle-soft); color: var(--idle); border: 1px solid var(--line-strong); }
+.mark.idle::after { content: ""; width: 6px; height: 2px; border-radius: 2px; background: currentColor; box-shadow: 0 -3px 0 currentColor; }
+.mark.draft { border: 1.5px dashed var(--draft); background: var(--draft-soft); }
+.mark.chat { background: var(--surface-3); color: var(--muted); border-radius: 4px 4px 4px 1px; }
+.mark.removed { border: 1.5px dashed var(--line-strong); }
+.mark b { position: absolute; top: -5px; right: -7px; font-size: 9px; background: var(--fg); color: var(--surface); border-radius: 6px; padding: 0 3px; font-weight: 700; }
+
+/* Code */
+.codecol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.cfile { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; box-shadow: 0 1px 2px rgb(16 24 40 / 0.05); }
+.cfile-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); font-family: var(--mono); font-size: 12px; }
+.cfile-body { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }
+.margin-on .cfile-body { grid-template-columns: minmax(0, 1fr) 330px; }
+.margin { position: relative; border-left: 1px solid var(--line); background: var(--surface-2); }
+.ln { display: grid; grid-template-columns: 26px 38px 38px 16px minmax(0, 1fr); align-items: stretch; font-family: var(--mono); font-size: 12px; line-height: 20px; min-height: 20px; }
+.ln .g { display: grid; place-items: center; }
+.ln .g button { border: 0; background: none; padding: 0; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 5px; }
+.ln .plus { opacity: 0; background: var(--accent) !important; color: #fff; font-weight: 700; font-size: 14px; width: 18px !important; height: 18px !important; transition: transform 0.08s; }
+.ln .plus.chatplus { background: var(--ink) !important; color: var(--ink-fg); font-size: 11px; }
+.ln:hover .plus, .ln.sel .plus.last { opacity: 1; }
+.ln .plus:hover { transform: scale(1.15); }
+.ln .no { color: var(--muted); text-align: right; padding-right: 8px; user-select: none; cursor: pointer; opacity: 0.75; }
+.ln .no:hover { color: var(--fg); }
+.ln .sg { color: var(--muted); user-select: none; }
+.ln code { white-space: pre; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; font-family: inherit; }
+.ln.add { background: var(--add-bg); } .ln.add .sg { color: var(--add-fg); }
+.ln.del { background: var(--del-bg); } .ln.del .sg { color: var(--del-fg); }
+.ln.sel { box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in srgb, var(--sel-bg) 75%, transparent); }
+.ln.flash { animation: flash 1.6s ease-out; }
+.ln.anchored code { text-decoration: underline dotted var(--line-strong); text-underline-offset: 4px; }
+.t-kw { color: var(--kw); } .t-str { color: var(--str); } .t-com { color: var(--com); font-style: italic; } .t-ty { color: var(--ty); } .t-num { color: var(--num); }
+
+/* A conversation, inline under its line or as a card in the margin */
+.conv { font-family: var(--font); font-size: 13px; margin: 6px 12px 8px 64px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.margin .conv { position: absolute; left: 10px; right: 10px; margin: 0; transition: top 0.15s; }
+.conv.focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.conv.st-needs { border-left: 3px solid var(--waiting); }
+.conv.st-working { border-left: 3px solid var(--working); }
+.conv.st-draft { border-left: 3px dashed var(--draft); }
+.conv.st-removed { opacity: 0.85; border-style: dashed; }
+.conv-head { display: flex; align-items: center; gap: 7px; padding: 6px 8px 6px 10px; background: var(--surface-2); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.conv-head .who { font-weight: 700; font-size: 12px; }
+.conv-head .loc { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.conv-head .sp { flex: 1; }
+.conv.closed .conv-head { border-bottom: 0; cursor: pointer; }
+.conv.closed .conv-head .peek { flex-basis: 100%; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drift { margin: 8px 10px 0; padding: 7px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; }
+.drift pre { margin: 4px 0 0; font-family: var(--mono); font-size: 11px; white-space: pre-wrap; word-break: break-word; }
+.drift .was { color: var(--del-fg); background: var(--del-bg); padding: 1px 5px; border-radius: 4px; display: block; }
+.drift .now { color: var(--add-fg); background: var(--add-bg); padding: 1px 5px; border-radius: 4px; display: block; margin-top: 3px; }
+.msgs { padding: 6px 10px 2px; display: flex; flex-direction: column; gap: 8px; }
+.msg { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+.msg .av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.msg.agent .av { background: var(--ink); color: var(--ink-fg); }
+.msg .tx { min-width: 0; overflow-wrap: anywhere; }
+.msg .tx code, .dock code { font-family: var(--mono); font-size: 11.5px; background: var(--surface-3); padding: 0 4px; border-radius: 4px; }
+.typing { color: var(--working); font-size: 12px; display: flex; gap: 6px; align-items: center; padding: 2px 0 4px; }
+.typing i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: pulse 1s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.2s; } .typing i:nth-child(3) { animation-delay: 0.4s; }
+.reply { padding: 6px 10px 9px; display: flex; flex-direction: column; gap: 6px; }
+textarea.ta { width: 100%; resize: vertical; min-height: 54px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 9px; background: var(--surface); font-size: 13px; }
+textarea.ta.one { min-height: 34px; height: 34px; }
+.reply .acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.reply .acts .hint { font-size: 11px; color: var(--muted); margin-right: auto; }
+.composer { border-color: var(--accent); }
+.composer .conv-head { background: var(--accent-soft); }
+.quote { margin: 8px 10px 0; font-family: var(--mono); font-size: 11px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; white-space: pre; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+
+/* Review bar */
+.reviewbar { position: sticky; bottom: 10px; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; background: var(--ink); color: var(--ink-fg); border-radius: 12px; box-shadow: var(--shadow); flex-wrap: wrap; }
+.reviewbar .sel, .reviewbar input { background: transparent; color: var(--ink-fg); border: 1px solid color-mix(in srgb, var(--ink-fg) 35%, transparent); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
+.reviewbar .sel option { color: var(--fg); background: var(--surface); }
+.reviewbar input { flex: 1; min-width: 160px; }
+.reviewbar input::placeholder { color: color-mix(in srgb, var(--ink-fg) 55%, transparent); }
+.reviewbar .btn { background: var(--ink-fg); color: var(--ink); border-color: var(--ink-fg); }
+
+/* Chat dock */
+.dock { display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); min-height: 0; }
+.win-body.dock-right > .dock { width: 380px; flex: none; }
+.win-body.dock-bottom > .dock { border-left: 0; border-top: 1px solid var(--line); height: 210px; flex: none; }
+.win-body.dock-bottom.tall > .dock { height: 380px; }
+.dock.inflow { border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgb(16 24 40 / 0.05); margin-top: 14px; height: 300px; }
+.dock.inflow.tall { height: 520px; }
+.layout > .dock.inflow { width: 360px; flex: none; margin-top: 0; }
+.dock-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.dock-head .sel { max-width: 180px; }
+.dock-msgs { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.dock-foot { border-top: 1px solid var(--line); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11px; background: var(--accent-soft); color: var(--accent); border: 0; border-radius: 6px; padding: 1px 6px; font-weight: 500; }
+.chip.stale { background: var(--waiting-soft); color: var(--waiting); }
+.chip.gone { background: var(--surface-3); color: var(--muted); text-decoration: line-through; }
+.chip x { cursor: pointer; opacity: 0.6; font-family: var(--font); }
+
+/* Agents page */
+.alist { display: flex; flex-direction: column; gap: 8px; max-width: 900px; }
+.arow { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.arow-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; }
+.arow-head:hover { background: var(--surface-2); }
+.arow-head .nm { font-weight: 700; }
+.arow-head .last { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.transcript { border-top: 1px solid var(--line); padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-2); }
+.transcript .prompt { white-space: pre-wrap; font-size: 13px; }
+.transcript pre { margin: 4px 0; font-family: var(--mono); font-size: 11px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; white-space: pre-wrap; }
+.afilters { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--ink-fg); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 60; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+.modebar { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; }
+</style>
+
+<div class="mock">
+  <div class="mock-top">
+    <div class="mock-title">Arc: talking about code<span>Code page mockups</span></div>
+    <nav class="seg" id="variants" aria-label="Flows"></nav>
+    <div class="seg" id="theme" style="margin-left:auto" aria-label="Theme"></div>
+  </div>
+  <div class="opts" id="opts"></div>
+  <section class="notes" id="notes"></section>
+</div>
+<div class="stage-scroll"><div id="stage"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ---------- The code: the same branch at two commits ----------
+const RUST = "core/src/app/agents_prompts.rs";
+const SVELTE = "svelte/src/projects/agents/components/PromptForm.svelte";
+const COMMITS = {
+  1: { sha: "a367a9e", title: "Prompts: refuse an empty prompt" },
+  2: { sha: "f81c2d0", title: "Prompts: wait for the terminal before Enter" },
+};
+const SPECS = {
+  1: {
+    [RUST]: [
+      " //! Typing a prompt into an agent's terminal.",
+      " ",
+      " use crate::deployment::Deployment;",
+      "+use crate::services::terminals;",
+      " use crate::data::app_agents;",
+      " ",
+      " /// Types `prompt` into the agent's terminal, then presses Enter.",
+      " pub async fn create(deployment: &Deployment, user: &User, agent_id: Uuid, prompt: &str) -> Result<(), PromptsError> {",
+      "     let agent = app_agents::get(deployment, user, agent_id).await?;",
+      "-    let session = agent.terminal_session_id.clone();",
+      "+    let session = agent.terminal_session_id.as_deref().ok_or(PromptsError::NoTerminal)?;",
+      "+    if prompt.trim().is_empty() {",
+      "+        return Err(PromptsError::Empty);",
+      "+    }",
+      "+    let text = prompt.replace('\\r', \"\");",
+      "-    terminals::send_keys(&session, prompt).await?;",
+      "+    terminals::send_keys(session, &text).await?;",
+      "+    tokio::time::sleep(PASTE_SETTLE).await;",
+      "     terminals::send_enter(session).await?;",
+      "     Ok(())",
+      " }",
+      " ",
+      "+/// How long the terminal takes to show a pasted prompt before Enter.",
+      "+const PASTE_SETTLE: Duration = Duration::from_millis(120);",
+    ],
+  },
+  2: {
+    [RUST]: [
+      " //! Typing a prompt into an agent's terminal.",
+      " ",
+      " use crate::deployment::Deployment;",
+      "+use crate::services::terminals;",
+      "+use std::time::Duration;",
+      " use crate::data::app_agents;",
+      " ",
+      " /// Types `prompt` into the agent's terminal, then presses Enter.",
+      " pub async fn create(deployment: &Deployment, user: &User, agent_id: Uuid, prompt: &str) -> Result<(), PromptsError> {",
+      "     let agent = app_agents::get(deployment, user, agent_id).await?;",
+      "-    let session = agent.terminal_session_id.clone();",
+      "+    let session = agent.terminal_session_id.as_deref().ok_or(PromptsError::NoTerminal)?;",
+      "+    if prompt.trim().is_empty() {",
+      "+        return Err(PromptsError::Empty);",
+      "+    }",
+      "+    let text = prompt.replace(\"\\r\\n\", \"\\n\").replace('\\r', \"\\n\");",
+      "-    terminals::send_keys(&session, prompt).await?;",
+      "+    terminals::send_keys(session, &text).await?;",
+      "-    terminals::send_enter(session).await?;",
+      "+    terminals::send_enter_when_idle(session, PASTE_SETTLE).await?;",
+      "     Ok(())",
+      " }",
+      " ",
+      "+/// How long the terminal takes to show a pasted prompt before Enter.",
+      "+const PASTE_SETTLE: Duration = Duration::from_millis(120);",
+    ],
+  },
+};
+const SVELTE_SPEC = [
+  " <script>",
+  "   let { disabled, disabledReason, onSend } = $props();",
+  "   let prompt = $state(\"\");",
+  "+  let sending = $state(false);",
+  " ",
+  "   async function send() {",
+  "+    if (sending) return;",
+  "+    sending = true;",
+  "     const sent = await onSend(prompt);",
+  "+    sending = false;",
+  "     if (sent) prompt = \"\";",
+  "   }",
+  " <\/script>",
+];
+SPECS[1][SVELTE] = SVELTE_SPEC;
+SPECS[2][SVELTE] = SVELTE_SPEC;
+
+function buildFile(path, spec, start) {
+  let o = start, n = start;
+  const lines = spec.map((raw) => {
+    const sign = raw[0], text = raw.slice(1);
+    if (sign === "+") return { kind: "add", o: null, n: n++, text };
+    if (sign === "-") return { kind: "del", o: o++, n: null, text };
+    return { kind: "ctx", o: o++, n: n++, text };
+  });
+  const add = lines.filter((l) => l.kind === "add").length, del = lines.filter((l) => l.kind === "del").length;
+  return { path, lines, add, del };
+}
+function files(version) { return [buildFile(RUST, SPECS[version][RUST], 1), buildFile(SVELTE, SPECS[version][SVELTE], 12)]; }
+function newSide(path, version) { return files(version).find((f) => f.path === path).lines.filter((l) => l.n !== null); }
+function lineText(path, n, version = S.version) { return newSide(path, version).find((l) => l.n === n)?.text ?? ""; }
+function lineOf(path, needle, version = 1) { return newSide(path, version).find((l) => l.text.includes(needle)).n; }
+const base = (p) => p.split("/").pop();
+
+// ---------- Following a line from one commit to the next ----------
+function tokens(s) { return new Set(s.split(/[^A-Za-z0-9_]+/).filter(Boolean)); }
+function similarity(a, b) {
+  const x = tokens(a), y = tokens(b);
+  const both = [...x].filter((t) => y.has(t)).length;
+  return both / (new Set([...x, ...y]).size || 1);
+}
+/** Where an anchor's line is now: same, moved, changed (similar text nearby) or removed. */
+function resolve(anchor) {
+  if (anchor.version === S.version) return { line: anchor.line, state: "same" };
+  const lines = newSide(anchor.path, S.version);
+  const exact = lines.filter((l) => l.text === anchor.text);
+  if (exact.length) {
+    const best = exact.reduce((a, b) => (Math.abs(a.n - anchor.line) <= Math.abs(b.n - anchor.line) ? a : b));
+    return { line: best.n, state: best.n === anchor.line ? "same" : "moved", from: anchor.line };
+  }
+  let best = null, score = 0;
+  for (const l of lines) {
+    if (Math.abs(l.n - anchor.line) > 4) continue;
+    const s = similarity(l.text, anchor.text);
+    if (s > score) { score = s; best = l; }
+  }
+  if (best && score >= 0.35) return { line: best.n, state: "changed", from: anchor.line, now: best.text };
+  const near = lines.filter((l) => l.n <= anchor.line).pop() ?? lines[0];
+  return { line: near.n, state: "removed", from: anchor.line };
+}
+const DRIFT_LABEL = { moved: (r) => `Moved from L${r.from}`, changed: () => "Line changed", removed: () => "Outdated: line removed" };
+
+// ---------- Fake agents ----------
+const CANNED = [
+  { text: "This runs once per prompt, after the agent is found, so the `?` above it already covers a missing agent. `rg` finds one caller: `axum/src/app/agents_prompts.rs`.", needs: false },
+  { text: "I can change this. Should I keep the old behaviour for Codex agents, or replace it for both?", needs: true },
+  { text: "It's safe as written. The only case I'd test is a prompt that is all whitespace and newlines; I added that to my notes for the tests.", needs: false },
+  { text: "Two ways: poll `capture-pane` until the text shows, or wait for the pane to go idle. Want me to try the polling one?", needs: true },
+];
+let cannedIndex = 0;
+function nextCanned() { return CANNED[cannedIndex++ % CANNED.length]; }
+
+let uid = 100;
+const id = (p) => `${p}${uid++}`;
+
+// ---------- State, one per flow ----------
+const ORDER = ["thread", "review", "chat", "modes"];
+const V = {
+  thread: { label: "A new agent per question" },
+  review: { label: "Reviews: batched, one agent each" },
+  chat: { label: "Lines into one chat" },
+  modes: { label: "Modes: ask · review · chat" },
+};
+const STATES = {};
+let S;
+let THEME = "light";
+let CUR = "thread";
+const OPTS = { conv: "inline", dock: "right", pinned: true, tall: false };
+
+function anchorAt(path, needle, span = 1) {
+  const line = lineOf(path, needle);
+  return { path, line, span, text: lineText(path, line, 1), version: 1, sha: COMMITS[1].sha };
+}
+function baseState() {
+  return { tab: "code", version: 1, threads: [], agents: [], composer: null, sel: null, chatChips: [], chatText: "", reviewNote: "",
+    reviewTarget: "new", chatAgent: null, mode: "ask", openAgent: null, focusThread: null, replyText: {}, filter: "all", showResolved: false };
+}
+function plainAgent() { return { id: id("a"), kind: "plain", name: "build", status: "working", origin: "Started on the Agents page" }; }
+function thread(agentId, kind, anchor, question, answer, status, extra = {}) {
+  const msgs = [{ who: "you", text: question }];
+  if (answer) msgs.push({ who: "agent", text: answer });
+  return { id: id("t"), agentId, kind, anchor, msgs, status, unread: status !== "working" && !!answer, open: false, resolved: false, ...extra };
+}
+const Q = {
+  sleep: ["Why a fixed 120 ms sleep? Is there a way to know the paste landed?", "Not from tmux itself: `send-keys` returns before the pane redraws. We could poll `capture-pane` until the text shows, or wait for the pane to go idle. Polling is more reliable; I'd cap it at 1 s."],
+  replace: ["Should this also normalise \\r\\n?", "Yes. A lone `\\r` is dropped here, which joins two lines. Turning `\\r\\n` and `\\r` into `\\n` keeps the breaks. Want me to change it?"],
+  okor: ["Where does NoTerminal reach the person?", "It maps to 409 in `axum/src/app/agents_prompts.rs`, and the prompt form shows it as \"The agent isn't running in its terminal.\""],
+  settle: ["\"Settle\" reads odd for a delay. PASTE_DELAY?", null],
+};
+function seed(variant) {
+  const s = baseState();
+  s.agents.push(plainAgent());
+  const aSleep = anchorAt(RUST, "tokio::time::sleep"), aReplace = anchorAt(RUST, "prompt.replace"), aOk = anchorAt(RUST, "ok_or"), aSettle = anchorAt(RUST, "const PASTE_SETTLE");
+  if (variant === "thread") {
+    for (const [anchor, q, st] of [[aSleep, Q.sleep, "idle"], [aReplace, Q.replace, "needs"], [aOk, Q.okor, "working"]]) {
+      const agent = { id: id("a"), kind: "thread", name: `${base(anchor.path)}:${anchor.line}`, origin: "Asked on a line" };
+      s.agents.push(agent);
+      s.threads.push(thread(agent.id, "thread", anchor, q[0], st === "working" ? null : q[1], st));
+    }
+    s.threads[0].unread = false;
+  }
+  if (variant === "review") {
+    const agent = { id: id("a"), kind: "review", name: "Review 1", origin: "Review of 3 comments", note: "First pass over the prompt changes." };
+    s.agents.push(agent);
+    s.threads.push(thread(agent.id, "review", aSleep, Q.sleep[0], Q.sleep[1], "idle"));
+    s.threads.push(thread(agent.id, "review", aReplace, Q.replace[0], Q.replace[1], "needs"));
+    s.threads.push(thread(agent.id, "review", aOk, Q.okor[0], Q.okor[1], "idle", { unread: false }));
+    s.threads.push(thread(null, "review", aSettle, Q.settle[0], null, "draft"));
+  }
+  if (variant === "chat" || variant === "modes") {
+    const chat = { id: id("a"), kind: "chat", name: "Code chat", origin: "Chat on the Code page", status: "idle", msgs: [] };
+    const r1 = anchorAt(RUST, "send_keys(session", 3);
+    chat.msgs.push({ who: "you", text: "Walk me through what happens between the paste and Enter. [[0]]", refs: [r1] });
+    chat.msgs.push({ who: "agent", text: "1. `send_keys` pastes the text [[0]]. 2. It sleeps 120 ms [[1]] so the pane can draw the paste. 3. `send_enter` presses Enter [[2]]. On a slow terminal, step 3 can still land first.",
+      refs: [anchorAt(RUST, "send_keys(session"), aSleep, anchorAt(RUST, "send_enter(session")] });
+    s.agents.push(chat);
+    s.chatAgent = chat.id;
+  }
+  if (variant === "modes") {
+    const ask = { id: id("a"), kind: "thread", name: `${base(RUST)}:${aOk.line}`, origin: "Asked on a line" };
+    s.agents.push(ask);
+    s.threads.push(thread(ask.id, "thread", aOk, Q.okor[0], null, "working"));
+    const review = { id: id("a"), kind: "review", name: "Review 1", origin: "Review of 1 comment" };
+    s.agents.push(review);
+    s.threads.push(thread(review.id, "review", aReplace, Q.replace[0], Q.replace[1], "needs"));
+    s.threads.push(thread(null, "review", aSettle, Q.settle[0], null, "draft"));
+  }
+  return s;
+}
+function startSeededWork() {
+  for (const t of S.threads) if (t.status === "working") finishLater(t, 3500, { text: Q.okor[1], needs: false });
+}
+
+// ---------- Agent status ----------
+const RANK = { needs: 4, working: 3, idle: 1, draft: 0 };
+function agentStatus(agent) {
+  if (agent.kind === "plain" || agent.kind === "chat") return agent.status;
+  const ts = S.threads.filter((t) => t.agentId === agent.id && !t.resolved);
+  if (!ts.length) return "idle";
+  return ts.map((t) => t.status).reduce((a, b) => (RANK[a] >= RANK[b] ? a : b));
+}
+function agentById(aid) { return S.agents.find((a) => a.id === aid); }
+const STATUS_LABEL = { working: "Working", needs: "Needs you", idle: "Idle", draft: "Draft" };
+const pill = (st, label) => `<span class="pill ${st}"><i></i>${label ?? STATUS_LABEL[st]}</span>`;
+
+function finishLater(t, delay, canned) {
+  const state = S;
+  t.status = "working";
+  setTimeout(() => {
+    const c = canned ?? nextCanned();
+    t.msgs.push({ who: "agent", text: c.text });
+    t.status = c.needs ? "needs" : "idle";
+    t.unread = !(t.open && state.focusThread === t.id);
+    if (S === state) render();
+  }, delay);
+}
+function chatFinishLater(agent, delay, refs) {
+  const state = S;
+  agent.status = "working";
+  setTimeout(() => {
+    const c = nextCanned();
+    const r = refs?.length ? " [[0]]" : "";
+    agent.msgs.push({ who: "agent", text: c.text + r, refs: refs ?? [] });
+    agent.status = c.needs ? "needs" : "idle";
+    if (S === state) render();
+  }, delay);
+}
+
+// ---------- Helpers ----------
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+function md(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+const A = (act, a, b) => `data-act="${act}"${a !== undefined ? ` data-a="${esc(a)}"` : ""}${b !== undefined ? ` data-b="${esc(b)}"` : ""}`;
+function highlight(text) {
+  const re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(use|pub|async|fn|let|if|return|const|await|crate|function)\b|\b([A-Z][A-Za-z0-9_]*)\b|\b(\d+)\b/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(text))) {
+    out += esc(text.slice(last, m.index));
+    const cls = m[1] ? "com" : m[2] ? "str" : m[3] ? "kw" : m[4] ? "ty" : "num";
+    out += `<span class="t-${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(text.slice(last));
+}
+function locLabel(anchor, r) {
+  const line = r ? r.line : anchor.line;
+  return `${base(anchor.path)}:${anchor.span > 1 ? `${line}–${line + anchor.span - 1}` : line}`;
+}
+function quoteOf(anchor) {
+  const ls = [];
+  for (let i = 0; i < anchor.span; i++) ls.push(lineText(anchor.path, anchor.line + i, anchor.version).trim());
+  return ls.join("\n");
+}
+function threadMark(t) {
+  if (t.status === "draft") return "draft";
+  if (t.status === "working") return "working";
+  if (t.status === "needs") return "needs";
+  return t.unread ? "unread" : "idle";
+}
+function liveThreads() { return S.threads.filter((t) => !t.resolved); }
+function threadsByLine(path) {
+  const map = new Map();
+  for (const t of liveThreads()) {
+    if (t.anchor.path !== path) continue;
+    const r = resolve(t.anchor);
+    if (!map.has(r.line)) map.set(r.line, []);
+    map.get(r.line).push({ t, r });
+  }
+  return map;
+}
+function chatRefsByLine(path) {
+  const map = new Map();
+  for (const agent of S.agents.filter((a) => a.kind === "chat")) {
+    agent.msgs.forEach((m, mi) => (m.refs ?? []).forEach((ref) => {
+      if (ref.path !== path) return;
+      const r = resolve(ref);
+      if (r.state === "removed") return;
+      if (!map.has(r.line)) map.set(r.line, []);
+      map.get(r.line).push({ agent, mi });
+    }));
+  }
+  return map;
+}
+function showsChat() { return CUR === "chat" || CUR === "modes"; }
+
+// ---------- Rendering ----------
+function render() {
+  const keep = saveView();
+  renderChrome();
+  document.documentElement.dataset.theme = THEME;
+  document.getElementById("stage").innerHTML = renderWindow();
+  layoutMargins();
+  restoreView(keep);
+}
+function saveView() {
+  const main = document.getElementById("main"), dm = document.getElementById("dockmsgs");
+  const ae = document.activeElement;
+  return { main: main?.scrollTop ?? 0, dock: dm ? dm.scrollTop : null, dockBottom: dm ? dm.scrollHeight - dm.scrollTop - dm.clientHeight < 8 : true,
+    focus: ae?.dataset?.bind, selStart: ae?.selectionStart, selEnd: ae?.selectionEnd };
+}
+function restoreView(k) {
+  const main = document.getElementById("main");
+  if (main) main.scrollTop = k.main;
+  const dm = document.getElementById("dockmsgs");
+  if (dm) dm.scrollTop = k.dockBottom || k.dock === null ? dm.scrollHeight : k.dock;
+  if (k.focus) {
+    const el = document.querySelector(`[data-bind="${k.focus}"]`);
+    if (el) { el.focus(); if (k.selStart != null) el.setSelectionRange(k.selStart, k.selEnd); }
+  }
+}
+
+function renderChrome() {
+  document.getElementById("variants").innerHTML = ORDER.map((v, i) => `<button class="${v === CUR ? "on" : ""}" ${A("variant", v)}><b>${i + 1}</b>${V[v].label}</button>`).join("");
+  document.getElementById("theme").innerHTML = ["light", "dark"].map((t) => `<button class="${t === THEME ? "on" : ""}" ${A("theme", t)}>${t === "light" ? "Light" : "Dark"}</button>`).join("");
+  const chat = showsChat();
+  const seg = (key, values, disabled) => `<span class="seg">${values.map(([v, l]) => `<button class="${OPTS[key] === v ? "on" : ""}" ${A("opt", key, v)} ${disabled ? "disabled" : ""}>${l}</button>`).join("")}</span>`;
+  const tog = (key, label, disabled) => `<span class="seg"><button class="${OPTS[key] ? "on" : ""}" ${A("toggle", key)} ${disabled ? "disabled" : ""}>${label}</button></span>`;
+  document.getElementById("opts").innerHTML = `
+    <span class="opt">Conversations ${seg("conv", [["inline", "Inline"], ["margin", "Margin"]], CUR === "chat")}</span>
+    <span class="opt">Chat ${seg("dock", [["right", "Right"], ["bottom", "Bottom"]], !chat)} ${tog("pinned", "Pinned", !chat)} ${tog("tall", "Tall", !chat)}</span>
+    <span class="opt">Code ${S.version === 1
+      ? `<button class="btn sm" ${A("commit")}>Simulate a new commit</button>`
+      : `<button class="btn sm" ${A("uncommit")}>Back to ${COMMITS[1].sha}</button>`}
+      <span class="mono">${COMMITS[S.version].sha}</span></span>
+    <span class="opt" style="margin-left:auto"><button class="btn sm ghost" ${A("reset")}>Reset this flow</button></span>`;
+  document.getElementById("notes").innerHTML = NOTES[CUR]();
+}
+
+function renderWindow() {
+  const needs = S.agents.filter((a) => agentStatus(a) === "needs").length;
+  return `<div class="window">
+    <div class="win-head"><div class="traffic"><i></i><i></i><i></i></div><span class="brand">Arc</span>
+      <span class="crumbs">Projects › <b>prompt-retries</b></span><span class="avatar">CL</span></div>
+    <div class="ptabs">
+      <button class="${S.tab === "agents" ? "on" : ""}" ${A("tab", "agents")}>Agents <span class="count ${needs ? "hot" : ""}">${S.agents.length}</span></button>
+      <button class="${S.tab === "code" ? "on" : ""}" ${A("tab", "code")}>Code</button>
+      <button>Artifacts</button>
+    </div>
+    ${S.tab === "agents" ? `<div class="win-body"><div class="main" id="main">${renderAgentsPage()}</div></div>` : renderCodeBody()}
+  </div>`;
+}
+
+function renderCodeBody() {
+  const chat = showsChat();
+  const pinnedDock = chat && OPTS.pinned;
+  const cls = ["win-body", chat ? `dock-${OPTS.dock}` : "", OPTS.tall ? "tall" : ""].join(" ");
+  const drafts = S.threads.filter((t) => t.status === "draft" && !t.resolved);
+  const modebar = CUR === "modes" ? `<span class="modebar">A click on a line
+      <span class="seg">${[["ask", "Asks a new agent"], ["review", "Adds to review"], ["chat", "Goes to chat"]].map(([m, l]) => `<button class="${S.mode === m ? "on" : ""}" ${A("mode", m)}>${l}</button>`).join("")}</span><kbd>M</kbd></span>` : "";
+  const page = `<div class="page ${OPTS.conv === "margin" && CUR !== "chat" ? "margin-on" : ""}">
+    <div class="page-head"><h1>Code</h1>
+      <span class="gitline"><span>prompt-retries → main</span><span class="sha">${COMMITS[S.version].sha}</span><span>${esc(COMMITS[S.version].title)}</span></span>
+      ${modebar}</div>
+    <div class="layout">
+      ${renderFilesPanel()}
+      <div class="codecol">
+        ${files(S.version).map(renderFile).join("")}
+        ${(CUR === "review" || CUR === "modes") && drafts.length ? renderReviewBar(drafts) : ""}
+        ${chat && !pinnedDock && OPTS.dock === "bottom" ? renderDock(true) : ""}
+      </div>
+      ${chat && !pinnedDock && OPTS.dock === "right" ? renderDock(true) : ""}
+    </div></div>`;
+  return `<div class="${cls}"><div class="main" id="main">${page}</div>${pinnedDock ? renderDock(false) : ""}</div>`;
+}
+
+function renderFilesPanel() {
+  const fs = files(S.version);
+  const live = liveThreads();
+  const resolvedCount = S.threads.filter((t) => t.resolved).length;
+  const item = (t) => {
+    const r = resolve(t.anchor);
+    const drift = r.state !== "same" ? pill(r.state, r.state === "removed" ? "Outdated" : r.state === "moved" ? `L${r.from}→${r.line}` : "Changed") : "";
+    return `<button class="citem" ${A("focus", t.id)}><span class="mark ${r.state === "removed" ? "removed" : threadMark(t)}"></span>
+      <span class="loc">${locLabel(t.anchor, r)} ${drift}</span><span class="q">${esc(t.msgs[0].text)}</span></button>`;
+  };
+  let convs = "";
+  if (CUR === "review" || CUR === "modes") {
+    const groups = new Map();
+    for (const t of live) {
+      const key = t.agentId ?? "draft";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(t);
+    }
+    for (const [key, ts] of groups) {
+      const agent = key === "draft" ? null : agentById(key);
+      convs += `<div class="cgroup">${agent ? `${esc(agent.name)} ${pill(agentStatus(agent))}` : `Review draft ${pill("draft", `${ts.length} not sent`)}`}</div>${ts.map(item).join("")}`;
+    }
+  } else {
+    convs = live.map(item).join("");
+  }
+  if (showsChat()) {
+    for (const agent of S.agents.filter((a) => a.kind === "chat")) {
+      const refs = agent.msgs.reduce((n, m) => n + (m.refs?.length ?? 0), 0);
+      convs += `<button class="citem" ${A("openchat", agent.id)}><span class="mark chat"></span><span class="loc">${esc(agent.name)} ${pill(agent.status)}</span><span class="q">${refs} lines mentioned</span></button>`;
+    }
+  }
+  const needs = live.filter((t) => t.status === "needs").length;
+  return `<aside class="fpanel">
+    <h4>Files</h4>
+    ${fs.map((f) => `<button class="fitem" ${A("scrollfile", f.path)}><span class="st">M</span><span class="nm">${esc(base(f.path))}</span><span class="ct"><span class="a">+${f.add}</span> <span class="d">−${f.del}</span></span></button>`).join("")}
+    <div class="sep"></div>
+    <h4>Conversations ${needs ? `<button class="btn sm" ${A("nextneeds")} title="Next one that needs you">Next <kbd>N</kbd></button>` : ""}</h4>
+    ${convs || `<p class="small muted" style="margin:0;padding:2px 12px 8px">Hover a line and press +.</p>`}
+    ${resolvedCount ? `<button class="fitem" ${A("toggleresolved")}><span class="nm" style="font-family:var(--font)">${S.showResolved ? "Hide" : "Show"} ${resolvedCount} resolved</span></button>` : ""}
+    ${S.showResolved ? S.threads.filter((t) => t.resolved).map((t) => `<button class="citem" ${A("unresolve", t.id)}><span class="mark idle"></span><span class="loc">${locLabel(t.anchor, resolve(t.anchor))} ${pill("resolved", "Resolved")}</span><span class="q">${esc(t.msgs[0].text)}</span></button>`).join("") : ""}
+    <div style="height:8px"></div>
+  </aside>`;
+}
+
+function plusFor(line) {
+  const chatMode = CUR === "chat" || (CUR === "modes" && S.mode === "chat");
+  const title = chatMode ? "Add to the chat" : CUR === "review" || (CUR === "modes" && S.mode === "review") ? "Comment" : "Ask an agent";
+  return `<button class="plus ${chatMode ? "chatplus" : ""} ${S.sel && S.sel.end === line ? "last" : ""}" title="${title}" ${A("plus", line)}>${chatMode ? "↗" : "+"}</button>`;
+}
+
+function renderFile(f) {
+  const byLine = threadsByLine(f.path);
+  const refs = showsChat() ? chatRefsByLine(f.path) : new Map();
+  const margin = OPTS.conv === "margin" && CUR !== "chat";
+  const marginCards = [];
+  const rows = f.lines.map((l) => {
+    const here = l.n !== null ? byLine.get(l.n) ?? [] : [];
+    const refsHere = l.n !== null ? refs.get(l.n) ?? [] : [];
+    const sel = S.sel && S.sel.path === f.path && l.n !== null && l.n >= S.sel.start && l.n <= S.sel.end;
+    const shown = here.filter(({ r }) => r.state !== "removed");
+    let g = "";
+    if (l.n !== null) {
+      if (shown.length) {
+        const top = shown.map(({ t }) => threadMark(t)).reduce((a, b) => (["needs", "working", "unread", "draft", "idle"].indexOf(a) <= ["needs", "working", "unread", "draft", "idle"].indexOf(b) ? a : b));
+        g = `<button title="${shown.length} conversation${shown.length > 1 ? "s" : ""}" ${A("togglethreads", f.path, l.n)}><span class="mark ${top}">${shown.length > 1 ? `<b>${shown.length}</b>` : ""}</span></button>`;
+      } else if (refsHere.length) {
+        g = `<button title="Mentioned in the chat" ${A("openchat", refsHere[0].agent.id, refsHere[0].mi)}><span class="mark chat"></span></button>`;
+      } else {
+        g = plusFor(l.n);
+      }
+    }
+    const lineHtml = `<div class="ln ${l.kind} ${sel ? "sel" : ""} ${here.length ? "anchored" : ""}" data-line="${f.path}:${l.n ?? "d" + l.o}">
+      <span class="g">${g}</span><span class="no">${l.o ?? ""}</span><span class="no" ${l.n !== null ? A("select", f.path, l.n) : ""}>${l.n ?? ""}</span>
+      <span class="sg">${l.kind === "add" ? "+" : l.kind === "del" ? "−" : ""}</span><code>${highlight(l.text)}</code></div>`;
+    let below = "";
+    for (const { t, r } of here) {
+      const html = renderThread(t, r);
+      if (margin) marginCards.push({ line: l.n, html }); else below += html;
+    }
+    if (S.composer && S.composer.path === f.path && S.composer.end === l.n) {
+      const html = renderComposer();
+      if (margin) marginCards.push({ line: l.n, html }); else below += html;
+    }
+    return lineHtml + below;
+  }).join("");
+  const marginHtml = margin ? `<div class="margin" data-margin="${f.path}">${marginCards.map((c) => `<div data-mline="${c.line}">${c.html}</div>`).join("")}</div>` : "";
+  return `<section class="cfile" id="file-${esc(f.path)}"><div class="cfile-head"><span>${esc(f.path)}</span><span class="ct"><span class="a">+${f.add}</span> <span class="d">−${f.del}</span></span></div>
+    <div class="cfile-body"><div class="lines">${rows}</div>${marginHtml}</div></section>`;
+}
+
+function renderThread(t, r) {
+  const agent = t.agentId ? agentById(t.agentId) : null;
+  const st = r.state === "removed" ? "removed" : t.status;
+  const driftPill = r.state !== "same" ? pill(r.state, DRIFT_LABEL[r.state](r)) : "";
+  const shared = agent && agent.kind === "review" ? ` · ${esc(agent.name)}` : agent && S.threads.filter((x) => x.agentId === agent.id).length > 1 ? ` · ${esc(agent.name)}` : "";
+  const who = t.status === "draft" ? "Draft comment" : agent ? (agent.kind === "review" ? "Review comment" : "Agent") : "";
+  const open = t.open;
+  const focus = S.focusThread === t.id ? "focus" : "";
+  if (!open) {
+    const last = t.msgs[t.msgs.length - 1];
+    return `<div class="conv closed st-${st} ${focus}" data-thread="${t.id}" ${A("openthread", t.id)}>
+      <div class="conv-head"><span class="mark ${r.state === "removed" ? "removed" : threadMark(t)}"></span><span class="who">${who}${shared}</span>
+        ${t.status !== "draft" ? pill(t.status) : pill("draft", "Not sent")} ${driftPill}<span class="sp"></span><span class="loc">${t.msgs.length > 1 ? `${t.msgs.length - 1} repl${t.msgs.length > 2 ? "ies" : "y"}` : ""}</span>
+        <span class="peek">${last.who === "agent" ? "Agent: " : "You: "}${esc(last.text)}</span></div></div>`;
+  }
+  let drift = "";
+  if (r.state === "changed") drift = `<div class="drift">You asked about this line at <span class="mono">${t.anchor.sha}</span>. It has changed since.<pre><span class="was">− ${esc(t.anchor.text.trim())}</span><span class="now">+ ${esc(r.now.trim())}</span></pre>
+      <div class="row" style="margin-top:6px"><button class="btn sm" ${A("recheck", t.id)}>Ask the agent to look again</button><button class="btn sm ghost" ${A("resolve", t.id)}>Resolve</button></div></div>`;
+  if (r.state === "removed") drift = `<div class="drift">The line you asked about at <span class="mono">${t.anchor.sha}</span> is gone. This shows near where it was.<pre><span class="was">− ${esc(t.anchor.text.trim())}</span></pre>
+      <div class="row" style="margin-top:6px"><button class="btn sm" ${A("recheck", t.id)}>Ask whether the commit answers it</button><button class="btn sm ghost" ${A("resolve", t.id)}>Resolve</button></div></div>`;
+  if (r.state === "moved") drift = `<div class="drift">Same line, moved from L${r.from} to L${r.line} by <span class="mono">${COMMITS[S.version].sha}</span>. Nothing to do.</div>`;
+  const msgs = t.msgs.map((m) => `<div class="msg ${m.who}"><span class="av">${m.who === "you" ? "CL" : "AI"}</span><div class="tx">${md(m.text)}</div></div>`).join("");
+  const typing = t.status === "working" ? `<div class="typing"><i></i><i></i><i></i> ${esc(agent?.name ?? "Agent")} is working</div>` : "";
+  const replyHint = t.status === "draft" ? "Edits the draft" : agent?.kind === "review" ? `Replies in ${esc(agent.name)}, with this line quoted` : "Replies to this agent";
+  const reply = `<div class="reply"><textarea class="ta one" data-bind="reply:${t.id}" placeholder="${t.status === "draft" ? "Edit the comment…" : "Reply…"}">${esc(S.replyText[t.id] ?? "")}</textarea>
+    <div class="acts"><span class="hint">${replyHint}</span>
+      ${t.status === "draft" ? `<button class="btn sm ghost" ${A("deletethread", t.id)}>Delete</button>` : `<button class="btn sm ghost" ${A("resolve", t.id)}>Resolve</button>${agent ? `<button class="btn sm ghost" ${A("openagent", agent.id)}>Open agent</button>` : ""}`}
+      <button class="btn sm ink" ${A("reply", t.id)} data-submit>${t.status === "draft" ? "Save" : "Send"}</button></div></div>`;
+  return `<div class="conv st-${st} ${focus}" data-thread="${t.id}">
+    <div class="conv-head"><span class="mark ${r.state === "removed" ? "removed" : threadMark(t)}"></span><span class="who">${who}${shared}</span>
+      ${t.status !== "draft" ? pill(t.status) : pill("draft", "Not sent")} ${driftPill}<span class="sp"></span><span class="loc">${locLabel(t.anchor, r)}</span>
+      <button class="btn sm ghost" ${A("closethread", t.id)} title="Collapse">▴</button></div>
+    ${drift}<div class="msgs">${msgs}${typing}</div>${reply}</div>`;
+}
+
+function composerTargets() {
+  const out = [];
+  if (CUR === "thread") return [["new", "A new agent"]];
+  if (CUR === "review") return [["draft", "Add to the review"], ["new", "Ask a new agent now"]];
+  out.push(["new", "A new agent"], ["draft", "The review draft"]);
+  for (const a of S.agents.filter((a) => a.kind === "chat")) out.push([`chat:${a.id}`, `${a.name} (chat)`]);
+  for (const a of S.agents.filter((a) => a.kind === "thread" || a.kind === "review")) out.push([`agent:${a.id}`, `${a.name} (continue)`]);
+  return out;
+}
+function renderComposer() {
+  const c = S.composer;
+  const anchorLabel = c.end > c.start ? `L${c.start}–${c.end}` : `L${c.start}`;
+  const targets = composerTargets();
+  const target = c.target;
+  const primary = target === "draft" ? "Add to review" : target === "new" ? "Ask" : target.startsWith("chat:") ? "Send to chat" : "Send";
+  const hint = target === "new" ? "Starts its own agent in this project. It shows on Agents too."
+    : target === "draft" ? "Stays here until you submit the review."
+    : target.startsWith("chat:") ? "Sent with the line as a chip."
+    : "Continues that agent, with this line quoted.";
+  const picker = targets.length > 1 ? (CUR === "review"
+      ? ""
+      : `<select class="sel" data-bind="target">${targets.map(([v, l]) => `<option value="${esc(v)}" ${v === target ? "selected" : ""}>To: ${esc(l)}</option>`).join("")}</select>`) : "";
+  const reviewButtons = CUR === "review" ? `<button class="btn sm" ${A("composersubmit", "new")}>Ask now</button><button class="btn sm ink" ${A("composersubmit", "draft")} data-submit>Add to review</button>` : "";
+  return `<div class="conv composer" data-thread="composer">
+    <div class="conv-head"><span class="who">${CUR === "review" ? "New comment" : "New question"}</span><span class="loc">${base(c.path)} ${anchorLabel}</span><span class="sp"></span>
+      <button class="btn sm ghost" ${A("cancelcomposer")}>✕</button></div>
+    <div class="quote">${esc(quoteOf({ ...c, line: c.start, span: c.end - c.start + 1, version: S.version }))}</div>
+    <div class="reply"><textarea class="ta" data-bind="composer" placeholder="${CUR === "review" ? "Leave a comment or a question…" : "Ask about this line…"}">${esc(c.text)}</textarea>
+      <div class="acts"><span class="hint">${hint} <kbd>⌘↵</kbd></span>${picker}
+        ${reviewButtons || `<button class="btn sm ghost" ${A("cancelcomposer")}>Cancel</button><button class="btn sm ink" ${A("composersubmit", target)} data-submit>${primary}</button>`}</div></div></div>`;
+}
+
+function renderReviewBar(drafts) {
+  const targets = [["new", "A new agent"], ...S.agents.filter((a) => a.kind !== "chat").map((a) => [`agent:${a.id}`, `${a.name}`])];
+  return `<div class="reviewbar"><strong>Review</strong><span>${drafts.length} comment${drafts.length > 1 ? "s" : ""} not sent</span>
+    <input data-bind="reviewNote" placeholder="Anything to say about the whole review?" value="${esc(S.reviewNote)}">
+    <select class="sel" data-bind="reviewTarget">${targets.map(([v, l]) => `<option value="${esc(v)}" ${v === S.reviewTarget ? "selected" : ""}>Send to: ${esc(l)}</option>`).join("")}</select>
+    <button class="btn sm" ${A("submitreview")}>Submit review</button></div>`;
+}
+
+function renderDock(inflow) {
+  const chats = S.agents.filter((a) => a.kind === "chat");
+  const agent = agentById(S.chatAgent) ?? chats[0];
+  const msgs = agent ? agent.msgs.map((m, mi) => {
+    let html = md(m.text);
+    (m.refs ?? []).forEach((ref, i) => { html = html.replace(`[[${i}]]`, chipFor(ref)); });
+    return `<div class="msg ${m.who}" data-msg="${mi}"><span class="av">${m.who === "you" ? "CL" : "AI"}</span><div class="tx">${html}</div></div>`;
+  }).join("") : `<p class="muted small">No chat yet. Press ↗ on a line to start one.</p>`;
+  const typing = agent?.status === "working" ? `<div class="typing"><i></i><i></i><i></i> ${esc(agent.name)} is working</div>` : "";
+  const chips = S.chatChips.map((c, i) => `<span class="chip">${locLabel(c)}<x ${A("removechip", i)}>✕</x></span>`).join("");
+  return `<aside class="dock ${inflow ? "inflow" : ""} ${inflow && OPTS.tall ? "tall" : ""}">
+    <div class="dock-head"><select class="sel" data-bind="chatAgent">${chats.map((a) => `<option value="${a.id}" ${a.id === agent?.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select>
+      ${agent ? pill(agent.status) : ""}<span class="grow"></span><button class="btn sm ghost" ${A("newchat")}>New chat</button>${agent ? `<button class="btn sm ghost" ${A("openagent", agent.id)}>Open agent</button>` : ""}</div>
+    <div class="dock-msgs" id="dockmsgs">${msgs}${typing}</div>
+    <div class="dock-foot">${chips ? `<div class="chips">${chips}</div>` : `<span class="small muted">Press ↗ on a line, or select lines by their numbers first, to add them here.</span>`}
+      <textarea class="ta one" data-bind="chatText" placeholder="Ask about the code…">${esc(S.chatText)}</textarea>
+      <div class="row"><span class="small muted grow">Lines go as chips with their commit. <kbd>⌘↵</kbd></span><button class="btn sm ink" ${A("sendchat")} data-submit>Send</button></div></div>
+  </aside>`;
+}
+function chipFor(ref) {
+  const r = resolve(ref);
+  const cls = r.state === "removed" ? "gone" : r.state === "changed" ? "stale" : "";
+  const title = r.state === "removed" ? "This line is gone" : r.state === "changed" ? "This line changed since" : r.state === "moved" ? `Moved from L${r.from}` : "";
+  return `<button class="chip ${cls}" title="${title}" ${A("jump", ref.path, r.line)}>${locLabel(ref, r)}</button>`;
+}
+
+function renderAgentsPage() {
+  const kinds = { plain: "Agent", thread: "From a line", review: "From a review", chat: "Code chat" };
+  const list = S.agents.filter((a) => S.filter === "all" || (S.filter === "code" ? a.kind !== "plain" : a.kind === "plain"));
+  const rows = list.map((a) => {
+    const ts = S.threads.filter((t) => t.agentId === a.id);
+    const origin = a.kind === "thread" ? `${ts.length} line${ts.length > 1 ? "s" : ""}: ${ts.map((t) => locLabel(t.anchor, resolve(t.anchor))).join(", ")}`
+      : a.kind === "review" ? `${ts.length} comments` : a.kind === "chat" ? `${a.msgs.reduce((n, m) => n + (m.refs?.length ?? 0), 0)} lines mentioned` : a.origin;
+    const lastText = a.kind === "chat" ? a.msgs.at(-1)?.text.replace(/\[\[\d+\]\]/g, "") : ts.flatMap((t) => t.msgs).at(-1)?.text ?? "Building the retry for prompts";
+    const open = S.openAgent === a.id;
+    return `<div class="arow"><div class="arow-head" ${A("expandagent", a.id)}>${pill(agentStatus(a))}<span class="nm">${esc(a.name)}</span>
+      <span class="pill plain">${kinds[a.kind]}</span><span class="small muted mono">${esc(origin)}</span><span class="last">${esc(lastText ?? "")}</span>
+      ${a.kind !== "plain" ? `<button class="btn sm" ${A("openincode", a.id)}>Open in Code</button>` : ""}</div>
+      ${open ? `<div class="transcript">${renderTranscript(a)}</div>` : ""}</div>`;
+  }).join("");
+  return `<div class="page"><div class="page-head"><h1>Agents</h1><span class="small muted">The agents of this project, the ones started from Code included.</span></div>
+    <div class="afilters"><span class="seg">${[["all", "All"], ["code", "From Code"], ["other", "Others"]].map(([v, l]) => `<button class="${S.filter === v ? "on" : ""}" ${A("filter", v)}>${l}</button>`).join("")}</span>
+    <span class="small muted">Open one to see what Arc typed into its terminal.</span></div>
+    <div class="alist">${rows}</div></div>`;
+}
+function promptFor(t) {
+  const r = resolve(t.anchor);
+  return `About ${t.anchor.path}:${t.anchor.line} at ${t.anchor.sha}:\n<pre>${esc(quoteOf(t.anchor))}</pre>${esc(t.msgs[0].text)}${r.state !== "same" ? `\n<span class="small muted">(Now ${DRIFT_LABEL[r.state](r).toLowerCase()} at ${COMMITS[S.version].sha})</span>` : ""}`;
+}
+function renderTranscript(a) {
+  const you = (html) => `<div class="msg you"><span class="av">CL</span><div class="tx prompt">${html}</div></div>`;
+  const ai = (text) => `<div class="msg agent"><span class="av">AI</span><div class="tx">${md(text)}</div></div>`;
+  if (a.kind === "plain") return you("Add a retry for prompts that don't reach the terminal.") + ai("On it. I'm reading `core/src/app/agents_prompts.rs` first.");
+  if (a.kind === "chat") return a.msgs.map((m) => (m.who === "you" ? you(md(m.text.replace(/\[\[(\d+)\]\]/g, (_, i) => `\n<pre>${esc(m.refs[i].path)}:${m.refs[i].line}\n${esc(quoteOf(m.refs[i]))}</pre>`))) : ai(m.text.replace(/\[\[(\d+)\]\]/g, (_, i) => `${base(m.refs[i].path)}:${m.refs[i].line}`)))).join("");
+  const ts = S.threads.filter((t) => t.agentId === a.id);
+  if (a.kind === "review") {
+    const first = `A review of the branch at ${ts[0]?.anchor.sha ?? ""}. Answer each comment on its own, starting with its number.${a.note ? `\n\n${esc(a.note)}` : ""}\n\n${ts.map((t, i) => `${i + 1}. ${promptFor(t)}`).join("\n\n")}`;
+    return you(first) + ts.map((t, i) => t.msgs.slice(1).map((m) => (m.who === "agent" ? ai(`${i + 1}. ${m.text}`) : you(`On ${i + 1} (${locLabel(t.anchor)}): ${esc(m.text)}`))).join("")).join("");
+  }
+  return ts.map((t) => you(promptFor(t)) + t.msgs.slice(1).map((m) => (m.who === "agent" ? ai(m.text) : you(esc(m.text)))).join("")).join("");
+}
+
+function layoutMargins() {
+  document.querySelectorAll(".margin").forEach((margin) => {
+    const path = margin.dataset.margin;
+    let bottom = 0;
+    margin.querySelectorAll("[data-mline]").forEach((wrap) => {
+      const line = document.querySelector(`[data-line="${CSS.escape(path)}:${wrap.dataset.mline}"]`);
+      const card = wrap.firstElementChild;
+      const top = Math.max(line ? line.offsetTop - 4 : 0, bottom + 6);
+      card.style.top = `${top}px`;
+      bottom = top + card.offsetHeight;
+    });
+    margin.style.minHeight = `${bottom + 10}px`;
+  });
+}
+
+// ---------- Actions ----------
+const ACT = {};
+ACT.variant = ({ a }) => { CUR = a; S = STATES[a]; render(); };
+ACT.theme = ({ a }) => { THEME = a; render(); };
+ACT.opt = ({ a, b }) => { OPTS[a] = b; render(); };
+ACT.toggle = ({ a }) => { OPTS[a] = !OPTS[a]; render(); };
+ACT.reset = () => { STATES[CUR] = seed(CUR); S = STATES[CUR]; startSeededWork(); render(); };
+ACT.tab = ({ a }) => { S.tab = a; render(); };
+ACT.mode = ({ a }) => { S.mode = a; render(); };
+ACT.filter = ({ a }) => { S.filter = a; render(); };
+ACT.commit = () => {
+  S.version = 2;
+  const after = liveThreads().map((t) => resolve(t.anchor));
+  const counts = { moved: 0, changed: 0, removed: 0 };
+  after.forEach((r) => { if (counts[r.state] !== undefined) counts[r.state]++; });
+  render();
+  toast(`New commit ${COMMITS[2].sha}. Conversations: ${counts.moved} moved, ${counts.changed} on a changed line, ${counts.removed} outdated.`);
+};
+ACT.uncommit = () => { S.version = 1; render(); };
+ACT.select = ({ a, b }, ev) => {
+  const n = Number(b);
+  if (ev.shiftKey && S.sel && S.sel.path === a) S.sel = { path: a, start: Math.min(S.sel.anchorLine, n), end: Math.max(S.sel.anchorLine, n), anchorLine: S.sel.anchorLine };
+  else if (S.sel && S.sel.path === a && S.sel.start === n && S.sel.end === n) S.sel = null;
+  else S.sel = { path: a, start: n, end: n, anchorLine: n };
+  render();
+};
+function selectionFor(path, line) {
+  if (S.sel && S.sel.path === path && line >= S.sel.start && line <= S.sel.end) return { start: S.sel.start, end: S.sel.end };
+  return { start: line, end: line };
+}
+ACT.plus = ({ a }, ev) => {
+  const el = ev.target.closest(".ln");
+  const path = el.dataset.line.split(":")[0];
+  const line = Number(a);
+  const { start, end } = selectionFor(path, line);
+  const chatMode = CUR === "chat" || (CUR === "modes" && S.mode === "chat");
+  if (chatMode) {
+    S.chatChips.push({ path, line: start, span: end - start + 1, text: lineText(path, start), version: S.version, sha: COMMITS[S.version].sha });
+    S.sel = null;
+    render();
+    document.querySelector('[data-bind="chatText"]')?.focus();
+    return;
+  }
+  const target = CUR === "review" || (CUR === "modes" && S.mode === "review") ? "draft" : "new";
+  S.composer = { path, start, end, text: "", target };
+  render();
+  document.querySelector('[data-bind="composer"]')?.focus();
+};
+ACT.cancelcomposer = () => { S.composer = null; render(); };
+ACT.composersubmit = ({ a }) => {
+  const c = S.composer;
+  const text = c.text.trim();
+  if (!text) { toast("Write a question first."); return; }
+  const anchor = { path: c.path, line: c.start, span: c.end - c.start + 1, text: lineText(c.path, c.start), version: S.version, sha: COMMITS[S.version].sha };
+  const target = a;
+  if (target === "draft") {
+    S.threads.push({ id: id("t"), agentId: null, kind: "review", anchor, msgs: [{ who: "you", text }], status: "draft", unread: false, open: false, resolved: false });
+  } else if (target === "new") {
+    const agent = { id: id("a"), kind: "thread", name: `${base(c.path)}:${c.start}`, origin: "Asked on a line" };
+    S.agents.push(agent);
+    const t = { id: id("t"), agentId: agent.id, kind: "thread", anchor, msgs: [{ who: "you", text }], status: "working", unread: false, open: true, resolved: false };
+    S.threads.push(t);
+    S.focusThread = t.id;
+    finishLater(t, 2600);
+    toast(`Started ${agent.name}. It's on the Agents page too.`);
+  } else if (target.startsWith("chat:")) {
+    const agent = agentById(target.slice(5));
+    agent.msgs.push({ who: "you", text: `${text} [[0]]`, refs: [anchor] });
+    S.chatAgent = agent.id;
+    chatFinishLater(agent, 2400, [anchor]);
+  } else if (target.startsWith("agent:")) {
+    const agent = agentById(target.slice(6));
+    const t = { id: id("t"), agentId: agent.id, kind: agent.kind, anchor, msgs: [{ who: "you", text }], status: "working", unread: false, open: true, resolved: false };
+    S.threads.push(t);
+    S.focusThread = t.id;
+    finishLater(t, 2600);
+    toast(`Sent to ${agent.name}, with the line quoted.`);
+  }
+  S.composer = null;
+  S.sel = null;
+  render();
+};
+ACT.togglethreads = ({ a, b }) => {
+  const here = (threadsByLine(a).get(Number(b)) ?? []).map(({ t }) => t);
+  const open = !here.every((t) => t.open);
+  here.forEach((t) => { t.open = open; if (open) t.unread = false; });
+  S.focusThread = open ? here[0]?.id : null;
+  render();
+};
+ACT.openthread = ({ a }) => { const t = S.threads.find((x) => x.id === a); t.open = true; t.unread = false; S.focusThread = t.id; render(); };
+ACT.closethread = ({ a }) => { S.threads.find((x) => x.id === a).open = false; render(); };
+ACT.focus = ({ a }) => focusThread(a);
+function focusThread(tid) {
+  const t = S.threads.find((x) => x.id === tid);
+  S.tab = "code";
+  t.open = true; t.unread = false; S.focusThread = t.id;
+  render();
+  const el = document.querySelector(`[data-thread="${tid}"]`);
+  const r = resolve(t.anchor);
+  const line = document.querySelector(`[data-line="${CSS.escape(t.anchor.path)}:${r.line}"]`);
+  (line ?? el)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  flashLine(t.anchor.path, r.line);
+}
+function flashLine(path, n) {
+  const line = document.querySelector(`[data-line="${CSS.escape(path)}:${n}"]`);
+  if (line) { line.classList.remove("flash"); void line.offsetWidth; line.classList.add("flash"); }
+}
+ACT.nextneeds = () => {
+  const needs = liveThreads().filter((t) => t.status === "needs");
+  if (!needs.length) return;
+  const i = needs.findIndex((t) => t.id === S.focusThread);
+  focusThread(needs[(i + 1) % needs.length].id);
+};
+ACT.reply = ({ a }) => {
+  const t = S.threads.find((x) => x.id === a);
+  const text = (S.replyText[a] ?? "").trim();
+  if (!text) return;
+  S.replyText[a] = "";
+  if (t.status === "draft") t.msgs[0].text = text;
+  else { t.msgs.push({ who: "you", text }); finishLater(t, 2200); }
+  render();
+};
+ACT.recheck = ({ a }) => {
+  const t = S.threads.find((x) => x.id === a);
+  const r = resolve(t.anchor);
+  t.msgs.push({ who: "you", text: r.state === "removed" ? `Commit ${COMMITS[S.version].sha} removed this line. Does it answer the question?` : `The line is now \`${r.now.trim()}\`. Is your answer still right?` });
+  finishLater(t, 2200, r.state === "removed" ? { text: "Yes. `send_enter_when_idle` waits for the pane to go quiet instead of a fixed sleep, which is what I suggested. I'd resolve this one.", needs: false } : { text: "Yes, that's the change I proposed: both `\\r\\n` and `\\r` become `\\n`. Resolve it?", needs: true });
+  render();
+};
+ACT.resolve = ({ a }) => { const t = S.threads.find((x) => x.id === a); t.resolved = true; t.open = false; render(); toast("Resolved. It's listed under the conversations, and its agent stays on Agents."); };
+ACT.unresolve = ({ a }) => { const t = S.threads.find((x) => x.id === a); t.resolved = false; focusThread(a); };
+ACT.toggleresolved = () => { S.showResolved = !S.showResolved; render(); };
+ACT.deletethread = ({ a }) => { S.threads = S.threads.filter((t) => t.id !== a); render(); };
+ACT.submitreview = () => {
+  const drafts = S.threads.filter((t) => t.status === "draft" && !t.resolved);
+  let agent;
+  if (S.reviewTarget === "new") {
+    const n = S.agents.filter((a) => a.kind === "review").length + 1;
+    agent = { id: id("a"), kind: "review", name: `Review ${n}`, origin: `Review of ${drafts.length} comments`, note: S.reviewNote };
+    S.agents.push(agent);
+  } else agent = agentById(S.reviewTarget.slice(6));
+  drafts.forEach((t, i) => { t.agentId = agent.id; t.unread = false; finishLater(t, 2200 + i * 1400); });
+  S.reviewNote = "";
+  S.reviewTarget = "new";
+  render();
+  toast(`Sent ${drafts.length} comment${drafts.length > 1 ? "s" : ""} to ${agent.name}. Its answers arrive on each line.`);
+};
+ACT.removechip = ({ a }) => { S.chatChips.splice(Number(a), 1); render(); };
+ACT.sendchat = () => {
+  const text = S.chatText.trim();
+  if (!text && !S.chatChips.length) return;
+  let agent = agentById(S.chatAgent);
+  if (!agent) { ACT.newchat(); agent = agentById(S.chatAgent); }
+  const refs = S.chatChips.slice();
+  agent.msgs.push({ who: "you", text: `${text} ${refs.map((_, i) => `[[${i}]]`).join(" ")}`.trim(), refs });
+  S.chatChips = []; S.chatText = "";
+  chatFinishLater(agent, 2400, refs.slice(0, 1));
+  render();
+};
+ACT.newchat = () => {
+  const n = S.agents.filter((a) => a.kind === "chat").length + 1;
+  const agent = { id: id("a"), kind: "chat", name: `Code chat ${n}`, origin: "Chat on the Code page", status: "idle", msgs: [] };
+  S.agents.push(agent);
+  S.chatAgent = agent.id;
+  render();
+};
+ACT.openchat = ({ a, b }) => {
+  S.chatAgent = a;
+  if (!OPTS.pinned) OPTS.pinned = true;
+  render();
+  if (b !== undefined) {
+    const el = document.querySelector(`#dockmsgs [data-msg="${b}"]`);
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    el?.animate([{ background: "var(--flash)" }, { background: "transparent" }], 1400);
+  }
+};
+ACT.jump = ({ a, b }) => {
+  const line = document.querySelector(`[data-line="${CSS.escape(a)}:${b}"]`);
+  line?.scrollIntoView({ block: "center", behavior: "smooth" });
+  flashLine(a, Number(b));
+};
+ACT.scrollfile = ({ a }) => document.getElementById(`file-${a}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+ACT.openagent = ({ a }) => { S.tab = "agents"; S.openAgent = a; render(); };
+ACT.expandagent = ({ a }, ev) => { if (ev.target.closest("[data-act='openincode']")) return; S.openAgent = S.openAgent === a ? null : a; render(); };
+ACT.openincode = ({ a }, ev) => {
+  ev.stopPropagation();
+  const agent = agentById(a);
+  if (agent.kind === "chat") { S.tab = "code"; ACT.openchat({ a }); return; }
+  const t = S.threads.find((x) => x.agentId === a && !x.resolved);
+  if (t) focusThread(t.id); else { S.tab = "code"; render(); }
+};
+
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el) return;
+  const fn = ACT[el.dataset.act];
+  if (!fn) return;
+  if (el.dataset.act === "openincode") ev.stopPropagation();
+  fn(el.dataset, ev);
+});
+document.addEventListener("input", (ev) => {
+  const bind = ev.target.dataset?.bind;
+  if (!bind) return;
+  if (bind === "composer") S.composer.text = ev.target.value;
+  else if (bind.startsWith("reply:")) S.replyText[bind.slice(6)] = ev.target.value;
+  else if (bind === "chatText") S.chatText = ev.target.value;
+  else if (bind === "reviewNote") S.reviewNote = ev.target.value;
+});
+document.addEventListener("change", (ev) => {
+  const bind = ev.target.dataset?.bind;
+  if (bind === "target") { S.composer.target = ev.target.value; render(); }
+  if (bind === "reviewTarget") { S.reviewTarget = ev.target.value; }
+  if (bind === "chatAgent") { S.chatAgent = ev.target.value; render(); }
+});
+document.addEventListener("keydown", (ev) => {
+  const inField = ev.target.matches?.("textarea, input, select");
+  if (inField && ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) {
+    ev.preventDefault();
+    const box = ev.target.closest(".conv, .dock, .reviewbar");
+    box?.querySelector("[data-submit]")?.click();
+    return;
+  }
+  if (ev.key === "Escape" && S.composer) { S.composer = null; render(); return; }
+  if (inField || ev.metaKey || ev.ctrlKey) return;
+  if (ev.key === "m" && CUR === "modes") { const m = ["ask", "review", "chat"]; S.mode = m[(m.indexOf(S.mode) + 1) % 3]; render(); toast(`A click on a line now ${S.mode === "ask" ? "asks a new agent" : S.mode === "review" ? "adds a review comment" : "goes to the chat"}.`); }
+  if (ev.key === "n") ACT.nextneeds();
+  if (/^[1-4]$/.test(ev.key)) ACT.variant({ a: ORDER[Number(ev.key) - 1] });
+});
+let toastTimer;
+function toast(text) {
+  const el = document.getElementById("toast");
+  el.innerHTML = `<div class="toast">${esc(text)}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.innerHTML = ""), 3400);
+}
+
+// ---------- Notes per flow ----------
+const TRY_COMMIT = "<li><b>Simulate a new commit</b>: one conversation moves, one sits on a changed line, one is outdated.</li>";
+const NOTES = {
+  thread: () => `
+    <div><h2>Every question starts its own agent</h2><p>Hover a line, press <b>+</b>, ask. The + becomes the agent's status: spinning while it works, orange when it needs you, blue for an unread answer, grey once read. Each one is a full agent on the Agents page, named after its line.</p></div>
+    <div><h3>Try</h3><ul><li>Select L10–L14 by their numbers (shift-click), then +.</li><li><b>N</b> jumps to the next one that needs you.</li>${TRY_COMMIT}</ul></div>
+    <div><h3>Good</h3><ul><li>Each question has one clear place and one clear answer.</li><li>The gutter tells you where to look at a glance.</li><li>Agents run in parallel.</li></ul></div>
+    <div><h3>Costs</h3><ul><li>Ten questions are ten terminals, each reading the code from scratch.</li><li>They can't see each other's answers.</li><li>The Agents page fills up; it needs a "From Code" filter.</li></ul></div>`,
+  review: () => `
+    <div><h2>Batch comments into a review; one agent per review</h2><p>Comments stay as drafts on their lines until you submit, as on GitHub. Submitting starts one agent with every comment numbered and quoted. Its answer to each comment shows on that comment's line. A later review is a new agent, or continues an old one.</p></div>
+    <div><h3>Try</h3><ul><li>Add two comments, then <b>Submit review</b> in the bar.</li><li>"Ask now" skips the draft for one urgent question.</li><li>Agents › Review 1 shows the prompt Arc typed.</li>${TRY_COMMIT}</ul></div>
+    <div><h3>Good</h3><ul><li>One agent sees the whole picture; it can answer "these three are the same bug".</li><li>Fewer agents, and a review maps to a pass over the code.</li></ul></div>
+    <div><h3>Costs</h3><ul><li>Nothing happens until you submit.</li><li>Arc has to split one reply into per-comment answers (we ask the agent to number them, or give it a tool to answer a comment).</li></ul></div>`,
+  chat: () => `
+    <div><h2>Lines go into one chat beside the code</h2><p>Press ↗ on a line (or a selection) to add it to the chat as a chip. The chat is one agent; a second one is "New chat". Lines the chat talks about get a grey bubble in the gutter, and the agent's mentions of lines are chips you can click to jump.</p></div>
+    <div><h3>Try</h3><ul><li>Chips in the messages jump to their lines.</li><li>Click a grey bubble in the gutter to open its message.</li><li>Dock right or bottom, pinned or in the page.</li>${TRY_COMMIT}</ul></div>
+    <div><h3>Good</h3><ul><li>Closest to how one already talks to an agent.</li><li>Follow-ups and cross-file questions are natural.</li></ul></div>
+    <div><h3>Costs</h3><ul><li>Answers live in the chat, not on the lines; coming back means scrolling the chat.</li><li>Nothing to resolve per question.</li></ul></div>`,
+  modes: () => `
+    <div><h2>Modes: choose what a click on a line does</h2><p>All three above, with a switch (or <b>M</b>) for what + does: ask a new agent, add to the review draft, or go to the chat. Each composer can still pick another place, including "continue" an existing agent, so all questions can go to one agent if you want.</p></div>
+    <div><h3>Try</h3><ul><li>Press <b>M</b> to cycle the modes; watch the + change.</li><li>In a composer, the "To:" list lists every option.</li>${TRY_COMMIT}</ul></div>
+    <div><h3>Good</h3><ul><li>Reading quickly: chat. Careful pass: review. One worry: ask.</li><li>Everything shares one gutter, one list, one anchoring.</li></ul></div>
+    <div><h3>Costs</h3><ul><li>Three ideas to learn; the mode must be obvious (the + icon changes).</li><li>More to build. Ask could ship first, the rest after.</li></ul></div>`,
+};
+
+// ---------- Start ----------
+for (const v of ORDER) STATES[v] = seed(v);
+S = STATES[CUR];
+for (const v of ORDER) { S = STATES[v]; startSeededWork(); }
+S = STATES[CUR];
+render();
+window.addEventListener("resize", layoutMargins);
+</script>

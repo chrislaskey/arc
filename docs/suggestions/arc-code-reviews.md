@@ -1,0 +1,123 @@
+# Arc: reviews on the Code page (plan)
+
+Status: planned 2026-12-22; the answers question and the tables were
+agreed the same day. It covers commenting on lines of the Code
+page, `/projects/:id/code`, in reviews, each answered by an agent of its
+own. The flow was settled in mockups: `docs/mockups/arc-code-reviews/`
+(the chosen flow, round 3) and `docs/mockups/arc-code-conversations/`
+(the first round, the other flows). It builds on `arc-code.md` (the
+Code page) and `arc-agents.md` (agents).
+
+## The flow
+
+- **Comment on a line.** Hovering a line of the diff shows a `+` at its
+  left. It opens a comment box under the line, the code's full width.
+  Clicking a line number, then shift-clicking another, selects a range
+  first. Only the new side's lines take comments (context and added
+  lines).
+- **Comments wait in a draft review.** A new comment goes into the
+  project's draft review, the next number (`Review 3`). It is not sent:
+  it can be edited or deleted.
+- **Submit sends the review.** The bar at the bottom of the code, and
+  the review in the sidebar, have Submit. The bar has an optional note
+  for the whole review. Submit starts an agent for the review, in the
+  project, named `Review 3`, and gives it every comment: numbered, with
+  its file, line, commit, the code of its line and the question. The
+  next comment starts the next draft.
+- **Answers show on their lines.** Each comment shows its agent's
+  answer under it. Replying in a comment sends the reply to the same
+  agent, marked with the comment's number. Resolve hides the comment
+  from the code. A comment that has been read collapses to one line;
+  a click opens it.
+- **The only status is the glow.** A comment glows, as the agent page's
+  status bar does, while its answer is coming. Its review glows in the
+  sidebar while any of its answers is coming. No badges, colours or
+  dots.
+- **The sidebar's Reviews panel**, under Files, its own panel: each
+  review, newest first, by name, then one row per comment,
+  `agents_prompts.rs:14`, which jumps to it. Resolved rows are struck
+  through. A review whose comments are all resolved stays, so its page
+  can still be opened.
+- **A review's page**, `/projects/:id/code/reviews/:review_id`: its
+  comments only, each with the 3 lines above it, its answers and its
+  reply box, and at the top the note and the messages about the whole
+  review. A draft review's page has the same Submit bar at the bottom as
+  the Code page. A review's name opens it.
+- **A review's agent** is an agent of the project like any other: it is
+  on the Agents page, and its page shows its transcript as it is, with
+  the prompt Arc typed. A message written there is about the whole
+  review, and shows at the top of the review's page.
+- **When the code changes**, a comment follows its line: by its text,
+  nearest the old line. A line whose text changed a little (a similar
+  line within 4 lines) shows the old and new code in the comment, with
+  Ask again. A line that is gone shows the comment where it was, with
+  the old code and Ask again.
+
+## Data
+
+Online tables, as projects and agents are: the server holds them, a
+device asks it (the server is the source of truth, see "Data" in
+`arc-projects-and-review.md`).
+
+- `app_reviews`: `project_id`, `user_id`, `number` (1, 2, 3 in the
+  project), `note`, `agent_id` (set at submit), `submitted_at`.
+- `app_reviews_comments`: `review_id`, `path`, `line`, `end_line`,
+  `line_text` (the code of `line` when commented, to follow it later),
+  `commit_sha` (the worktree's HEAD then), `body`, `resolved_at`.
+- `app_reviews_messages`: what the person sent the agent after the
+  submit: `review_id`, `comment_id` (none for a message about the whole
+  review), `body`. Kept so a reply shows under its comment and its
+  answer can be found.
+
+The agent's answers are not stored. They are read from its transcript,
+as the agent page reads it, see "Answers" below.
+
+## Answers
+
+How an answer is matched to its comment. Decided 2026-12-22: option 1,
+from the transcript. The options were:
+
+1. **From the transcript (chosen).** The submit prompt asks the
+   agent to answer each comment under its own heading, `## 1`, `## 2`.
+   A reply is typed as `On 2 (agents_prompts.rs:14): …`, and its answer
+   is the agent's text after that prompt. Arc finds the prompts it typed
+   in the transcript by their text. Nothing new for the agent to learn;
+   the agent page and the Code page show the same words. When the agent
+   skips the headings, its whole answer shows at the top of the review's
+   page.
+2. **Files the agent writes.** The prompt asks the agent to write each
+   answer to `reviews/3/1.md` in the project's artifacts directory. The
+   match is exact, but every answer is a tool call, and the answers are
+   not in the transcript's text.
+3. **A command the agent runs**, `arc reviews answer 3 1 "…"`, through
+   the server's API. The most exact, and the most to build: a CLI, and a
+   token in the agent's terminal.
+
+## Steps
+
+1. **Plan** (this doc) and the mockups.
+2. **Core: the tables.** `app_reviews`, `app_reviews_comments`,
+   `app_reviews_messages`: migrations, `data/` contexts, online tables
+   (`app/reviews.rs`, `app/reviews_comments.rs`). A comment is created,
+   edited and deleted in the draft review, made with the first comment.
+   Tests.
+3. **API, commands and `lib/core`.** `GET /api/projects/:id/reviews`
+   (each review with its comments), comment create, update, delete and
+   resolve; the Tauri commands; both `lib/core` files.
+4. **The Code page: comments and drafts.** The `+`, the comment box,
+   draft comments under their lines, the Reviews panel, the Submit bar
+   (Submit disabled until step 5).
+5. **Submit.** Starts the review's agent with the prompt, sets
+   `agent_id` and `submitted_at`. Tests with a fake terminal.
+6. **Answers.** Read from the agent's transcript, per comment; a comment
+   working until its answer comes; the glow. Replies (typed into the
+   agent's terminal) and Resolve. Read comments collapse (kept on the
+   device).
+7. **The review's page**, with the Submit bar for a draft, and the
+   messages about the whole review.
+8. **Following lines.** `code_changes` places each comment on the
+   current diff: same, changed or gone, with Ask again.
+
+## Built
+
+Nothing yet.
