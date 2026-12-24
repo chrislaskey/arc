@@ -42,3 +42,14 @@ project for each open pull request in the stack.
   A repository without stacked pull requests answers 404, which means no
   stack.
 - github.com only.
+
+## Suggestions (not built)
+
+- A pull request from a fork: fetch `refs/pull/<n>/head` from the base
+  repository's remote into a local branch.
+- Without `gh`: the same fetch of `refs/pull/<n>/head`, with the branch and
+  name made from the number.
+- GitHub Enterprise hosts, read from the link and passed to `gh --hostname`.
+- Start an agent in the new projects, as the New project form does.
+- A project already made for the pull request's branch: link to it in the
+  preview, rather than failing at Create.
