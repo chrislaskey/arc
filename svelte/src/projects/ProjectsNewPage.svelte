@@ -7,7 +7,9 @@
      is the repository's default, as the placeholders show. Start an agent
      (claude first, as in the mockup) starts one in the new worktree, in
      the server's first terminal, and opens its page; if it can't start,
-     New agent opens instead, to try again. -->
+     New agent opens instead, to try again. Above the form, a pull
+     request's link makes a project of it, or one per pull request of
+     its stack (components/ProjectsFromPullRequest.svelte). -->
 <script>
   import { jt, t } from "ttag";
   import { agentsCreate, agentsTerminalsList, projectsCreate, repositoriesList } from "../lib/core/index.js";
@@ -28,6 +30,7 @@
   } from "../lib/components/index.js";
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
+  import ProjectsFromPullRequest from "./components/ProjectsFromPullRequest.svelte";
 
   /** The agent Create starts in the new worktree, if any. */
   /** @type {"none" | "claude" | "codex"} */
@@ -98,6 +101,11 @@
       {t`A project is one feature: a branch in a worktree of its own.`}
     {/snippet}
   </PageHeader>
+
+  {#if repositories.value?.length}
+    <ProjectsFromPullRequest repositories={repositories.value} />
+    <div class="divider max-w-2xl">{t`or start a new branch`}</div>
+  {/if}
 
   <form class="flex max-w-2xl flex-col gap-4" onsubmit={submit}>
     <Label text={t`Repository`}>

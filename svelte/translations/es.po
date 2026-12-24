@@ -102,7 +102,7 @@ msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
 #: src/lib/arc/breadcrumbs.js:41 src/lib/layouts/AppNav.svelte:88
-#: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:82
+#: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:83
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
 msgstr "Ajustes"
@@ -182,7 +182,7 @@ msgstr ""
 "Uno por línea: un repositorio, o una carpeta de ellos como ~/code. Nuevo "
 "proyecto ofrece los repositorios que se encuentren aquí."
 
-#: src/projects/ProjectsNewPage.svelte:98
+#: src/projects/ProjectsNewPage.svelte:101
 #: src/settings/projects/SettingsProjectsEditPage.svelte:74
 msgid "Artifacts directory"
 msgstr "Directorio de artefactos"
@@ -300,23 +300,29 @@ msgid "All artifacts"
 msgstr "Todos los artefactos"
 
 #: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:39
-#: src/projects/ProjectsNewPage.svelte:83
+#: src/projects/ProjectsNewPage.svelte:84
 msgid "New project"
 msgstr "Nuevo proyecto"
 
-#: src/projects/ProjectsNewPage.svelte:84
+#: src/projects/ProjectsNewPage.svelte:85
 msgid "A project is one feature: a branch in a worktree of its own."
 msgstr "Un proyecto es una funcionalidad: una rama en un worktree propio."
 
-#: src/projects/ProjectsNewPage.svelte:86
+#: src/projects/ProjectsNewPage.svelte:87
+msgid "or start a new branch"
+msgstr "o empieza una rama nueva"
+
+#: src/projects/ProjectsNewPage.svelte:89
+#: src/projects/components/ProjectsFromPullRequest.svelte:147
 msgid "Repository"
 msgstr "Repositorio"
 
-#: src/projects/ProjectsNewPage.svelte:88
+#: src/projects/ProjectsNewPage.svelte:91
+#: src/projects/components/ProjectsFromPullRequest.svelte:149
 msgid "Pick a repository"
 msgstr "Elige un repositorio"
 
-#: src/projects/ProjectsNewPage.svelte:92
+#: src/projects/ProjectsNewPage.svelte:95
 #, javascript-format
 msgid ""
 "No repositories found. List the directories they are in, in $"
@@ -327,25 +333,25 @@ msgstr ""
 
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
-#: src/projects/ProjectsNewPage.svelte:93
+#: src/projects/ProjectsNewPage.svelte:96
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:39
 msgid "Name"
 msgstr "Nombre"
 
-#: src/projects/ProjectsNewPage.svelte:94
+#: src/projects/ProjectsNewPage.svelte:97
 msgid "Sign-in providers"
 msgstr "Proveedores de inicio de sesión"
 
-#: src/projects/ProjectsNewPage.svelte:95
+#: src/projects/ProjectsNewPage.svelte:98
 #: src/projects/code/components/GitMenu.svelte:127
 msgid "Branch"
 msgstr "Rama"
 
-#: src/projects/ProjectsNewPage.svelte:97
+#: src/projects/ProjectsNewPage.svelte:100
 msgid "From"
 msgstr "Desde"
 
-#: src/projects/ProjectsNewPage.svelte:100
+#: src/projects/ProjectsNewPage.svelte:103
 msgid ""
 "Arc doesn't change .gitignore: inside a repository, add it there yourself to "
 "keep it out of git."
@@ -353,39 +359,125 @@ msgstr ""
 "Arc no cambia .gitignore: dentro de un repositorio, añádelo tú para dejarlo "
 "fuera de git."
 
-#: src/projects/ProjectsNewPage.svelte:101
+#: src/projects/ProjectsNewPage.svelte:104
 msgid "Start an agent"
 msgstr "Iniciar un agente"
 
-#: src/projects/ProjectsNewPage.svelte:102
+#: src/projects/ProjectsNewPage.svelte:105
 msgid "Not now"
 msgstr "Ahora no"
 
-#: src/projects/ProjectsNewPage.svelte:103
+#: src/projects/ProjectsNewPage.svelte:106
 msgid "It starts in the new worktree, and its page opens."
 msgstr "Se inicia en el nuevo worktree y se abre su página."
 
 #: src/accounts/components/AccountsCustomServer.svelte:65
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
-#: src/projects/ProjectsNewPage.svelte:106
+#: src/projects/ProjectsNewPage.svelte:109
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:49
 #: src/projects/code/components/ReviewsCommentBox.svelte:113
 #: src/projects/code/components/ReviewsCommentForm.svelte:61
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/files/FilesNewPage.svelte:350 src/projects/ProjectsNewPage.svelte:108
+#: src/files/FilesNewPage.svelte:350 src/projects/ProjectsNewPage.svelte:111
+#: src/projects/components/ProjectsFromPullRequest.svelte:182
 msgid "Creating…"
 msgstr "Creando…"
 
-#: src/projects/ProjectsNewPage.svelte:108
+#: src/projects/ProjectsNewPage.svelte:111
 msgid "Create project"
 msgstr "Crear proyecto"
 
-#: src/projects/ProjectsNewPage.svelte:55
+#: src/projects/ProjectsNewPage.svelte:56
+#: src/projects/components/ProjectsFromPullRequest.svelte:73
+#: src/projects/components/ProjectsFromPullRequest.svelte:87
+#: src/projects/components/ProjectsFromPullRequest.svelte:114
 msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:133
+#, javascript-format
+msgid "${ branch }: made from the pull request"
+msgstr "${ branch }: creada desde la pull request"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:134
+#, javascript-format
+msgid "${ branch }: up to date"
+msgstr "${ branch }: al día"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:135
+#, javascript-format
+msgid "${ branch }: fast-forwarded"
+msgstr "${ branch }: avanzada (fast-forward)"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:136
+#, javascript-format
+msgid "${ branch }: kept as it is, since ${ reason }"
+msgstr "${ branch }: se deja como está, porque ${ reason }"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:144
+msgid "From a GitHub pull request"
+msgstr "Desde una pull request de GitHub"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:152
+#, javascript-format
+msgid "No repository listed in Settings is ${ name }. Pick the one it is."
+msgstr "Ningún repositorio de Ajustes es ${ name }. Elige el que corresponde."
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:155
+msgid "Preview"
+msgstr "Vista previa"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:156
+msgid "Fetching the pull request's branch…"
+msgstr "Descargando la rama de la pull request…"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:157
+msgid "Checking whether it is part of a stack…"
+msgstr "Comprobando si forma parte de un stack…"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:159
+#, javascript-format
+msgid ""
+"It is part of stack ${ stackNumber }, which makes ${ openCount } project:"
+msgid_plural ""
+"It is part of stack ${ stackNumber }, which makes ${ openCount } projects:"
+msgstr[0] "Forma parte del stack ${ stackNumber }, que crea ${ openCount } proyecto:"
+msgstr[1] "Forma parte del stack ${ stackNumber }, que crea ${ openCount } proyectos:"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:164
+msgid "It is not part of a stack, so it makes one project:"
+msgstr "No forma parte de un stack, así que crea un proyecto:"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:165
+#, javascript-format
+msgid "Checking for a stack failed: ${ stackError }"
+msgstr "No se pudo comprobar el stack: ${ stackError }"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:169
+msgid "Pasted"
+msgstr "Pegada"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:170
+msgid "Merged, no project"
+msgstr "Fusionada, sin proyecto"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:171
+msgid "Closed, no project"
+msgstr "Cerrada, sin proyecto"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:175
+msgid "Open its project"
+msgstr "Abrir su proyecto"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:183
+#, javascript-format
+msgid "Create ${ openCount } project"
+msgid_plural "Create ${ openCount } projects"
+msgstr[0] "Crear ${ openCount } proyecto"
+msgstr[1] "Crear ${ openCount } proyectos"
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:91
 #: src/projects/code/components/reviews.js:16
@@ -625,7 +717,8 @@ msgstr "Esta línea ya no está en el código. ¿Responde eso al comentario?"
 
 #: src/projects/code/components/ReviewsCommentBox.svelte:49
 msgid "This line changed since. Is your answer still right?"
-msgstr "Esta línea ha cambiado desde entonces. ¿Sigue siendo correcta tu respuesta?"
+msgstr ""
+"Esta línea ha cambiado desde entonces. ¿Sigue siendo correcta tu respuesta?"
 
 #: src/projects/code/components/ReviewsCommentBox.svelte:105
 #, javascript-format
@@ -2035,24 +2128,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1077
+#: src/lib/core/http-api.js:1139
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1507
+#: src/lib/core/http-api.js:1569
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1511
+#: src/lib/core/http-api.js:1573
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1515
+#: src/lib/core/http-api.js:1577
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1096
+#: src/lib/core/http-api.js:1158
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

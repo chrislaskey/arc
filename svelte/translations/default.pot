@@ -103,7 +103,7 @@ msgstr ""
 #: src/lib/arc/breadcrumbs.js:41
 #: src/lib/layouts/AppNav.svelte:88
 #: src/lib/layouts/BottomBar.svelte:42
-#: src/projects/ProjectsNewPage.svelte:82
+#: src/projects/ProjectsNewPage.svelte:83
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
 msgstr ""
@@ -184,7 +184,7 @@ msgid ""
 "offers the repositories found here."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:98
+#: src/projects/ProjectsNewPage.svelte:101
 #: src/settings/projects/SettingsProjectsEditPage.svelte:74
 msgid "Artifacts directory"
 msgstr ""
@@ -303,23 +303,29 @@ msgstr ""
 
 #: src/home/HomePage.svelte:33
 #: src/lib/arc/breadcrumbs.js:39
-#: src/projects/ProjectsNewPage.svelte:83
+#: src/projects/ProjectsNewPage.svelte:84
 msgid "New project"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:84
+#: src/projects/ProjectsNewPage.svelte:85
 msgid "A project is one feature: a branch in a worktree of its own."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:86
+#: src/projects/ProjectsNewPage.svelte:87
+msgid "or start a new branch"
+msgstr ""
+
+#: src/projects/ProjectsNewPage.svelte:89
+#: src/projects/components/ProjectsFromPullRequest.svelte:147
 msgid "Repository"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:88
+#: src/projects/ProjectsNewPage.svelte:91
+#: src/projects/components/ProjectsFromPullRequest.svelte:149
 msgid "Pick a repository"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:92
+#: src/projects/ProjectsNewPage.svelte:95
 #, javascript-format
 msgid ""
 "No repositories found. List the directories they are in, in ${ settingsLink "
@@ -329,46 +335,46 @@ msgstr ""
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53
 #: src/profile/ProfileEditPage.svelte:158
-#: src/projects/ProjectsNewPage.svelte:93
+#: src/projects/ProjectsNewPage.svelte:96
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:39
 msgid "Name"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:94
+#: src/projects/ProjectsNewPage.svelte:97
 msgid "Sign-in providers"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:95
+#: src/projects/ProjectsNewPage.svelte:98
 #: src/projects/code/components/GitMenu.svelte:127
 msgid "Branch"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:97
+#: src/projects/ProjectsNewPage.svelte:100
 msgid "From"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:100
+#: src/projects/ProjectsNewPage.svelte:103
 msgid ""
 "Arc doesn't change .gitignore: inside a repository, add it there yourself "
 "to keep it out of git."
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:101
+#: src/projects/ProjectsNewPage.svelte:104
 msgid "Start an agent"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:102
+#: src/projects/ProjectsNewPage.svelte:105
 msgid "Not now"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:103
+#: src/projects/ProjectsNewPage.svelte:106
 msgid "It starts in the new worktree, and its page opens."
 msgstr ""
 
 #: src/accounts/components/AccountsCustomServer.svelte:65
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
-#: src/projects/ProjectsNewPage.svelte:106
+#: src/projects/ProjectsNewPage.svelte:109
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:49
 #: src/projects/code/components/ReviewsCommentBox.svelte:113
 #: src/projects/code/components/ReviewsCommentForm.svelte:61
@@ -376,17 +382,101 @@ msgid "Cancel"
 msgstr ""
 
 #: src/files/FilesNewPage.svelte:350
-#: src/projects/ProjectsNewPage.svelte:108
+#: src/projects/ProjectsNewPage.svelte:111
+#: src/projects/components/ProjectsFromPullRequest.svelte:182
 msgid "Creating…"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:108
+#: src/projects/ProjectsNewPage.svelte:111
 msgid "Create project"
 msgstr ""
 
-#: src/projects/ProjectsNewPage.svelte:55
+#: src/projects/ProjectsNewPage.svelte:56
+#: src/projects/components/ProjectsFromPullRequest.svelte:73
+#: src/projects/components/ProjectsFromPullRequest.svelte:87
+#: src/projects/components/ProjectsFromPullRequest.svelte:114
 msgid "Log in to create a project."
 msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:133
+#, javascript-format
+msgid "${ branch }: made from the pull request"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:134
+#, javascript-format
+msgid "${ branch }: up to date"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:135
+#, javascript-format
+msgid "${ branch }: fast-forwarded"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:136
+#, javascript-format
+msgid "${ branch }: kept as it is, since ${ reason }"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:144
+msgid "From a GitHub pull request"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:152
+#, javascript-format
+msgid "No repository listed in Settings is ${ name }. Pick the one it is."
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:155
+msgid "Preview"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:156
+msgid "Fetching the pull request's branch…"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:157
+msgid "Checking whether it is part of a stack…"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:159
+#, javascript-format
+msgid "It is part of stack ${ stackNumber }, which makes ${ openCount } project:"
+msgid_plural "It is part of stack ${ stackNumber }, which makes ${ openCount } projects:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:164
+msgid "It is not part of a stack, so it makes one project:"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:165
+#, javascript-format
+msgid "Checking for a stack failed: ${ stackError }"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:169
+msgid "Pasted"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:170
+msgid "Merged, no project"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:171
+msgid "Closed, no project"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:175
+msgid "Open its project"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:183
+#, javascript-format
+msgid "Create ${ openCount } project"
+msgid_plural "Create ${ openCount } projects"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:91
 #: src/projects/code/components/reviews.js:16
@@ -1977,24 +2067,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1077
+#: src/lib/core/http-api.js:1139
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1507
+#: src/lib/core/http-api.js:1569
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1511
+#: src/lib/core/http-api.js:1573
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1515
+#: src/lib/core/http-api.js:1577
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1096
+#: src/lib/core/http-api.js:1158
 msgid "Could not copy the image"
 msgstr ""
 
