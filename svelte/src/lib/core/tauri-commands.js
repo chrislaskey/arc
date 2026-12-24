@@ -777,7 +777,8 @@ export function pullRequestsCreateProjects(projects) {
  * @typedef {{text: string, truncated: boolean}} ToolText
  * @typedef {{type: "text", html: string, markdown: string} | {type: "plain_text", text: ToolText} | {type: "thinking", text: string} | {type: "tool_use", id: string, name: string, summary: string, input: ToolText, result: {output: ToolText, is_error: boolean} | null} | {type: "tool_result", tool_use_id: string | null, result: {output: ToolText, is_error: boolean}}} MessagePart
  * @typedef {{id: string, role: "user" | "assistant" | "note", timestamp: string | null, note: {kind: string, summary: string} | null, parts: MessagePart[]}} Message
- * @typedef {{agent: "claude" | "codex", path: string, has_tool_results: boolean, messages: Message[], context_usage: {used_tokens: number, window_tokens: number | null, percent_used: number | null} | null, model: string | null}} Transcript
+ * @typedef {{prompts: number, assistant_messages: number, notes: number, thinking_blocks: number, tool_calls: number, failed_tool_calls: number, tool_calls_without_result: number, tool_calls_by_name: {name: string, count: number}[], started_at: string | null, last_message_at: string | null}} MessagesSummary
+ * @typedef {{agent: "claude" | "codex", path: string, has_tool_results: boolean, messages: Message[], summary: MessagesSummary, context_usage: {used_tokens: number, window_tokens: number | null, percent_used: number | null} | null, model: string | null}} Transcript
  * @typedef {{status: AgentLiveStatus, transcript: Transcript | null}} AgentMessages
  * @typedef {{prompt: string}} PromptNew
  * @typedef {{media_type: string, data_base64: string}} PromptImageNew

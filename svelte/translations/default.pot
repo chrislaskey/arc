@@ -102,7 +102,7 @@ msgid "Step ${ number } of ${ count }"
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:47
-#: src/lib/layouts/AppNav.svelte:117
+#: src/lib/layouts/AppNav.svelte:115
 #: src/lib/layouts/BottomBar.svelte:42
 #: src/projects/ProjectsNewPage.svelte:83
 #: src/settings/SettingsIndexPage.svelte:24
@@ -1131,30 +1131,69 @@ msgstr ""
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:33
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:35
 msgid "The agent's terminal is gone. Continue starts a new one."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:33
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:35
 msgid "The agent isn't running in its terminal."
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:80
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:72
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:82
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:74
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:84
 msgid "Open the review"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:93
+msgid "Chat"
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:95
+#, javascript-format
+msgid "${ totalCount } message"
+msgid_plural "${ totalCount } messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:96
+#, javascript-format
+msgid "${ shownCount } of ${ totalCount } message"
+msgid_plural "${ shownCount } of ${ totalCount } messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:97
+msgid "What the chat holds, and how prompts are sent"
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:98
+msgid "Read from the transcript the agent writes as it works, once it has one."
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:99
+msgid ""
+"A prompt is typed into the agent's tmux pane or Rex terminal, then Enter, "
+"as if you typed it there. Nothing is sent until you press Enter or Send, "
+"and Shift+Enter starts a new line. A pasted, dropped or attached image is "
+"saved in the project's artifacts directory and its path put in the prompt, "
+"for the agent to read."
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:102
+msgid "Refresh"
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:106
 msgid "No messages yet."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:87
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:107
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -1225,6 +1264,36 @@ msgstr ""
 
 #: src/projects/agents/components/messages_view.js:29
 msgid "Extra large"
+msgstr ""
+
+#: src/projects/agents/components/messages_formats.js:15
+#, javascript-format
+msgid "${ seconds }s ago"
+msgstr ""
+
+#: src/projects/agents/components/messages_formats.js:17
+#, javascript-format
+msgid "${ minutes }m ago"
+msgstr ""
+
+#: src/projects/agents/components/messages_formats.js:19
+#, javascript-format
+msgid "${ hours }h ago"
+msgstr ""
+
+#: src/projects/agents/components/messages_formats.js:21
+#, javascript-format
+msgid "${ days }d ago"
+msgstr ""
+
+#: src/projects/agents/components/messages_formats.js:40
+#, javascript-format
+msgid "${ used } tokens"
+msgstr ""
+
+#: src/projects/agents/components/messages_formats.js:42
+#, javascript-format
+msgid "${ used } of ${ window } tokens (${ percent_used }%)"
 msgstr ""
 
 #: src/projects/agents/components/message_filters.js:8
@@ -1329,6 +1398,7 @@ msgstr ""
 msgid "stopped"
 msgstr ""
 
+#: src/projects/agents/components/AgentMessagesSummary.svelte:23
 #: src/projects/agents/components/AgentStatusBadge.svelte:26
 msgid "unknown"
 msgstr ""
@@ -1360,60 +1430,125 @@ msgid ""
 "attached to it."
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:20
+#: src/projects/agents/components/AgentMessagesSummary.svelte:11
+msgid "The agent"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:14
+msgid "Your prompts"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:15
+msgid "Agent messages"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:16
+#, javascript-format
+msgid "${ agentName } notes"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessage.svelte:49
+#: src/projects/agents/components/AgentMessagesSummary.svelte:17
+msgid "Thinking"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:18
+msgid "Tool calls"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:28
+#, javascript-format
+msgid "${ messageCount } message"
+msgid_plural "${ messageCount } messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:32
+msgid "Failed tool calls"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:34
+msgid "Without a result yet"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:36
+msgid "Context window"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:38
+msgid "Started"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:40
+msgid "Last message"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:42
+msgid "Tool calls by tool"
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:45
+#, javascript-format
+msgid ""
+"${ agentName } notes are lines it writes as yours, like context it adds and "
+"commands you run. All shows them folded."
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:46
+#, javascript-format
+msgid ""
+"${ agentName }'s transcript leaves out tool results, and only your prompts "
+"have a time."
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesSummary.svelte:47
+#, javascript-format
+msgid ""
+"Read from ${ transcriptPath }, the transcript ${ agentName } writes as it "
+"works. It isn't documented, so lines it can't read are left out, and long "
+"tool inputs and results are cut short."
+msgstr ""
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:18
 #. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 msgid "Pin the prompt box in view while the messages scroll"
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:21
+#: src/projects/agents/components/AgentMessagesControls.svelte:19
 #. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 msgid "Make the prompt box taller"
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:22
+#: src/projects/agents/components/AgentMessagesControls.svelte:20
 #. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 msgid "Put the prompt box below the messages"
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:23
+#: src/projects/agents/components/AgentMessagesControls.svelte:21
 #. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 msgid "Show the oldest message first"
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:35
+#: src/projects/agents/components/AgentMessagesControls.svelte:33
 msgid "The size of the messages' text"
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:37
+#: src/projects/agents/components/AgentMessagesControls.svelte:35
 msgid "The current size."
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:37
+#: src/projects/agents/components/AgentMessagesControls.svelte:35
 msgid "Makes the messages' text this size."
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:42
+#: src/projects/agents/components/AgentMessagesControls.svelte:40
 #, javascript-format
 msgid "Show ${ filterLabel }"
 msgstr ""
 
-#: src/projects/agents/components/AgentMessagesControls.svelte:43
+#: src/projects/agents/components/AgentMessagesControls.svelte:41
 msgid "Which messages show"
 msgstr ""
-
-#: src/projects/agents/components/AgentMessagesControls.svelte:51
-#, javascript-format
-msgid "${ totalCount } message"
-msgid_plural "${ totalCount } messages"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/projects/agents/components/AgentMessagesControls.svelte:52
-#, javascript-format
-msgid "${ shownCount } of ${ totalCount } message"
-msgid_plural "${ shownCount } of ${ totalCount } messages"
-msgstr[0] ""
-msgstr[1] ""
 
 #: src/projects/agents/components/AgentMessage.svelte:18
 msgid "Agent CLI"
@@ -1445,10 +1580,6 @@ msgstr ""
 
 #: src/projects/agents/components/AgentMessage.svelte:44
 msgid "Cut short, the rest is in the transcript."
-msgstr ""
-
-#: src/projects/agents/components/AgentMessage.svelte:49
-msgid "Thinking"
 msgstr ""
 
 #: src/projects/agents/components/AgentMessage.svelte:53
@@ -1920,7 +2051,7 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:107
+#: src/lib/layouts/AppNav.svelte:105
 #: src/lib/layouts/BottomBar.svelte:45
 msgid "Main"
 msgstr ""
@@ -1936,14 +2067,13 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:51
-#: src/lib/arc/project_sections.js:39
-#: src/lib/layouts/AppNav.svelte:61
+#: src/lib/feeds/FeedsList.svelte:81
+#: src/lib/layouts/AppNav.svelte:59
 #. * @type {Link[]} 
-msgid "Project"
+msgid "New"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:64
+#: src/lib/layouts/AppNav.svelte:62
 #. * @type {Link[]} 
 msgid "Ops"
 msgstr ""
@@ -2072,10 +2202,6 @@ msgstr ""
 msgid "in ${ communityName }"
 msgstr ""
 
-#: src/lib/feeds/FeedsList.svelte:81
-msgid "New"
-msgstr ""
-
 #: src/lib/feeds/FeedsList.svelte:85
 msgid "Load more"
 msgstr ""
@@ -2093,24 +2219,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1149
+#: src/lib/core/http-api.js:1150
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1579
+#: src/lib/core/http-api.js:1580
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1583
+#: src/lib/core/http-api.js:1584
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1587
+#: src/lib/core/http-api.js:1588
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1168
+#: src/lib/core/http-api.js:1169
 msgid "Could not copy the image"
 msgstr ""
 
@@ -2163,6 +2289,11 @@ msgstr ""
 msgid ""
 "Run the app, take a screenshot of the page you changed and save it to the "
 "artifacts directory."
+msgstr ""
+
+#: src/lib/arc/breadcrumbs.js:51
+#: src/lib/arc/project_sections.js:39
+msgid "Project"
 msgstr ""
 
 #: src/lib/arc/components/ProjectsSwitcher.svelte:46

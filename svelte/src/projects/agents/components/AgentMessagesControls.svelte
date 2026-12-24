@@ -1,12 +1,12 @@
 <!-- The controls for how an agent's page shows its messages, in the
      prompt box's bottom row: toggles to pin the prompt box in view, make
      it taller, put it below the messages and show the oldest message
-     first, each off by default, so only a change shows as pressed; the size of the messages' text; and which messages show, with
-     how many of them that is. `view` is changed in place and kept on this
+     first, each off by default, so only a change shows as pressed; the
+     size of the messages' text; and which messages show. `view` is changed in place and kept on this
      device (messages_view.js). From Code Reviewer's session page. -->
 <script>
-  import { msgid, ngettext, t } from "ttag";
-  import { Button, Icon, Text } from "../../../lib/components/index.js";
+  import { t } from "ttag";
+  import { Button, Icon } from "../../../lib/components/index.js";
   import ChoiceMenu from "../../../lib/arc/components/ChoiceMenu.svelte";
   import MenuChoice from "../../../lib/arc/components/MenuChoice.svelte";
   import { messageFilters } from "./message_filters.js";
@@ -15,11 +15,9 @@
   /**
    * @type {{
    *   view: import("./messages_view.js").MessagesView,
-   *   shownCount: number,
-   *   totalCount: number,
    * }}
    */
-  let { view, shownCount, totalCount } = $props();
+  let { view } = $props();
 
   /** @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} */
   let toggles = $derived([
@@ -74,9 +72,4 @@
       {/each}
     {/snippet}
   </ChoiceMenu>
-  <Text as="span" tone="muted" size="sm" class="max-sm:hidden">
-    {view.filter === "all"
-      ? ngettext(msgid`${totalCount} message`, `${totalCount} messages`, totalCount)
-      : ngettext(msgid`${shownCount} of ${totalCount} message`, `${shownCount} of ${totalCount} messages`, totalCount)}
-  </Text>
 </div>

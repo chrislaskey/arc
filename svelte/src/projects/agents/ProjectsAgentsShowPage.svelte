@@ -9,10 +9,12 @@
      the prompt form's bottom row set how the messages show, kept on this
      device (components/messages_view.js): the prompt box above or below
      them, pinned in view or not, tall or not, the newest message first or
-     last, which messages, and the size of their text. A review's agent
-     has Open the review beside its name. -->
+     last, which messages, and the size of their text. Above the prompt
+     box, the Chat heading with how many messages there are, an info icon
+     with what the transcript holds (AgentMessagesSummary), and Refresh.
+     A review's agent has Open the review beside its name. -->
 <script>
-  import { t } from "ttag";
+  import { msgid, ngettext, t } from "ttag";
   import { agentsMessagesList, agentsPromptImagesCreate, agentsPromptsCreate, reviewsList } from "../../lib/core/index.js";
   import { errorMessageOf } from "../../lib/error_message.js";
   import { loaded } from "../../lib/loaded.svelte.js";
@@ -21,10 +23,12 @@
   import { currentAgentLoad } from "../../lib/arc/current_agent.svelte.js";
   import { AGENTS_REFRESH_MS } from "../../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../../lib/arc/repeat_while_visible.js";
-  import { Button, ErrorMessage, Panel, Text } from "../../lib/components/index.js";
+  import { Button, ErrorMessage, Heading, Icon, Panel, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
   import AgentMessage from "./components/AgentMessage.svelte";
   import AgentMessagesControls from "./components/AgentMessagesControls.svelte";
+  import AgentMessagesSummary from "./components/AgentMessagesSummary.svelte";
+  import InfoPopover from "../../lib/arc/components/InfoPopover.svelte";
   import { messagesFilter } from "./components/message_filters.js";
   import { messagesFontSizes, messagesViewGet, messagesViewUpdate } from "./components/messages_view.js";
   import AgentStatusBar from "./components/AgentStatusBar.svelte";
@@ -51,6 +55,16 @@
   $effect(() => messagesViewUpdate($state.snapshot(view)));
   let fontScale = $derived(messagesFontSizes().find((size) => size.value === view.fontSize)?.scale ?? 1);
   let filteredMessages = $derived(transcript ? messagesFilter(transcript.messages, view.filter) : []);
+  let totalCount = $derived(transcript?.messages.length ?? 0);
+  let shownCount = $derived(filteredMessages.length);
+
+  let refreshing = $state(false);
+
+  async function refresh() {
+    refreshing = true;
+    await Promise.all([agent.reload(), messages.reload()]);
+    refreshing = false;
+  }
   let shownMessages = $derived(view.oldestFirst ? filteredMessages : filteredMessages.toReversed());
 
   /** @param {string} prompt */
@@ -86,7 +100,7 @@
       onAttachImage={attachImage}
     >
       {#snippet controls()}
-        <AgentMessagesControls {view} shownCount={filteredMessages.length} totalCount={transcript?.messages.length ?? 0} />
+        <AgentMessagesControls {view} />
       {/snippet}
     </PromptForm>
   </div>
@@ -116,6 +130,32 @@
         oncontinued={() => Promise.all([agent.reload(), messages.reload()])}
       />
     {/if}
+    <div class="mt-4 flex items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-3">
+        <Heading>{t`Chat`}</Heading>
+        {#if transcript}
+          <Text as="span" tone="muted" size="sm">
+            {view.filter === "all"
+              ? ngettext(msgid`${totalCount} message`, `${totalCount} messages`, totalCount)
+              : ngettext(msgid`${shownCount} of ${totalCount} message`, `${shownCount} of ${totalCount} messages`, totalCount)}
+          </Text>
+        {/if}
+        <InfoPopover title={t`What the chat holds, and how prompts are sent`}>
+          {#if transcript}
+            <AgentMessagesSummary {transcript} />
+          {:else}
+            {t`Read from the transcript the agent writes as it works, once it has one.`}
+          {/if}
+          <p class="mt-2">
+            {t`A prompt is typed into the agent's tmux pane or Rex terminal, then Enter, as if you typed it there. Nothing is sent until you press Enter or Send, and Shift+Enter starts a new line. A pasted, dropped or attached image is saved in the project's artifacts directory and its path put in the prompt, for the agent to read.`}
+          </p>
+        </InfoPopover>
+      </div>
+      <Button variant="ghost" size="sm" disabled={refreshing} onclick={refresh}>
+        <Icon name="hero-arrow-path-micro" class="size-4" />
+        {t`Refresh`}
+      </Button>
+    </div>
     <ErrorMessage message={messages.error} />
     {#if !view.promptBelow}{@render promptForm()}{/if}
     {#if transcript?.messages.length}

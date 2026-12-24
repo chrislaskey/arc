@@ -3,9 +3,10 @@
      folder's tab, and at the bottom, below the
      app's header (AppHeader), the Settings tile. On the desktop its empty parts drag the
      window. On small windows the gutter is hidden and BottomBar
-     takes its place. Arc's gutter: Home, a line, then inside a project
-     its sections (Project, Agents, Code and Artifacts), elsewhere
-     + Project (the New project page), see
+     takes its place. Arc's gutter: Home and + New (the New project
+     page), then the sections (Project, Agents, Code and Artifacts) of
+     the open project, or elsewhere of the project last opened, once one
+     was, so the tiles stay put, see
      docs/suggestions/arc-projects-and-review.md. Agents, Code and
      Artifacts open the page last opened in them in the project, such as
      an agent's or a review's, and a double click the section's own page
@@ -28,7 +29,7 @@
   import { currentServer, currentServerLoad } from "../current_server.svelte.js";
   import { APP_PAGES_REQUIRED_SETTINGS } from "../pages.js";
   import { projectIdOfPath, projectSections } from "../arc/project_sections.js";
-  import { recentlyOpenedSectionUrl, recentlyOpenedUpdate } from "../arc/recently_opened.svelte.js";
+  import { recentlyOpened, recentlyOpenedSectionUrl, recentlyOpenedUpdate } from "../arc/recently_opened.svelte.js";
 
   /** @typedef {{ id: string, label: string, icon: string, href: string, target?: string, opens?: (pathname: string) => boolean, doubleClickHref?: string }} Link */
 
@@ -68,15 +69,13 @@
     return !setting || (settings?.[setting] ?? true);
   }
 
-  let projectId = $derived(projectIdOfPath(currentPathname()));
+  let projectId = $derived(projectIdOfPath(currentPathname()) || (recentlyOpened.projectIds[0] ?? ""));
 
   /** @type {Link[]} */
   let everyLink = $derived([
     { id: "home", label: t`Home`, icon: "hero-home", href: homeUrl() },
     ...(currentUser.value
-      ? projectId
-        ? projectLinks(projectId)
-        : [{ id: "projects-new", label: t`Project`, icon: "hero-plus", href: projectsNewUrl() }]
+      ? [{ id: "projects-new", label: t`New`, icon: "hero-plus", href: projectsNewUrl() }, ...(projectId ? projectLinks(projectId) : [])]
       : []),
     ...(currentUser.value?.permissions?.includes("ops:app:get")
       ? [{ id: "ops", label: t`Ops`, icon: "hero-wrench-screwdriver", href: opsHomeUrl(), target: "_self" }]
@@ -133,9 +132,6 @@
       <Icon name={link.icon} class="tile-icon" />
       {link.label}
     </a>
-    {#if link.id === "home" && links.length > 1}
-      <div class="mx-4 my-4 border-t border-base-content/15" aria-hidden="true"></div>
-    {/if}
   {/each}
   <div class="spacer" data-tauri-drag-region></div>
   <a href={settingsHref} class="tile" class:current={current === "settings"} bind:this={tiles.settings}>

@@ -128,13 +128,16 @@ The template's shell, with the gutter holding the project's sections.
 
 **Desktop (mockup 8, `#gutterHome`):**
 
-- **Gutter**, top to bottom: **Home** (to `/home`), a divider line, then the
-  project's tiles, and **Settings** at the foot.
+- **Gutter**, top to bottom: **Home** (to `/home`), **+ New** (the New
+  project page), then the project's tiles, and **Settings** at the foot.
+  Home and New are always there, so the tiles stay put.
 - **In a project**, the tiles are **Project** (the project's home, an
   overview), **Agents**, **Code** and **Artifacts**. The open one is
-  joined to the page like a folder tab. No badges on the tiles.
-- **On Home** (no project open), below the divider, a single
-  **+ Project** tile that opens the New project page.
+  joined to the page like a folder tab. No badges on the tiles. Outside
+  a project, such as on Settings, they are the tiles of the project last
+  opened in the window, once one was. Agents, Code and Artifacts open
+  the page last opened in them, such as an agent's or a review's, and a
+  double click opens the section's own page.
 - **Header**: "Arc" as plain text, then breadcrumbs naming every level:
   `Projects › Push on finish › Code › …`. Each crumb is a link. The
   project's name goes to its Project page; a switch icon beside it
