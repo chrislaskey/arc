@@ -1,7 +1,8 @@
 <!-- The app's name and the page's breadcrumbs (../breadcrumbs.js), in the
      app's header: "Arc  Projects › New project", or inside a project
-     "Arc  Projects › Sign-in providers › Agents". Hidden on small windows,
-     whose header comes later. -->
+     "Arc  Projects › Sign-in providers › Agents", with a switcher beside
+     the project's name and an agent's. Hidden on small windows, whose
+     header comes later. -->
 <script>
   import { t } from "ttag";
   import { Icon } from "../../components/index.js";
@@ -9,6 +10,8 @@
   import { breadcrumbsFor } from "../breadcrumbs.js";
   import { currentAgent } from "../current_agent.svelte.js";
   import { currentProject } from "../current_project.svelte.js";
+  import AgentsSwitcher from "./AgentsSwitcher.svelte";
+  import ProjectsSwitcher from "./ProjectsSwitcher.svelte";
 
   let breadcrumbs = $derived(breadcrumbsFor(currentPathname(), currentProject.value, currentAgent.value));
 </script>
@@ -28,6 +31,13 @@
           </a>
         {:else}
           <span class="truncate px-1 font-medium" aria-current="page">{breadcrumb.label}</span>
+        {/if}
+        {#if breadcrumb.switcher?.kind === "projects"}
+          <ProjectsSwitcher projectId={breadcrumb.switcher.projectId} />
+        {:else if breadcrumb.switcher?.kind === "agents"}
+          {#key breadcrumb.switcher.projectId}
+            <AgentsSwitcher projectId={breadcrumb.switcher.projectId} agentId={breadcrumb.switcher.agentId} />
+          {/key}
         {/if}
       {/each}
     </nav>

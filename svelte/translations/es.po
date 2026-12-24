@@ -102,7 +102,7 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/arc/breadcrumbs.js:41 src/lib/layouts/AppNav.svelte:88
+#: src/lib/arc/breadcrumbs.js:47 src/lib/layouts/AppNav.svelte:118
 #: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:83
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
@@ -129,7 +129,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:33
+#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:39
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr "Proyectos"
@@ -228,7 +228,9 @@ msgstr "Inicia sesión para cambiar los predefinidos."
 msgid ""
 "Clicking a preset's name fills the prompt box with its prompt, ready to edit "
 "and send. Each shows in the sections checked."
-msgstr "Al pulsar el nombre de un predefinido, su prompt llena el cuadro, listo para editar y enviar. Cada uno se muestra en las secciones marcadas."
+msgstr ""
+"Al pulsar el nombre de un predefinido, su prompt llena el cuadro, listo para "
+"editar y enviar. Cada uno se muestra en las secciones marcadas."
 
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
@@ -321,6 +323,7 @@ msgstr "Los proyectos necesitan conexión con el servidor."
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
+#: src/lib/arc/components/AgentsSwitcher.svelte:38
 #: src/projects/ProjectsShowPage.svelte:45
 msgid "All agents"
 msgstr "Todos los agentes"
@@ -343,7 +346,8 @@ msgstr "Todavía no hay artefactos."
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
-#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:39
+#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:45
+#: src/lib/arc/components/ProjectsSwitcher.svelte:61
 #: src/projects/ProjectsNewPage.svelte:84
 msgid "New project"
 msgstr "Nuevo proyecto"
@@ -605,7 +609,7 @@ msgstr "Abrir el agente"
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
-#: src/lib/arc/breadcrumbs.js:64
+#: src/lib/arc/breadcrumbs.js:75
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
 msgid "Review"
 msgstr "Revisión"
@@ -1165,7 +1169,7 @@ msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
-#: src/lib/arc/breadcrumbs.js:66
+#: src/lib/arc/breadcrumbs.js:80
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:72
 #: src/projects/agents/components/AgentMessage.svelte:16
@@ -1188,7 +1192,7 @@ msgstr ""
 "Los mensajes del agente aparecen aquí cuando escribe su transcripción, "
 "después del primer prompt."
 
-#: src/lib/arc/breadcrumbs.js:63
+#: src/lib/arc/breadcrumbs.js:74
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
@@ -1938,7 +1942,7 @@ msgstr "Cerrar menú"
 msgid "Menu"
 msgstr "Menú"
 
-#: src/lib/layouts/AppNav.svelte:79 src/lib/layouts/BottomBar.svelte:45
+#: src/lib/layouts/AppNav.svelte:108 src/lib/layouts/BottomBar.svelte:45
 msgid "Main"
 msgstr "Principal"
 
@@ -1948,18 +1952,18 @@ msgid "Forward"
 msgstr "Adelante"
 
 #. * @type {Link[]} 
-#: src/lib/layouts/AppNav.svelte:29
+#: src/lib/layouts/AppNav.svelte:58
 msgid "Home"
 msgstr "Inicio"
 
 #. * @type {Link[]} 
-#: src/lib/arc/breadcrumbs.js:45 src/lib/arc/project_sections.js:39
-#: src/lib/layouts/AppNav.svelte:33
+#: src/lib/arc/breadcrumbs.js:51 src/lib/arc/project_sections.js:39
+#: src/lib/layouts/AppNav.svelte:62
 msgid "Project"
 msgstr "Proyecto"
 
 #. * @type {Link[]} 
-#: src/lib/layouts/AppNav.svelte:36
+#: src/lib/layouts/AppNav.svelte:65
 msgid "Ops"
 msgstr "Operaciones"
 
@@ -2206,6 +2210,23 @@ msgstr ""
 "Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el "
 "directorio de artefactos."
 
+#: src/lib/arc/components/ProjectsSwitcher.svelte:48
+msgid "Switch project"
+msgstr "Cambiar de proyecto"
+
+#: src/lib/arc/components/AgentsSwitcher.svelte:35
+#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+msgid "Loading…"
+msgstr "Cargando…"
+
+#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+msgid "No other projects"
+msgstr "No hay otros proyectos"
+
+#: src/lib/arc/components/ProjectsSwitcher.svelte:58
+msgid "All projects"
+msgstr "Todos los proyectos"
+
 #: src/lib/arc/components/CodeLines.svelte:40
 msgid "Comment on this line"
 msgstr "Comentar esta línea"
@@ -2219,9 +2240,17 @@ msgstr "Comentar la línea ${ number }"
 msgid "Select this line. Shift-click selects a range."
 msgstr "Selecciona esta línea. Mayús y clic selecciona un rango."
 
-#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:11
+#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:13
 msgid "Breadcrumbs"
 msgstr "Ruta de navegación"
+
+#: src/lib/arc/components/AgentsSwitcher.svelte:29
+msgid "Switch agent"
+msgstr "Cambiar de agente"
+
+#: src/lib/arc/components/AgentsSwitcher.svelte:35
+msgid "No other agents"
+msgstr "No hay otros agentes"
 
 #: src/invites/InvitesShowPage.svelte:34
 msgid "Invite"

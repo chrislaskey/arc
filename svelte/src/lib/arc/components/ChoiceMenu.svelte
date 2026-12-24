@@ -4,7 +4,9 @@
      `close` to call after a choice. A details element rather than
      daisyUI's focus-based dropdown, since WebKit doesn't focus a clicked
      button. On small windows the menu spans the window, just below the
-     button, since it is wider than a phone. -->
+     button, since it is wider than a phone. Given `ondoubleclick`, a
+     double click on the button closes the menu the first click opened
+     and calls it instead; `onopen` is called each time the menu opens. -->
 <script>
   import { Icon } from "../../components/index.js";
 
@@ -17,10 +19,12 @@
    * @property {any} [class]
    * @property {"start" | "end"} [align] which edge of the button the menu lines up with
    * @property {import("svelte").Snippet<[{ close: () => void }]>} children
+   * @property {() => void} [ondoubleclick]
+   * @property {() => void} [onopen]
    */
 
   /** @type {Props} */
-  let { label, icon, caret = true, title, class: class_ = "btn btn-sm", align = "end", children } = $props();
+  let { label, icon, caret = true, title, class: class_ = "btn btn-sm", align = "end", children, ondoubleclick, onopen } = $props();
 
   let open = $state(false);
   /** @type {HTMLDetailsElement | undefined} */
@@ -42,6 +46,14 @@
   }
 
   /** @param {MouseEvent} event */
+  function doubleClickInsteadOfToggle(event) {
+    if (!ondoubleclick || event.detail !== 2) return;
+    event.preventDefault();
+    open = false;
+    ondoubleclick();
+  }
+
+  /** @param {MouseEvent} event */
   function closeWhenClickedOutside(event) {
     if (open && element && event.target instanceof Node && !element.contains(event.target)) open = false;
   }
@@ -59,8 +71,8 @@
   onresize={placeMenuBelowButton}
 />
 
-<details class={["dropdown", align === "start" ? "dropdown-start" : "dropdown-end"]} bind:open bind:this={element}>
-  <summary class={class_} {title} aria-label={label ? undefined : title} bind:this={button}>
+<details class={["dropdown", align === "start" ? "dropdown-start" : "dropdown-end"]} bind:open bind:this={element} ontoggle={(event) => event.currentTarget.open && onopen?.()}>
+  <summary class={class_} {title} aria-label={label ? undefined : title} bind:this={button} onclick={doubleClickInsteadOfToggle}>
     {#if icon}<Icon name={icon} class="size-4" />{/if}
     {label ?? ""}
     {#if caret}<Icon name="hero-chevron-down-micro" class="size-4" />{/if}

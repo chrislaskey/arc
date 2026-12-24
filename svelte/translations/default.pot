@@ -101,8 +101,8 @@ msgstr ""
 msgid "Step ${ number } of ${ count }"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:41
-#: src/lib/layouts/AppNav.svelte:88
+#: src/lib/arc/breadcrumbs.js:47
+#: src/lib/layouts/AppNav.svelte:118
 #: src/lib/layouts/BottomBar.svelte:42
 #: src/projects/ProjectsNewPage.svelte:83
 #: src/settings/SettingsIndexPage.svelte:24
@@ -133,7 +133,7 @@ msgid "Theme"
 msgstr ""
 
 #: src/home/HomePage.svelte:30
-#: src/lib/arc/breadcrumbs.js:33
+#: src/lib/arc/breadcrumbs.js:39
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr ""
@@ -324,6 +324,7 @@ msgstr ""
 msgid "No agents yet."
 msgstr ""
 
+#: src/lib/arc/components/AgentsSwitcher.svelte:38
 #: src/projects/ProjectsShowPage.svelte:45
 msgid "All agents"
 msgstr ""
@@ -347,7 +348,8 @@ msgid "All artifacts"
 msgstr ""
 
 #: src/home/HomePage.svelte:33
-#: src/lib/arc/breadcrumbs.js:39
+#: src/lib/arc/breadcrumbs.js:45
+#: src/lib/arc/components/ProjectsSwitcher.svelte:61
 #: src/projects/ProjectsNewPage.svelte:84
 msgid "New project"
 msgstr ""
@@ -596,7 +598,7 @@ msgstr ""
 msgid "Show the files"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:64
+#: src/lib/arc/breadcrumbs.js:75
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
 msgid "Review"
 msgstr ""
@@ -1137,7 +1139,7 @@ msgstr ""
 msgid "The agent isn't running in its terminal."
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:66
+#: src/lib/arc/breadcrumbs.js:80
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:38
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:72
 #: src/projects/agents/components/AgentMessage.svelte:16
@@ -1158,7 +1160,7 @@ msgid ""
 "first prompt."
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:63
+#: src/lib/arc/breadcrumbs.js:74
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
@@ -1895,7 +1897,7 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:79
+#: src/lib/layouts/AppNav.svelte:108
 #: src/lib/layouts/BottomBar.svelte:45
 msgid "Main"
 msgstr ""
@@ -1906,19 +1908,19 @@ msgstr ""
 msgid "Forward"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:29
+#: src/lib/layouts/AppNav.svelte:58
 #. * @type {Link[]} 
 msgid "Home"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:45
+#: src/lib/arc/breadcrumbs.js:51
 #: src/lib/arc/project_sections.js:39
-#: src/lib/layouts/AppNav.svelte:33
+#: src/lib/layouts/AppNav.svelte:62
 #. * @type {Link[]} 
 msgid "Project"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:36
+#: src/lib/layouts/AppNav.svelte:65
 #. * @type {Link[]} 
 msgid "Ops"
 msgstr ""
@@ -2144,6 +2146,23 @@ msgid ""
 "artifacts directory."
 msgstr ""
 
+#: src/lib/arc/components/ProjectsSwitcher.svelte:48
+msgid "Switch project"
+msgstr ""
+
+#: src/lib/arc/components/AgentsSwitcher.svelte:35
+#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+msgid "Loading…"
+msgstr ""
+
+#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+msgid "No other projects"
+msgstr ""
+
+#: src/lib/arc/components/ProjectsSwitcher.svelte:58
+msgid "All projects"
+msgstr ""
+
 #: src/lib/arc/components/CodeLines.svelte:40
 msgid "Comment on this line"
 msgstr ""
@@ -2157,8 +2176,16 @@ msgstr ""
 msgid "Select this line. Shift-click selects a range."
 msgstr ""
 
-#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:11
+#: src/lib/arc/components/AppHeaderBreadcrumbs.svelte:13
 msgid "Breadcrumbs"
+msgstr ""
+
+#: src/lib/arc/components/AgentsSwitcher.svelte:29
+msgid "Switch agent"
+msgstr ""
+
+#: src/lib/arc/components/AgentsSwitcher.svelte:35
+msgid "No other agents"
 msgstr ""
 
 #: src/invites/InvitesShowPage.svelte:34

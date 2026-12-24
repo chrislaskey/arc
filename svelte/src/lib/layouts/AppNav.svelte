@@ -6,7 +6,9 @@
      takes its place. Arc's gutter: Home, a line, then inside a project
      its sections (Project, Agents, Code and Artifacts), elsewhere
      + Project (the New project page), see
-     docs/suggestions/arc-projects-and-review.md.
+     docs/suggestions/arc-projects-and-review.md. Agents opens the agents
+     page last opened in the project, and a double click its index
+     (../arc/recently_opened.svelte.js).
      Arc has no Communities, Support or Forum tabs.
      A visitor sees Home only; staff on the web see Ops,
      another entry, which the router leaves to the browser (`target`).
@@ -14,19 +16,48 @@
      whose required setting is false (APP_PAGES_REQUIRED_SETTINGS) has
      no tab. -->
 <script>
+  import { untrack } from "svelte";
   import { t } from "ttag";
   import BottomBar from "./BottomBar.svelte";
   import Icon from "../components/Icon.svelte";
   import { folderTabPath } from "./folder_tab.js";
-  import { currentPathname } from "../router.js";
-  import { homeUrl, opsHomeUrl, projectsNewUrl, settingsIndexUrl } from "../routes.js";
+  import { currentPathname, navigateToUrl } from "../router.js";
+  import { homeUrl, opsHomeUrl, projectsAgentsIndexUrl, projectsNewUrl, settingsIndexUrl } from "../routes.js";
   import { currentUser } from "../current_user.svelte.js";
   import { currentServer, currentServerLoad } from "../current_server.svelte.js";
   import { APP_PAGES_REQUIRED_SETTINGS } from "../pages.js";
   import { projectIdOfPath, projectSections } from "../arc/project_sections.js";
+  import { recentlyOpenedAgentsUrl, recentlyOpenedUpdate } from "../arc/recently_opened.svelte.js";
 
-  /** @typedef {{ id: string, label: string, icon: string, href: string, target?: string, opens?: (pathname: string) => boolean }} Link */
+  /** @typedef {{ id: string, label: string, icon: string, href: string, target?: string, opens?: (pathname: string) => boolean, doubleClickHref?: string }} Link */
 
+  $effect(() => {
+    const pathname = currentPathname();
+    untrack(() => recentlyOpenedUpdate(pathname));
+  });
+
+  /**
+   * The project's sections, Agents opening the agents page last opened.
+   * @param {string} id
+   * @returns {Link[]}
+   */
+  function projectLinks(id) {
+    return projectSections(id).map((section) =>
+      section.id === "agents"
+        ? { ...section, href: recentlyOpenedAgentsUrl(id), doubleClickHref: projectsAgentsIndexUrl(id) }
+        : section,
+    );
+  }
+
+  /**
+   * @param {MouseEvent} event
+   * @param {Link} link
+   */
+  function openOnDoubleClick(event, link) {
+    if (!link.doubleClickHref || event.detail !== 2) return;
+    event.preventDefault();
+    navigateToUrl(link.doubleClickHref, { replace: true });
+  }
 
   currentServerLoad().catch(() => {});
 
@@ -44,7 +75,7 @@
     { id: "home", label: t`Home`, icon: "hero-home", href: homeUrl() },
     ...(currentUser.value
       ? projectId
-        ? projectSections(projectId)
+        ? projectLinks(projectId)
         : [{ id: "projects-new", label: t`Project`, icon: "hero-plus", href: projectsNewUrl() }]
       : []),
     ...(currentUser.value?.permissions?.includes("ops:app:get")
@@ -98,7 +129,7 @@
   </svg>
   <div class="gutter-top"></div>
   {#each links as link (link.id)}
-    <a href={link.href} target={link.target} class="tile" class:current={current === link.id} bind:this={tiles[link.id]}>
+    <a href={link.href} target={link.target} class="tile" class:current={current === link.id} bind:this={tiles[link.id]} onclick={(event) => openOnDoubleClick(event, link)}>
       <Icon name={link.icon} class="tile-icon" />
       {link.label}
     </a>

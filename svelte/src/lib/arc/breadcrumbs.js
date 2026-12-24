@@ -4,7 +4,10 @@
 // to its overview, and the open section follows it:
 // `Projects › Sign-in providers › Agents`. A page inside a section
 // follows that: `… › Agents › New agent`, or the agent's name on its
-// page, once loaded, or Review on a review's page.
+// page, once loaded, or Review on a review's page. The project's name
+// has a switcher beside it, to other projects, and so does an agent's
+// name, to the project's other agents (components/ProjectsSwitcher.svelte,
+// components/AgentsSwitcher.svelte).
 
 import { t } from "ttag";
 import {
@@ -19,7 +22,10 @@ import {
 } from "../routes.js";
 import { projectIdOfPath, projectSections } from "./project_sections.js";
 
-/** @typedef {{ label: string, href?: string }} Breadcrumb */
+/**
+ * @typedef {{ kind: "projects", projectId: string } | { kind: "agents", projectId: string, agentId: string }} Switcher
+ * @typedef {{ label: string, href?: string, switcher?: Switcher }} Breadcrumb
+ */
 
 /**
  * The breadcrumbs for a path; the last is the page, with no link. Called
@@ -44,26 +50,34 @@ export function breadcrumbsFor(pathname, project, agent = null) {
   if (!projectId) return [];
   const name = project?.id === projectId ? project.name : t`Project`;
   const overview = projectsShowUrl(projectId);
-  if (pathname === overview) return [projects, { label: name }];
+  /** @type {Switcher} */
+  const projectsSwitcher = { kind: "projects", projectId };
+  if (pathname === overview) return [projects, { label: name, switcher: projectsSwitcher }];
+  const projectCrumb = { label: name, href: overview, switcher: projectsSwitcher };
   const section = projectSections(projectId).find(({ id, opens }) => id !== "project" && opens(pathname));
-  if (!section) return [projects, { label: name, href: overview }];
-  if (pathname === section.href) return [projects, { label: name, href: overview }, { label: section.label }];
-  const page = sectionPageLabel(pathname, projectId, agent);
+  if (!section) return [projects, projectCrumb];
+  if (pathname === section.href) return [projects, projectCrumb, { label: section.label }];
   const sectionCrumb = { label: section.label, href: section.href };
-  return page ? [projects, { label: name, href: overview }, sectionCrumb, { label: page }] : [projects, { label: name, href: overview }, sectionCrumb];
+  const page = sectionPage(pathname, projectId, agent);
+  return page ? [projects, projectCrumb, sectionCrumb, page] : [projects, projectCrumb, sectionCrumb];
 }
 
 /**
- * The name of a page inside a project's section, or "" for none.
+ * The crumb of a page inside a project's section, or null for none. An
+ * agent's has the switcher to the project's other agents, once loaded.
  * @param {string} pathname
  * @param {string} projectId
  * @param {{id: string, name: string} | null} agent
+ * @returns {Breadcrumb | null}
  */
-function sectionPageLabel(pathname, projectId, agent) {
-  if (pathname === projectsAgentsNewUrl(projectId)) return t`New agent`;
-  if (/^\/projects\/[^/]+\/code\/reviews\/[^/]+$/.test(pathname)) return t`Review`;
+function sectionPage(pathname, projectId, agent) {
+  if (pathname === projectsAgentsNewUrl(projectId)) return { label: t`New agent` };
+  if (/^\/projects\/[^/]+\/code\/reviews\/[^/]+$/.test(pathname)) return { label: t`Review` };
   if (/^\/projects\/[^/]+\/agents\/[^/]+$/.test(pathname)) {
-    return agent && pathname === projectsAgentsShowUrl(projectId, agent.id) ? agent.name : t`Agent`;
+    if (agent && pathname === projectsAgentsShowUrl(projectId, agent.id)) {
+      return { label: agent.name, switcher: { kind: "agents", projectId, agentId: agent.id } };
+    }
+    return { label: t`Agent` };
   }
-  return "";
+  return null;
 }
