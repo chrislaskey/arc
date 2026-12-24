@@ -7,7 +7,7 @@
   import { t } from "ttag";
   import { publicPagesOpen, setupGuideGet, versionGet } from "../lib/core/index.js";
   import { loaded } from "../lib/loaded.svelte.js";
-  import { SETTINGS_INDEX_PATH, settingsProjectsEditUrl, setupIndexUrl } from "../lib/routes.js";
+  import { SETTINGS_INDEX_PATH, settingsPresetsEditUrl, settingsProjectsEditUrl, setupIndexUrl } from "../lib/routes.js";
   import { currentUser } from "../lib/current_user.svelte.js";
   import { translationsShown } from "../lib/translations.js";
   import AccountMenuContent from "../lib/layouts/AccountMenuContent.svelte";
@@ -45,7 +45,10 @@
   </ul>
   {#if currentUser.value}
     <Heading level={2}>{t`Projects`}</Heading>
-    <Link href={settingsProjectsEditUrl()}>{t`Repository directories and artifacts`}</Link>
+    <ul class="flex flex-col gap-2">
+      <li><Link href={settingsProjectsEditUrl()}>{t`Repository directories and artifacts`}</Link></li>
+      <li><Link href={settingsPresetsEditUrl()}>{t`Presets`}</Link></li>
+    </ul>
     <Heading level={2}>{t`Account`}</Heading>
     <div class="w-full max-w-xs"><AccountMenuContent /></div>
   {/if}

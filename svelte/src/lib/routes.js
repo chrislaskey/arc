@@ -36,6 +36,7 @@ export const PROJECTS_CODE_REVIEWS_SHOW_PATH = "/projects/:id/code/reviews/:revi
 export const PROJECTS_ARTIFACTS_INDEX_PATH = "/projects/:id/artifacts";
 // Where New project finds repositories, in the community's settings.
 export const SETTINGS_PROJECTS_EDIT_PATH = "/settings/projects/edit";
+export const SETTINGS_PRESETS_EDIT_PATH = "/settings/presets/edit";
 export const POSTS_INDEX_PATH = "/posts";
 export const POSTS_NEW_PATH = "/posts/new";
 export const POSTS_SHOW_PATH = "/posts/:id";
@@ -253,6 +254,10 @@ export function projectsArtifactsIndexUrl(id) {
 
 export function settingsProjectsEditUrl() {
   return SETTINGS_PROJECTS_EDIT_PATH;
+}
+
+export function settingsPresetsEditUrl() {
+  return SETTINGS_PRESETS_EDIT_PATH;
 }
 
 export function postsNewUrl() {

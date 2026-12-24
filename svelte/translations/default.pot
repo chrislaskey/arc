@@ -35,6 +35,7 @@ msgstr ""
 #: src/lib/layouts/AppHeader.svelte:22
 #: src/lib/layouts/AppHeader.svelte:23
 #: src/lib/layouts/BottomBar.svelte:52
+#: src/settings/presets/SettingsPresetsEditPage.svelte:97
 #: src/settings/projects/SettingsProjectsEditPage.svelte:79
 #: src/setup/SetupShowPage.svelte:132
 msgid "Back"
@@ -141,9 +142,15 @@ msgstr ""
 msgid "Repository directories and artifacts"
 msgstr ""
 
+#: src/lib/arc/components/PromptPresets.svelte:22
+#: src/settings/SettingsIndexPage.svelte:42
+#: src/settings/presets/SettingsPresetsEditPage.svelte:77
+msgid "Presets"
+msgstr ""
+
 #: src/accounts/current/AccountsCurrentShowPage.svelte:26
 #: src/lib/layouts/AccountMenu.svelte:37
-#: src/settings/SettingsIndexPage.svelte:42
+#: src/settings/SettingsIndexPage.svelte:44
 msgid "Account"
 msgstr ""
 
@@ -196,6 +203,7 @@ msgid ""
 msgstr ""
 
 #: src/communities/components/CommunitiesReactionsForm.svelte:63
+#: src/settings/presets/SettingsPresetsEditPage.svelte:95
 #: src/settings/projects/SettingsProjectsEditPage.svelte:77
 msgid "Saved."
 msgstr ""
@@ -204,12 +212,49 @@ msgstr ""
 #: src/files/FilesEditPage.svelte:59
 #: src/posts/PostsEditPage.svelte:44
 #: src/projects/code/components/ReviewsCommentBox.svelte:115
+#: src/settings/presets/SettingsPresetsEditPage.svelte:99
 #: src/settings/projects/SettingsProjectsEditPage.svelte:81
 msgid "Save"
 msgstr ""
 
 #: src/settings/projects/SettingsProjectsEditPage.svelte:84
 msgid "Found"
+msgstr ""
+
+#: src/settings/presets/SettingsPresetsEditPage.svelte:26
+msgid "Log in to change the presets."
+msgstr ""
+
+#: src/settings/presets/SettingsPresetsEditPage.svelte:78
+msgid ""
+"Clicking a preset's name fills the prompt box with its prompt, ready to "
+"edit and send. Each shows in the sections checked."
+msgstr ""
+
+#: src/communities/components/CommunitiesForm.svelte:55
+#: src/files/FilesEditPage.svelte:53
+#: src/profile/ProfileEditPage.svelte:158
+#: src/projects/ProjectsNewPage.svelte:96
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:39
+#: src/settings/presets/SettingsPresetsEditPage.svelte:81
+msgid "Name"
+msgstr ""
+
+#: src/settings/presets/SettingsPresetsEditPage.svelte:83
+msgid "Prompt"
+msgstr ""
+
+#: src/settings/presets/SettingsPresetsEditPage.svelte:85
+msgid "Shown in"
+msgstr ""
+
+#: src/files/components/FilesNewRow.svelte:65
+#: src/settings/presets/SettingsPresetsEditPage.svelte:91
+msgid "Remove"
+msgstr ""
+
+#: src/settings/presets/SettingsPresetsEditPage.svelte:93
+msgid "Add a preset"
 msgstr ""
 
 #: src/quick-picker/QuickPickerPage.svelte:135
@@ -330,14 +375,6 @@ msgstr ""
 msgid ""
 "No repositories found. List the directories they are in, in ${ settingsLink "
 "}."
-msgstr ""
-
-#: src/communities/components/CommunitiesForm.svelte:55
-#: src/files/FilesEditPage.svelte:53
-#: src/profile/ProfileEditPage.svelte:158
-#: src/projects/ProjectsNewPage.svelte:96
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:39
-msgid "Name"
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:97
@@ -500,6 +537,7 @@ msgid "Review ${ number }"
 msgstr ""
 
 #: src/lib/arc/project_sections.js:53
+#: src/lib/arc/prompt_presets.js:24
 #: src/lib/components/CodeInput.svelte:15
 #: src/projects/code/ProjectsCodeShowPage.svelte:157
 msgid "Code"
@@ -624,7 +662,7 @@ msgstr ""
 msgid "Not about one line. It goes to ${ name }, and shows on its agent's page too."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:141
+#: src/projects/agents/components/PromptForm.svelte:138
 #: src/projects/code/components/ReviewsCommentBox.svelte:152
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:64
 msgid "Send"
@@ -646,28 +684,28 @@ msgstr ""
 msgid "renamed"
 msgstr ""
 
-#: src/projects/code/components/ReviewsSubmitBar.svelte:25
+#: src/projects/code/components/ReviewsSubmitBar.svelte:28
 #, javascript-format
 msgid "${ commentCount } comment"
 msgid_plural "${ commentCount } comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/code/components/ReviewsSubmitBar.svelte:26
+#: src/projects/code/components/ReviewsSubmitBar.svelte:29
 msgid "A note for the whole review (optional)"
 msgstr ""
 
 #: src/projects/agents/components/AgentMessage.svelte:38
-#: src/projects/code/components/ReviewsSubmitBar.svelte:27
+#: src/projects/code/components/ReviewsSubmitBar.svelte:30
 msgid "Note"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:141
-#: src/projects/code/components/ReviewsSubmitBar.svelte:30
+#: src/projects/agents/components/PromptForm.svelte:138
+#: src/projects/code/components/ReviewsSubmitBar.svelte:33
 msgid "Sending…"
 msgstr ""
 
-#: src/projects/code/components/ReviewsSubmitBar.svelte:30
+#: src/projects/code/components/ReviewsSubmitBar.svelte:33
 msgid "Submit review"
 msgstr ""
 
@@ -1082,6 +1120,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/lib/arc/project_sections.js:60
+#: src/lib/arc/prompt_presets.js:25
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:6
 msgid "Artifacts"
 msgstr ""
@@ -1125,8 +1164,8 @@ msgstr ""
 msgid "New agent"
 msgstr ""
 
+#: src/lib/arc/prompt_presets.js:38
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
-#: src/projects/agents/components/prompt_presets.js:18
 msgid "Review for bugs"
 msgstr ""
 
@@ -1156,58 +1195,13 @@ msgid "Start agent"
 msgstr ""
 
 #: src/lib/arc/project_sections.js:46
+#: src/lib/arc/prompt_presets.js:23
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:19
 msgid "Agents"
 msgstr ""
 
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:29
 msgid "An agent works in this project's worktree, in a terminal of its own."
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:14
-msgid "Explain this change"
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:15
-msgid ""
-"Explain what changed on this branch and why, file by file. Point out "
-"anything surprising."
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:19
-msgid ""
-"Review the diff of this branch against main for bugs. List each finding "
-"with the file, line and a failure scenario. Don't change any code."
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:22
-msgid "Write tests"
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:23
-msgid ""
-"Write tests for the code changed on this branch. Run them and tell me what "
-"fails."
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:26
-msgid "Summarize for the PR"
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:27
-msgid ""
-"Write a pull request description for this branch: what changed, why, and "
-"how to check it."
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:30
-msgid "Save a screenshot"
-msgstr ""
-
-#: src/projects/agents/components/prompt_presets.js:31
-msgid ""
-"Run the app, take a screenshot of the page you changed and save it to the "
-"artifacts directory."
 msgstr ""
 
 #: src/projects/agents/components/prompt_images.js:47
@@ -1255,23 +1249,19 @@ msgstr ""
 msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:124
-msgid "Presets"
-msgstr ""
-
-#: src/projects/agents/components/PromptForm.svelte:130
+#: src/projects/agents/components/PromptForm.svelte:127
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:136
+#: src/projects/agents/components/PromptForm.svelte:133
 msgid "Add an image: its path is put in the prompt. You can also paste or drop one."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:139
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid "Adding…"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:139
+#: src/projects/agents/components/PromptForm.svelte:136
 msgid "Add image"
 msgstr ""
 
@@ -2108,6 +2098,52 @@ msgstr ""
 msgid "${ label }, digit ${ position } of ${ length }"
 msgstr ""
 
+#: src/lib/arc/prompt_presets.js:33
+msgid "Explain this change"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:34
+msgid ""
+"Explain what changed on this branch and why, file by file. Point out "
+"anything surprising."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:39
+msgid ""
+"Review the diff of this branch against main for bugs. List each finding "
+"with the file, line and a failure scenario. Don't change any code."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:43
+msgid "Write tests"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:44
+msgid ""
+"Write tests for the code changed on this branch. Run them and tell me what "
+"fails."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:48
+msgid "Summarize for the PR"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:49
+msgid ""
+"Write a pull request description for this branch: what changed, why, and "
+"how to check it."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:53
+msgid "Save a screenshot"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:54
+msgid ""
+"Run the app, take a screenshot of the page you changed and save it to the "
+"artifacts directory."
+msgstr ""
+
 #: src/lib/arc/components/CodeLines.svelte:40
 msgid "Comment on this line"
 msgstr ""
@@ -2384,10 +2420,6 @@ msgstr ""
 
 #: src/files/components/FilesNewRow.svelte:64
 msgid "Take it off the list"
-msgstr ""
-
-#: src/files/components/FilesNewRow.svelte:65
-msgid "Remove"
 msgstr ""
 
 #: src/files/components/FilesNewRow.svelte:68

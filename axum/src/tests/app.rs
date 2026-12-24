@@ -370,7 +370,8 @@ async fn communities_show_update_and_delete() {
             "reactions_emojis": null,
             "reactions_file_ids": [],
             "projects_repository_directories": [],
-            "projects_artifacts_directory": null
+            "projects_artifacts_directory": null,
+            "prompt_presets": null
         }),
         "each key with its default"
     );

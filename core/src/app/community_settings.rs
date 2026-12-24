@@ -25,4 +25,60 @@ pub struct CommunitySettings {
     /// the repository when relative, `artifacts` when unset; a full path
     /// (`/` or `~/`) holds a folder per repository.
     pub projects_artifacts_directory: Option<String>,
+    /// The preset prompts, edited in Settings; none for the ones Arc
+    /// ships, which the pages hold so they are translated.
+    pub prompt_presets: Option<Vec<PromptPreset>>,
+}
+
+/// A preset prompt: clicking its name fills a prompt box with it, in the
+/// sections it is shown in.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PromptPreset {
+    pub name: String,
+    pub prompt: String,
+    #[serde(default = "PromptPresetSection::all")]
+    pub sections: Vec<PromptPresetSection>,
+}
+
+/// A section of a project a preset may be shown in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PromptPresetSection {
+    Agents,
+    Code,
+    Artifacts,
+}
+
+impl PromptPresetSection {
+    /// Every section, a preset's when it names none.
+    pub fn all() -> Vec<PromptPresetSection> {
+        vec![
+            PromptPresetSection::Agents,
+            PromptPresetSection::Code,
+            PromptPresetSection::Artifacts,
+        ]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn community_settings_prompt_presets_are_in_every_section_unless_named() {
+        let settings: CommunitySettings = serde_json::from_value(serde_json::json!({
+            "prompt_presets": [
+                { "name": "Review", "prompt": "Review it." },
+                { "name": "Screenshot", "prompt": "Take one.", "sections": ["artifacts"] },
+            ]
+        }))
+        .expect("settings");
+        let presets = settings.prompt_presets.expect("presets");
+        assert_eq!(presets[0].sections, PromptPresetSection::all());
+        assert_eq!(presets[1].sections, [PromptPresetSection::Artifacts]);
+        let unknown = serde_json::from_value::<CommunitySettings>(serde_json::json!({
+            "prompt_presets": [{ "name": "x", "prompt": "y", "sections": ["home"] }]
+        }));
+        assert!(unknown.is_err());
+    }
 }

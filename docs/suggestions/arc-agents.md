@@ -92,6 +92,14 @@ Items marked **Question** need the user's answer before they are built.
   for bugs, Write tests, Summarize for the PR, Save a screenshot).
   Clicking one puts its prompt in the box, replacing what was there, to
   edit and send (`projects/agents/components/prompt_presets.js`).
+- **Presets in Settings** (2026-12-24). Settings → Presets
+  (`/settings/presets/edit`) edits each preset's name and prompt, and the
+  sections it shows in: Agents, Code and Artifacts, all checked by
+  default. They are kept in the community's settings, `prompt_presets`.
+  Until the first save, the shipped five show, translated
+  (`lib/arc/prompt_presets.js`). Agents shows them above the prompt box.
+  Code shows them above a draft review's note, and one fills the note.
+  Artifacts has no prompt box yet, so its presets show nowhere for now.
 
 - **Step 11, start an agent from New project** (2026-12-20). New
   project has Start an agent: Not now, `claude` (chosen, as in the

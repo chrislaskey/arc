@@ -4,16 +4,17 @@
      wasn't. The unsent text is kept on this device per agent. Images
      pasted, dropped or picked are saved by `onAttachImage` and their
      paths put in the prompt where the cursor is. Above the box, the
-     presets: clicking one puts its prompt in the box, to edit and send.
+     presets shown in Agents: clicking one puts its prompt in the box, to
+     edit and send.
      `controls` shows on the left of the Send row; `large` makes the box
      tall, for a long prompt.
      From Code Reviewer, with the mockup's presets. -->
 <script>
   import { t } from "ttag";
-  import { Button, ErrorMessage, FileInput, Icon, Panel, Text, Textarea } from "../../../lib/components/index.js";
+  import { Button, ErrorMessage, FileInput, Icon, Panel, Textarea } from "../../../lib/components/index.js";
   import { promptDraftGet, promptDraftUpdate } from "./prompt_drafts.js";
   import { imageFilesIn, insertIntoPrompt } from "./prompt_images.js";
-  import { promptPresets } from "./prompt_presets.js";
+  import PromptPresets from "../../../lib/arc/components/PromptPresets.svelte";
 
   /**
    * @type {{
@@ -133,14 +134,7 @@
 
 <form onsubmit={send}>
   <Panel>
-    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-      <Text as="span" tone="muted" size="sm" class="flex-none">{t`Presets`}</Text>
-      {#each promptPresets() as preset (preset.name)}
-        <Button size="xs" variant="outline" class="flex-none rounded-full" disabled={disabled} onclick={() => usePreset(preset.prompt)}>
-          {preset.name}
-        </Button>
-      {/each}
-    </div>
+    <PromptPresets section="agents" {disabled} onpick={usePreset} />
     <div bind:this={promptBox}>
       <Textarea
         rows={3}
