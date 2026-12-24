@@ -33,6 +33,7 @@ use app_core::app::posts::PostError;
 use app_core::app::posts_communities::PostCommunityError;
 use app_core::app::posts_reactions::PostReactionError;
 use app_core::app::projects::ProjectError;
+use app_core::app::pull_requests::PullRequestError;
 use app_core::app::repositories::RepositoryError;
 use app_core::app::reviews::ReviewError;
 use app_core::app::users::UserError;
@@ -137,6 +138,7 @@ from_message!(
     PostReactionError,
     PreferenceError,
     ProjectError,
+    PullRequestError,
     RepositoryError,
     ReviewError,
     SetupGuideError,

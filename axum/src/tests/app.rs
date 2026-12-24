@@ -1849,3 +1849,89 @@ async fn agents_create_with_the_bearer_token_alone_and_list() {
         assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
     }
 }
+
+#[tokio::test]
+async fn pull_requests_match_a_repository_and_fetch_with_the_bearer_token_alone() {
+    let router = test_router().await;
+    let folder = std::env::temp_dir().join(format!("arc-pull-requests-{}", uuid::Uuid::now_v7()));
+    let repository = folder.join("arc");
+    std::fs::create_dir_all(&repository).expect("made");
+    git_in(&repository, &["init", "-q", "-b", "main"]);
+    let alice = app_core::app::users::get_by_token(&router.deployment, &router.token)
+        .await
+        .expect("alice");
+    let (_, communities) = get(&router, "/api/communities?limit=500").await;
+    let community_id = communities["rows"][0]["community"]["id"].clone();
+    let community = community_id.as_str().unwrap().parse().expect("an id");
+    app_core::app::communities::update_settings(
+        &router.deployment,
+        &alice,
+        community,
+        &json!({ "projects_repository_directories": [folder.display().to_string()] }),
+    )
+    .await
+    .expect("the settings");
+    let link = "https://github.com/chrislaskey/arc/pull/12";
+
+    let path = format!(
+        "/api/pull_requests/repository?community_id={}&url={}",
+        community_id.as_str().unwrap(),
+        "https%3A%2F%2Fgithub.com%2Fchrislaskey%2Farc%2Fpull%2F12"
+    );
+    let (status, matched) = get(&router, &path).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(matched["link"]["number"], json!(12));
+    assert_eq!(
+        matched["repository"]["path"],
+        json!(repository.display().to_string())
+    );
+
+    let fetch = json!({
+        "community_id": community_id,
+        "url": link,
+        "repository_path": repository.display().to_string(),
+    });
+    let projects = json!({
+        "community_id": community_id,
+        "repository_path": repository.display().to_string(),
+        "pull_requests": [],
+    });
+    let cookie = format!("token={}", router.token);
+    for (path, body) in [
+        ("/api/pull_requests/fetch", fetch.clone()),
+        ("/api/pull_requests/stack/fetch", fetch.clone()),
+        ("/api/pull_requests/projects", projects),
+    ] {
+        let (status, _, _) = send_with(
+            &router.router,
+            None,
+            Some(&cookie),
+            Method::POST,
+            path,
+            Some(body),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::UNAUTHORIZED,
+            "{path}: the cookie is not read"
+        );
+    }
+    let (status, refused) = send(
+        &router,
+        Method::POST,
+        "/api/pull_requests/fetch",
+        Some(fetch),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "no remote on GitHub"
+    );
+    assert!(
+        refused.to_string().contains("github.com/chrislaskey/arc"),
+        "{refused}"
+    );
+    std::fs::remove_dir_all(&folder).ok();
+}

@@ -44,6 +44,7 @@ use app_core::app::posts::PostError;
 use app_core::app::posts_communities::PostCommunityError;
 use app_core::app::posts_reactions::PostReactionError;
 use app_core::app::projects::ProjectError;
+use app_core::app::pull_requests::PullRequestError;
 use app_core::app::repositories::RepositoryError;
 use app_core::app::reviews::ReviewError;
 use app_core::app::users::UserError;
@@ -192,6 +193,30 @@ impl From<ProjectError> for ApiError {
             | ProjectError::OnlineRead(_)
             | ProjectError::OnlineWrite(_)
             | ProjectError::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        ApiError::new(status, error.to_string())
+    }
+}
+
+impl From<PullRequestError> for ApiError {
+    fn from(error: PullRequestError) -> Self {
+        let error = match error {
+            PullRequestError::Repository(error) => return ApiError::from(error),
+            error => error,
+        };
+        let status = match &error {
+            PullRequestError::LinkInvalid(_)
+            | PullRequestError::RepositoryUnknown
+            | PullRequestError::RemoteMissing { .. }
+            | PullRequestError::NotOpen(..)
+            | PullRequestError::FromFork(_)
+            | PullRequestError::Github(_)
+            | PullRequestError::GitRemote(_)
+            | PullRequestError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            // Online reads are a device's; the server answers its own
+            PullRequestError::Repository(_)
+            | PullRequestError::User(_)
+            | PullRequestError::OnlineRead(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         ApiError::new(status, error.to_string())
     }

@@ -700,6 +700,68 @@ export function projectsClose(projectId) {
 }
 
 /**
+ * @typedef {{owner: string, name: string, number: number}} PullRequestLink
+ * @typedef {{link: PullRequestLink, repository: {path: string, label: string, artifacts_directory: string} | null}} RepositoryMatch
+ * @typedef {{community_id: string, url: string, repository_path: string}} PullRequestFetch
+ * @typedef {{number: number, title: string, url: string, state: "open" | "closed" | "merged", head_branch: string, base_branch: string, cross_repository: boolean}} PullRequest
+ * @typedef {{branch: string, outcome: "created" | "up_to_date" | "fast_forwarded" | "kept_local", reason?: string}} FetchedBranch
+ * @typedef {{pull_request: PullRequest, branches: FetchedBranch[]}} PullRequestFetched
+ * @typedef {{stack_number: number | null, pull_requests: PullRequest[], branches: FetchedBranch[]}} PullRequestStack
+ * @typedef {{community_id: string, repository_path: string, pull_requests: PullRequest[]}} PullRequestProjectsNew
+ * @typedef {{number: number, project: Project | null, error: string | null}} PullRequestProject
+ */
+
+// New project from a pull request: git and gh run on the server, see
+// core/src/app/pull_requests.rs.
+
+/**
+ * The pasted link read, and the repository listed in Settings that it
+ * belongs to, if one is.
+ * @param {string} communityId
+ * @param {string} url
+ * @returns {Promise<RepositoryMatch>}
+ */
+export function pullRequestsMatchRepository(communityId, url) {
+  return send(
+    "GET",
+    `/api/pull_requests/repository?community_id=${encodeURIComponent(communityId)}&url=${encodeURIComponent(url)}`,
+  );
+}
+
+/**
+ * Reads the pull request with gh and fetches its head and base branches,
+ * on the server. It takes it
+ * from the apps alone, by their bearer token.
+ * @param {PullRequestFetch} fetch
+ * @returns {Promise<PullRequestFetched>}
+ */
+export function pullRequestsFetch(fetch) {
+  return send("POST", "/api/pull_requests/fetch", fetch);
+}
+
+/**
+ * The stack the pull request is in, bottom to top, or the pull request
+ * alone, with the other open ones' branches fetched, on the server. It takes it
+ * from the apps alone, by their bearer token.
+ * @param {PullRequestFetch} fetch
+ * @returns {Promise<PullRequestStack>}
+ */
+export function pullRequestsFetchStack(fetch) {
+  return send("POST", "/api/pull_requests/stack/fetch", fetch);
+}
+
+/**
+ * A project for each open pull request, in order. One that can't be made
+ * says why, and the rest are still made. It takes it
+ * from the apps alone, by their bearer token.
+ * @param {PullRequestProjectsNew} projects
+ * @returns {Promise<PullRequestProject[]>}
+ */
+export function pullRequestsCreateProjects(projects) {
+  return send("POST", "/api/pull_requests/projects", projects);
+}
+
+/**
  * @typedef {{id: string, project_id: string, user_id: string, name: string, agent: "claude" | "codex", terminal: "tmux" | "rex", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, port: number, inserted_at: string, updated_at: string, version: number}} Agent
  * @typedef {{name: string, agent: "claude" | "codex", terminal: "tmux" | "rex"}} AgentNew
  * @typedef {"busy" | "idle" | "running" | "no_agent" | "stopped" | "unknown"} AgentStatus

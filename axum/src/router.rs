@@ -27,8 +27,8 @@ use crate::app::{
     agents_terminal_windows, agents_terminals, avatars, code_changes, comments, communities,
     communities_feed, current_community, current_user, feeds_viewed, files, files_reactions,
     invites, join_requests, memberships, personal_feed, posts, posts_communities, posts_reactions,
-    projects, projects_commits, projects_rebases, repositories, reviews, reviews_answers,
-    reviews_comments, reviews_messages,
+    projects, projects_commits, projects_rebases, pull_requests, repositories, reviews,
+    reviews_answers, reviews_comments, reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -90,6 +90,19 @@ fn app_api() -> Router<AppState> {
         .route("/api/repositories", get(repositories::list))
         .route("/api/projects", get(projects::list).post(projects::create))
         .route("/api/projects/{id}", get(projects::get))
+        .route(
+            "/api/pull_requests/repository",
+            get(pull_requests::match_repository),
+        )
+        .route("/api/pull_requests/fetch", post(pull_requests::fetch))
+        .route(
+            "/api/pull_requests/stack/fetch",
+            post(pull_requests::fetch_stack),
+        )
+        .route(
+            "/api/pull_requests/projects",
+            post(pull_requests::create_projects),
+        )
         .route("/api/projects/{id}/code_changes", get(code_changes::list))
         .route("/api/projects/{id}/commits", post(projects_commits::create))
         .route("/api/projects/{id}/rebases", post(projects_rebases::create))
