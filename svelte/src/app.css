@@ -14,6 +14,7 @@
 
 @import "./lib/layouts/app_layout.css" layer(base);
 @import "./styles.css" layer(base);
+@import "./lib/arc/panels.css" layer(base);
 @import "./lib/arc/waves.css" layer(base);
 @import "./lib/arc/code.css" layer(base);
 @import "./lib/arc/agent_busy.css" layer(base);

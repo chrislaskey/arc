@@ -73,7 +73,7 @@ ARC_CODEX_LAUNCH = '''
    an agent or send it a prompt.
 3. In **Settings → Projects**, add the same host checkout path. In
    **New project**, choose **Codex** and **Rex**. Arc creates a real
-   branch and linked worktree. Use **Show in terminal** to check the
+   branch and linked worktree. Use **Open › Open in Rex** to check the
    directory and handle any prompts from Codex.
 4. Use **Stop** in Arc when finished. Closing only the Rex window can
    leave a process running in Docker. Arc uses the agent ID to identify

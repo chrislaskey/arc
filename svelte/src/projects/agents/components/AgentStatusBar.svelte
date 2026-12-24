@@ -1,7 +1,7 @@
 <!-- An agent's status bar, at the top of its page: its live status, the
      agent and the model it uses now, when its transcript says, its terminal, how full its context
-     window is, Show in terminal, which brings the terminal to the front
-     on the server's machine, or, once its terminal is gone, Continue,
+     window is, Open (AgentOpenMenu), whose choice brings the terminal to
+     the front on the server's machine, or, once its terminal is gone, Continue,
      which starts a new one resuming the agent's session and calls
      `oncontinued`, and Stop, which ends the terminal and deletes the
      agent once confirmed, then calls `onstopped`. While the agent is busy,
@@ -12,6 +12,7 @@
   import { agentsDelete, agentsTerminalsCreate, agentsTerminalWindowsCreate } from "../../../lib/core/index.js";
   import { errorMessageOf } from "../../../lib/error_message.js";
   import { Badge, Button, ConfirmDialog, ErrorMessage, Icon, Panel, Text } from "../../../lib/components/index.js";
+  import AgentOpenMenu from "./AgentOpenMenu.svelte";
   import AgentStatusBadge from "./AgentStatusBadge.svelte";
 
   /**
@@ -59,18 +60,14 @@
     }
   }
 
-  let showing = $state(false);
   let error = $state("");
 
   async function showInTerminal() {
-    showing = true;
     error = "";
     try {
       await agentsTerminalWindowsCreate(agent.id);
     } catch (problem) {
       error = errorMessageOf(problem);
-    } finally {
-      showing = false;
     }
   }
 </script>
@@ -97,12 +94,9 @@
         {continuing ? t`Continuing…` : t`Continue`}
       </Button>
     {:else}
-      <Button size="sm" disabled={showing} onclick={showInTerminal}>
-        <Icon name="hero-command-line-micro" class="size-4" />
-        {t`Show in terminal`}
-      </Button>
+      <AgentOpenMenu {agent} onShowInTerminal={showInTerminal} />
     {/if}
-    <Button size="sm" variant="danger" onclick={() => (stopping = true)}>
+    <Button size="sm" onclick={() => (stopping = true)}>
       <Icon name="hero-stop-micro" class="size-4" />
       {t`Stop`}
     </Button>

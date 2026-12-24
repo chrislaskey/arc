@@ -102,7 +102,7 @@ msgid "Step ${ number } of ${ count }"
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:47
-#: src/lib/layouts/AppNav.svelte:118
+#: src/lib/layouts/AppNav.svelte:117
 #: src/lib/layouts/BottomBar.svelte:42
 #: src/projects/ProjectsNewPage.svelte:83
 #: src/settings/SettingsIndexPage.svelte:24
@@ -349,7 +349,7 @@ msgstr ""
 
 #: src/home/HomePage.svelte:33
 #: src/lib/arc/breadcrumbs.js:45
-#: src/lib/arc/components/ProjectsSwitcher.svelte:61
+#: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:84
 msgid "New project"
 msgstr ""
@@ -1211,19 +1211,19 @@ msgstr ""
 msgid "Reading ${ fileName } was cancelled"
 msgstr ""
 
-#: src/projects/agents/components/messages_view.js:24
+#: src/projects/agents/components/messages_view.js:26
 msgid "Small"
 msgstr ""
 
-#: src/projects/agents/components/messages_view.js:25
+#: src/projects/agents/components/messages_view.js:27
 msgid "Medium"
 msgstr ""
 
-#: src/projects/agents/components/messages_view.js:26
+#: src/projects/agents/components/messages_view.js:28
 msgid "Large"
 msgstr ""
 
-#: src/projects/agents/components/messages_view.js:27
+#: src/projects/agents/components/messages_view.js:29
 msgid "Extra large"
 msgstr ""
 
@@ -1272,42 +1272,38 @@ msgstr ""
 msgid "Could not add ${ name }: ${ error }"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:73
+#: src/projects/agents/components/AgentStatusBar.svelte:70
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:76
+#: src/projects/agents/components/AgentStatusBar.svelte:73
 msgid "Continuing…"
 msgstr ""
 
 #: src/accounts/components/AccountsSignInSteps.svelte:95
-#: src/projects/agents/components/AgentStatusBar.svelte:76
+#: src/projects/agents/components/AgentStatusBar.svelte:73
 msgid "Continue"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:79
-msgid "Show in terminal"
-msgstr ""
-
-#: src/projects/agents/components/AgentStatusBar.svelte:81
+#: src/projects/agents/components/AgentStatusBar.svelte:76
 msgid "Stop"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:83
+#: src/projects/agents/components/AgentStatusBar.svelte:78
 #, javascript-format
 msgid "Stop ${ name }?"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:84
+#: src/projects/agents/components/AgentStatusBar.svelte:79
 msgid "Stop agent"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:85
+#: src/projects/agents/components/AgentStatusBar.svelte:80
 msgid "Keep running"
 msgstr ""
 
-#: src/projects/agents/components/AgentStatusBar.svelte:90
+#: src/projects/agents/components/AgentStatusBar.svelte:85
 msgid ""
 "Its terminal is ended, with the agent in it, and it leaves the project's "
 "agents. Its transcript stays where the agent wrote it."
@@ -1337,24 +1333,51 @@ msgstr ""
 msgid "unknown"
 msgstr ""
 
+#: src/lib/feeds/FeedsList.svelte:82
+#: src/projects/agents/components/AgentOpenMenu.svelte:16
+msgid "Open"
+msgstr ""
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:17
+msgid "Get to the agent"
+msgstr ""
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:18
+msgid "Open in Rex"
+msgstr ""
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:19
+msgid "Shows the agent's terminal in the Rex app."
+msgstr ""
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:24
+msgid "Open in the terminal app"
+msgstr ""
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:25
+msgid ""
+"Brings the agent's terminal window to the front, or opens a new window "
+"attached to it."
+msgstr ""
+
 #: src/projects/agents/components/AgentMessagesControls.svelte:20
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 msgid "Pin the prompt box in view while the messages scroll"
 msgstr ""
 
 #: src/projects/agents/components/AgentMessagesControls.svelte:21
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 msgid "Make the prompt box taller"
 msgstr ""
 
 #: src/projects/agents/components/AgentMessagesControls.svelte:22
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
-msgid "Put the prompt box above the messages"
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
+msgid "Put the prompt box below the messages"
 msgstr ""
 
 #: src/projects/agents/components/AgentMessagesControls.svelte:23
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
-msgid "Show the newest message first"
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
+msgid "Show the oldest message first"
 msgstr ""
 
 #: src/projects/agents/components/AgentMessagesControls.svelte:35
@@ -1897,7 +1920,7 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:108
+#: src/lib/layouts/AppNav.svelte:107
 #: src/lib/layouts/BottomBar.svelte:45
 msgid "Main"
 msgstr ""
@@ -1908,19 +1931,19 @@ msgstr ""
 msgid "Forward"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:58
+#: src/lib/layouts/AppNav.svelte:57
 #. * @type {Link[]} 
 msgid "Home"
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:51
 #: src/lib/arc/project_sections.js:39
-#: src/lib/layouts/AppNav.svelte:62
+#: src/lib/layouts/AppNav.svelte:61
 #. * @type {Link[]} 
 msgid "Project"
 msgstr ""
 
-#: src/lib/layouts/AppNav.svelte:65
+#: src/lib/layouts/AppNav.svelte:64
 #. * @type {Link[]} 
 msgid "Ops"
 msgstr ""
@@ -2053,10 +2076,6 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/lib/feeds/FeedsList.svelte:82
-msgid "Open"
-msgstr ""
-
 #: src/lib/feeds/FeedsList.svelte:85
 msgid "Load more"
 msgstr ""
@@ -2146,20 +2165,20 @@ msgid ""
 "artifacts directory."
 msgstr ""
 
-#: src/lib/arc/components/ProjectsSwitcher.svelte:48
+#: src/lib/arc/components/ProjectsSwitcher.svelte:46
 msgid "Switch project"
 msgstr ""
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:35
-#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+#: src/lib/arc/components/ProjectsSwitcher.svelte:53
 msgid "Loading…"
 msgstr ""
 
-#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+#: src/lib/arc/components/ProjectsSwitcher.svelte:53
 msgid "No other projects"
 msgstr ""
 
-#: src/lib/arc/components/ProjectsSwitcher.svelte:58
+#: src/lib/arc/components/ProjectsSwitcher.svelte:56
 msgid "All projects"
 msgstr ""
 

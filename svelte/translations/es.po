@@ -102,7 +102,7 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/arc/breadcrumbs.js:47 src/lib/layouts/AppNav.svelte:118
+#: src/lib/arc/breadcrumbs.js:47 src/lib/layouts/AppNav.svelte:117
 #: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:83
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
@@ -347,7 +347,7 @@ msgid "All artifacts"
 msgstr "Todos los artefactos"
 
 #: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:45
-#: src/lib/arc/components/ProjectsSwitcher.svelte:61
+#: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:84
 msgid "New project"
 msgstr "Nuevo proyecto"
@@ -1247,19 +1247,19 @@ msgstr ""
 msgid "Reading ${ fileName } was cancelled"
 msgstr "Se canceló la lectura de ${ fileName }"
 
-#: src/projects/agents/components/messages_view.js:24
+#: src/projects/agents/components/messages_view.js:26
 msgid "Small"
 msgstr "Pequeño"
 
-#: src/projects/agents/components/messages_view.js:25
+#: src/projects/agents/components/messages_view.js:27
 msgid "Medium"
 msgstr "Mediano"
 
-#: src/projects/agents/components/messages_view.js:26
+#: src/projects/agents/components/messages_view.js:28
 msgid "Large"
 msgstr "Grande"
 
-#: src/projects/agents/components/messages_view.js:27
+#: src/projects/agents/components/messages_view.js:29
 msgid "Extra large"
 msgstr "Muy grande"
 
@@ -1313,42 +1313,38 @@ msgstr "Añadir imagen"
 msgid "Could not add ${ name }: ${ error }"
 msgstr "No se pudo añadir ${ name }: ${ error }"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:73
+#: src/projects/agents/components/AgentStatusBar.svelte:70
 #, javascript-format
 msgid "Context ${ contextPercent }% full"
 msgstr "Contexto al ${ contextPercent }%"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:76
+#: src/projects/agents/components/AgentStatusBar.svelte:73
 msgid "Continuing…"
 msgstr "Continuando…"
 
 #: src/accounts/components/AccountsSignInSteps.svelte:95
-#: src/projects/agents/components/AgentStatusBar.svelte:76
+#: src/projects/agents/components/AgentStatusBar.svelte:73
 msgid "Continue"
 msgstr "Continuar"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:79
-msgid "Show in terminal"
-msgstr "Mostrar en la terminal"
-
-#: src/projects/agents/components/AgentStatusBar.svelte:81
+#: src/projects/agents/components/AgentStatusBar.svelte:76
 msgid "Stop"
 msgstr "Detener"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:83
+#: src/projects/agents/components/AgentStatusBar.svelte:78
 #, javascript-format
 msgid "Stop ${ name }?"
 msgstr "¿Detener ${ name }?"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:84
+#: src/projects/agents/components/AgentStatusBar.svelte:79
 msgid "Stop agent"
 msgstr "Detener agente"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:85
+#: src/projects/agents/components/AgentStatusBar.svelte:80
 msgid "Keep running"
 msgstr "Seguir ejecutando"
 
-#: src/projects/agents/components/AgentStatusBar.svelte:90
+#: src/projects/agents/components/AgentStatusBar.svelte:85
 msgid ""
 "Its terminal is ended, with the agent in it, and it leaves the project's "
 "agents. Its transcript stays where the agent wrote it."
@@ -1380,26 +1376,55 @@ msgstr "detenido"
 msgid "unknown"
 msgstr "desconocido"
 
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#: src/lib/feeds/FeedsList.svelte:82
+#: src/projects/agents/components/AgentOpenMenu.svelte:16
+msgid "Open"
+msgstr "Abrir"
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:17
+msgid "Get to the agent"
+msgstr "Ir al agente"
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:18
+msgid "Open in Rex"
+msgstr "Abrir en Rex"
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:19
+msgid "Shows the agent's terminal in the Rex app."
+msgstr "Muestra la terminal del agente en la app de Rex."
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:24
+msgid "Open in the terminal app"
+msgstr "Abrir en la app de terminal"
+
+#: src/projects/agents/components/AgentOpenMenu.svelte:25
+msgid ""
+"Brings the agent's terminal window to the front, or opens a new window "
+"attached to it."
+msgstr ""
+"Trae al frente la ventana de la terminal del agente, o abre una ventana "
+"nueva conectada a ella."
+
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 #: src/projects/agents/components/AgentMessagesControls.svelte:20
 msgid "Pin the prompt box in view while the messages scroll"
 msgstr ""
 "Fijar el cuadro del prompt a la vista mientras se desplazan los mensajes"
 
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 #: src/projects/agents/components/AgentMessagesControls.svelte:21
 msgid "Make the prompt box taller"
 msgstr "Hacer más alto el cuadro del prompt"
 
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 #: src/projects/agents/components/AgentMessagesControls.svelte:22
-msgid "Put the prompt box above the messages"
-msgstr "Poner el cuadro del prompt encima de los mensajes"
+msgid "Put the prompt box below the messages"
+msgstr "Poner el cuadro del prompt debajo de los mensajes"
 
-#. * @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} 
+#. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 #: src/projects/agents/components/AgentMessagesControls.svelte:23
-msgid "Show the newest message first"
-msgstr "Mostrar primero el mensaje más reciente"
+msgid "Show the oldest message first"
+msgstr "Mostrar primero el mensaje más antiguo"
 
 #: src/projects/agents/components/AgentMessagesControls.svelte:35
 msgid "The size of the messages' text"
@@ -1942,7 +1967,7 @@ msgstr "Cerrar menú"
 msgid "Menu"
 msgstr "Menú"
 
-#: src/lib/layouts/AppNav.svelte:108 src/lib/layouts/BottomBar.svelte:45
+#: src/lib/layouts/AppNav.svelte:107 src/lib/layouts/BottomBar.svelte:45
 msgid "Main"
 msgstr "Principal"
 
@@ -1952,18 +1977,18 @@ msgid "Forward"
 msgstr "Adelante"
 
 #. * @type {Link[]} 
-#: src/lib/layouts/AppNav.svelte:58
+#: src/lib/layouts/AppNav.svelte:57
 msgid "Home"
 msgstr "Inicio"
 
 #. * @type {Link[]} 
 #: src/lib/arc/breadcrumbs.js:51 src/lib/arc/project_sections.js:39
-#: src/lib/layouts/AppNav.svelte:62
+#: src/lib/layouts/AppNav.svelte:61
 msgid "Project"
 msgstr "Proyecto"
 
 #. * @type {Link[]} 
-#: src/lib/layouts/AppNav.svelte:65
+#: src/lib/layouts/AppNav.svelte:64
 msgid "Ops"
 msgstr "Operaciones"
 
@@ -2103,10 +2128,6 @@ msgstr "en ${ communityName }"
 msgid "New"
 msgstr "Nuevo"
 
-#: src/lib/feeds/FeedsList.svelte:82
-msgid "Open"
-msgstr "Abrir"
-
 #: src/lib/feeds/FeedsList.svelte:85
 msgid "Load more"
 msgstr "Cargar más"
@@ -2210,20 +2231,20 @@ msgstr ""
 "Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el "
 "directorio de artefactos."
 
-#: src/lib/arc/components/ProjectsSwitcher.svelte:48
+#: src/lib/arc/components/ProjectsSwitcher.svelte:46
 msgid "Switch project"
 msgstr "Cambiar de proyecto"
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:35
-#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+#: src/lib/arc/components/ProjectsSwitcher.svelte:53
 msgid "Loading…"
 msgstr "Cargando…"
 
-#: src/lib/arc/components/ProjectsSwitcher.svelte:55
+#: src/lib/arc/components/ProjectsSwitcher.svelte:53
 msgid "No other projects"
 msgstr "No hay otros proyectos"
 
-#: src/lib/arc/components/ProjectsSwitcher.svelte:58
+#: src/lib/arc/components/ProjectsSwitcher.svelte:56
 msgid "All projects"
 msgstr "Todos los proyectos"
 

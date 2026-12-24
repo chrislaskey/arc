@@ -1,7 +1,7 @@
 <!-- The switcher beside the project's name in the breadcrumbs: a menu of
      the community's other projects, then All projects and New project.
-     A project opens in the section open now, its Agents at the agents
-     page last opened there. A double click opens the project opened
+     A project opens in the section open now, at the page last opened in
+     that section of it. A double click opens the project opened
      before this one (../recently_opened.svelte.js). -->
 <script>
   import { t } from "ttag";
@@ -11,7 +11,7 @@
   import { currentPathname, navigateToUrl } from "../../router.js";
   import { homeUrl, projectsNewUrl } from "../../routes.js";
   import { projectSections } from "../project_sections.js";
-  import { recentlyOpenedAgentsUrl, recentlyOpenedPreviousProjectId } from "../recently_opened.svelte.js";
+  import { recentlyOpenedPreviousProjectId, recentlyOpenedSectionUrl } from "../recently_opened.svelte.js";
   import ChoiceMenu from "./ChoiceMenu.svelte";
 
   /** @type {{ projectId: string }} */
@@ -40,9 +40,7 @@
   function switchedUrl(otherProjectId) {
     const pathname = currentPathname();
     const sectionId = projectSections(projectId).find(({ opens }) => opens(pathname))?.id ?? "project";
-    if (sectionId === "agents") return recentlyOpenedAgentsUrl(otherProjectId);
-    const section = projectSections(otherProjectId).find(({ id }) => id === sectionId);
-    return section?.href ?? projectSections(otherProjectId)[0].href;
+    return recentlyOpenedSectionUrl(otherProjectId, sectionId);
   }
 
   function openPreviousProject() {

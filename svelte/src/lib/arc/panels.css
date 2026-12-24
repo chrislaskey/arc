@@ -1,0 +1,6 @@
+/* Arc's panels (Panel) are raised boxes, as Code Reviewer's are: a soft
+   shadow in place of the template's border. */
+.panel {
+  border: none;
+  box-shadow: var(--raised-shadow);
+}

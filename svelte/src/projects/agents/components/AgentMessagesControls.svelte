@@ -1,7 +1,7 @@
 <!-- The controls for how an agent's page shows its messages, in the
      prompt box's bottom row: toggles to pin the prompt box in view, make
-     it taller, put it above the messages and show the newest message
-     first; the size of the messages' text; and which messages show, with
+     it taller, put it below the messages and show the oldest message
+     first, each off by default, so only a change shows as pressed; the size of the messages' text; and which messages show, with
      how many of them that is. `view` is changed in place and kept on this
      device (messages_view.js). From Code Reviewer's session page. -->
 <script>
@@ -21,12 +21,12 @@
    */
   let { view, shownCount, totalCount } = $props();
 
-  /** @type {{ key: "pinned" | "large" | "promptAtTop" | "newestFirst", icon: string, title: string }[]} */
+  /** @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} */
   let toggles = $derived([
     { key: "pinned", icon: "lucide-pin", title: t`Pin the prompt box in view while the messages scroll` },
     { key: "large", icon: "lucide-maximize-2", title: t`Make the prompt box taller` },
-    { key: "promptAtTop", icon: "lucide-panel-top", title: t`Put the prompt box above the messages` },
-    { key: "newestFirst", icon: "lucide-arrow-down-wide-narrow", title: t`Show the newest message first` },
+    { key: "promptBelow", icon: "lucide-panel-bottom", title: t`Put the prompt box below the messages` },
+    { key: "oldestFirst", icon: "lucide-arrow-up-narrow-wide", title: t`Show the oldest message first` },
   ]);
   let filters = $derived(messageFilters());
   let filterLabel = $derived(filters.find((filter) => filter.value === view.filter)?.label);

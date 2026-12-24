@@ -51,7 +51,7 @@
   $effect(() => messagesViewUpdate($state.snapshot(view)));
   let fontScale = $derived(messagesFontSizes().find((size) => size.value === view.fontSize)?.scale ?? 1);
   let filteredMessages = $derived(transcript ? messagesFilter(transcript.messages, view.filter) : []);
-  let shownMessages = $derived(view.newestFirst ? filteredMessages.toReversed() : filteredMessages);
+  let shownMessages = $derived(view.oldestFirst ? filteredMessages : filteredMessages.toReversed());
 
   /** @param {string} prompt */
   async function sendPrompt(prompt) {
@@ -75,7 +75,7 @@
 </script>
 
 {#snippet promptForm()}
-  <div class={[view.pinned && (view.promptAtTop ? "pinned-top" : "pinned-bottom")]}>
+  <div class={[view.pinned && (view.promptBelow ? "pinned-bottom" : "pinned-top")]}>
     <ErrorMessage message={sendError} />
     <PromptForm
       {agentId}
@@ -117,7 +117,7 @@
       />
     {/if}
     <ErrorMessage message={messages.error} />
-    {#if view.promptAtTop}{@render promptForm()}{/if}
+    {#if !view.promptBelow}{@render promptForm()}{/if}
     {#if transcript?.messages.length}
       <div class="flex flex-col gap-3" style:zoom={fontScale}>
         {#each shownMessages as message (message.id)}
@@ -130,7 +130,7 @@
         <Text tone="muted">{t`The agent's messages show here once it writes its transcript, after the first prompt.`}</Text>
       </Panel>
     {/if}
-    {#if !view.promptAtTop}{@render promptForm()}{/if}
+    {#if view.promptBelow}{@render promptForm()}{/if}
   {/snippet}
 </ProjectsSectionPage>
 

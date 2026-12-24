@@ -6,8 +6,9 @@
      takes its place. Arc's gutter: Home, a line, then inside a project
      its sections (Project, Agents, Code and Artifacts), elsewhere
      + Project (the New project page), see
-     docs/suggestions/arc-projects-and-review.md. Agents opens the agents
-     page last opened in the project, and a double click its index
+     docs/suggestions/arc-projects-and-review.md. Agents, Code and
+     Artifacts open the page last opened in them in the project, such as
+     an agent's or a review's, and a double click the section's own page
      (../arc/recently_opened.svelte.js).
      Arc has no Communities, Support or Forum tabs.
      A visitor sees Home only; staff on the web see Ops,
@@ -22,12 +23,12 @@
   import Icon from "../components/Icon.svelte";
   import { folderTabPath } from "./folder_tab.js";
   import { currentPathname, navigateToUrl } from "../router.js";
-  import { homeUrl, opsHomeUrl, projectsAgentsIndexUrl, projectsNewUrl, settingsIndexUrl } from "../routes.js";
+  import { homeUrl, opsHomeUrl, projectsNewUrl, settingsIndexUrl } from "../routes.js";
   import { currentUser } from "../current_user.svelte.js";
   import { currentServer, currentServerLoad } from "../current_server.svelte.js";
   import { APP_PAGES_REQUIRED_SETTINGS } from "../pages.js";
   import { projectIdOfPath, projectSections } from "../arc/project_sections.js";
-  import { recentlyOpenedAgentsUrl, recentlyOpenedUpdate } from "../arc/recently_opened.svelte.js";
+  import { recentlyOpenedSectionUrl, recentlyOpenedUpdate } from "../arc/recently_opened.svelte.js";
 
   /** @typedef {{ id: string, label: string, icon: string, href: string, target?: string, opens?: (pathname: string) => boolean, doubleClickHref?: string }} Link */
 
@@ -37,16 +38,15 @@
   });
 
   /**
-   * The project's sections, Agents opening the agents page last opened.
+   * The project's sections, each opening the page last opened in it.
    * @param {string} id
    * @returns {Link[]}
    */
   function projectLinks(id) {
-    return projectSections(id).map((section) =>
-      section.id === "agents"
-        ? { ...section, href: recentlyOpenedAgentsUrl(id), doubleClickHref: projectsAgentsIndexUrl(id) }
-        : section,
-    );
+    return projectSections(id).map((section) => {
+      const href = recentlyOpenedSectionUrl(id, section.id);
+      return href === section.href ? section : { ...section, href, doubleClickHref: section.href };
+    });
   }
 
   /**
