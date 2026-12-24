@@ -31,7 +31,8 @@ pub async fn create(
         return Err(AgentError::Rejected("online_only".to_string()));
     }
     let agent = agents::get(deployment, user, agent_id).await?;
-    create_for(&agent, AgentSettings::detected().await, new).await
+    let settings = AgentSettings::for_project(deployment, user, agent.project_id).await?;
+    create_for(&agent, &settings, new).await
 }
 
 /// `create`, asked of the server by the user signed in on this device.

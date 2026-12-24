@@ -34,7 +34,7 @@ use crate::data::app_users::User;
 use crate::database::Transaction;
 use crate::deployment::{Deployment, Role, now};
 use crate::helpers::json;
-use crate::services::agents::{claude_code, codex};
+use crate::services::agents::{claude_code, codex, container::Container};
 use crate::services::login_shells;
 use crate::services::rex::Rex;
 use crate::services::terminal_app::{self, TerminalApp};
@@ -88,6 +88,8 @@ pub struct AgentSettings {
     pub shell: String,
     pub claude_command: String,
     pub codex_command: String,
+    /// Optional server-only override for a single checkout.
+    pub codex_container: Option<Container>,
     pub claude_directory: Option<PathBuf>,
     /// Where Codex keeps its rollouts, `~/.codex/sessions`.
     pub codex_sessions_directory: Option<PathBuf>,
@@ -111,6 +113,7 @@ impl AgentSettings {
             rex: Rex::find(),
             shell,
             claude_command: AgentProgram::Claude.as_str().to_string(),
+            codex_container: Container::configured(),
             codex_command: AgentProgram::Codex.as_str().to_string(),
             claude_directory: claude_code::claude_directory(),
             codex_sessions_directory: codex::sessions_directory(),
@@ -120,6 +123,26 @@ impl AgentSettings {
                 .find(|app| app.path.is_some())
                 .map_or(TerminalApp::Terminal, |app| app.id),
         }
+    }
+
+    /// Select the rollout directory with the same repository match as launch.
+    pub(crate) async fn for_project(
+        deployment: &Deployment,
+        user: &User,
+        project_id: Uuid,
+    ) -> Result<Self, AgentError> {
+        let mut settings = Self::detected().await.clone();
+        if let Some(container) = &settings.codex_container {
+            let project = projects::get(deployment, user, project_id)
+                .await
+                .map_err(|_| AgentError::ProjectNotFound)?;
+            if container.repository == Path::new(&project.repository_path) {
+                settings.codex_sessions_directory = container.sessions.clone();
+            } else {
+                settings.codex_container = None;
+            }
+        }
+        Ok(settings)
     }
 
     /// What is typed into the terminal to start the agent.
@@ -490,6 +513,8 @@ pub(crate) enum StartError {
     Rex(#[from] crate::services::rex::RexError),
     #[error("Rex isn't installed on the server")]
     RexMissing,
+    #[error("{0}")]
+    Container(String),
 }
 
 /// Starts the agent's terminal in the worktree with the agent's `PORT`,
@@ -507,6 +532,45 @@ pub(crate) async fn start_terminal(
     let environment = [(PORT_VARIABLE, port.as_str())];
     let label = session_name_for(project, &agent.name);
     let worktree = &project.worktree_path;
+    if agent.agent == AgentProgram::Codex
+        && let Some(container) = &settings.codex_container
+        && container.repository == Path::new(&project.repository_path)
+    {
+        if agent.terminal != AgentTerminal::Rex {
+            return Err(StartError::Container(
+                "Choose Rex for this container's Codex agents".into(),
+            ));
+        }
+        let rex = settings.rex.as_ref().ok_or(StartError::RexMissing)?;
+        // A closed Rex window can leave the old Docker command alive.
+        if !agent.terminal_session_id.is_empty() {
+            container
+                .stop(agent.id)
+                .await
+                .map_err(StartError::Container)?;
+        }
+        let args = container
+            .command(
+                Path::new(worktree),
+                agent.id,
+                agent.agent_session_id.as_deref(),
+            )
+            .await
+            .map_err(StartError::Container)?;
+        let created = rex
+            .create_session_with_command(
+                &label,
+                &format!("{PORT_VARIABLE}={port}"),
+                &project.repository_path,
+                &environment,
+                &args,
+            )
+            .await?;
+        return Ok(StartedTerminal {
+            session_id: created.session_id,
+            block_id: Some(created.block_id),
+        });
+    }
     match agent.terminal {
         AgentTerminal::Tmux => {
             let tmux = &settings.tmux;
@@ -549,6 +613,13 @@ pub(crate) async fn start_terminal(
 /// written, and when it is stopped. Ending one that is gone does
 /// nothing.
 pub(crate) async fn stop_terminal(settings: &AgentSettings, agent: &Agent) {
+    if agent.agent == AgentProgram::Codex
+        && agent.terminal == AgentTerminal::Rex
+        && let Some(container) = &settings.codex_container
+        && let Err(error) = container.stop(agent.id).await
+    {
+        tracing::warn!(%error, "Could not check the development container during Stop");
+    }
     let _ = match (agent.terminal, &settings.rex) {
         (AgentTerminal::Tmux, _) => settings
             .tmux
@@ -919,6 +990,7 @@ pub(crate) mod tests {
             rex: None,
             shell: "/bin/sh".to_string(),
             claude_command: "echo claude".to_string(),
+            codex_container: None,
             codex_command: "echo codex".to_string(),
             claude_directory: None,
             codex_sessions_directory: None,
@@ -1024,6 +1096,48 @@ pub(crate) mod tests {
                 matches!(&without_rex, Err(AgentError::Terminal(error)) if error.contains("Rex isn't installed")),
                 "{without_rex:?}"
             );
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn agents_codex_container_only_applies_to_its_repository_and_never_falls_back() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("folder");
+            let terminals = TestServer::start("agents-container");
+            let fake = FakeRex::start();
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let mut settings = AgentSettings {
+                rex: Some(fake.rex.clone()),
+                codex_container: Container::from_settings(|key| {
+                    (key == "ARC_CODEX_REPOSITORY").then(|| project.repository_path.clone())
+                }),
+                ..test_settings(&terminals)
+            };
+            let new = AgentNew {
+                terminal: AgentTerminal::Rex,
+                ..new_agent("", AgentProgram::Codex)
+            };
+            let error = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &new,
+                Some(settings.clone()),
+            )
+            .await
+            .expect_err("no container configured");
+            assert!(matches!(
+                error, AgentError::Terminal(message) if message.contains("ARC_CODEX_CONTAINER")
+            ));
+            assert!(fake.calls().is_empty());
+            settings.codex_container.as_mut().unwrap().repository = folder.path().join("other");
+            create_with(&deployment, &alice, project.id, &new, Some(settings))
+                .await
+                .expect("host Codex");
+            assert!(fake.calls()[1].ends_with("echo codex"));
         })
         .await;
     }

@@ -263,6 +263,20 @@ impl Rex {
         directory: &str,
         environment: &[(&str, &str)],
     ) -> Result<NewTerminal, RexError> {
+        self.create_session_with_command(label, window_label, directory, environment, &[])
+            .await
+    }
+
+    /// A direct command owns its block until it exits. No shell can
+    /// receive a late agent prompt after the command has exited.
+    pub(crate) async fn create_session_with_command(
+        &self,
+        label: &str,
+        window_label: &str,
+        directory: &str,
+        environment: &[(&str, &str)],
+        command: &[String],
+    ) -> Result<NewTerminal, RexError> {
         let variables: Vec<String> = environment
             .iter()
             .map(|(name, value)| format!("{name}={value}"))
@@ -272,6 +286,10 @@ impl Rex {
             args.extend(["--env", variable.as_str()]);
         }
         args.push("--json");
+        if !command.is_empty() {
+            args.extend(["--shell=none", "--"]);
+            args.extend(command.iter().map(String::as_str));
+        }
         let created: CreatedSession = self.read(&args).await?;
         let block_id = created
             .initial_windows

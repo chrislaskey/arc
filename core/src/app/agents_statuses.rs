@@ -64,7 +64,8 @@ pub async fn list(
         return Ok(online_reads::get(deployment, &path).await?);
     }
     let listed = agents::list(deployment, user, project_id).await?;
-    let statuses = list_for(&listed, AgentSettings::detected().await).await;
+    let settings = AgentSettings::for_project(deployment, user, project_id).await?;
+    let statuses = list_for(&listed, &settings).await;
     keep_session_ids(deployment, &listed, &statuses).await?;
     Ok(statuses)
 }
@@ -238,14 +239,23 @@ pub(crate) async fn agent_process(
                 .await
                 .map_err(|_| AgentError::TerminalGone)?
                 .ok_or(AgentError::NotRunning)?;
-            processes
+            let process = processes
                 .iter()
-                .find(|process| process.pid == foreground.pid && runs(agent.agent, process))
-                .map(|process| AgentProcess {
-                    pid: process.pid,
-                    tmux_pane_id: None,
-                })
-                .ok_or(AgentError::NotRunning)
+                .find(|process| process.pid == foreground.pid)
+                .ok_or(AgentError::NotRunning)?;
+            if let Some(container) = container_for(agent, process, settings) {
+                container
+                    .session(agent.id)
+                    .await
+                    .map_err(AgentError::Terminal)?
+                    .ok_or(AgentError::NotRunning)?;
+            } else if !runs(agent.agent, process) {
+                return Err(AgentError::NotRunning);
+            }
+            Ok(AgentProcess {
+                pid: process.pid,
+                tmux_pane_id: None,
+            })
         }
     }
 }
@@ -295,6 +305,20 @@ fn unknown(agent: &Agent) -> AgentLiveStatus {
     }
 }
 
+fn container_for<'a>(
+    agent: &Agent,
+    process: &Process,
+    settings: &'a AgentSettings,
+) -> Option<&'a crate::services::agents::container::Container> {
+    if agent.agent == AgentProgram::Codex
+        && agent.terminal == AgentTerminal::Rex
+        && process.name == "docker"
+    {
+        return settings.codex_container.as_ref();
+    }
+    None
+}
+
 /// The agent's status from its terminal, its process in it, and, for
 /// Claude Code, its status file.
 async fn status_of(
@@ -317,19 +341,32 @@ async fn status_of(
         TerminalFound::Rex(foreground) => foreground.as_ref().and_then(|foreground| {
             processes
                 .iter()
-                .find(|process| process.pid == foreground.pid && runs(agent.agent, process))
+                .find(|process| process.pid == foreground.pid)
         }),
     };
     let Some(process) = process else {
         return shown(AgentStatus::NoAgent);
     };
     if agent.agent == AgentProgram::Codex {
-        let Some(session) = codex::read_session(process.pid).await else {
-            return shown(AgentStatus::Running);
+        let session = if let Some(container) = container_for(agent, process, settings) {
+            match container.session(agent.id).await {
+                Ok(Some(session)) => session,
+                Ok(None) => return shown(AgentStatus::NoAgent),
+                Err(_) => return shown(AgentStatus::Unknown),
+            }
+        } else if process.is_codex() {
+            let Some(session) = codex::read_session(process.pid).await else {
+                return shown(AgentStatus::Running);
+            };
+            session
+        } else {
+            return shown(AgentStatus::NoAgent);
         };
         return AgentLiveStatus {
             agent_id: agent.id,
-            status: if session.busy {
+            status: if session.updated_at.is_none() {
+                AgentStatus::Running
+            } else if session.busy {
                 AgentStatus::Busy
             } else {
                 AgentStatus::Idle
@@ -338,6 +375,9 @@ async fn status_of(
             agent_session_id: session.session_id,
             last_message: None,
         };
+    }
+    if !process.is_claude_code() {
+        return shown(AgentStatus::NoAgent);
     }
     let Some(directory) = &settings.claude_directory else {
         return shown(AgentStatus::Running);

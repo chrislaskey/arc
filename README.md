@@ -711,6 +711,9 @@ key's label, has `<!-- untranslated: why -->` before it. Strings in
 
 ## Running
 
+To run Codex in an existing Docker container from the desktop app, see
+[Docker agents with Rex](docs/design/docker-agents.md).
+
 Prerequisites: Rust and Node with pnpm (`.tool-versions`), and for the
 Tauri app the Tauri CLI (`cargo install tauri-cli --version '^2' --locked`)
 and Xcode's command line tools.

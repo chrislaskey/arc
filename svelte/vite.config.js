@@ -141,6 +141,18 @@ const WEB_SERVER_URL = process.env.WEB_SERVER_URL ?? "http://localhost:4000";
 // address on the network, so a phone or simulator reaches the dev server.
 const TAURI_DEV_HOST = process.env.TAURI_DEV_HOST;
 
+// bin/dev supplies --host for phones. With container agents enabled,
+// keep the dev server and its API proxy on this machine.
+function containerAgentsLocalOnly() {
+  return {
+    name: "container-agents-local-only",
+    apply: "serve",
+    config(config) {
+      if (process.env.ARC_CODEX_REPOSITORY) config.server.host = "localhost";
+    },
+  };
+}
+
 // One HTML entry per window: src/index.html, whose router
 // (src/lib/router.js) shows the page at the address, and
 // src/quick-picker.html for the desktop app's quick picker; and one per
@@ -158,7 +170,7 @@ export default defineConfig(({ mode }) => ({
   root: "src",
   base: mode === "ops" ? "/ops/" : "/",
   publicDir: "static",
-  plugins: [themeScript(), iconLinks(), publicPages(), translationFiles(), tailwindcss(), svelte()],
+  plugins: [containerAgentsLocalOnly(), themeScript(), iconLinks(), publicPages(), translationFiles(), tailwindcss(), svelte()],
   clearScreen: false,
   server: {
     port: 1420,

@@ -38,7 +38,8 @@ pub async fn list(
         return Ok(online_reads::get(deployment, &path).await?);
     }
     let agent = agents::get(deployment, user, agent_id).await?;
-    let listed = list_for(&agent, AgentSettings::detected().await).await?;
+    let settings = AgentSettings::for_project(deployment, user, agent.project_id).await?;
+    let listed = list_for(&agent, &settings).await?;
     agents_statuses::keep_session_ids(
         deployment,
         std::slice::from_ref(&agent),

@@ -46,12 +46,51 @@ pub fn sessions_directory() -> Option<PathBuf> {
 pub async fn read_session(pid: u32) -> Option<CodexSession> {
     let open_files = list_open_files(pid).await?;
     let rollout = find_in_open_files(&open_files, is_rollout)?;
-    let modified = tokio::fs::metadata(&rollout).await.ok()?.modified().ok();
-    Some(CodexSession {
-        session_id: session_id_of(&rollout),
+    Some(session_for_rollout(&rollout).await)
+}
+
+async fn session_for_rollout(rollout: &Path) -> CodexSession {
+    let modified = tokio::fs::metadata(rollout)
+        .await
+        .ok()
+        .and_then(|m| m.modified().ok());
+    CodexSession {
+        session_id: session_id_of(rollout),
         busy: modified.is_some_and(|time| is_recent(time, SystemTime::now())),
         updated_at: modified.and_then(milliseconds_since_epoch),
-    })
+    }
+}
+
+/// Read only a date and filename under the configured mount. Docker's
+/// process ID belongs to Linux and cannot be passed to the host's lsof.
+pub(super) async fn mounted_session(sessions: Option<&Path>, relative: &str) -> CodexSession {
+    let session = CodexSession {
+        session_id: None,
+        busy: false,
+        updated_at: None,
+    };
+    let mut parts = relative.split('/');
+    for length in [4, 2, 2] {
+        if !parts
+            .next()
+            .is_some_and(|part| part.len() == length && part.bytes().all(|b| b.is_ascii_digit()))
+        {
+            return session;
+        }
+    }
+    if !parts.next().is_some_and(is_rollout_name) {
+        return session;
+    };
+    if parts.next().is_some() {
+        return session;
+    }
+    if let Some(sessions) = sessions {
+        return session_for_rollout(&sessions.join(relative)).await;
+    }
+    CodexSession {
+        session_id: session_id_of(Path::new(relative)),
+        ..session
+    }
 }
 
 /// Whether `path` names a rollout, in a `sessions` directory wherever

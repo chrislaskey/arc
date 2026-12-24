@@ -12,3 +12,6 @@
 
 # The web server's SQLite file in dev
 /axum/data/
+
+/mise.local.toml
+/docs/local

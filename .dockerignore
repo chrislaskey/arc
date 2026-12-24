@@ -12,3 +12,5 @@ svelte/dist-ops
 tauri/gen
 **/.DS_Store
 **/.env*
+**/mise.local.toml
+docs/local
