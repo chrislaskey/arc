@@ -19,6 +19,7 @@ pub mod current_user;
 pub mod feeds_viewed;
 pub mod files;
 pub mod files_reactions;
+pub mod github_cli;
 pub mod invites;
 pub mod join_requests;
 pub mod last_visited_page;

@@ -1878,6 +1878,10 @@ async fn pull_requests_match_a_repository_and_fetch_with_the_bearer_token_alone(
         community_id.as_str().unwrap(),
         "https%3A%2F%2Fgithub.com%2Fchrislaskey%2Farc%2Fpull%2F12"
     );
+    let (status, github_cli) = get(&router, "/api/github_cli").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(github_cli["installed"].is_boolean(), "{github_cli}");
+
     let (status, matched) = get(&router, &path).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(matched["link"]["number"], json!(12));

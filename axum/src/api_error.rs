@@ -202,6 +202,7 @@ impl From<PullRequestError> for ApiError {
     fn from(error: PullRequestError) -> Self {
         let error = match error {
             PullRequestError::Repository(error) => return ApiError::from(error),
+            PullRequestError::Project(error) => return ApiError::from(error),
             error => error,
         };
         let status = match &error {
@@ -215,6 +216,7 @@ impl From<PullRequestError> for ApiError {
             | PullRequestError::Rejected(_) => StatusCode::UNPROCESSABLE_ENTITY,
             // Online reads are a device's; the server answers its own
             PullRequestError::Repository(_)
+            | PullRequestError::Project(_)
             | PullRequestError::User(_)
             | PullRequestError::OnlineRead(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };

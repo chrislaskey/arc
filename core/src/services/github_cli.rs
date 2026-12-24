@@ -77,6 +77,11 @@ impl GithubCli {
         GithubCli::new(found.unwrap_or_else(|| PROGRAM.to_string()))
     }
 
+    /// Whether gh runs and answers `gh --version`.
+    pub async fn installed(&self) -> bool {
+        matches!(self.run(&["--version"]).await, Ok(Ok(_)))
+    }
+
     /// The pull request `number` of the repository `owner/name`.
     pub async fn pull_request(
         &self,

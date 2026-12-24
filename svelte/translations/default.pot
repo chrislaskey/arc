@@ -316,12 +316,12 @@ msgid "or start a new branch"
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:89
-#: src/projects/components/ProjectsFromPullRequest.svelte:147
+#: src/projects/components/ProjectsFromPullRequest.svelte:161
 msgid "Repository"
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:91
-#: src/projects/components/ProjectsFromPullRequest.svelte:149
+#: src/projects/components/ProjectsFromPullRequest.svelte:163
 msgid "Pick a repository"
 msgstr ""
 
@@ -383,7 +383,7 @@ msgstr ""
 
 #: src/files/FilesNewPage.svelte:350
 #: src/projects/ProjectsNewPage.svelte:111
-#: src/projects/components/ProjectsFromPullRequest.svelte:182
+#: src/projects/components/ProjectsFromPullRequest.svelte:196
 msgid "Creating…"
 msgstr ""
 
@@ -392,89 +392,104 @@ msgid "Create project"
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:56
-#: src/projects/components/ProjectsFromPullRequest.svelte:73
-#: src/projects/components/ProjectsFromPullRequest.svelte:87
-#: src/projects/components/ProjectsFromPullRequest.svelte:114
+#: src/projects/components/ProjectsFromPullRequest.svelte:81
+#: src/projects/components/ProjectsFromPullRequest.svelte:95
+#: src/projects/components/ProjectsFromPullRequest.svelte:122
 msgid "Log in to create a project."
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:133
+#: src/projects/components/ProjectsFromPullRequest.svelte:141
 #, javascript-format
 msgid "${ branch }: made from the pull request"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:134
+#: src/projects/components/ProjectsFromPullRequest.svelte:142
 #, javascript-format
 msgid "${ branch }: up to date"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:135
+#: src/projects/components/ProjectsFromPullRequest.svelte:143
 #, javascript-format
 msgid "${ branch }: fast-forwarded"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:136
+#: src/projects/components/ProjectsFromPullRequest.svelte:144
 #, javascript-format
 msgid "${ branch }: kept as it is, since ${ reason }"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:144
+#: src/projects/components/ProjectsFromPullRequest.svelte:157
+msgid ""
+"To make projects from a GitHub pull request's link, and from every pull "
+"request of its stack, install the GitHub CLI, gh, on the server's machine "
+"and sign in with gh auth login."
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:158
 msgid "From a GitHub pull request"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:152
+#: src/projects/components/ProjectsFromPullRequest.svelte:166
 #, javascript-format
 msgid "No repository listed in Settings is ${ name }. Pick the one it is."
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:155
+#: src/projects/components/ProjectsFromPullRequest.svelte:169
 msgid "Preview"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:156
+#: src/projects/components/ProjectsFromPullRequest.svelte:170
 msgid "Fetching the pull request's branch…"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:157
+#: src/projects/components/ProjectsFromPullRequest.svelte:171
 msgid "Checking whether it is part of a stack…"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:159
+#: src/projects/components/ProjectsFromPullRequest.svelte:173
 #, javascript-format
-msgid "It is part of stack ${ stackNumber }, which makes ${ openCount } project:"
-msgid_plural "It is part of stack ${ stackNumber }, which makes ${ openCount } projects:"
+msgid "It is part of stack ${ stackNumber }, of ${ count } pull request:"
+msgid_plural "It is part of stack ${ stackNumber }, of ${ count } pull requests:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:164
-msgid "It is not part of a stack, so it makes one project:"
+#: src/projects/components/ProjectsFromPullRequest.svelte:178
+msgid "It is not part of a stack."
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:165
+#: src/projects/components/ProjectsFromPullRequest.svelte:179
 #, javascript-format
 msgid "Checking for a stack failed: ${ stackError }"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:169
+#: src/projects/components/ProjectsFromPullRequest.svelte:183
 msgid "Pasted"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:170
+#: src/projects/components/ProjectsFromPullRequest.svelte:184
 msgid "Merged, no project"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:171
+#: src/projects/components/ProjectsFromPullRequest.svelte:185
 msgid "Closed, no project"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:175
+#: src/projects/components/ProjectsFromPullRequest.svelte:186
+msgid "Already a project"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:190
 msgid "Open its project"
 msgstr ""
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:183
+#: src/projects/components/ProjectsFromPullRequest.svelte:197
+msgid "Open the project"
+msgstr ""
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:198
 #, javascript-format
-msgid "Create ${ openCount } project"
-msgid_plural "Create ${ openCount } projects"
+msgid "Create ${ newCount } project"
+msgid_plural "Create ${ newCount } projects"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2067,24 +2082,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1139
+#: src/lib/core/http-api.js:1149
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1569
+#: src/lib/core/http-api.js:1579
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1573
+#: src/lib/core/http-api.js:1583
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1577
+#: src/lib/core/http-api.js:1587
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1158
+#: src/lib/core/http-api.js:1168
 msgid "Could not copy the image"
 msgstr ""
 

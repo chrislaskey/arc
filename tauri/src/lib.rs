@@ -136,6 +136,7 @@ pub fn run() {
             app::projects::projects_close,
             app::projects_commits::projects_commits_create,
             app::projects_rebases::projects_rebases_create,
+            app::github_cli::github_cli_get,
             app::pull_requests::pull_requests_match_repository,
             app::pull_requests::pull_requests_fetch,
             app::pull_requests::pull_requests_fetch_stack,

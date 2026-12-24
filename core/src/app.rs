@@ -21,6 +21,7 @@ pub mod feeds_viewed;
 pub mod files;
 pub mod files_communities;
 pub mod files_reactions;
+pub mod github_cli;
 pub mod identity;
 pub mod invites;
 pub mod jobs;

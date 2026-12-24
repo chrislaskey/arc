@@ -313,12 +313,12 @@ msgid "or start a new branch"
 msgstr "o empieza una rama nueva"
 
 #: src/projects/ProjectsNewPage.svelte:89
-#: src/projects/components/ProjectsFromPullRequest.svelte:147
+#: src/projects/components/ProjectsFromPullRequest.svelte:161
 msgid "Repository"
 msgstr "Repositorio"
 
 #: src/projects/ProjectsNewPage.svelte:91
-#: src/projects/components/ProjectsFromPullRequest.svelte:149
+#: src/projects/components/ProjectsFromPullRequest.svelte:163
 msgid "Pick a repository"
 msgstr "Elige un repositorio"
 
@@ -382,7 +382,7 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #: src/files/FilesNewPage.svelte:350 src/projects/ProjectsNewPage.svelte:111
-#: src/projects/components/ProjectsFromPullRequest.svelte:182
+#: src/projects/components/ProjectsFromPullRequest.svelte:196
 msgid "Creating…"
 msgstr "Creando…"
 
@@ -391,93 +391,107 @@ msgid "Create project"
 msgstr "Crear proyecto"
 
 #: src/projects/ProjectsNewPage.svelte:56
-#: src/projects/components/ProjectsFromPullRequest.svelte:73
-#: src/projects/components/ProjectsFromPullRequest.svelte:87
-#: src/projects/components/ProjectsFromPullRequest.svelte:114
+#: src/projects/components/ProjectsFromPullRequest.svelte:81
+#: src/projects/components/ProjectsFromPullRequest.svelte:95
+#: src/projects/components/ProjectsFromPullRequest.svelte:122
 msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:133
+#: src/projects/components/ProjectsFromPullRequest.svelte:141
 #, javascript-format
 msgid "${ branch }: made from the pull request"
 msgstr "${ branch }: creada desde la pull request"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:134
+#: src/projects/components/ProjectsFromPullRequest.svelte:142
 #, javascript-format
 msgid "${ branch }: up to date"
 msgstr "${ branch }: al día"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:135
+#: src/projects/components/ProjectsFromPullRequest.svelte:143
 #, javascript-format
 msgid "${ branch }: fast-forwarded"
 msgstr "${ branch }: avanzada (fast-forward)"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:136
+#: src/projects/components/ProjectsFromPullRequest.svelte:144
 #, javascript-format
 msgid "${ branch }: kept as it is, since ${ reason }"
 msgstr "${ branch }: se deja como está, porque ${ reason }"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:144
+#: src/projects/components/ProjectsFromPullRequest.svelte:157
+msgid ""
+"To make projects from a GitHub pull request's link, and from every pull "
+"request of its stack, install the GitHub CLI, gh, on the server's machine "
+"and sign in with gh auth login."
+msgstr "Para crear proyectos desde el enlace de una pull request de GitHub, y desde cada pull request de su stack, instala la CLI de GitHub, gh, en la máquina del servidor e inicia sesión con gh auth login."
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:158
 msgid "From a GitHub pull request"
 msgstr "Desde una pull request de GitHub"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:152
+#: src/projects/components/ProjectsFromPullRequest.svelte:166
 #, javascript-format
 msgid "No repository listed in Settings is ${ name }. Pick the one it is."
 msgstr "Ningún repositorio de Ajustes es ${ name }. Elige el que corresponde."
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:155
+#: src/projects/components/ProjectsFromPullRequest.svelte:169
 msgid "Preview"
 msgstr "Vista previa"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:156
+#: src/projects/components/ProjectsFromPullRequest.svelte:170
 msgid "Fetching the pull request's branch…"
 msgstr "Descargando la rama de la pull request…"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:157
+#: src/projects/components/ProjectsFromPullRequest.svelte:171
 msgid "Checking whether it is part of a stack…"
 msgstr "Comprobando si forma parte de un stack…"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:159
+#: src/projects/components/ProjectsFromPullRequest.svelte:173
 #, javascript-format
-msgid ""
-"It is part of stack ${ stackNumber }, which makes ${ openCount } project:"
+msgid "It is part of stack ${ stackNumber }, of ${ count } pull request:"
 msgid_plural ""
-"It is part of stack ${ stackNumber }, which makes ${ openCount } projects:"
-msgstr[0] "Forma parte del stack ${ stackNumber }, que crea ${ openCount } proyecto:"
-msgstr[1] "Forma parte del stack ${ stackNumber }, que crea ${ openCount } proyectos:"
+"It is part of stack ${ stackNumber }, of ${ count } pull requests:"
+msgstr[0] "Forma parte del stack ${ stackNumber }, de ${ count } pull request:"
+msgstr[1] "Forma parte del stack ${ stackNumber }, de ${ count } pull requests:"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:164
-msgid "It is not part of a stack, so it makes one project:"
-msgstr "No forma parte de un stack, así que crea un proyecto:"
+#: src/projects/components/ProjectsFromPullRequest.svelte:178
+msgid "It is not part of a stack."
+msgstr "No forma parte de un stack."
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:165
+#: src/projects/components/ProjectsFromPullRequest.svelte:179
 #, javascript-format
 msgid "Checking for a stack failed: ${ stackError }"
 msgstr "No se pudo comprobar el stack: ${ stackError }"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:169
+#: src/projects/components/ProjectsFromPullRequest.svelte:183
 msgid "Pasted"
 msgstr "Pegada"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:170
+#: src/projects/components/ProjectsFromPullRequest.svelte:184
 msgid "Merged, no project"
 msgstr "Fusionada, sin proyecto"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:171
+#: src/projects/components/ProjectsFromPullRequest.svelte:185
 msgid "Closed, no project"
 msgstr "Cerrada, sin proyecto"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:175
+#: src/projects/components/ProjectsFromPullRequest.svelte:186
+msgid "Already a project"
+msgstr "Ya es un proyecto"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:190
 msgid "Open its project"
 msgstr "Abrir su proyecto"
 
-#: src/projects/components/ProjectsFromPullRequest.svelte:183
+#: src/projects/components/ProjectsFromPullRequest.svelte:197
+msgid "Open the project"
+msgstr "Abrir el proyecto"
+
+#: src/projects/components/ProjectsFromPullRequest.svelte:198
 #, javascript-format
-msgid "Create ${ openCount } project"
-msgid_plural "Create ${ openCount } projects"
-msgstr[0] "Crear ${ openCount } proyecto"
-msgstr[1] "Crear ${ openCount } proyectos"
+msgid "Create ${ newCount } project"
+msgid_plural "Create ${ newCount } projects"
+msgstr[0] "Crear ${ newCount } proyecto"
+msgstr[1] "Crear ${ newCount } proyectos"
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:91
 #: src/projects/code/components/reviews.js:16
@@ -2128,24 +2142,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1139
+#: src/lib/core/http-api.js:1149
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1569
+#: src/lib/core/http-api.js:1579
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1573
+#: src/lib/core/http-api.js:1583
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1577
+#: src/lib/core/http-api.js:1587
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1158
+#: src/lib/core/http-api.js:1168
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

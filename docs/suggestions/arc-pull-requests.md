@@ -42,6 +42,12 @@ project for each open pull request in the stack.
   A repository without stacked pull requests answers 404, which means no
   stack.
 - github.com only.
+- An open pull request with an active project on its head branch already, in
+  the same repository, shows that project in the preview. Create keeps it
+  rather than making another, and opens it when it is the pasted one.
+- `gh` is optional. Without it on the server, New project shows an info
+  banner, saying how to turn the section on, in its place. There is no
+  banner for `gh stack`, since Arc doesn't use it.
 
 ## Suggestions (not built)
 
@@ -51,5 +57,3 @@ project for each open pull request in the stack.
   name made from the number.
 - GitHub Enterprise hosts, read from the link and passed to `gh --hostname`.
 - Start an agent in the new projects, as the New project form does.
-- A project already made for the pull request's branch: link to it in the
-  preview, rather than failing at Create.

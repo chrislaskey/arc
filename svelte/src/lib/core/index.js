@@ -98,6 +98,7 @@ export const projectsCommitsCreate = core.projectsCommitsCreate;
 export const projectsRebasesCreate = core.projectsRebasesCreate;
 export const projectsMerge = core.projectsMerge;
 export const projectsClose = core.projectsClose;
+export const githubCliGet = core.githubCliGet;
 export const pullRequestsMatchRepository = core.pullRequestsMatchRepository;
 export const pullRequestsFetch = core.pullRequestsFetch;
 export const pullRequestsFetchStack = core.pullRequestsFetchStack;

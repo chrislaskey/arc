@@ -706,13 +706,22 @@ export function projectsClose(projectId) {
  * @typedef {{number: number, title: string, url: string, state: "open" | "closed" | "merged", head_branch: string, base_branch: string, cross_repository: boolean}} PullRequest
  * @typedef {{branch: string, outcome: "created" | "up_to_date" | "fast_forwarded" | "kept_local", reason?: string}} FetchedBranch
  * @typedef {{pull_request: PullRequest, branches: FetchedBranch[]}} PullRequestFetched
- * @typedef {{stack_number: number | null, pull_requests: PullRequest[], branches: FetchedBranch[]}} PullRequestStack
+ * @typedef {{stack_number: number | null, pull_requests: PullRequest[], branches: FetchedBranch[], existing_projects: {number: number, project: Project}[]}} PullRequestStack
  * @typedef {{community_id: string, repository_path: string, pull_requests: PullRequest[]}} PullRequestProjectsNew
- * @typedef {{number: number, project: Project | null, error: string | null}} PullRequestProject
+ * @typedef {{number: number, project: Project | null, existing: boolean, error: string | null}} PullRequestProject
  */
 
 // New project from a pull request: git and gh run on the server, see
 // core/src/app/pull_requests.rs.
+
+/**
+ * Whether the GitHub CLI, gh, is installed on the server. It is optional:
+ * New project offers a pull request's link only once it is.
+ * @returns {Promise<{installed: boolean}>}
+ */
+export function githubCliGet() {
+  return send("GET", "/api/github_cli");
+}
 
 /**
  * The pasted link read, and the repository listed in Settings that it
@@ -751,8 +760,9 @@ export function pullRequestsFetchStack(fetch) {
 }
 
 /**
- * A project for each open pull request, in order. One that can't be made
- * says why, and the rest are still made. It takes it
+ * A project for each open pull request, in order, or the active one
+ * already on its branch. One that can't be made says why, and the rest
+ * are still made. It takes it
  * from the apps alone, by their bearer token.
  * @param {PullRequestProjectsNew} projects
  * @returns {Promise<PullRequestProject[]>}

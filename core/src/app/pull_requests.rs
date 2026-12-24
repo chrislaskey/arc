@@ -14,7 +14,7 @@ use uuid::Uuid;
 use crate::app::projects::{self, ProjectError, ProjectNew};
 use crate::app::repositories::{self, Repository, RepositoryError};
 use crate::app::users::UserError;
-use crate::data::app_projects::Project;
+use crate::data::app_projects::{Project, ProjectStatus};
 use crate::data::app_users::User;
 use crate::deployment::{Deployment, Role};
 use crate::services::git_remotes::{self, BranchFetched, GitRemoteError};
@@ -51,6 +51,8 @@ pub enum PullRequestError {
     User(#[from] UserError),
     #[error(transparent)]
     OnlineRead(#[from] OnlineReadError),
+    #[error(transparent)]
+    Project(#[from] ProjectError),
     #[error("{0}")]
     Rejected(String),
 }
@@ -151,6 +153,16 @@ pub struct PullRequestStack {
     pub pull_requests: Vec<GithubPullRequest>,
     /// The other open pull requests' branches, fetched.
     pub branches: Vec<FetchedBranch>,
+    /// The active projects already on a pull request's head branch, which
+    /// Create opens rather than makes again.
+    pub existing_projects: Vec<ExistingProject>,
+}
+
+/// An active project already on a pull request's head branch.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExistingProject {
+    pub number: u64,
+    pub project: Project,
 }
 
 /// What Create sends: the pull requests, as Preview listed them.
@@ -166,6 +178,8 @@ pub struct PullRequestProjectsNew {
 pub struct PullRequestProject {
     pub number: u64,
     pub project: Option<Project>,
+    /// Whether the project was there already, rather than made.
+    pub existing: bool,
     pub error: Option<String>,
 }
 
@@ -289,24 +303,64 @@ pub(crate) async fn fetch_stack_with(
         .cloned()
         .collect();
     let branches = fetched_branches(&checked, &others).await?;
+    let active = projects::list(deployment, user, fetch.community_id).await?;
+    let existing_projects = pull_requests
+        .iter()
+        .filter_map(|pull_request| {
+            let project =
+                active_project_on(&active, &checked.repository, &pull_request.head_branch)?;
+            Some(ExistingProject {
+                number: pull_request.number,
+                project: project.clone(),
+            })
+        })
+        .collect();
     Ok(PullRequestStack {
         stack_number: stack.map(|stack| stack.number),
         pull_requests,
         branches,
+        existing_projects,
+    })
+}
+
+/// The active project of the repository on the branch, if there is one.
+fn active_project_on<'a>(
+    projects: &'a [Project],
+    repository_path: &str,
+    branch: &str,
+) -> Option<&'a Project> {
+    projects.iter().find(|project| {
+        project.status == ProjectStatus::Active
+            && project.repository_path == repository_path
+            && project.branch == branch
     })
 }
 
 /// A project for each open pull request, in order: named for its title,
-/// on its head branch, from its base branch. One that can't be made says
-/// why, and the rest are still made.
+/// on its head branch, from its base branch. An active project already on
+/// the branch is answered instead of a new one. One that can't be made
+/// says why, and the rest are still made.
 pub async fn create_projects(
     deployment: &Deployment,
     user: &User,
     new: &PullRequestProjectsNew,
 ) -> Result<Vec<PullRequestProject>, PullRequestError> {
+    let active = projects::list(deployment, user, new.community_id).await?;
     let mut made = Vec::new();
     for pull_request in &new.pull_requests {
         if pull_request.state != PullRequestState::Open {
+            continue;
+        }
+        let repository_path = new.repository_path.trim();
+        if let Some(project) =
+            active_project_on(&active, repository_path, &pull_request.head_branch)
+        {
+            made.push(PullRequestProject {
+                number: pull_request.number,
+                project: Some(project.clone()),
+                existing: true,
+                error: None,
+            });
             continue;
         }
         let project = ProjectNew {
@@ -325,6 +379,7 @@ pub async fn create_projects(
         made.push(PullRequestProject {
             number: pull_request.number,
             project,
+            existing: false,
             error,
         });
     }
@@ -622,14 +677,27 @@ mod tests {
             assert_eq!(made, [(1, "one", "main"), (2, "two", "one")]);
             assert!(clone.join(".worktrees/two/two").exists());
 
+            let stack = fetch_stack_with(&server, &alice, &request, &github)
+                .await
+                .expect("the stack again");
+            let existing: Vec<(u64, &str)> = stack
+                .existing_projects
+                .iter()
+                .map(|existing| (existing.number, existing.project.branch.as_str()))
+                .collect();
+            assert_eq!(existing, [(1, "one"), (2, "two")]);
             let again = create_projects(&server, &alice, &new)
                 .await
                 .expect("answered");
             assert!(
                 again
                     .iter()
-                    .all(|made| made.project.is_none() && made.error.is_some())
+                    .all(|made| made.existing && made.error.is_none())
             );
+            let listed = projects::list(&server, &alice, community)
+                .await
+                .expect("listed");
+            assert_eq!(listed.len(), 2, "none made again");
         })
         .await;
     }

@@ -26,9 +26,9 @@ use crate::app::{
     agents, agents_messages, agents_prompt_images, agents_prompts, agents_statuses,
     agents_terminal_windows, agents_terminals, avatars, code_changes, comments, communities,
     communities_feed, current_community, current_user, feeds_viewed, files, files_reactions,
-    invites, join_requests, memberships, personal_feed, posts, posts_communities, posts_reactions,
-    projects, projects_commits, projects_rebases, pull_requests, repositories, reviews,
-    reviews_answers, reviews_comments, reviews_messages,
+    github_cli, invites, join_requests, memberships, personal_feed, posts, posts_communities,
+    posts_reactions, projects, projects_commits, projects_rebases, pull_requests, repositories,
+    reviews, reviews_answers, reviews_comments, reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -95,6 +95,7 @@ fn app_api() -> Router<AppState> {
             get(pull_requests::match_repository),
         )
         .route("/api/pull_requests/fetch", post(pull_requests::fetch))
+        .route("/api/github_cli", get(github_cli::get))
         .route(
             "/api/pull_requests/stack/fetch",
             post(pull_requests::fetch_stack),

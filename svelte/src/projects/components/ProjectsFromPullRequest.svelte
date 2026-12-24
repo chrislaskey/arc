@@ -3,11 +3,15 @@
      it belongs to among those listed in Settings. Preview fetches the pull
      request's branches on the server, then checks for a stack and fetches
      its other branches, each step with its own message. The list shows the
-     projects Create makes, one per open pull request, bottom to top.
-     Create makes them, then opens the pasted pull request's project. -->
+     projects Create makes, one per open pull request, bottom to top. One
+     with an active project on its branch already links to it, and Create
+     keeps it rather than making another. Create then opens the pasted
+     pull request's project. Without gh on the server, a banner says how
+     to turn this on, in place of the section. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
   import {
+    githubCliGet,
     pullRequestsCreateProjects,
     pullRequestsFetch,
     pullRequestsFetchStack,
@@ -15,12 +19,15 @@
   } from "../../lib/core/index.js";
   import { currentCommunityIdGet } from "../../lib/current_community.svelte.js";
   import { errorMessageOf } from "../../lib/error_message.js";
+  import { loaded } from "../../lib/loaded.svelte.js";
   import { navigateToUrl } from "../../lib/router.js";
   import { projectsShowUrl } from "../../lib/routes.js";
-  import { Badge, Button, ErrorMessage, Input, Label, Link, Select, Text } from "../../lib/components/index.js";
+  import { Alert, Badge, Button, ErrorMessage, Input, Label, Link, Select, Text } from "../../lib/components/index.js";
 
   /** @type {{ repositories: {path: string, label: string}[] }} */
   let { repositories } = $props();
+
+  const githubCli = loaded(githubCliGet);
 
   /** How long typing pauses before the link is read. */
   const MATCH_DELAY_MS = 300;
@@ -48,6 +55,10 @@
   // The pull requests Create makes projects for: the stack's, or the pasted one.
   let pullRequests = $derived(stack?.pull_requests ?? (fetched ? [fetched.pull_request] : []));
   let openCount = $derived(pullRequests.filter(({ state }) => state === "open").length);
+  // The open ones with no active project on their branch yet: those Create makes.
+  let newCount = $derived(
+    pullRequests.filter(({ number, state }) => state === "open" && !existingOf(number)).length,
+  );
   // Each branch once, as its first fetch left it.
   let branches = $derived([
     ...(fetched?.branches ?? []),
@@ -144,11 +155,23 @@
   }
 
   /** @param {number} number */
+  function existingOf(number) {
+    return stack?.existing_projects.find((existing) => existing.number === number)?.project;
+  }
+
+  /** @param {number} number */
   function madeOf(number) {
     return made.find((project) => project.number === number);
   }
 </script>
 
+{#if githubCli.value && !githubCli.value.installed}
+  <Alert tone="info" class="max-w-2xl">
+    <Text>
+      {t`To make projects from a GitHub pull request's link, and from every pull request of its stack, install the GitHub CLI, gh, on the server's machine and sign in with gh auth login.`}
+    </Text>
+  </Alert>
+{:else if !githubCli.loading}
 <section class="flex max-w-2xl flex-col gap-4">
   <Label text={t`From a GitHub pull request`}>
     <!-- untranslated: a link's form -->
@@ -192,15 +215,16 @@
   {#if pullRequests.length > 0}
     {#if stack?.stack_number}
       {@const stackNumber = stack.stack_number}
+      {@const count = pullRequests.length}
       <Text>
         {ngettext(
-          msgid`It is part of stack ${stackNumber}, which makes ${openCount} project:`,
-          `It is part of stack ${stackNumber}, which makes ${openCount} projects:`,
-          openCount,
+          msgid`It is part of stack ${stackNumber}, of ${count} pull request:`,
+          `It is part of stack ${stackNumber}, of ${count} pull requests:`,
+          count,
         )}
       </Text>
     {:else if stack}
-      <Text>{t`It is not part of a stack, so it makes one project:`}</Text>
+      <Text>{t`It is not part of a stack.`}</Text>
     {:else if stackError}
       <ErrorMessage message={t`Checking for a stack failed: ${stackError}`} />
     {/if}
@@ -209,6 +233,7 @@
       {#each pullRequests as pullRequest (pullRequest.number)}
         {@const number = pullRequest.number}
         {@const result = madeOf(number)}
+        {@const existing = existingOf(number)}
         <li class="flex flex-col gap-1 rounded-box border border-base-300 px-3 py-2">
           <div class="flex flex-wrap items-center gap-2">
             <!-- untranslated: a pull request's number and title -->
@@ -217,11 +242,13 @@
             {#if number === fetched?.pull_request.number}<Badge tone="primary">{t`Pasted`}</Badge>{/if}
             {#if pullRequest.state === "merged"}<Badge tone="ghost">{t`Merged, no project`}</Badge>{/if}
             {#if pullRequest.state === "closed"}<Badge tone="ghost">{t`Closed, no project`}</Badge>{/if}
+            {#if existing}<Badge>{t`Already a project`}</Badge>{/if}
           </div>
           <!-- untranslated: branch names -->
           <Text tone="muted" size="sm" class="font-mono">{pullRequest.head_branch} ← {pullRequest.base_branch}</Text>
-          {#if result?.project}
-            <Link href={projectsShowUrl(result.project.id)}>{t`Open its project`}</Link>
+          {#if result?.project ?? existing}
+            {@const project = result?.project ?? existing}
+            {#if project}<Link href={projectsShowUrl(project.id)}>{t`Open its project`}</Link>{/if}
           {:else if result?.error}
             <ErrorMessage message={result.error} />
           {/if}
@@ -242,11 +269,16 @@
     {#if made.length === 0}
       <div class="flex justify-end">
         <Button variant="primary" onclick={create} disabled={busy || openCount === 0}>
-          {phase === "creating"
-            ? t`Creating…`
-            : ngettext(msgid`Create ${openCount} project`, `Create ${openCount} projects`, openCount)}
+          {#if phase === "creating"}
+            {t`Creating…`}
+          {:else if newCount === 0}
+            {t`Open the project`}
+          {:else}
+            {ngettext(msgid`Create ${newCount} project`, `Create ${newCount} projects`, newCount)}
+          {/if}
         </Button>
       </div>
     {/if}
   {/if}
 </section>
+{/if}
