@@ -101,11 +101,14 @@
   }
 </script>
 
-<ProjectsSectionPage title={shown.value ? reviewName(shown.value.review) : t`Review`}>
+<ProjectsSectionPage
+  title={shown.value ? reviewName(shown.value.review) : t`Review`}
+  backHref={projectsCodeShowUrl(projectId)}
+  description={t`The review's comments with the agent's answers, to come back to. Refreshes every 2 seconds.`}
+>
   {#snippet actions()}
-    <Button size="sm" href={projectsCodeShowUrl(projectId)}>{t`Back to Code`}</Button>
     {#if shown.value?.review.agent_id}
-      <Button size="sm" href={projectsAgentsShowUrl(projectId, shown.value.review.agent_id)}>{t`Open the agent`}</Button>
+      <Button href={projectsAgentsShowUrl(projectId, shown.value.review.agent_id)}>{t`Open the agent`}</Button>
     {/if}
   {/snippet}
   {#snippet children()}

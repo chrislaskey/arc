@@ -106,16 +106,14 @@
   </div>
 {/snippet}
 
-<ProjectsSectionPage title={agent.value?.name ?? t`Agent`}>
+<ProjectsSectionPage
+  title={agent.value?.name ?? t`Agent`}
+  backHref={projectsAgentsIndexUrl(pathParams().id)}
+  description={t`The agent's status and the messages it writes as it works. A prompt sent here is typed into its terminal. Refreshes every 2 seconds.`}
+>
   {#snippet actions()}
     {#if review}
-      <Button size="sm" href={projectsCodeReviewsShowUrl(pathParams().id, review.id)}>{t`Open the review`}</Button>
-    {/if}
-  {/snippet}
-  {#snippet description()}
-    {#if agent.value}
-      <!-- untranslated: a terminal's session name or id -->
-      <span class="truncate font-mono">{agent.value.terminal_session_id}</span>
+      <Button href={projectsCodeReviewsShowUrl(pathParams().id, review.id)}>{t`Open the review`}</Button>
     {/if}
   {/snippet}
   {#snippet children()}

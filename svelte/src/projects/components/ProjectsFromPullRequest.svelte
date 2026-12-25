@@ -22,7 +22,7 @@
   import { loaded } from "../../lib/loaded.svelte.js";
   import { navigateToUrl } from "../../lib/router.js";
   import { projectsShowUrl } from "../../lib/routes.js";
-  import { Alert, Badge, Button, ErrorMessage, Input, Label, Link, Select, Text } from "../../lib/components/index.js";
+  import { Alert, Badge, Button, ErrorMessage, Input, Label, Link, Panel, Select, Text } from "../../lib/components/index.js";
 
   /** @type {{ repositories: {path: string, label: string}[] }} */
   let { repositories } = $props();
@@ -172,7 +172,7 @@
     </Text>
   </Alert>
 {:else if !githubCli.loading}
-<section class="flex max-w-2xl flex-col gap-4">
+<Panel as="section" class="max-w-2xl gap-4">
   <Label text={t`From a GitHub pull request`}>
     <!-- untranslated: a link's form -->
     <Input
@@ -280,5 +280,5 @@
       </div>
     {/if}
   {/if}
-</section>
+</Panel>
 {/if}

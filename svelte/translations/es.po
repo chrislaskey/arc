@@ -103,7 +103,7 @@ msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
 #: src/lib/arc/breadcrumbs.js:47 src/lib/layouts/AppNav.svelte:115
-#: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:83
+#: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:84
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
 msgstr "Ajustes"
@@ -189,7 +189,7 @@ msgstr ""
 "Uno por línea: un repositorio, o una carpeta de ellos como ~/code. Nuevo "
 "proyecto ofrece los repositorios que se encuentren aquí."
 
-#: src/projects/ProjectsNewPage.svelte:101
+#: src/projects/ProjectsNewPage.svelte:103
 #: src/settings/projects/SettingsProjectsEditPage.svelte:74
 msgid "Artifacts directory"
 msgstr "Directorio de artefactos"
@@ -234,8 +234,8 @@ msgstr ""
 
 #: src/communities/components/CommunitiesForm.svelte:55
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
-#: src/projects/ProjectsNewPage.svelte:96
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:39
+#: src/projects/ProjectsNewPage.svelte:98
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:41
 #: src/settings/presets/SettingsPresetsEditPage.svelte:81
 msgid "Name"
 msgstr "Nombre"
@@ -314,63 +314,68 @@ msgid "Active"
 msgstr "Activo"
 
 #: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:30
-#: src/projects/components/ProjectsSectionPage.svelte:25
+#: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
-#: src/projects/ProjectsShowPage.svelte:43
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:28
+#: src/lib/feeds/FeedsList.svelte:81 src/lib/layouts/AppNav.svelte:59
+#: src/projects/ProjectsShowPage.svelte:42
+msgid "New"
+msgstr "Nuevo"
+
+#: src/projects/ProjectsShowPage.svelte:46
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:30
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:45
+#: src/projects/ProjectsShowPage.svelte:48
 msgid "All agents"
 msgstr "Todos los agentes"
 
-#: src/projects/ProjectsShowPage.svelte:48
-#: src/projects/code/ProjectsCodeShowPage.svelte:175
+#: src/projects/ProjectsShowPage.svelte:51
+#: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
-#: src/projects/ProjectsShowPage.svelte:50
+#: src/projects/ProjectsShowPage.svelte:53
 msgid "Open diff"
 msgstr "Abrir diff"
 
-#: src/projects/ProjectsShowPage.svelte:53
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:7
+#: src/projects/ProjectsShowPage.svelte:56
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:11
 msgid "No artifacts yet."
 msgstr "Todavía no hay artefactos."
 
-#: src/projects/ProjectsShowPage.svelte:55
+#: src/projects/ProjectsShowPage.svelte:58
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
 #: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:45
 #: src/lib/arc/components/ProjectsSwitcher.svelte:59
-#: src/projects/ProjectsNewPage.svelte:84
+#: src/projects/ProjectsNewPage.svelte:86
 msgid "New project"
 msgstr "Nuevo proyecto"
 
-#: src/projects/ProjectsNewPage.svelte:85
+#: src/projects/ProjectsNewPage.svelte:87
 msgid "A project is one feature: a branch in a worktree of its own."
 msgstr "Un proyecto es una funcionalidad: una rama en un worktree propio."
 
-#: src/projects/ProjectsNewPage.svelte:87
+#: src/projects/ProjectsNewPage.svelte:89
 msgid "or start a new branch"
 msgstr "o empieza una rama nueva"
 
-#: src/projects/ProjectsNewPage.svelte:89
+#: src/projects/ProjectsNewPage.svelte:91
 #: src/projects/components/ProjectsFromPullRequest.svelte:161
 msgid "Repository"
 msgstr "Repositorio"
 
-#: src/projects/ProjectsNewPage.svelte:91
+#: src/projects/ProjectsNewPage.svelte:93
 #: src/projects/components/ProjectsFromPullRequest.svelte:163
 msgid "Pick a repository"
 msgstr "Elige un repositorio"
 
-#: src/projects/ProjectsNewPage.svelte:95
+#: src/projects/ProjectsNewPage.svelte:97
 #, javascript-format
 msgid ""
 "No repositories found. List the directories they are in, in $"
@@ -379,20 +384,20 @@ msgstr ""
 "No se encontró ningún repositorio. Indica los directorios donde están, en $"
 "{ settingsLink }."
 
-#: src/projects/ProjectsNewPage.svelte:97
+#: src/projects/ProjectsNewPage.svelte:99
 msgid "Sign-in providers"
 msgstr "Proveedores de inicio de sesión"
 
-#: src/projects/ProjectsNewPage.svelte:98
+#: src/projects/ProjectsNewPage.svelte:100
 #: src/projects/code/components/GitMenu.svelte:127
 msgid "Branch"
 msgstr "Rama"
 
-#: src/projects/ProjectsNewPage.svelte:100
+#: src/projects/ProjectsNewPage.svelte:102
 msgid "From"
 msgstr "Desde"
 
-#: src/projects/ProjectsNewPage.svelte:103
+#: src/projects/ProjectsNewPage.svelte:105
 msgid ""
 "Arc doesn't change .gitignore: inside a repository, add it there yourself to "
 "keep it out of git."
@@ -400,38 +405,38 @@ msgstr ""
 "Arc no cambia .gitignore: dentro de un repositorio, añádelo tú para dejarlo "
 "fuera de git."
 
-#: src/projects/ProjectsNewPage.svelte:104
+#: src/projects/ProjectsNewPage.svelte:106
 msgid "Start an agent"
 msgstr "Iniciar un agente"
 
-#: src/projects/ProjectsNewPage.svelte:105
+#: src/projects/ProjectsNewPage.svelte:107
 msgid "Not now"
 msgstr "Ahora no"
 
-#: src/projects/ProjectsNewPage.svelte:106
+#: src/projects/ProjectsNewPage.svelte:108
 msgid "It starts in the new worktree, and its page opens."
 msgstr "Se inicia en el nuevo worktree y se abre su página."
 
 #: src/accounts/components/AccountsCustomServer.svelte:65
 #: src/accounts/components/AccountsSignInDialog.svelte:47
 #: src/lib/components/ConfirmDialog.svelte:45
-#: src/projects/ProjectsNewPage.svelte:109
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:49
+#: src/projects/ProjectsNewPage.svelte:111
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:51
 #: src/projects/code/components/ReviewsCommentBox.svelte:113
 #: src/projects/code/components/ReviewsCommentForm.svelte:61
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/files/FilesNewPage.svelte:350 src/projects/ProjectsNewPage.svelte:111
+#: src/files/FilesNewPage.svelte:350 src/projects/ProjectsNewPage.svelte:113
 #: src/projects/components/ProjectsFromPullRequest.svelte:196
 msgid "Creating…"
 msgstr "Creando…"
 
-#: src/projects/ProjectsNewPage.svelte:111
+#: src/projects/ProjectsNewPage.svelte:113
 msgid "Create project"
 msgstr "Crear proyecto"
 
-#: src/projects/ProjectsNewPage.svelte:56
+#: src/projects/ProjectsNewPage.svelte:57
 #: src/projects/components/ProjectsFromPullRequest.svelte:81
 #: src/projects/components/ProjectsFromPullRequest.svelte:95
 #: src/projects/components/ProjectsFromPullRequest.svelte:122
@@ -550,12 +555,18 @@ msgstr "Revisión ${ number }"
 msgid "Code"
 msgstr "Código"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:162
+#: src/projects/code/ProjectsCodeShowPage.svelte:159
+msgid ""
+"What the project's branch changed against its base branch, commits and "
+"uncommitted changes alike. A comment on a line starts a review."
+msgstr "Lo que cambió la rama del proyecto frente a su rama base, tanto commits como cambios sin confirmar. Un comentario en una línea empieza una revisión."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:164
 #, javascript-format
 msgid "This project was merged into ${ baseBranch }."
 msgstr "Este proyecto se fusionó en ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:163
+#: src/projects/code/ProjectsCodeShowPage.svelte:165
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
@@ -563,11 +574,11 @@ msgstr ""
 "Se quitó su worktree y se borró su rama, así que no tiene cambios que "
 "mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:164
+#: src/projects/code/ProjectsCodeShowPage.svelte:166
 msgid "This project was turned into a branch."
 msgstr "Este proyecto se convirtió en una rama."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:165
+#: src/projects/code/ProjectsCodeShowPage.svelte:167
 #, javascript-format
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
@@ -576,36 +587,36 @@ msgstr ""
 "Se quitó su worktree y se conservó la rama ${ branch }, así que no tiene "
 "cambios que mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:168
+#: src/projects/code/ProjectsCodeShowPage.svelte:170
 msgid "Reading the changes…"
 msgstr "Leyendo los cambios…"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:170
+#: src/projects/code/ProjectsCodeShowPage.svelte:172
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] "${ files.length } archivo cambiado frente a ${ baseBranch }"
 msgstr[1] "${ files.length } archivos cambiados frente a ${ baseBranch }"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:176
+#: src/projects/code/ProjectsCodeShowPage.svelte:178
 #, javascript-format
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:178
+#: src/projects/code/ProjectsCodeShowPage.svelte:180
 #, javascript-format
 msgid "Sent ${ name } to its agent. Its answers will show under each comment."
 msgstr ""
 "${ name } se envió a su agente. Sus respuestas aparecerán bajo cada "
 "comentario."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:180
+#: src/projects/code/ProjectsCodeShowPage.svelte:182
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
 msgid "Open the agent"
 msgstr "Abrir el agente"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:186
-#: src/projects/code/ProjectsCodeShowPage.svelte:187
+#: src/projects/code/ProjectsCodeShowPage.svelte:188
+#: src/projects/code/ProjectsCodeShowPage.svelte:189
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
@@ -615,8 +626,10 @@ msgid "Review"
 msgstr "Revisión"
 
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:96
-msgid "Back to Code"
-msgstr "Volver al código"
+msgid ""
+"The review's comments with the agent's answers, to come back to. Refreshes "
+"every 2 seconds."
+msgstr "Los comentarios de la revisión con las respuestas del agente, para volver a ellos. Se actualiza cada 2 segundos."
 
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:101
 #, javascript-format
@@ -1153,11 +1166,17 @@ msgstr[0] "No se muestra ${ file.omitted_line_count } línea más."
 msgstr[1] "No se muestran ${ file.omitted_line_count } líneas más."
 
 #: src/lib/arc/project_sections.js:60 src/lib/arc/prompt_presets.js:25
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:6
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:8
 msgid "Artifacts"
 msgstr "Artefactos"
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:8
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:10
+msgid ""
+"The plans, screenshots and pages the agents make, in the project's artifacts "
+"directory."
+msgstr "Los planes, capturas y páginas que hacen los agentes, en el directorio de artefactos del proyecto."
+
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:12
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
 
@@ -1170,60 +1189,73 @@ msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
 #: src/lib/arc/breadcrumbs.js:80
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:82
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr "Agente"
 
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:84
+msgid ""
+"The agent's status and the messages it writes as it works. A prompt sent "
+"here is typed into its terminal. Refreshes every 2 seconds."
+msgstr "El estado del agente y los mensajes que escribe mientras trabaja. Un prompt enviado aquí se escribe en su terminal. Se actualiza cada 2 segundos."
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
 msgid "Open the review"
 msgstr "Abrir la revisión"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:93
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:94
 msgid "Chat"
 msgstr "Chat"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:95
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:96
 #, javascript-format
 msgid "${ totalCount } message"
 msgid_plural "${ totalCount } messages"
 msgstr[0] "${ totalCount } mensaje"
 msgstr[1] "${ totalCount } mensajes"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:96
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:97
 #, javascript-format
 msgid "${ shownCount } of ${ totalCount } message"
 msgid_plural "${ shownCount } of ${ totalCount } messages"
 msgstr[0] "${ shownCount } de ${ totalCount } mensaje"
 msgstr[1] "${ shownCount } de ${ totalCount } mensajes"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:97
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:98
 msgid "What the chat holds, and how prompts are sent"
 msgstr "Qué contiene el chat y cómo se envían los prompts"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:98
-msgid "Read from the transcript the agent writes as it works, once it has one."
-msgstr "Se lee de la transcripción que escribe el agente mientras trabaja, cuando ya tiene una."
-
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:99
+msgid "Read from the transcript the agent writes as it works, once it has one."
+msgstr ""
+"Se lee de la transcripción que escribe el agente mientras trabaja, cuando ya "
+"tiene una."
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:100
 msgid ""
 "A prompt is typed into the agent's tmux pane or Rex terminal, then Enter, as "
 "if you typed it there. Nothing is sent until you press Enter or Send, and "
 "Shift+Enter starts a new line. A pasted, dropped or attached image is saved "
 "in the project's artifacts directory and its path put in the prompt, for the "
 "agent to read."
-msgstr "El prompt se escribe en el panel de tmux o la terminal de Rex del agente, y luego Enter, como si lo escribieras allí. No se envía nada hasta que pulsas Enter o Enviar, y Mayús+Enter empieza una línea nueva. Una imagen pegada, soltada o adjuntada se guarda en el directorio de artefactos del proyecto y su ruta se pone en el prompt, para que el agente la lea."
+msgstr ""
+"El prompt se escribe en el panel de tmux o la terminal de Rex del agente, y "
+"luego Enter, como si lo escribieras allí. No se envía nada hasta que pulsas "
+"Enter o Enviar, y Mayús+Enter empieza una línea nueva. Una imagen pegada, "
+"soltada o adjuntada se guarda en el directorio de artefactos del proyecto y "
+"su ruta se pone en el prompt, para que el agente la lea."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:102
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:103
 msgid "Refresh"
 msgstr "Actualizar"
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:106
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:107
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:107
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:108
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -1237,12 +1269,18 @@ msgstr ""
 msgid "New agent"
 msgstr "Nuevo agente"
 
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:38
+msgid ""
+"Starts a coding agent in a terminal of its own, in the project's worktree, "
+"then opens its page."
+msgstr "Inicia un agente de programación en su propia terminal, en el worktree del proyecto, y luego abre su página."
+
 #: src/lib/arc/prompt_presets.js:38
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:42
 msgid "Review for bugs"
 msgstr "Revisar errores"
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:41
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:43
 #, javascript-format
 msgid ""
 "Optional. Left blank, it is named after the agent and a number, such as $"
@@ -1251,11 +1289,11 @@ msgstr ""
 "Opcional. Si se deja en blanco, lleva el nombre del agente y un número, como "
 "${ agent.agent } 1."
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:42
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:44
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:46
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:48
 msgid ""
 "It runs in the project's worktree, with a PORT of its own for the servers it "
 "starts."
@@ -1263,11 +1301,11 @@ msgstr ""
 "Se ejecuta en el worktree del proyecto, con un PORT propio para los "
 "servidores que inicie."
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:51
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:53
 msgid "Starting…"
 msgstr "Iniciando…"
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:51
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:53
 msgid "Start agent"
 msgstr "Iniciar agente"
 
@@ -1276,7 +1314,13 @@ msgstr "Iniciar agente"
 msgid "Agents"
 msgstr "Agentes"
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:29
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:21
+msgid ""
+"The coding agents working in the project's worktree, each in a terminal of "
+"its own, with what each is doing now. Refreshes every 2 seconds."
+msgstr "Los agentes de programación que trabajan en el worktree del proyecto, cada uno en su propia terminal, con lo que hace cada uno ahora. Se actualiza cada 2 segundos."
+
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 "Un agente trabaja en el worktree de este proyecto, en su propia terminal."
@@ -1308,10 +1352,12 @@ msgid "${ seconds }s ago"
 msgstr "hace ${ seconds } s"
 
 #: src/projects/agents/components/messages_formats.js:17
+#, javascript-format
 msgid "${ minutes }m ago"
 msgstr "hace ${ minutes } min"
 
 #: src/projects/agents/components/messages_formats.js:19
+#, javascript-format
 msgid "${ hours }h ago"
 msgstr "hace ${ hours } h"
 
@@ -1500,6 +1546,7 @@ msgid "Tool calls"
 msgstr "Llamadas a herramientas"
 
 #: src/projects/agents/components/AgentMessagesSummary.svelte:28
+#, javascript-format
 msgid "${ messageCount } message"
 msgid_plural "${ messageCount } messages"
 msgstr[0] "${ messageCount } mensaje"
@@ -1534,14 +1581,18 @@ msgstr "Llamadas a herramientas por herramienta"
 msgid ""
 "${ agentName } notes are lines it writes as yours, like context it adds and "
 "commands you run. All shows them folded."
-msgstr "Las notas de ${ agentName } son líneas que escribe como tuyas, como el contexto que añade y los comandos que ejecutas. Todos las muestra plegadas."
+msgstr ""
+"Las notas de ${ agentName } son líneas que escribe como tuyas, como el "
+"contexto que añade y los comandos que ejecutas. Todos las muestra plegadas."
 
 #: src/projects/agents/components/AgentMessagesSummary.svelte:46
 #, javascript-format
 msgid ""
 "${ agentName }'s transcript leaves out tool results, and only your prompts "
 "have a time."
-msgstr "La transcripción de ${ agentName } omite los resultados de las herramientas, y solo tus prompts tienen hora."
+msgstr ""
+"La transcripción de ${ agentName } omite los resultados de las herramientas, "
+"y solo tus prompts tienen hora."
 
 #: src/projects/agents/components/AgentMessagesSummary.svelte:47
 #, javascript-format
@@ -1549,7 +1600,10 @@ msgid ""
 "Read from ${ transcriptPath }, the transcript ${ agentName } writes as it "
 "works. It isn't documented, so lines it can't read are left out, and long "
 "tool inputs and results are cut short."
-msgstr "Se lee de ${ transcriptPath }, la transcripción que ${ agentName } escribe mientras trabaja. No está documentada, así que se omiten las líneas que no puede leer, y las entradas y resultados largos de herramientas se recortan."
+msgstr ""
+"Se lee de ${ transcriptPath }, la transcripción que ${ agentName } escribe "
+"mientras trabaja. No está documentada, así que se omiten las líneas que no "
+"puede leer, y las entradas y resultados largos de herramientas se recortan."
 
 #. * @type {{ key: "pinned" | "large" | "promptBelow" | "oldestFirst", icon: string, title: string }[]} 
 #: src/projects/agents/components/AgentMessagesControls.svelte:18
@@ -2108,11 +2162,6 @@ msgstr "Adelante"
 #: src/lib/layouts/AppNav.svelte:57
 msgid "Home"
 msgstr "Inicio"
-
-#. * @type {Link[]} 
-#: src/lib/feeds/FeedsList.svelte:81 src/lib/layouts/AppNav.svelte:59
-msgid "New"
-msgstr "Nuevo"
 
 #. * @type {Link[]} 
 #: src/lib/layouts/AppNav.svelte:62
@@ -4003,6 +4052,9 @@ msgstr "Todos"
 msgctxt "verb"
 msgid "Post"
 msgstr "Publicar"
+
+#~ msgid "Back to Code"
+#~ msgstr "Volver al código"
 
 #, javascript-format
 #~ msgid "Sent in ${ name }"

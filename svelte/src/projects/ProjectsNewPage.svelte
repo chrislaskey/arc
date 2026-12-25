@@ -24,6 +24,7 @@
     Input,
     Label,
     Link,
+    Panel,
     Select,
     Text,
     TranslatedParts,
@@ -95,7 +96,7 @@
 {#snippet settingsLink()}<Link href={settingsProjectsEditUrl()}>{t`Settings`}</Link>{/snippet}
 
 <PageWithBackground>
-  <PageHeader>
+  <PageHeader backHref={homeUrl()}>
     {t`New project`}
     {#snippet description()}
       {t`A project is one feature: a branch in a worktree of its own.`}
@@ -107,7 +108,8 @@
     <div class="divider max-w-2xl">{t`or start a new branch`}</div>
   {/if}
 
-  <form class="flex max-w-2xl flex-col gap-4" onsubmit={submit}>
+  <Panel as="section" class="max-w-2xl">
+  <form class="flex flex-col gap-4" onsubmit={submit}>
     <Label text={t`Repository`}>
       <ErrorMessage message={repositories.error} />
       {#if repositories.value?.length}
@@ -162,4 +164,5 @@
       <Button variant="primary" type="submit" disabled={creating}>{creating ? t`Creating…` : t`Create project`}</Button>
     </div>
   </form>
+  </Panel>
 </PageWithBackground>

@@ -11,7 +11,7 @@
   import { errorMessageOf } from "../../lib/error_message.js";
   import { navigateToUrl, pathParams } from "../../lib/router.js";
   import { projectsAgentsIndexUrl, projectsAgentsShowUrl } from "../../lib/routes.js";
-  import { Button, ErrorMessage, Input, Label, Select, Text } from "../../lib/components/index.js";
+  import { Button, ErrorMessage, Input, Label, Panel, Select, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
 
   /** @type {{name: string, agent: "claude" | "codex", terminal: "tmux" | "rex"}} */
@@ -40,9 +40,14 @@
   }
 </script>
 
-<ProjectsSectionPage title={t`New agent`}>
+<ProjectsSectionPage
+  title={t`New agent`}
+  backHref={projectsAgentsIndexUrl(pathParams().id)}
+  description={t`Starts a coding agent in a terminal of its own, in the project's worktree, then opens its page.`}
+>
   {#snippet children()}
-    <form class="flex max-w-2xl flex-col gap-4" onsubmit={submit}>
+    <Panel as="section" class="max-w-2xl">
+    <form class="flex flex-col gap-4" onsubmit={submit}>
       <Label text={t`Agent`}>
         <Select bind:value={agent.agent} required>
           <!-- untranslated: a program's name -->
@@ -75,5 +80,6 @@
         <Button variant="primary" type="submit" disabled={creating}>{creating ? t`Starting…` : t`Start agent`}</Button>
       </div>
     </form>
+    </Panel>
   {/snippet}
 </ProjectsSectionPage>

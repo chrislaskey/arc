@@ -8,7 +8,7 @@
   import { t } from "ttag";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { pathParams } from "../../lib/router.js";
-  import { projectsAgentsNewUrl, projectsAgentsShowUrl } from "../../lib/routes.js";
+  import { projectsAgentsNewUrl, projectsAgentsShowUrl, projectsShowUrl } from "../../lib/routes.js";
   import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../../lib/arc/repeat_while_visible.js";
   import { Badge, Button, ErrorMessage, Icon, Panel, Text } from "../../lib/components/index.js";
@@ -28,7 +28,12 @@
   </Button>
 {/snippet}
 
-<ProjectsSectionPage title={t`Agents`} {actions}>
+<ProjectsSectionPage
+  title={t`Agents`}
+  backHref={projectsShowUrl(pathParams().id)}
+  description={t`The coding agents working in the project's worktree, each in a terminal of its own, with what each is doing now. Refreshes every 2 seconds.`}
+  {actions}
+>
   {#snippet children()}
     <ErrorMessage message={agents.error} />
     {#if agents.value?.length}

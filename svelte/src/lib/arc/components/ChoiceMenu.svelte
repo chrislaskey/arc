@@ -24,7 +24,7 @@
    */
 
   /** @type {Props} */
-  let { label, icon, caret = true, title, class: class_ = "btn btn-sm", align = "end", children, ondoubleclick, onopen } = $props();
+  let { label, icon, caret = true, title, class: class_ = "btn max-sm:btn-sm", align = "end", children, ondoubleclick, onopen } = $props();
 
   let open = $state(false);
   /** @type {HTMLDetailsElement | undefined} */

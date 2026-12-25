@@ -3,7 +3,8 @@
      each for its Agents, Code and Artifacts, linking to their pages (see
      mockup 8 in docs/suggestions/arc-projects-and-review.md). The Agents
      panel lists the agents with their live status, asked again every 2
-     seconds while the page is visible. The
+     seconds while the page is visible, and New opens the New agent
+     page. The
      project's actions, Merge and Close, come here later. -->
 <script>
   import { t } from "ttag";
@@ -15,7 +16,7 @@
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
-  import { projectsAgentsShowUrl } from "../lib/routes.js";
+  import { homeUrl, projectsAgentsNewUrl, projectsAgentsShowUrl } from "../lib/routes.js";
   import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../lib/arc/repeat_while_visible.js";
   import AgentStatusBadge from "./agents/components/AgentStatusBadge.svelte";
@@ -42,7 +43,7 @@
   <ErrorMessage message={project.error} />
   {#if project.value}
     {@const shown = project.value}
-    <PageHeader>
+    <PageHeader backHref={homeUrl()}>
       {shown.name}
       {#snippet description()}
         <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -62,6 +63,10 @@
         <div class="flex items-center gap-2">
           <Icon name={sections.agents.icon} class="size-5" />
           <Heading class="grow">{sections.agents.label}</Heading>
+          <Button size="sm" href={projectsAgentsNewUrl(id)}>
+            <Icon name="hero-plus-micro" class="size-4" />
+            {t`New`}
+          </Button>
         </div>
         <ErrorMessage message={agents.error} />
         {#if agents.value?.length}

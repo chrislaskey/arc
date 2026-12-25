@@ -17,7 +17,7 @@
   import { AGENTS_REFRESH_MS } from "../../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../../lib/arc/repeat_while_visible.js";
   import { errorMessageOf } from "../../lib/error_message.js";
-  import { projectsAgentsShowUrl } from "../../lib/routes.js";
+  import { projectsAgentsShowUrl, projectsShowUrl } from "../../lib/routes.js";
   import { currentProject } from "../../lib/arc/current_project.svelte.js";
   import { Alert, ErrorMessage, Icon, Link, Panel, Text } from "../../lib/components/index.js";
   import ProjectsSectionPage from "../components/ProjectsSectionPage.svelte";
@@ -166,7 +166,11 @@
   }
 </script>
 
-<ProjectsSectionPage title={t`Code`}>
+<ProjectsSectionPage
+  title={t`Code`}
+  backHref={projectsShowUrl(pathParams().id)}
+  description={t`What the project's branch changed against its base branch, commits and uncommitted changes alike. A comment on a line starts a review.`}
+>
   {#snippet actions()}
     {#if changes.value?.git && !finishedProject}
       <GitMenu

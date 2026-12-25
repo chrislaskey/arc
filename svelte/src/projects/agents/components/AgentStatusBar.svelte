@@ -89,14 +89,14 @@
       <Text tone="muted" size="sm">{t`Context ${contextPercent}% full`}</Text>
     {/if}
     {#if status?.status === "stopped"}
-      <Button size="sm" variant="primary" disabled={continuing} onclick={continueAgent}>
+      <Button variant="primary" class="max-sm:btn-sm" disabled={continuing} onclick={continueAgent}>
         <Icon name="hero-play-micro" class="size-4" />
         {continuing ? t`Continuing…` : t`Continue`}
       </Button>
     {:else}
       <AgentOpenMenu {agent} onShowInTerminal={showInTerminal} />
     {/if}
-    <Button size="sm" onclick={() => (stopping = true)}>
+    <Button class="max-sm:btn-sm" onclick={() => (stopping = true)}>
       <Icon name="hero-stop-micro" class="size-4" />
       {t`Stop`}
     </Button>
