@@ -246,7 +246,7 @@ pub enum AgentError {
     #[error("the agent's terminal is still running")]
     TerminalRunning,
     #[error("{0}")]
-    Image(String),
+    PromptFile(String),
     #[error("{0}")]
     Invalid(String),
     #[error("the change was refused: {0}")]

@@ -678,7 +678,7 @@ msgstr ""
 msgid "Not about one line. It goes to ${ name }, and shows on its agent's page too."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:138
+#: src/projects/agents/components/PromptForm.svelte:130
 #: src/projects/code/components/ReviewsCommentBox.svelte:152
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:64
 msgid "Send"
@@ -716,7 +716,7 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:138
+#: src/projects/agents/components/PromptForm.svelte:130
 #: src/projects/code/components/ReviewsSubmitBar.svelte:33
 msgid "Sending…"
 msgstr ""
@@ -1229,65 +1229,65 @@ msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:83
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:82
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
 #: src/projects/agents/components/AgentMessage.svelte:16
 msgid "Agent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:84
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:88
 msgid ""
 "The agent's status and the messages it writes as it works. A prompt sent "
 "here is typed into its terminal. Refreshes every 2 seconds."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:90
 msgid "Open the review"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:94
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:98
 msgid "Chat"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:96
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:100
 #, javascript-format
 msgid "${ totalCount } message"
 msgid_plural "${ totalCount } messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:97
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:101
 #, javascript-format
 msgid "${ shownCount } of ${ totalCount } message"
 msgid_plural "${ shownCount } of ${ totalCount } messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:98
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:102
 msgid "What the chat holds, and how prompts are sent"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:99
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:103
 msgid "Read from the transcript the agent writes as it works, once it has one."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:100
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:104
 msgid ""
 "A prompt is typed into the agent's tmux pane or Rex terminal, then Enter, "
 "as if you typed it there. Nothing is sent until you press Enter or Send, "
-"and Shift+Enter starts a new line. A pasted, dropped or attached image is "
+"and Shift+Enter starts a new line. A pasted, dropped or attached file is "
 "saved in the project's artifacts directory and its path put in the prompt, "
 "for the agent to read."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:103
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:107
 msgid "Refresh"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:107
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:111
 msgid "No messages yet."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:108
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:112
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
 "first prompt."
@@ -1351,7 +1351,7 @@ msgstr ""
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 
-#: src/projects/agents/components/prompt_images.js:47
+#: src/projects/agents/components/prompt_files.js:48
 #, javascript-format
 msgid "Reading ${ fileName } was cancelled"
 msgstr ""
@@ -1422,24 +1422,22 @@ msgstr ""
 msgid "Only the prompts you wrote."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:80
-msgid "No readable image found. Choose a PNG, JPEG, GIF or WebP file."
-msgstr ""
-
-#: src/projects/agents/components/PromptForm.svelte:127
+#: src/projects/agents/components/PromptForm.svelte:119
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:133
-msgid "Add an image: its path is put in the prompt. You can also paste or drop one."
+#: src/projects/agents/components/PromptForm.svelte:125
+msgid ""
+"Attach a file: it is saved in the artifacts directory and its path put in "
+"the prompt. You can also paste or drop one."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:136
-msgid "Adding…"
+#: src/projects/agents/components/PromptForm.svelte:128
+msgid "Attaching…"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:136
-msgid "Add image"
+#: src/projects/agents/components/PromptForm.svelte:128
+msgid "Attach"
 msgstr ""
 
 #: src/projects/agents/components/PromptForm.svelte:68

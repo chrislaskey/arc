@@ -3,8 +3,9 @@
      (core/src/app/agents_messages.rs), asked again every 2 seconds while
      the page is visible, and below them the prompt form, which types the
      prompt into the agent's terminal (core/src/app/agents_prompts.rs);
-     images pasted into it are saved in the project's artifacts directory
-     (core/src/app/agents_prompt_images.rs). Stop, in the status bar,
+     files pasted, dropped or attached in it are saved in the project's
+     artifacts directory
+     (core/src/app/agents_prompt_files.rs). Stop, in the status bar,
      opens the project's agents once the agent is stopped. The controls in
      the prompt form's bottom row set how the messages show, kept on this
      device (components/messages_view.js): the prompt box above or below
@@ -15,7 +16,7 @@
      A review's agent has Open the review beside its name. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
-  import { agentsMessagesList, agentsPromptImagesCreate, agentsPromptsCreate, reviewsList } from "../../lib/core/index.js";
+  import { agentsMessagesList, agentsPromptFilesCreate, agentsPromptsCreate, reviewsList } from "../../lib/core/index.js";
   import { errorMessageOf } from "../../lib/error_message.js";
   import { loaded } from "../../lib/loaded.svelte.js";
   import { navigateToUrl, pathParams } from "../../lib/router.js";
@@ -33,7 +34,7 @@
   import { messagesFontSizes, messagesViewGet, messagesViewUpdate } from "./components/messages_view.js";
   import AgentStatusBar from "./components/AgentStatusBar.svelte";
   import PromptForm from "./components/PromptForm.svelte";
-  import { readFileAsBase64 } from "./components/prompt_images.js";
+  import { readFileAsBase64 } from "./components/prompt_files.js";
 
   const agentId = pathParams().agent_id;
   const agent = loaded(() => currentAgentLoad(agentId), { table: "app_agents" });
@@ -82,9 +83,13 @@
   }
 
   /** @param {File} file */
-  async function attachImage(file) {
-    const image = await agentsPromptImagesCreate(agentId, { media_type: file.type, data_base64: await readFileAsBase64(file) });
-    return image.path;
+  async function attachFile(file) {
+    const saved = await agentsPromptFilesCreate(agentId, {
+      media_type: file.type,
+      data_base64: await readFileAsBase64(file),
+      file_name: file.name,
+    });
+    return saved.path;
   }
 </script>
 
@@ -97,7 +102,7 @@
       disabledReason={promptDisabledReason}
       large={view.large}
       onSend={sendPrompt}
-      onAttachImage={attachImage}
+      onAttachFile={attachFile}
     >
       {#snippet controls()}
         <AgentMessagesControls {view} />
@@ -145,7 +150,7 @@
             {t`Read from the transcript the agent writes as it works, once it has one.`}
           {/if}
           <p class="mt-2">
-            {t`A prompt is typed into the agent's tmux pane or Rex terminal, then Enter, as if you typed it there. Nothing is sent until you press Enter or Send, and Shift+Enter starts a new line. A pasted, dropped or attached image is saved in the project's artifacts directory and its path put in the prompt, for the agent to read.`}
+            {t`A prompt is typed into the agent's tmux pane or Rex terminal, then Enter, as if you typed it there. Nothing is sent until you press Enter or Send, and Shift+Enter starts a new line. A pasted, dropped or attached file is saved in the project's artifacts directory and its path put in the prompt, for the agent to read.`}
           </p>
         </InfoPopover>
       </div>

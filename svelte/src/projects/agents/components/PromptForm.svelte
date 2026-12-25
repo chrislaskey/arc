@@ -1,8 +1,8 @@
 <!-- A box to write a prompt to an agent, below its messages. Nothing
      reaches the agent until Enter or Send; Shift+Enter starts a new line.
      `onSend` resolves to whether it was sent, and the text is kept when it
-     wasn't. The unsent text is kept on this device per agent. Images
-     pasted, dropped or picked are saved by `onAttachImage` and their
+     wasn't. The unsent text is kept on this device per agent. Files
+     pasted, dropped or attached are saved by `onAttachFile` and their
      paths put in the prompt where the cursor is. Above the box, the
      presets shown in Agents: clicking one puts its prompt in the box, to
      edit and send.
@@ -13,7 +13,7 @@
   import { t } from "ttag";
   import { Button, ErrorMessage, FileInput, Icon, Panel, Textarea } from "../../../lib/components/index.js";
   import { promptDraftGet, promptDraftUpdate } from "./prompt_drafts.js";
-  import { imageFilesIn, insertIntoPrompt } from "./prompt_images.js";
+  import { filesIn, insertIntoPrompt } from "./prompt_files.js";
   import PromptPresets from "../../../lib/arc/components/PromptPresets.svelte";
 
   /**
@@ -24,10 +24,10 @@
    *   large?: boolean,
    *   controls?: import("svelte").Snippet,
    *   onSend: (prompt: string) => Promise<boolean>,
-   *   onAttachImage: (file: File) => Promise<string>,
+   *   onAttachFile: (file: File) => Promise<string>,
    * }}
    */
-  let { agentId, disabled = false, disabledReason = "", large = false, controls, onSend, onAttachImage } = $props();
+  let { agentId, disabled = false, disabledReason = "", large = false, controls, onSend, onAttachFile } = $props();
 
   // The page is shown again for another agent, so the id only matters at the start.
   // svelte-ignore state_referenced_locally
@@ -35,11 +35,11 @@
   let sending = $state(false);
   let attachingCount = $state(0);
   let attachmentError = $state("");
-  /** The prompt's text box, from its last event, to put the cursor after an image's path. */
+  /** The prompt's text box, from its last event, to put the cursor after a file's path. */
   /** @type {HTMLTextAreaElement | null} */
   let textarea = null;
   /** @type {HTMLInputElement | undefined} */
-  let imagePicker = $state();
+  let filePicker = $state();
   /** The box's container, to focus the box after a preset fills it. */
   /** @type {HTMLDivElement | undefined} */
   let promptBox = $state();
@@ -67,13 +67,13 @@
   }
 
   /** @param {File[]} files */
-  async function attachImages(files) {
+  async function attachFiles(files) {
     if (files.length === 0) return;
     attachmentError = "";
     attachingCount += files.length;
     for (const file of files) {
       try {
-        insertAtCursor(await onAttachImage(file));
+        insertAtCursor(await onAttachFile(file));
       } catch (error) {
         const name = file.name;
         attachmentError = t`Could not add ${name}: ${error}`;
@@ -83,14 +83,6 @@
     }
   }
 
-  /** @param {DataTransfer | HTMLInputElement | null} source */
-  function filesToAttach(source) {
-    const files = imageFilesIn(source);
-    const items = source && "items" in source ? Array.from(source.items) : [];
-    const hasFiles = Array.from(source?.files ?? []).length > 0 || items.some((item) => item.kind === "file");
-    if (files.length === 0 && hasFiles) attachmentError = t`No readable image found. Choose a PNG, JPEG, GIF or WebP file.`;
-    return files;
-  }
 
   /** @param {string} text */
   function insertAtCursor(text) {
@@ -101,26 +93,26 @@
   }
 
   /** @param {ClipboardEvent & { currentTarget: HTMLTextAreaElement }} event */
-  function attachPastedImages(event) {
+  function attachPastedFiles(event) {
     textarea = event.currentTarget;
-    const files = filesToAttach(event.clipboardData);
+    const files = filesIn(event.clipboardData);
     if (files.length === 0) return;
     event.preventDefault();
-    attachImages(files);
+    attachFiles(files);
   }
 
   /** @param {DragEvent & { currentTarget: HTMLTextAreaElement }} event */
-  function attachDroppedImages(event) {
+  function attachDroppedFiles(event) {
     textarea = event.currentTarget;
-    const files = filesToAttach(event.dataTransfer);
+    const files = filesIn(event.dataTransfer);
     if (files.length === 0) return;
     event.preventDefault();
-    attachImages(files);
+    attachFiles(files);
   }
 
   /** @param {Event & { currentTarget: HTMLInputElement }} event */
-  function attachPickedImages(event) {
-    attachImages(filesToAttach(event.currentTarget));
+  function attachPickedFiles(event) {
+    attachFiles(filesIn(event.currentTarget));
     event.currentTarget.value = "";
   }
 
@@ -142,8 +134,8 @@
         placeholder={disabled ? disabledReason : t`Write to the agent. Enter sends, Shift+Enter starts a new line.`}
         bind:value={prompt}
         onkeydown={sendOnEnter}
-        onpaste={attachPastedImages}
-        ondrop={attachDroppedImages}
+        onpaste={attachPastedFiles}
+        ondrop={attachDroppedFiles}
         {disabled}
       />
     </div>
@@ -151,16 +143,16 @@
     <div class="flex items-center gap-2">
       {@render controls?.()}
       <div class="ml-auto flex flex-none items-center gap-2">
-      <FileInput class="hidden" accept="image/png,image/jpeg,image/gif,image/webp" multiple bind:element={imagePicker} onchange={attachPickedImages} />
+      <FileInput class="hidden" multiple bind:element={filePicker} onchange={attachPickedFiles} />
       <Button
         variant="ghost"
         size="sm"
-        title={t`Add an image: its path is put in the prompt. You can also paste or drop one.`}
+        title={t`Attach a file: it is saved in the artifacts directory and its path put in the prompt. You can also paste or drop one.`}
         disabled={disabled || sending}
-        onclick={() => imagePicker?.click()}
+        onclick={() => filePicker?.click()}
       >
-        <Icon name="hero-plus-micro" class="size-4" />
-        {attachingCount > 0 ? t`Adding…` : t`Add image`}
+        <Icon name="hero-paper-clip-micro" class="size-4" />
+        {attachingCount > 0 ? t`Attaching…` : t`Attach`}
       </Button>
       <Button variant="primary" type="submit" disabled={!canSend}>
         {sending ? t`Sending…` : t`Send`}

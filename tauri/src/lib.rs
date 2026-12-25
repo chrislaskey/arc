@@ -163,7 +163,7 @@ pub fn run() {
             app::agents::agents_delete,
             app::agents_messages::agents_messages_list,
             app::agents_prompts::agents_prompts_create,
-            app::agents_prompt_images::agents_prompt_images_create,
+            app::agents_prompt_files::agents_prompt_files_create,
             app::agents_terminal_windows::agents_terminal_windows_create,
             app::agents_terminals::agents_terminals_create,
             app::agents_statuses::agents_statuses_list,

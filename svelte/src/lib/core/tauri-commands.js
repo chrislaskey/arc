@@ -833,8 +833,8 @@ export function pullRequestsCreateProjects(projects) {
  * @typedef {{agent: "claude" | "codex", path: string, has_tool_results: boolean, messages: Message[], summary: MessagesSummary, context_usage: {used_tokens: number, window_tokens: number | null, percent_used: number | null} | null, model: string | null}} Transcript
  * @typedef {{status: AgentLiveStatus, transcript: Transcript | null}} AgentMessages
  * @typedef {{prompt: string}} PromptNew
- * @typedef {{media_type: string, data_base64: string}} PromptImageNew
- * @typedef {{path: string}} PromptImage
+ * @typedef {{media_type: string, data_base64: string, file_name: string}} PromptFileNew
+ * @typedef {{path: string}} PromptFile
  * @typedef {{outcome: "focused" | "opened"}} TerminalWindow
  */
 
@@ -889,14 +889,14 @@ export function agentsPromptsCreate(agentId, prompt) {
 }
 
 /**
- * Saves an image pasted into a prompt in the project's artifacts
- * directory on the server's machine, and answers its path.
+ * Saves a file pasted, dropped or attached in a prompt in the project's
+ * artifacts directory on the server's machine, and answers its path.
  * @param {string} agentId
- * @param {PromptImageNew} image
- * @returns {Promise<PromptImage>}
+ * @param {PromptFileNew} file
+ * @returns {Promise<PromptFile>}
  */
-export function agentsPromptImagesCreate(agentId, image) {
-  return invoke("agents_prompt_images_create", { agentId, image });
+export function agentsPromptFilesCreate(agentId, file) {
+  return invoke("agents_prompt_files_create", { agentId, file });
 }
 
 /**

@@ -4,7 +4,7 @@
 
 pub mod agents;
 pub mod agents_messages;
-pub mod agents_prompt_images;
+pub mod agents_prompt_files;
 pub mod agents_prompts;
 pub mod agents_statuses;
 pub mod agents_terminal_windows;

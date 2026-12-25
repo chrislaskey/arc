@@ -1,6 +1,6 @@
-// Images pasted, dropped or picked for a prompt: found in what the
+// Files pasted, dropped or picked for a prompt: found in what the
 // browser hands over, and read as base64 to send to the server. From
-// Code Reviewer.
+// Code Reviewer, which took images alone.
 import { t } from "ttag";
 
 const IMAGE_TYPES_BY_EXTENSION = /** @type {Record<string, string>} */ ({
@@ -12,11 +12,13 @@ const IMAGE_TYPES_BY_EXTENSION = /** @type {Record<string, string>} */ ({
 });
 
 /**
- * The image files in a paste's or drop's `DataTransfer`, or a file input.
+ * The files in a paste's or drop's `DataTransfer`, or a file input. An
+ * image the browser gave no type is given its type by its extension,
+ * so the server saves it as an image.
  * @param {DataTransfer | HTMLInputElement | null} source
  * @returns {File[]}
  */
-export function imageFilesIn(source) {
+export function filesIn(source) {
   const files = Array.from(source?.files ?? []);
   if (files.length === 0 && source && "items" in source) {
     for (const item of Array.from(source.items)) {
@@ -25,11 +27,10 @@ export function imageFilesIn(source) {
       if (file) files.push(file);
     }
   }
-  return files.flatMap((file) => {
-    if (file.type.startsWith("image/")) return [file];
-    if (file.type !== "") return [];
+  return files.map((file) => {
+    if (file.type !== "") return file;
     const type = IMAGE_TYPES_BY_EXTENSION[file.name.split(".").pop()?.toLowerCase() ?? ""];
-    return type ? [new File([file], file.name, { type, lastModified: file.lastModified })] : [];
+    return type ? new File([file], file.name, { type, lastModified: file.lastModified }) : file;
   });
 }
 

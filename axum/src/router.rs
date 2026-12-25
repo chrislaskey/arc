@@ -23,7 +23,7 @@ use crate::accounts::{
 };
 use crate::api_error::ApiError;
 use crate::app::{
-    agents, agents_messages, agents_prompt_images, agents_prompts, agents_statuses,
+    agents, agents_messages, agents_prompt_files, agents_prompts, agents_statuses,
     agents_terminal_windows, agents_terminals, artifacts, artifacts_links, avatars, code_changes,
     comments, communities, communities_feed, current_community, current_user, feeds_viewed, files,
     files_reactions, github_cli, invites, join_requests, memberships, personal_feed, posts,
@@ -147,8 +147,10 @@ fn app_api() -> Router<AppState> {
         .route("/api/agents/{id}/messages", get(agents_messages::list))
         .route("/api/agents/{id}/prompts", post(agents_prompts::create))
         .route(
-            "/api/agents/{id}/prompt_images",
-            post(agents_prompt_images::create),
+            "/api/agents/{id}/prompt_files",
+            post(agents_prompt_files::create).layer(DefaultBodyLimit::max(
+                app_core::app::agents_prompt_files::MAX_REQUEST_BYTES,
+            )),
         )
         .route(
             "/api/agents/{id}/terminal_window",
