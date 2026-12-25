@@ -65,7 +65,11 @@ pub(crate) async fn create_with(
         return Err(AgentError::WorktreeMissing);
     }
     let session_id = agents_statuses::transcript_session_id(&agent, &status);
-    let command = settings.resume_command(agent.agent, session_id.as_deref());
+    let command = settings.resume_command(
+        agent.agent,
+        session_id.as_deref(),
+        &project.artifacts_directory,
+    );
     let started = agents::start_terminal(settings, &agent, &project, &command)
         .await
         .map_err(|error| AgentError::Terminal(error.to_string()))?;
@@ -112,14 +116,23 @@ mod tests {
             ..test_settings(&server)
         };
         assert_eq!(
-            settings.resume_command(AgentProgram::Claude, Some("abc")),
+            settings.resume_command(AgentProgram::Claude, Some("abc"), ""),
             "claude --resume abc"
         );
         assert_eq!(
-            settings.resume_command(AgentProgram::Codex, Some("abc")),
+            settings.resume_command(AgentProgram::Codex, Some("abc"), ""),
             "codex resume abc"
         );
-        assert_eq!(settings.resume_command(AgentProgram::Codex, None), "codex");
+        assert_eq!(
+            settings.resume_command(AgentProgram::Codex, None, ""),
+            "codex"
+        );
+        let told = settings.resume_command(AgentProgram::Codex, Some("abc"), "/a b/artifacts");
+        assert!(
+            told.starts_with("codex -c 'developer_instructions=\"The artifacts directory")
+                && told.ends_with(" resume abc"),
+            "{told}"
+        );
     }
 
     #[tokio::test]

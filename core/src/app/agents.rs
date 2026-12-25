@@ -57,6 +57,8 @@ const TERMINAL_REFUSAL: &str = "terminal: ";
 const FIRST_PORT: i32 = 4001;
 /// The variable an agent's port is set in.
 const PORT_VARIABLE: &str = "PORT";
+/// The variable the project's artifacts directory is set in.
+const ARTIFACTS_DIRECTORY_VARIABLE: &str = "ARC_ARTIFACTS_DIRECTORY";
 /// How many numbered session names are tried when one is taken.
 const SESSION_NAME_ATTEMPTS: usize = 100;
 
@@ -145,29 +147,78 @@ impl AgentSettings {
         Ok(settings)
     }
 
-    /// What is typed into the terminal to start the agent.
-    fn command(&self, agent: AgentProgram, agent_session_id: Option<&str>) -> String {
+    /// What is typed into the terminal to start the agent, told where
+    /// the project's artifacts go, see `artifacts_instructions_options`.
+    fn command(
+        &self,
+        agent: AgentProgram,
+        agent_session_id: Option<&str>,
+        artifacts_directory: &str,
+    ) -> String {
+        let instructions = artifacts_instructions_options(agent, artifacts_directory);
         match (agent, agent_session_id) {
             (AgentProgram::Claude, Some(id)) => {
-                format!("{} --session-id {id}", self.claude_command)
+                format!("{} --session-id {id}{instructions}", self.claude_command)
             }
-            (AgentProgram::Claude, None) => self.claude_command.clone(),
-            (AgentProgram::Codex, _) => self.codex_command.clone(),
+            (AgentProgram::Claude, None) => format!("{}{instructions}", self.claude_command),
+            (AgentProgram::Codex, _) => format!("{}{instructions}", self.codex_command),
         }
     }
 
     /// What is typed into a new terminal to resume the agent's session:
     /// `claude --resume <id>`, `codex resume <id>`, or the agent anew
-    /// when its session id isn't known.
+    /// when its session id isn't known. A resumed session keeps no
+    /// instructions, so they are given again.
     pub(crate) fn resume_command(
         &self,
         agent: AgentProgram,
         agent_session_id: Option<&str>,
+        artifacts_directory: &str,
     ) -> String {
+        let instructions = artifacts_instructions_options(agent, artifacts_directory);
         match (agent, agent_session_id) {
-            (AgentProgram::Claude, Some(id)) => format!("{} --resume {id}", self.claude_command),
-            (AgentProgram::Codex, Some(id)) => format!("{} resume {id}", self.codex_command),
-            (program, None) => self.command(program, None),
+            (AgentProgram::Claude, Some(id)) => {
+                format!("{} --resume {id}{instructions}", self.claude_command)
+            }
+            (AgentProgram::Codex, Some(id)) => {
+                format!("{}{instructions} resume {id}", self.codex_command)
+            }
+            (program, None) => self.command(program, None, artifacts_directory),
+        }
+    }
+}
+
+/// What an agent is told about the project's artifacts directory, so
+/// the files it makes for the person show on the Artifacts page. No
+/// apostrophes, so it reads the same once shell quoted.
+pub(crate) fn artifacts_instructions(artifacts_directory: &str) -> String {
+    format!(
+        "The artifacts directory of this project is {artifacts_directory} \
+         (also in ${ARTIFACTS_DIRECTORY_VARIABLE}). \
+         Arc shows the person the files there, on the Artifacts page of the project. \
+         Save in it what you make for the person to look at: plans, notes, \
+         screenshots, recordings, and HTML pages they can open and use. \
+         Create the directory when it is missing. Never commit it."
+    )
+}
+
+/// The options that give the agent `artifacts_instructions`, with a
+/// space before them, or nothing when the project has no directory:
+/// Claude Code's `--append-system-prompt`, Codex's
+/// `developer_instructions`, a TOML string.
+fn artifacts_instructions_options(agent: AgentProgram, artifacts_directory: &str) -> String {
+    if artifacts_directory.trim().is_empty() {
+        return String::new();
+    }
+    let instructions = artifacts_instructions(artifacts_directory);
+    match agent {
+        AgentProgram::Claude => format!(" --append-system-prompt {}", shell_quoted(&instructions)),
+        AgentProgram::Codex => {
+            let toml_string = serde_json::Value::String(instructions).to_string();
+            format!(
+                " -c {}",
+                shell_quoted(&format!("developer_instructions={toml_string}"))
+            )
         }
     }
 }
@@ -529,7 +580,7 @@ pub(crate) async fn start_terminal(
     command: &str,
 ) -> Result<StartedTerminal, StartError> {
     let port = agent.port.to_string();
-    let environment = [(PORT_VARIABLE, port.as_str())];
+    let mut environment = vec![(PORT_VARIABLE, port.as_str())];
     let label = session_name_for(project, &agent.name);
     let worktree = &project.worktree_path;
     if agent.agent == AgentProgram::Codex
@@ -570,6 +621,10 @@ pub(crate) async fn start_terminal(
             session_id: created.session_id,
             block_id: Some(created.block_id),
         });
+    }
+    let artifacts_directory = project.artifacts_directory.trim();
+    if !artifacts_directory.is_empty() {
+        environment.push((ARTIFACTS_DIRECTORY_VARIABLE, artifacts_directory));
     }
     match agent.terminal {
         AgentTerminal::Tmux => {
@@ -802,7 +857,11 @@ pub(crate) async fn start_in(
         version: 1,
         deleted_at: None,
     };
-    let mut command = settings.command(agent.agent, agent.agent_session_id.as_deref());
+    let mut command = settings.command(
+        agent.agent,
+        agent.agent_session_id.as_deref(),
+        &project.artifacts_directory,
+    );
     if let Some(file) = start.first_prompt_file {
         command.push_str(&format!(
             " \"$(cat {})\"",
@@ -1075,14 +1134,15 @@ pub(crate) mod tests {
             assert_eq!(
                 calls[0],
                 format!(
-                    "--autostart=false --timeout 3s new sign-in-providers-claude-1 --cwd {} --window PORT=4001 --env PORT=4001 --json",
-                    project.worktree_path
+                    "--autostart=false --timeout 3s new sign-in-providers-claude-1 --cwd {} --window PORT=4001 --env PORT=4001 --env ARC_ARTIFACTS_DIRECTORY={} --json",
+                    project.worktree_path, project.artifacts_directory
                 )
             );
-            assert_eq!(
-                calls[1],
-                format!("--autostart=false --timeout 3s send -b block-1 echo claude --session-id {session_id}")
+            let told = format!(
+                "--autostart=false --timeout 3s send -b block-1 echo claude --session-id {session_id} --append-system-prompt 'The artifacts directory of this project is {}",
+                project.artifacts_directory
             );
+            assert!(calls[1].starts_with(&told), "{}", calls[1]);
 
             let without_rex = create_with(
                 &deployment,
@@ -1137,7 +1197,11 @@ pub(crate) mod tests {
             create_with(&deployment, &alice, project.id, &new, Some(settings))
                 .await
                 .expect("host Codex");
-            assert!(fake.calls()[1].ends_with("echo codex"));
+            let typed = &fake.calls()[1];
+            assert!(
+                typed.contains("echo codex -c 'developer_instructions="),
+                "{typed}"
+            );
         })
         .await;
     }
