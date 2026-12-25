@@ -4,8 +4,9 @@
      mockup 8 in docs/suggestions/arc-projects-and-review.md). The Agents
      panel lists the agents with their live status, asked again every 2
      seconds while the page is visible, and New opens the New agent
-     page. The
-     project's actions, Merge and Close, come here later. -->
+     page. The Artifacts panel lists the newest files, asked again every
+     few seconds. The project's actions, Merge and Close, come here
+     later. -->
 <script>
   import { t } from "ttag";
   import { pathParams } from "../lib/router.js";
@@ -16,16 +17,25 @@
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
-  import { homeUrl, projectsAgentsNewUrl, projectsAgentsShowUrl } from "../lib/routes.js";
+  import { homeUrl, projectsAgentsNewUrl, projectsAgentsShowUrl, projectsArtifactsShowUrl } from "../lib/routes.js";
+  import { artifactsList } from "../lib/core/index.js";
   import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../lib/arc/repeat_while_visible.js";
   import AgentStatusBadge from "./agents/components/AgentStatusBadge.svelte";
+  import { timeAgo } from "./agents/components/messages_formats.js";
+  import { ARTIFACTS_REFRESH_MS, artifactIcon, artifactName } from "./artifacts/components/artifacts.js";
+
+  /** How many of the newest artifacts the panel lists. */
+  const ARTIFACTS_SHOWN = 5;
 
   const id = pathParams().id;
   const project = loaded(() => currentProjectLoad(id), { table: "app_projects" });
   const agents = loaded(() => agentsWithStatusesList(id), { table: "app_agents" });
 
+  const artifacts = loaded(() => artifactsList(id), { table: "app_projects" });
+
   $effect(() => repeatWhileVisible(agents.reload, AGENTS_REFRESH_MS));
+  $effect(() => repeatWhileVisible(artifacts.reload, ARTIFACTS_REFRESH_MS));
 
   let sections = $derived(Object.fromEntries(projectSections(id).map((section) => [section.id, section])));
 
@@ -98,7 +108,23 @@
           <Icon name={sections.artifacts.icon} class="size-5" />
           <Heading class="grow">{sections.artifacts.label}</Heading>
         </div>
-        <Text tone="muted">{t`No artifacts yet.`}</Text>
+        <ErrorMessage message={artifacts.error} />
+        {#if artifacts.value?.files.length}
+          <ul class="flex flex-col gap-1">
+            {#each artifacts.value.files.slice(0, ARTIFACTS_SHOWN) as file (file.path)}
+              <li>
+                <a href={projectsArtifactsShowUrl(id, file.path)} class="flex items-center gap-2 rounded px-1 hover:bg-base-content/5">
+                  <Icon name={artifactIcon(file.kind)} class="size-4 flex-none text-base-content/50" />
+                  <!-- untranslated: a file's name -->
+                  <Text class="grow truncate" title={file.path}>{artifactName(file.path)}</Text>
+                  <Text tone="muted" size="sm" class="flex-none">{timeAgo(Date.parse(file.modified_at))}</Text>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        {:else if artifacts.value}
+          <Text tone="muted">{t`No artifacts yet.`}</Text>
+        {/if}
         <Button size="sm" class="self-start" href={sections.artifacts.href}>{t`All artifacts`}</Button>
       </Panel>
     </div>

@@ -102,7 +102,7 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/arc/breadcrumbs.js:47 src/lib/layouts/AppNav.svelte:115
+#: src/lib/arc/breadcrumbs.js:48 src/lib/layouts/AppNav.svelte:115
 #: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:84
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
@@ -129,7 +129,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:39
+#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:40
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr "Proyectos"
@@ -309,49 +309,49 @@ msgstr "Copiando…"
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:26
+#: src/projects/ProjectsShowPage.svelte:35
 msgid "Active"
 msgstr "Activo"
 
-#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:30
+#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:39
 #: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
 #: src/lib/feeds/FeedsList.svelte:81 src/lib/layouts/AppNav.svelte:59
-#: src/projects/ProjectsShowPage.svelte:42
+#: src/projects/ProjectsShowPage.svelte:51
 msgid "New"
 msgstr "Nuevo"
 
-#: src/projects/ProjectsShowPage.svelte:46
+#: src/projects/ProjectsShowPage.svelte:55
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:30
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:48
+#: src/projects/ProjectsShowPage.svelte:57
 msgid "All agents"
 msgstr "Todos los agentes"
 
-#: src/projects/ProjectsShowPage.svelte:51
+#: src/projects/ProjectsShowPage.svelte:60
 #: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
-#: src/projects/ProjectsShowPage.svelte:53
+#: src/projects/ProjectsShowPage.svelte:62
 msgid "Open diff"
 msgstr "Abrir diff"
 
-#: src/projects/ProjectsShowPage.svelte:56
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:11
+#: src/projects/ProjectsShowPage.svelte:71
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
 msgid "No artifacts yet."
 msgstr "Todavía no hay artefactos."
 
-#: src/projects/ProjectsShowPage.svelte:58
+#: src/projects/ProjectsShowPage.svelte:73
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
-#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:45
+#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:46
 #: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:86
 msgid "New project"
@@ -559,7 +559,9 @@ msgstr "Código"
 msgid ""
 "What the project's branch changed against its base branch, commits and "
 "uncommitted changes alike. A comment on a line starts a review."
-msgstr "Lo que cambió la rama del proyecto frente a su rama base, tanto commits como cambios sin confirmar. Un comentario en una línea empieza una revisión."
+msgstr ""
+"Lo que cambió la rama del proyecto frente a su rama base, tanto commits como "
+"cambios sin confirmar. Un comentario en una línea empieza una revisión."
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:164
 #, javascript-format
@@ -620,7 +622,7 @@ msgstr "Abrir el agente"
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
-#: src/lib/arc/breadcrumbs.js:75
+#: src/lib/arc/breadcrumbs.js:76
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
 msgid "Review"
 msgstr "Revisión"
@@ -629,7 +631,9 @@ msgstr "Revisión"
 msgid ""
 "The review's comments with the agent's answers, to come back to. Refreshes "
 "every 2 seconds."
-msgstr "Los comentarios de la revisión con las respuestas del agente, para volver a ellos. Se actualiza cada 2 segundos."
+msgstr ""
+"Los comentarios de la revisión con las respuestas del agente, para volver a "
+"ellos. Se actualiza cada 2 segundos."
 
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:101
 #, javascript-format
@@ -1165,20 +1169,90 @@ msgid_plural "${ file.omitted_line_count } more lines are not shown."
 msgstr[0] "No se muestra ${ file.omitted_line_count } línea más."
 msgstr[1] "No se muestran ${ file.omitted_line_count } líneas más."
 
+#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:53
+msgid "Reload"
+msgstr "Recargar"
+
+#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:56
+msgid "Open in browser"
+msgstr "Abrir en el navegador"
+
+#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:57
+msgid "Artifacts need a connection to the server."
+msgstr "Los artefactos necesitan conexión con el servidor."
+
 #: src/lib/arc/project_sections.js:60 src/lib/arc/prompt_presets.js:25
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:8
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:20
 msgid "Artifacts"
 msgstr "Artefactos"
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:10
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:22
 msgid ""
 "The plans, screenshots and pages the agents make, in the project's artifacts "
 "directory."
-msgstr "Los planes, capturas y páginas que hacen los agentes, en el directorio de artefactos del proyecto."
+msgstr ""
+"Los planes, capturas y páginas que hacen los agentes, en el directorio de "
+"artefactos del proyecto."
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:12
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:35
+#, javascript-format
+msgid "Only the newest ${ count } file is shown."
+msgid_plural "Only the newest ${ count } files are shown."
+msgstr[0] "Solo se muestra el ${ count } archivo más reciente."
+msgstr[1] "Solo se muestran los ${ count } archivos más recientes."
+
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:37
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr "Los planes, capturas y páginas que hacen los agentes van en:"
+
+#: src/projects/artifacts/components/artifacts.js:36
+msgid "Image"
+msgstr "Imagen"
+
+#: src/projects/artifacts/components/artifacts.js:38
+msgid "Page"
+msgstr "Página"
+
+#: src/projects/artifacts/components/artifacts.js:40
+msgid "Markdown"
+msgstr "Markdown"
+
+#: src/projects/artifacts/components/artifacts.js:42
+msgid "Text"
+msgstr "Texto"
+
+#: src/projects/artifacts/components/artifacts.js:44
+msgid "PDF"
+msgstr "PDF"
+
+#: src/projects/artifacts/components/artifacts.js:46
+msgid "Video"
+msgstr "Vídeo"
+
+#: src/projects/artifacts/components/artifacts.js:48
+msgid "Audio"
+msgstr "Audio"
+
+#: src/files/FilesShowPage.svelte:97
+#: src/projects/artifacts/components/artifacts.js:50
+msgid "File"
+msgstr "Archivo"
+
+#: src/projects/artifacts/components/ArtifactView.svelte:27
+msgid "This file is too large to show here. Open it in the browser."
+msgstr "Este archivo es demasiado grande para mostrarlo aquí. Ábrelo en el navegador."
+
+#: src/projects/artifacts/components/ArtifactView.svelte:28
+msgid "This file isn't text Arc can show. Open it in the browser."
+msgstr "Este archivo no es texto que Arc pueda mostrar. Ábrelo en el navegador."
+
+#: src/projects/artifacts/components/ArtifactView.svelte:29
+msgid "The file's link could not be made, so it can't be shown."
+msgstr "No se pudo crear el enlace del archivo, así que no se puede mostrar."
+
+#: src/projects/artifacts/components/ArtifactView.svelte:37
+msgid "Arc can't show this kind of file. Open it in the browser."
+msgstr "Arc no puede mostrar este tipo de archivo. Ábrelo en el navegador."
 
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:35
 msgid "The agent's terminal is gone. Continue starts a new one."
@@ -1188,7 +1262,7 @@ msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
-#: src/lib/arc/breadcrumbs.js:80
+#: src/lib/arc/breadcrumbs.js:83
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:82
 #: src/projects/agents/components/AgentMessage.svelte:16
@@ -1199,7 +1273,9 @@ msgstr "Agente"
 msgid ""
 "The agent's status and the messages it writes as it works. A prompt sent "
 "here is typed into its terminal. Refreshes every 2 seconds."
-msgstr "El estado del agente y los mensajes que escribe mientras trabaja. Un prompt enviado aquí se escribe en su terminal. Se actualiza cada 2 segundos."
+msgstr ""
+"El estado del agente y los mensajes que escribe mientras trabaja. Un prompt "
+"enviado aquí se escribe en su terminal. Se actualiza cada 2 segundos."
 
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:86
 msgid "Open the review"
@@ -1263,7 +1339,7 @@ msgstr ""
 "Los mensajes del agente aparecen aquí cuando escribe su transcripción, "
 "después del primer prompt."
 
-#: src/lib/arc/breadcrumbs.js:74
+#: src/lib/arc/breadcrumbs.js:75
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
@@ -1273,7 +1349,9 @@ msgstr "Nuevo agente"
 msgid ""
 "Starts a coding agent in a terminal of its own, in the project's worktree, "
 "then opens its page."
-msgstr "Inicia un agente de programación en su propia terminal, en el worktree del proyecto, y luego abre su página."
+msgstr ""
+"Inicia un agente de programación en su propia terminal, en el worktree del "
+"proyecto, y luego abre su página."
 
 #: src/lib/arc/prompt_presets.js:38
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:42
@@ -1318,7 +1396,10 @@ msgstr "Agentes"
 msgid ""
 "The coding agents working in the project's worktree, each in a terminal of "
 "its own, with what each is doing now. Refreshes every 2 seconds."
-msgstr "Los agentes de programación que trabajan en el worktree del proyecto, cada uno en su propia terminal, con lo que hace cada uno ahora. Se actualiza cada 2 segundos."
+msgstr ""
+"Los agentes de programación que trabajan en el worktree del proyecto, cada "
+"uno en su propia terminal, con lo que hace cada uno ahora. Se actualiza cada "
+"2 segundos."
 
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
 msgid "An agent works in this project's worktree, in a terminal of its own."
@@ -2320,24 +2401,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1150
+#: src/lib/core/http-api.js:1202
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1580
+#: src/lib/core/http-api.js:1632
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1584
+#: src/lib/core/http-api.js:1636
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1588
+#: src/lib/core/http-api.js:1640
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1169
+#: src/lib/core/http-api.js:1221
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -2403,7 +2484,7 @@ msgstr ""
 "Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el "
 "directorio de artefactos."
 
-#: src/lib/arc/breadcrumbs.js:51 src/lib/arc/project_sections.js:39
+#: src/lib/arc/breadcrumbs.js:52 src/lib/arc/project_sections.js:39
 msgid "Project"
 msgstr "Proyecto"
 
@@ -2496,10 +2577,6 @@ msgstr "Foro"
 #: src/files/files_as_reactions.js:81 src/files/files_as_reactions.js:113
 msgid "A file"
 msgstr "Un archivo"
-
-#: src/files/FilesShowPage.svelte:97
-msgid "File"
-msgstr "Archivo"
 
 #: src/files/FilesShowPage.svelte:98
 #, javascript-format

@@ -34,6 +34,8 @@ export const PROJECTS_AGENTS_SHOW_PATH = "/projects/:id/agents/:agent_id";
 export const PROJECTS_CODE_SHOW_PATH = "/projects/:id/code";
 export const PROJECTS_CODE_REVIEWS_SHOW_PATH = "/projects/:id/code/reviews/:review_id";
 export const PROJECTS_ARTIFACTS_INDEX_PATH = "/projects/:id/artifacts";
+// An artifact's path from the directory, folders and all, is its id.
+export const PROJECTS_ARTIFACTS_SHOW_PATH = "/projects/:id/artifacts/*path";
 // Where New project finds repositories, in the community's settings.
 export const SETTINGS_PROJECTS_EDIT_PATH = "/settings/projects/edit";
 export const SETTINGS_PRESETS_EDIT_PATH = "/settings/presets/edit";
@@ -250,6 +252,16 @@ export function projectsCodeReviewsShowUrl(id, reviewId) {
 /** The project's artifacts. @param {string} id */
 export function projectsArtifactsIndexUrl(id) {
   return PROJECTS_ARTIFACTS_INDEX_PATH.replace(":id", encodeURIComponent(id));
+}
+
+/**
+ * One of the project's artifacts, by its path from the directory.
+ * @param {string} id
+ * @param {string} path
+ */
+export function projectsArtifactsShowUrl(id, path) {
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return PROJECTS_ARTIFACTS_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace("*path", encodedPath);
 }
 
 export function settingsProjectsEditUrl() {

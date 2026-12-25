@@ -4,7 +4,8 @@
 // to its overview, and the open section follows it:
 // `Projects › Sign-in providers › Agents`. A page inside a section
 // follows that: `… › Agents › New agent`, or the agent's name on its
-// page, once loaded, or Review on a review's page. The project's name
+// page, once loaded, Review on a review's page, or an artifact's file
+// name on its page. The project's name
 // has a switcher beside it, to other projects, and so does an agent's
 // name, to the project's other agents (components/ProjectsSwitcher.svelte,
 // components/AgentsSwitcher.svelte).
@@ -73,6 +74,8 @@ export function breadcrumbsFor(pathname, project, agent = null) {
 function sectionPage(pathname, projectId, agent) {
   if (pathname === projectsAgentsNewUrl(projectId)) return { label: t`New agent` };
   if (/^\/projects\/[^/]+\/code\/reviews\/[^/]+$/.test(pathname)) return { label: t`Review` };
+  const artifact = pathname.match(/^\/projects\/[^/]+\/artifacts\/(?:.*\/)?([^/]+)$/);
+  if (artifact) return { label: decodeURIComponent(artifact[1]) };
   if (/^\/projects\/[^/]+\/agents\/[^/]+$/.test(pathname)) {
     if (agent && pathname === projectsAgentsShowUrl(projectId, agent.id)) {
       return { label: agent.name, switcher: { kind: "agents", projectId, agentId: agent.id } };

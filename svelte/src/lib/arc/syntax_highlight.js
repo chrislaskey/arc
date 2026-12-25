@@ -169,3 +169,14 @@ export function highlightDiffLines(lines, language) {
   fill(newIndexes, newTokens, ["context", "added"]);
   return result;
 }
+
+/**
+ * The tokens of each line of a whole text, such as a text artifact, or
+ * null when it could not be highlighted.
+ * @param {string} text
+ * @param {string | null} language
+ */
+export function highlightTextLines(text, language) {
+  if (!language) return null;
+  return highlightSide(text.split("\n"), language);
+}

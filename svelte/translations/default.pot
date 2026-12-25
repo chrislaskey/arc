@@ -101,7 +101,7 @@ msgstr ""
 msgid "Step ${ number } of ${ count }"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:47
+#: src/lib/arc/breadcrumbs.js:48
 #: src/lib/layouts/AppNav.svelte:115
 #: src/lib/layouts/BottomBar.svelte:42
 #: src/projects/ProjectsNewPage.svelte:84
@@ -133,7 +133,7 @@ msgid "Theme"
 msgstr ""
 
 #: src/home/HomePage.svelte:30
-#: src/lib/arc/breadcrumbs.js:39
+#: src/lib/arc/breadcrumbs.js:40
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr ""
@@ -309,52 +309,52 @@ msgstr ""
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:26
+#: src/projects/ProjectsShowPage.svelte:35
 msgid "Active"
 msgstr ""
 
 #: src/home/HomePage.svelte:36
-#: src/projects/ProjectsShowPage.svelte:30
+#: src/projects/ProjectsShowPage.svelte:39
 #: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr ""
 
 #: src/lib/feeds/FeedsList.svelte:81
 #: src/lib/layouts/AppNav.svelte:59
-#: src/projects/ProjectsShowPage.svelte:42
+#: src/projects/ProjectsShowPage.svelte:51
 msgid "New"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:46
+#: src/projects/ProjectsShowPage.svelte:55
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:30
 msgid "No agents yet."
 msgstr ""
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:48
+#: src/projects/ProjectsShowPage.svelte:57
 msgid "All agents"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:51
+#: src/projects/ProjectsShowPage.svelte:60
 #: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:53
+#: src/projects/ProjectsShowPage.svelte:62
 msgid "Open diff"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:56
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:11
+#: src/projects/ProjectsShowPage.svelte:71
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
 msgid "No artifacts yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:58
+#: src/projects/ProjectsShowPage.svelte:73
 msgid "All artifacts"
 msgstr ""
 
 #: src/home/HomePage.svelte:33
-#: src/lib/arc/breadcrumbs.js:45
+#: src/lib/arc/breadcrumbs.js:46
 #: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:86
 msgid "New project"
@@ -610,7 +610,7 @@ msgstr ""
 msgid "Show the files"
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:75
+#: src/lib/arc/breadcrumbs.js:76
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
 msgid "Review"
 msgstr ""
@@ -1135,20 +1135,88 @@ msgid_plural "${ file.omitted_line_count } more lines are not shown."
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:53
+msgid "Reload"
+msgstr ""
+
+#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:56
+msgid "Open in browser"
+msgstr ""
+
+#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:57
+msgid "Artifacts need a connection to the server."
+msgstr ""
+
 #: src/lib/arc/project_sections.js:60
 #: src/lib/arc/prompt_presets.js:25
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:8
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:20
 msgid "Artifacts"
 msgstr ""
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:10
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:22
 msgid ""
 "The plans, screenshots and pages the agents make, in the project's "
 "artifacts directory."
 msgstr ""
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:12
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:35
+#, javascript-format
+msgid "Only the newest ${ count } file is shown."
+msgid_plural "Only the newest ${ count } files are shown."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:37
 msgid "Plans, screenshots and pages the agents make go in:"
+msgstr ""
+
+#: src/projects/artifacts/components/artifacts.js:36
+msgid "Image"
+msgstr ""
+
+#: src/projects/artifacts/components/artifacts.js:38
+msgid "Page"
+msgstr ""
+
+#: src/projects/artifacts/components/artifacts.js:40
+msgid "Markdown"
+msgstr ""
+
+#: src/projects/artifacts/components/artifacts.js:42
+msgid "Text"
+msgstr ""
+
+#: src/projects/artifacts/components/artifacts.js:44
+msgid "PDF"
+msgstr ""
+
+#: src/projects/artifacts/components/artifacts.js:46
+msgid "Video"
+msgstr ""
+
+#: src/projects/artifacts/components/artifacts.js:48
+msgid "Audio"
+msgstr ""
+
+#: src/files/FilesShowPage.svelte:97
+#: src/projects/artifacts/components/artifacts.js:50
+msgid "File"
+msgstr ""
+
+#: src/projects/artifacts/components/ArtifactView.svelte:27
+msgid "This file is too large to show here. Open it in the browser."
+msgstr ""
+
+#: src/projects/artifacts/components/ArtifactView.svelte:28
+msgid "This file isn't text Arc can show. Open it in the browser."
+msgstr ""
+
+#: src/projects/artifacts/components/ArtifactView.svelte:29
+msgid "The file's link could not be made, so it can't be shown."
+msgstr ""
+
+#: src/projects/artifacts/components/ArtifactView.svelte:37
+msgid "Arc can't show this kind of file. Open it in the browser."
 msgstr ""
 
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:35
@@ -1159,7 +1227,7 @@ msgstr ""
 msgid "The agent isn't running in its terminal."
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:80
+#: src/lib/arc/breadcrumbs.js:83
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:82
 #: src/projects/agents/components/AgentMessage.svelte:16
@@ -1225,7 +1293,7 @@ msgid ""
 "first prompt."
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:74
+#: src/lib/arc/breadcrumbs.js:75
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
@@ -2251,24 +2319,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1150
+#: src/lib/core/http-api.js:1202
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1580
+#: src/lib/core/http-api.js:1632
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1584
+#: src/lib/core/http-api.js:1636
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1588
+#: src/lib/core/http-api.js:1640
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1169
+#: src/lib/core/http-api.js:1221
 msgid "Could not copy the image"
 msgstr ""
 
@@ -2323,7 +2391,7 @@ msgid ""
 "artifacts directory."
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:51
+#: src/lib/arc/breadcrumbs.js:52
 #: src/lib/arc/project_sections.js:39
 msgid "Project"
 msgstr ""
@@ -2412,10 +2480,6 @@ msgstr ""
 #: src/files/files_as_reactions.js:81
 #: src/files/files_as_reactions.js:113
 msgid "A file"
-msgstr ""
-
-#: src/files/FilesShowPage.svelte:97
-msgid "File"
 msgstr ""
 
 #: src/files/FilesShowPage.svelte:98
