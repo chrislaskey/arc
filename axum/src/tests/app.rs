@@ -1940,3 +1940,35 @@ async fn pull_requests_match_a_repository_and_fetch_with_the_bearer_token_alone(
     );
     std::fs::remove_dir_all(&folder).ok();
 }
+
+#[tokio::test]
+async fn artifacts_links_file_with_an_unknown_token_is_404_and_sandboxed() {
+    let router = test_router().await;
+    let (status, headers, _) = send_with(
+        &router.router,
+        None,
+        None,
+        Method::GET,
+        "/api/artifacts_links/not-a-token/plan.md",
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let policy = headers
+        .get(header::CONTENT_SECURITY_POLICY)
+        .and_then(|policy| policy.to_str().ok());
+    assert!(
+        policy.is_some_and(|policy| policy.starts_with("sandbox ")),
+        "{policy:?}"
+    );
+    let project = uuid::Uuid::now_v7();
+    let (status, _) = send_as(
+        &router.router,
+        None,
+        Method::POST,
+        &format!("/api/projects/{project}/artifacts_links"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "a link takes the token");
+}

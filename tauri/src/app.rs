@@ -9,6 +9,8 @@ pub mod agents_prompts;
 pub mod agents_statuses;
 pub mod agents_terminal_windows;
 pub mod agents_terminals;
+pub mod artifacts;
+pub mod artifacts_links;
 pub mod avatars;
 pub mod code_changes;
 pub mod comments;

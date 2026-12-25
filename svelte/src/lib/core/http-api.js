@@ -524,6 +524,58 @@ export function codeChangesList(projectId) {
 }
 
 /**
+ * @typedef {"image" | "html" | "markdown" | "text" | "pdf" | "video" | "audio" | "other"} ArtifactKind
+ * @typedef {{path: string, size: number, modified_at: string, kind: ArtifactKind}} ArtifactFile
+ * @typedef {{directory: string, files: ArtifactFile[], truncated: boolean}} ArtifactsList
+ * @typedef {{type: "linked"} | {type: "text", text: string} | {type: "markdown", html: string} | {type: "too_large"} | {type: "not_text"}} ArtifactContent
+ * @typedef {{file: ArtifactFile, content: ArtifactContent}} Artifact
+ * @typedef {{url: string, expires_at: string}} ArtifactsLink
+ */
+
+// A project's artifacts are read on the server's disk, and its files
+// served at a link's address, see core/src/app/artifacts.rs and
+// core/src/app/artifacts_links.rs.
+
+/**
+ * The files in the project's artifacts directory, newest first.
+ * @param {string} projectId
+ * @returns {Promise<ArtifactsList>}
+ */
+export function artifactsList(projectId) {
+  return send("GET", `/api/projects/${encodeURIComponent(projectId)}/artifacts`);
+}
+
+/**
+ * One artifact, by its path from the directory, with its text, or its
+ * Markdown as HTML.
+ * @param {string} projectId
+ * @param {string} path
+ * @returns {Promise<Artifact>}
+ */
+export function artifactsGet(projectId, path) {
+  return send("GET", `/api/projects/${encodeURIComponent(projectId)}/artifacts/${path.split("/").map(encodeURIComponent).join("/")}`);
+}
+
+/**
+ * A link that opens the project's artifacts for some hours: a file's
+ * address is its `url`, then the file's path.
+ * @param {string} projectId
+ * @returns {Promise<ArtifactsLink>}
+ */
+export function artifactsLinksCreate(projectId) {
+  return send("POST", `/api/projects/${encodeURIComponent(projectId)}/artifacts_links`);
+}
+
+/**
+ * Opens an artifact's address in the system browser.
+ * @param {string} url
+ * @returns {Promise<void>}
+ */
+export async function artifactsLinksOpen(url) {
+  window.open(url, "_blank", "noopener");
+}
+
+/**
  * @typedef {{id: string, project_id: string, user_id: string, number: number, note: string, agent_id: string | null, submitted_at: string | null, inserted_at: string, updated_at: string, version: number}} Review
  * @typedef {{id: string, review_id: string, project_id: string, user_id: string, path: string, line: number, end_line: number, line_text: string, commit_sha: string, body: string, resolved_at: string | null, inserted_at: string, updated_at: string, version: number}} ReviewComment
  * @typedef {{comment_id: string, state: "same" | "moved" | "changed" | "removed", line: number, end_line: number, line_text: string}} ReviewCommentPlace

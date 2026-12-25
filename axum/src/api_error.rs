@@ -27,6 +27,7 @@ use app_core::accounts::unsubscribes::UnsubscribeError;
 use app_core::accounts::user_product_grants::UserProductGrantError;
 use app_core::accounts::user_roles::UserRoleError;
 use app_core::app::agents::AgentError;
+use app_core::app::artifacts::ArtifactError;
 use app_core::app::avatars::AvatarError;
 use app_core::app::code_changes::CodeChangesError;
 use app_core::app::comments::CommentError;
@@ -173,6 +174,24 @@ impl From<RepositoryError> for ApiError {
             RepositoryError::Community(error) => ApiError::from(error),
             // Online reads are a device's; the server answers its own
             error => ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, error.to_string()),
+        }
+    }
+}
+
+impl From<ArtifactError> for ApiError {
+    fn from(error: ArtifactError) -> Self {
+        let status = match &error {
+            ArtifactError::NotFound { .. } => StatusCode::NOT_FOUND,
+            ArtifactError::PathRefused { .. } => StatusCode::UNPROCESSABLE_ENTITY,
+            // Online reads are a device's; the server answers its own
+            ArtifactError::Project(_)
+            | ArtifactError::OnlineRead(_)
+            | ArtifactError::User(_)
+            | ArtifactError::Read(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        match error {
+            ArtifactError::Project(error) => ApiError::from(error),
+            error => ApiError::new(status, error.to_string()),
         }
     }
 }

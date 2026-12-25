@@ -24,11 +24,11 @@ use crate::accounts::{
 use crate::api_error::ApiError;
 use crate::app::{
     agents, agents_messages, agents_prompt_images, agents_prompts, agents_statuses,
-    agents_terminal_windows, agents_terminals, avatars, code_changes, comments, communities,
-    communities_feed, current_community, current_user, feeds_viewed, files, files_reactions,
-    github_cli, invites, join_requests, memberships, personal_feed, posts, posts_communities,
-    posts_reactions, projects, projects_commits, projects_rebases, pull_requests, repositories,
-    reviews, reviews_answers, reviews_comments, reviews_messages,
+    agents_terminal_windows, agents_terminals, artifacts, artifacts_links, avatars, code_changes,
+    comments, communities, communities_feed, current_community, current_user, feeds_viewed, files,
+    files_reactions, github_cli, invites, join_requests, memberships, personal_feed, posts,
+    posts_communities, posts_reactions, projects, projects_commits, projects_rebases,
+    pull_requests, repositories, reviews, reviews_answers, reviews_comments, reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -129,6 +129,16 @@ fn app_api() -> Router<AppState> {
         .route(
             "/api/reviews_comments/{id}/resolved",
             put(reviews_comments::resolve),
+        )
+        .route("/api/projects/{id}/artifacts", get(artifacts::list))
+        .route("/api/projects/{id}/artifacts/{*path}", get(artifacts::get))
+        .route(
+            "/api/projects/{id}/artifacts_links",
+            post(artifacts_links::create),
+        )
+        .route(
+            "/api/artifacts_links/{token}/{*path}",
+            get(artifacts_links::file),
         )
         .route("/api/projects/{id}/merge", post(projects::merge))
         .route("/api/projects/{id}/close", post(projects::close))
