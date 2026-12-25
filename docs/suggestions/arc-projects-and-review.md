@@ -41,6 +41,13 @@ does sessions and artifacts is summarized at the end.
   untracked files), file by file, with syntax colours; a change in a
   Rust or Elixir function shows the whole function. A files panel on
   the left can be hidden. See `arc-code.md`.
+- **Artifacts** (2026-12-25): `/projects/:id/artifacts` lists the files
+  in the artifacts directory as tiles, newest first, and refreshes every
+  5 seconds. An artifact's page shows the file in the app, with Open in
+  browser beside it. Images, PDFs and HTML pages (in a sandboxed frame)
+  come from a 12-hour link; Markdown and text come from core. Agents are
+  told the directory, and a prompt can take any file. See
+  `arc-artifacts.md`.
 - **Repositories from the server**: New project's repositories, and the
   directories in Settings with their counts, are found on the server's
   disk; a device asks `GET /api/repositories`.

@@ -110,6 +110,16 @@ Decided in `arc-projects-and-review.md`.
   `services/agents/container.rs`, and the artifacts directory may not be
   mounted in the container. Not checked against a real Codex either,
   since none is installed here.
+- **On the web, artifacts show as a list only.** Asking for a link takes
+  the bearer token, which the browser's pages don't send, so on the web
+  there are no pictures and no frames. This fits "The web is for
+  signing in at most" in `arc-projects-and-review.md`.
+- **An HTML artifact can't reach the app's commands.** Under `bin/dev`
+  the frame's address shares the app's origin, but the CSP sandbox
+  gives the frame an opaque origin of its own. Tauri 2 also asks each
+  command for a key that only the app's own page holds.
+- **Commits:** one per step, local, none pushed, as in the earlier
+  sessions.
 - **The route for the files has no user.** It uses the token alone.
   Listing (`GET /api/projects/:id/artifacts`) and getting a file take
   `CurrentUser`, as `code_changes` does. Asking for a link
@@ -130,3 +140,5 @@ Decided in `arc-projects-and-review.md`.
   worktree and closed projects stay as history.
 - Live updates pushed from the server (a file watcher) instead of
   polling every 5 seconds.
+- Images in a Markdown artifact with a relative path (`![](shot.png)`)
+  don't show yet: the app would have to point them at the link.
