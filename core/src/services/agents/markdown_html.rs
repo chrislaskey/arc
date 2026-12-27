@@ -22,6 +22,17 @@ pub fn render_markdown_html(markdown: &str) -> String {
     markdown_to_html(markdown, &markdown_options())
 }
 
+/// The Markdown as HTML, each link's address replaced by what
+/// `rewrite_link` gives for it. Raw HTML is left out.
+pub fn render_markdown_html_with_links(
+    markdown: &str,
+    rewrite_link: impl Fn(&str) -> String + std::panic::RefUnwindSafe + Send + Sync + 'static,
+) -> String {
+    let mut options = markdown_options();
+    options.extension.link_url_rewriter = Some(std::sync::Arc::new(rewrite_link));
+    markdown_to_html(markdown, &options)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

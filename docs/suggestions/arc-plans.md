@@ -287,18 +287,47 @@ Kept from the Code page in the mockup (not discussed):
   Reopen.
 - Each draft ask has Edit and Delete.
 
+## Build plan (2026-12-27)
+
+The user asked to build round 4 (`pages.html`) as it stands, step by
+step, with a commit per step, and nothing beyond what was discussed.
+Their check of round 4: Reply, Resolve and Reopen on an answered ask,
+and Edit and Delete on a draft, stay, as on the Code page.
+
+A plan is a folder `plans/<slug>/` in the project's artifacts directory,
+with `plan.md` as its entry point. Every read happens on the server's
+disk, and a device asks the server, as Artifacts does.
+
+1. **Read a plan, in core.** `plans::list`: the project's plans, each
+   with its title (plan.md's `# ` line) and its open count. `plans::get`:
+   plan.md as lines, and its Open list. `plans_files::get`: any file of
+   the plan, as lines. The line parsing happens in Rust. A line is a
+   heading, a group (a `**bold**` line alone), an item (a `- ` or
+   numbered line; `- [ ]` makes it open), a quote, a paragraph, a code
+   block or a table. Each line has its number, its source text, its
+   HTML, and its `→` link resolved from the plan's folder. Links inside
+   the HTML are rewritten so that the page opens them as plan files.
+2. **API, Tauri commands and `lib/core`** for the reads in step 1.
+3. **Pages.** A Plans tile in the project's gutter. The plans index.
+   plan.md's page: its lines, the `→` that opens a file, the Open panel
+   on the right, Reload. A file's page: back to plan.md and the same
+   lines, with no Open panel.
+4. **Open in vim.** The server opens a Rex window in the current Rex
+   session, running vim on the file. It is on both pages.
+5. **Reviews of a plan, in core**, reusing Code reviews' tables and
+   machinery: a comment on a line of a plan file, the draft, Submit with
+   a prompt for plans, answers read from the agent's transcript,
+   replies, Resolve, and comments that follow their line by its text.
+6. **API, commands and `lib/core`** for step 5.
+7. **Asking on the pages.** Ask shown on hover, the box with Add to
+   review, draft asks with Edit and Delete, the Submit bar with a note,
+   the Reviews panel, answers with Reply, Resolve and Reopen, folding
+   read answers, and the glow. An ask's row opens its file at its line.
+8. **Close and Show closed.** Close resolves a review's asks and stops
+   its agent. Show closed lists the closed reviews.
+9. **A review's page**, as on the Code page, reached from its name.
+
 ## Open questions for you
 
-- Should Resolve be allowed without recording, leaving the box in place?
-- Should the Code page's column move to the right?
-
-- Inline and Wide together, with Beside, stacked panes and the plain
-  detail page (8) dropped?
-- One agent per detail file, one per plan, or both?
-- Should changed lines be marked until you read them (7)? That needs
-  "last read" stored for each person and plan.
-- Does Arc notice changed files on its own, or only on Reload?
-- Should plans also show on the Artifacts page?
-- Open in editor runs on the server, where the files are. That works for
-  vim in Rex. A desktop editor on another machine would need something
-  else.
+- Open in editor as a per-person setting: when? Step 4 opens vim only,
+  as agreed for the start.
