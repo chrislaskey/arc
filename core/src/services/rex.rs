@@ -303,6 +303,26 @@ impl Rex {
         })
     }
 
+    /// Opens a window (a tab) labeled `label` in the session
+    /// `session_id`, or in the one Rex picks without it, running `command`
+    /// in `directory`.
+    pub async fn create_window(
+        &self,
+        session_id: Option<&str>,
+        label: &str,
+        directory: &str,
+        command: &[String],
+    ) -> Result<(), RexError> {
+        let mut args = vec!["window", "new", label, "--cwd", directory];
+        if let Some(session_id) = session_id {
+            args.extend(["-s", session_id]);
+        }
+        args.push("--");
+        args.extend(command.iter().map(String::as_str));
+        self.run(&args).await?;
+        Ok(())
+    }
+
     /// Types `text` into a terminal and presses Enter.
     pub async fn send_command(&self, block_id: &str, text: &str) -> Result<(), RexError> {
         self.run(&["send", "-b", block_id, text]).await?;

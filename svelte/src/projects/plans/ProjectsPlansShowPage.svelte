@@ -2,7 +2,7 @@
      line by line (components/PlanLines.svelte), with a line's → opening
      its file's page, and on the right the Open panel, the lines not
      agreed yet. Reload reads the files again, after an agent or an
-     editor changed them. See docs/suggestions/arc-plans.md. -->
+     editor changed them; Open in vim opens plan.md in a Rex window. See docs/suggestions/arc-plans.md. -->
 <script>
   import { t } from "ttag";
   import { pathParams } from "../../lib/router.js";
@@ -14,12 +14,16 @@
   import PageHeader from "../../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../../lib/arc/components/PageWithBackground.svelte";
   import PlanLines from "./components/PlanLines.svelte";
+  import PlansEditorButton from "./components/PlansEditorButton.svelte";
   import PlansOpenPanel from "./components/PlansOpenPanel.svelte";
+  import { PLAN_FILE } from "./components/plans.js";
 
   const id = pathParams().id;
   const slug = pathParams().plan;
   loaded(() => currentProjectLoad(id), { table: "app_projects" });
   const plan = loaded(() => plansGet(id, slug), { table: "app_projects" });
+
+  let editorError = $state("");
 </script>
 
 <PageWithBackground>
@@ -35,12 +39,14 @@
         <Icon name="hero-arrow-path-micro" class="size-4" />
         {t`Reload`}
       </Button>
+      <PlansEditorButton projectId={id} plan={slug} path={PLAN_FILE} onerror={(message) => (editorError = message)} />
     {/snippet}
   </PageHeader>
   {#if plan.needsConnection}
     <Text tone="muted">{t`Plans need a connection to the server.`}</Text>
   {/if}
   <ErrorMessage message={plan.error} />
+  <ErrorMessage message={editorError} />
   {#if plan.value}
     <div class="flex items-start gap-6 max-sm:flex-col">
       <article class="min-w-0 flex-1">

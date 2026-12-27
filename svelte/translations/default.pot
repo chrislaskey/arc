@@ -445,13 +445,13 @@ msgstr ""
 
 #: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:53
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:18
-#: src/projects/plans/ProjectsPlansShowPage.svelte:23
-#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:24
+#: src/projects/plans/ProjectsPlansShowPage.svelte:27
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:27
 msgid "Reload"
 msgstr ""
 
-#: src/projects/plans/ProjectsPlansShowPage.svelte:24
-#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:25
+#: src/projects/plans/ProjectsPlansShowPage.svelte:32
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:31
 msgid "Plans need a connection to the server."
 msgstr ""
 
@@ -487,12 +487,16 @@ msgstr ""
 msgid "A plan is a folder with a plan.md, in:"
 msgstr ""
 
-#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:30
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:37
 msgid "This file is empty."
 msgstr ""
 
 #: src/projects/plans/components/PlansOpenPanel.svelte:23
 msgid "Nothing open: every line is settled."
+msgstr ""
+
+#: src/projects/plans/components/PlansEditorButton.svelte:34
+msgid "Open in vim"
 msgstr ""
 
 #: src/projects/components/ProjectsFromPullRequest.svelte:141
@@ -2365,24 +2369,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1248
+#: src/lib/core/http-api.js:1260
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1678
+#: src/lib/core/http-api.js:1690
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1682
+#: src/lib/core/http-api.js:1694
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1686
+#: src/lib/core/http-api.js:1698
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1267
+#: src/lib/core/http-api.js:1279
 msgid "Could not copy the image"
 msgstr ""
 

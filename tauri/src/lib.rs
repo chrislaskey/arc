@@ -148,6 +148,7 @@ pub fn run() {
             app::artifacts_links::artifacts_links_open,
             app::plans::plans_list,
             app::plans::plans_get,
+            app::plans_editor_windows::plans_editor_windows_create,
             app::plans_files::plans_files_get,
             app::reviews::reviews_list,
             app::reviews::reviews_get,

@@ -29,6 +29,7 @@ pub mod local_users;
 pub mod memberships;
 pub mod personal_feed;
 pub mod plans;
+pub mod plans_editor_windows;
 pub mod plans_files;
 pub mod posts;
 pub mod posts_communities;

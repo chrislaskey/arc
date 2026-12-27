@@ -1,6 +1,6 @@
 <!-- A file of a plan, at /projects/:id/plans/:plan/files/<path>: the file
      a line's → or a link opens, shown line by line just as plan.md is,
-     with a link back to plan.md, and Reload. See
+     with a link back to plan.md, Reload, and Open in vim. See
      docs/suggestions/arc-plans.md. -->
 <script>
   import { t } from "ttag";
@@ -13,12 +13,15 @@
   import PageHeader from "../../../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../../../lib/arc/components/PageWithBackground.svelte";
   import PlanLines from "../components/PlanLines.svelte";
+  import PlansEditorButton from "../components/PlansEditorButton.svelte";
 
   const id = pathParams().id;
   const slug = pathParams().plan;
   const path = pathParams().path;
   loaded(() => currentProjectLoad(id), { table: "app_projects" });
   const file = loaded(() => plansFilesGet(id, slug, path), { table: "app_projects" });
+
+  let editorError = $state("");
 </script>
 
 <PageWithBackground>
@@ -34,12 +37,14 @@
         <Icon name="hero-arrow-path-micro" class="size-4" />
         {t`Reload`}
       </Button>
+      <PlansEditorButton projectId={id} plan={slug} {path} onerror={(message) => (editorError = message)} />
     {/snippet}
   </PageHeader>
   {#if file.needsConnection}
     <Text tone="muted">{t`Plans need a connection to the server.`}</Text>
   {/if}
   <ErrorMessage message={file.error} />
+  <ErrorMessage message={editorError} />
   {#if file.value}
     <article class="max-w-4xl min-w-0">
       {#if file.value.lines.length}

@@ -46,6 +46,8 @@ pub enum PlanError {
     NotText { path: String },
     #[error("the plan could not be read: {0}")]
     Read(String),
+    #[error("the file could not be opened in the editor: {0}")]
+    Editor(String),
 }
 
 /// A plan, as the plans index shows it.

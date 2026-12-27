@@ -203,7 +203,8 @@ impl From<ProjectPlanError> for ApiError {
             ProjectPlanError::NotFound { .. } => StatusCode::NOT_FOUND,
             ProjectPlanError::PathRefused { .. }
             | ProjectPlanError::TooLarge { .. }
-            | ProjectPlanError::NotText { .. } => StatusCode::UNPROCESSABLE_ENTITY,
+            | ProjectPlanError::NotText { .. }
+            | ProjectPlanError::Editor(_) => StatusCode::UNPROCESSABLE_ENTITY,
             // Online reads are a device's; the server answers its own
             ProjectPlanError::Project(_)
             | ProjectPlanError::OnlineRead(_)

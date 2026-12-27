@@ -571,6 +571,18 @@ export function plansGet(projectId, plan) {
 }
 
 /**
+ * Open in vim: opens a file of the plan in vim, in a new Rex window on
+ * the server's machine.
+ * @param {string} projectId
+ * @param {string} plan
+ * @param {string} path from the plan's folder
+ * @returns {Promise<{path: string}>}
+ */
+export function plansEditorWindowsCreate(projectId, plan, path) {
+  return invoke("plans_editor_windows_create", { projectId, plan, path });
+}
+
+/**
  * A file of a plan, as lines, by its path from the plan's folder.
  * @param {string} projectId
  * @param {string} plan

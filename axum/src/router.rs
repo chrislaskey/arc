@@ -27,9 +27,9 @@ use crate::app::{
     agents_terminal_windows, agents_terminals, artifacts, artifacts_links, avatars, code_changes,
     comments, communities, communities_feed, current_community, current_user, feeds_viewed, files,
     files_reactions, github_cli, invites, join_requests, memberships, personal_feed, plans,
-    plans_files, posts, posts_communities, posts_reactions, projects, projects_commits,
-    projects_rebases, pull_requests, repositories, reviews, reviews_answers, reviews_comments,
-    reviews_messages,
+    plans_editor_windows, plans_files, posts, posts_communities, posts_reactions, projects,
+    projects_commits, projects_rebases, pull_requests, repositories, reviews, reviews_answers,
+    reviews_comments, reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -134,6 +134,10 @@ fn app_api() -> Router<AppState> {
         .route("/api/projects/{id}/artifacts", get(artifacts::list))
         .route("/api/projects/{id}/plans", get(plans::list))
         .route("/api/projects/{id}/plans/{plan}", get(plans::get))
+        .route(
+            "/api/projects/{id}/plans/{plan}/editor_windows",
+            post(plans_editor_windows::create),
+        )
         .route(
             "/api/projects/{id}/plans/{plan}/files/{*path}",
             get(plans_files::get),

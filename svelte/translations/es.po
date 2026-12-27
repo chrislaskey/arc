@@ -445,13 +445,13 @@ msgstr "Inicia sesión para crear un proyecto."
 
 #: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:53
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:18
-#: src/projects/plans/ProjectsPlansShowPage.svelte:23
-#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:24
+#: src/projects/plans/ProjectsPlansShowPage.svelte:27
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:27
 msgid "Reload"
 msgstr "Recargar"
 
-#: src/projects/plans/ProjectsPlansShowPage.svelte:24
-#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:25
+#: src/projects/plans/ProjectsPlansShowPage.svelte:32
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:31
 msgid "Plans need a connection to the server."
 msgstr "Los planes necesitan conexión con el servidor."
 
@@ -467,10 +467,11 @@ msgid ""
 "The plans agents write with you, each a folder of Markdown in the project's "
 "artifacts directory."
 msgstr ""
-"Los planes que los agentes escriben contigo, cada uno una carpeta de Markdown "
-"en el directorio de artefactos del proyecto."
+"Los planes que los agentes escriben contigo, cada uno una carpeta de "
+"Markdown en el directorio de artefactos del proyecto."
 
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:23
+#, javascript-format
 msgid "${ count } open"
 msgid_plural "${ count } open"
 msgstr[0] "${ count } abierta"
@@ -488,13 +489,17 @@ msgstr "Todavía no hay planes."
 msgid "A plan is a folder with a plan.md, in:"
 msgstr "Un plan es una carpeta con un plan.md, en:"
 
-#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:30
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:37
 msgid "This file is empty."
 msgstr "Este archivo está vacío."
 
 #: src/projects/plans/components/PlansOpenPanel.svelte:23
 msgid "Nothing open: every line is settled."
 msgstr "Nada abierto: todas las líneas están acordadas."
+
+#: src/projects/plans/components/PlansEditorButton.svelte:34
+msgid "Open in vim"
+msgstr "Abrir en vim"
 
 #: src/projects/components/ProjectsFromPullRequest.svelte:141
 #, javascript-format
@@ -2447,24 +2452,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1248
+#: src/lib/core/http-api.js:1260
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1678
+#: src/lib/core/http-api.js:1690
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1682
+#: src/lib/core/http-api.js:1694
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1686
+#: src/lib/core/http-api.js:1698
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1267
+#: src/lib/core/http-api.js:1279
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
