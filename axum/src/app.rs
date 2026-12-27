@@ -26,6 +26,8 @@ pub mod invites;
 pub mod join_requests;
 pub mod memberships;
 pub mod personal_feed;
+pub mod plans;
+pub mod plans_files;
 pub mod posts;
 pub mod posts_communities;
 pub mod posts_reactions;

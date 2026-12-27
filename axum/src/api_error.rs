@@ -41,6 +41,7 @@ use app_core::app::files_reactions::FileReactionError;
 use app_core::app::invites::InviteError;
 use app_core::app::join_requests::JoinRequestError;
 use app_core::app::memberships::MembershipError;
+use app_core::app::plans::PlanError as ProjectPlanError;
 use app_core::app::posts::PostError;
 use app_core::app::posts_communities::PostCommunityError;
 use app_core::app::posts_reactions::PostReactionError;
@@ -191,6 +192,26 @@ impl From<ArtifactError> for ApiError {
         };
         match error {
             ArtifactError::Project(error) => ApiError::from(error),
+            error => ApiError::new(status, error.to_string()),
+        }
+    }
+}
+
+impl From<ProjectPlanError> for ApiError {
+    fn from(error: ProjectPlanError) -> Self {
+        let status = match &error {
+            ProjectPlanError::NotFound { .. } => StatusCode::NOT_FOUND,
+            ProjectPlanError::PathRefused { .. }
+            | ProjectPlanError::TooLarge { .. }
+            | ProjectPlanError::NotText { .. } => StatusCode::UNPROCESSABLE_ENTITY,
+            // Online reads are a device's; the server answers its own
+            ProjectPlanError::Project(_)
+            | ProjectPlanError::OnlineRead(_)
+            | ProjectPlanError::User(_)
+            | ProjectPlanError::Read(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        match error {
+            ProjectPlanError::Project(error) => ApiError::from(error),
             error => ApiError::new(status, error.to_string()),
         }
     }

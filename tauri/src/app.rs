@@ -28,6 +28,8 @@ pub mod last_visited_page;
 pub mod local_users;
 pub mod memberships;
 pub mod personal_feed;
+pub mod plans;
+pub mod plans_files;
 pub mod posts;
 pub mod posts_communities;
 pub mod posts_reactions;

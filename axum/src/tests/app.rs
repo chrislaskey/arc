@@ -1764,6 +1764,53 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     assert_eq!(status, StatusCode::CONFLICT, "no worktree to compare");
     let (status, _) = send(&router, Method::POST, &format!("{path}/close"), None).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "merged already");
+
+    let plans =
+        std::path::PathBuf::from(created["artifacts_directory"].as_str().unwrap()).join("plans");
+    std::fs::create_dir_all(plans.join("plans-in-arc/questions")).expect("folders");
+    std::fs::write(
+        plans.join("plans-in-arc/plan.md"),
+        "# Plans in Arc\n\n## Questions [→](questions/00.md)\n\n- [ ] Where does a → open? [→](questions/05.md)\n",
+    )
+    .expect("written");
+    std::fs::write(
+        plans.join("plans-in-arc/questions/05.md"),
+        "# Where does a → open?\n\nSee [the list](00.md).",
+    )
+    .expect("written");
+    let (status, listed) = get(&router, &format!("{path}/plans")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed["plans"][0]["slug"], json!("plans-in-arc"));
+    assert_eq!(listed["plans"][0]["open_count"], json!(1));
+    let (status, plan) = get(&router, &format!("{path}/plans/plans-in-arc")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(plan["title"], json!("Plans in Arc"));
+    assert_eq!(
+        plan["open"][0]["lines"][0]["link"],
+        json!("questions/05.md")
+    );
+    let (status, file) = get(
+        &router,
+        &format!("{path}/plans/plans-in-arc/files/questions/05.md"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        file["lines"][0]["html"],
+        json!("See <a href=\"#plan-file:questions/00.md\">the list</a>.")
+    );
+    let (status, _) = get(
+        &router,
+        &format!("{path}/plans/plans-in-arc/files/questions/04.md"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = get(
+        &router,
+        &format!("{path}/plans/plans-in-arc/files/..%2F..%2Fplan.md"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     std::fs::remove_dir_all(&folder).expect("removed");
 }
 

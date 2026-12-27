@@ -536,6 +536,52 @@ export function codeChangesList(projectId) {
 }
 
 /**
+ * @typedef {"heading" | "group" | "item" | "quote" | "paragraph" | "code" | "table" | "rule"} PlanLineKind
+ * @typedef {{number: number, kind: PlanLineKind, level: number, indent: number, marker: string | null, open: boolean, text: string, html: string, link: string | null}} PlanLine
+ * @typedef {{path: string, title: string | null, lines: PlanLine[], modified_at: string}} PlanFile
+ * @typedef {{slug: string, title: string, open_count: number, modified_at: string}} PlanSummary
+ * @typedef {{directory: string, plans: PlanSummary[]}} PlansList
+ * @typedef {{html: string, lines: PlanLine[]}} PlanOpenSection
+ * @typedef {{slug: string, title: string, directory: string, file: PlanFile, open: PlanOpenSection[]}} Plan
+ */
+
+// A project's plans: folders of Markdown in its artifacts directory, read
+// on the server's disk as lines, see core/src/app/plans.rs and
+// core/src/app/plans_files.rs. A link in a line's HTML to a file of the
+// plan reads `#plan-file:<path>`, and to another artifact
+// `#plan-artifact:<path>`.
+
+/**
+ * The project's plans, the last changed first.
+ * @param {string} projectId
+ * @returns {Promise<PlansList>}
+ */
+export function plansList(projectId) {
+  return invoke("plans_list", { projectId });
+}
+
+/**
+ * A plan: its plan.md as lines, and its open lines by section.
+ * @param {string} projectId
+ * @param {string} plan
+ * @returns {Promise<Plan>}
+ */
+export function plansGet(projectId, plan) {
+  return invoke("plans_get", { projectId, plan });
+}
+
+/**
+ * A file of a plan, as lines, by its path from the plan's folder.
+ * @param {string} projectId
+ * @param {string} plan
+ * @param {string} path
+ * @returns {Promise<PlanFile>}
+ */
+export function plansFilesGet(projectId, plan, path) {
+  return invoke("plans_files_get", { projectId, plan, path });
+}
+
+/**
  * @typedef {"image" | "html" | "markdown" | "text" | "pdf" | "video" | "audio" | "other"} ArtifactKind
  * @typedef {{path: string, size: number, modified_at: string, kind: ArtifactKind}} ArtifactFile
  * @typedef {{directory: string, files: ArtifactFile[], truncated: boolean}} ArtifactsList

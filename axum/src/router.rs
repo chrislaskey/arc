@@ -26,9 +26,10 @@ use crate::app::{
     agents, agents_messages, agents_prompt_files, agents_prompts, agents_statuses,
     agents_terminal_windows, agents_terminals, artifacts, artifacts_links, avatars, code_changes,
     comments, communities, communities_feed, current_community, current_user, feeds_viewed, files,
-    files_reactions, github_cli, invites, join_requests, memberships, personal_feed, posts,
-    posts_communities, posts_reactions, projects, projects_commits, projects_rebases,
-    pull_requests, repositories, reviews, reviews_answers, reviews_comments, reviews_messages,
+    files_reactions, github_cli, invites, join_requests, memberships, personal_feed, plans,
+    plans_files, posts, posts_communities, posts_reactions, projects, projects_commits,
+    projects_rebases, pull_requests, repositories, reviews, reviews_answers, reviews_comments,
+    reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -131,6 +132,12 @@ fn app_api() -> Router<AppState> {
             put(reviews_comments::resolve),
         )
         .route("/api/projects/{id}/artifacts", get(artifacts::list))
+        .route("/api/projects/{id}/plans", get(plans::list))
+        .route("/api/projects/{id}/plans/{plan}", get(plans::get))
+        .route(
+            "/api/projects/{id}/plans/{plan}/files/{*path}",
+            get(plans_files::get),
+        )
         .route("/api/projects/{id}/artifacts/{*path}", get(artifacts::get))
         .route(
             "/api/projects/{id}/artifacts_links",
