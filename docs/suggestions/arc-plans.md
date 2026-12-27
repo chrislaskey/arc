@@ -423,6 +423,9 @@ Built:
   a Plans checkbox in Settings → Presets. Saved presets with none in
   Plans, as saved before Plans existed, get the shipped Plans presets.
   The plan pages' Submit bars show the Plans presets.
+- **Step 2, the plan format** (2026-12-27). `plans::instructions` says
+  how a plan's files are written, and `agents::artifacts_instructions`
+  ends with it, so every agent is told, and told again on resume.
 
 ## Not built: possible next steps
 

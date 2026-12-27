@@ -23,6 +23,7 @@ use thiserror::Error;
 use tokio::sync::OnceCell;
 use uuid::Uuid;
 
+use crate::app::plans;
 use crate::app::projects;
 use crate::app::users::UserError;
 use crate::data::app_agents::{
@@ -189,7 +190,8 @@ impl AgentSettings {
 }
 
 /// What an agent is told about the project's artifacts directory, so
-/// the files it makes for the person show on the Artifacts page. No
+/// the files it makes for the person show on the Artifacts page, and how
+/// a plan's files there are written (`plans::instructions`). No
 /// apostrophes, so it reads the same once shell quoted.
 pub(crate) fn artifacts_instructions(artifacts_directory: &str) -> String {
     format!(
@@ -198,7 +200,8 @@ pub(crate) fn artifacts_instructions(artifacts_directory: &str) -> String {
          Arc shows the person the files there, on the Artifacts page of the project. \
          Save in it what you make for the person to look at: plans, notes, \
          screenshots, recordings, and HTML pages they can open and use. \
-         Create the directory when it is missing. Never commit it."
+         Create the directory when it is missing. Never commit it. {}",
+        plans::instructions()
     )
 }
 
@@ -1143,6 +1146,7 @@ pub(crate) mod tests {
                 project.artifacts_directory
             );
             assert!(calls[1].starts_with(&told), "{}", calls[1]);
+            assert!(calls[1].contains("A plan is a folder plans/"), "{}", calls[1]);
 
             let without_rex = create_with(
                 &deployment,

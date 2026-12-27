@@ -28,6 +28,27 @@ pub const PLAN_FILE: &str = "plan.md";
 /// The most files of a plan's folder read for its last change.
 const MAX_FILES_LOOKED_AT: usize = 2_000;
 
+/// How a plan's files are written, as every agent is told beside the
+/// artifacts directory (`agents::artifacts_instructions`), so Arc can
+/// read what it writes. No apostrophes, so it reads the same once shell
+/// quoted.
+pub(crate) fn instructions() -> String {
+    format!(
+        "A plan is a folder {PLANS_FOLDER}/<name>/ in the artifacts directory, \
+         shown on the Plans page of the project. {PLAN_FILE} is its entry point: \
+         a # title, then ## sections of short lines, each a - line, \
+         grouped under a **bold** line alone when a section is long. \
+         A line ends with [→](<section>/<n>.md) to link the detail file that holds its details \
+         and the conversation that led to it. Detail files are numbered 01.md, 02.md and so on \
+         in a folder per section, and a section heading links the folder index 00.md, \
+         which lists every item of the section, including dropped ones. \
+         A line starting with - [ ] is not agreed yet, and a line with no box is settled. \
+         Settle a line by removing its box, never by writing - [x], \
+         and only once the person agrees. A dropped line leaves {PLAN_FILE} and stays in its 00.md. \
+         An extra file of a detail file is named <n>.md.<name>.<ext>, such as 01.md.screenshot.png."
+    )
+}
+
 #[derive(Debug, Error)]
 pub enum PlanError {
     #[error(transparent)]
@@ -276,6 +297,13 @@ mod tests {
     fn write(path: &Path, text: &str) {
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("folders");
         std::fs::write(path, text).expect("written");
+    }
+
+    #[test]
+    fn plans_instructions_have_no_apostrophes() {
+        let instructions = instructions();
+        assert!(instructions.contains("plans/<name>/"), "{instructions}");
+        assert!(!instructions.contains('\''), "{instructions}");
     }
 
     const PLAN: &str = "# Plans in Arc\n\n- [ ] Before any heading\n\n## Requirements\n\n- Settled\n- [ ] Not agreed yet\n\n## Questions\n\n**Design**\n- [ ] Where does a → open? [→](questions/05.md)\n- [ ] One agent per file? [→](questions/06.md)\n";
