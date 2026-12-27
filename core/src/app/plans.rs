@@ -143,6 +143,22 @@ pub(crate) async fn directory_of(
     project_id: Uuid,
     slug: &str,
 ) -> Result<PathBuf, PlanError> {
+    plain_slug(slug)?;
+    let project = projects::get(deployment, user, project_id).await?;
+    folder_in(&project.artifacts_directory, slug)
+}
+
+/// The folder of the plan `slug` in the artifacts directory, refused
+/// when the slug isn't a plain folder name.
+pub(crate) fn folder_in(artifacts_directory: &str, slug: &str) -> Result<PathBuf, PlanError> {
+    plain_slug(slug)?;
+    Ok(PathBuf::from(artifacts_directory)
+        .join(PLANS_FOLDER)
+        .join(slug))
+}
+
+/// Refuses a slug that isn't a plain folder name.
+fn plain_slug(slug: &str) -> Result<(), PlanError> {
     let mut components = Path::new(slug).components();
     let plain = matches!(
         (components.next(), components.next()),
@@ -153,10 +169,7 @@ pub(crate) async fn directory_of(
             path: slug.to_string(),
         });
     }
-    let project = projects::get(deployment, user, project_id).await?;
-    Ok(PathBuf::from(&project.artifacts_directory)
-        .join(PLANS_FOLDER)
-        .join(slug))
+    Ok(())
 }
 
 fn get_in(directory: &Path, slug: &str) -> Result<Plan, PlanError> {

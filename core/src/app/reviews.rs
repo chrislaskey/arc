@@ -1,5 +1,6 @@
-//! Reviews: comments on lines of a project's code, sent together to an
-//! agent of their own, see `docs/suggestions/arc-code-reviews.md`. An
+//! Reviews: comments on lines of a project's code, or of one of its
+//! plans' files, sent together to an agent of their own, see
+//! `docs/suggestions/arc-code-reviews.md` and `docs/suggestions/arc-plans.md`. An
 //! online table, as projects are: the server holds it, so a device asks
 //! it for every read and write. A review is a draft until it is
 //! submitted; a person's first comment in a project makes their draft,
@@ -20,6 +21,8 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::app::agents::{self, AgentError, AgentSettings, AgentStart};
+use crate::app::artifacts;
+use crate::app::plans;
 use crate::app::projects::{self, ProjectError};
 use crate::app::reviews_places::{self, ReviewCommentPlace};
 use crate::app::users::UserError;
@@ -76,6 +79,8 @@ pub enum ReviewError {
     ProjectNotActive,
     #[error("the file is not one the project changed")]
     PathNotChanged,
+    #[error("the file is not in the plan")]
+    PlanFileMissing,
     #[error("the file has no line {0}")]
     LineMissing(i32),
     #[error("only the comment's writer may change it")]
@@ -137,6 +142,7 @@ pub(crate) fn refused(reason: String) -> ReviewError {
         "review_empty" => ReviewError::ReviewEmpty,
         "not_found" => ReviewError::Rejected(reason),
         "path_not_changed" => ReviewError::PathNotChanged,
+        "plan_file_missing" => ReviewError::PlanFileMissing,
         "not_owner" => ReviewError::NotOwner,
         "review_submitted" => ReviewError::ReviewSubmitted,
         "review_not_submitted" => ReviewError::ReviewNotSubmitted,
@@ -165,8 +171,8 @@ impl From<GitDiffError> for ReviewError {
     }
 }
 
-/// The project's reviews the user sees, newest first, each with its
-/// comments: every submitted review, and the user's own draft.
+/// The project's reviews of its code the user sees, newest first, each
+/// with its comments: every submitted review, and the user's own draft.
 pub async fn list(
     deployment: &Deployment,
     user: &User,
@@ -182,7 +188,36 @@ pub async fn list(
         app_reviews_comments::list_visible_in_project(&mut tx, user.id, project_id).await?;
     let project = app_projects::get_visible(&mut tx, user.id, project_id).await?;
     tx.commit().await?;
-    let places = places_in(project.as_ref(), &comments).await;
+    let places = places_in(project.as_ref(), None, &comments).await;
+    Ok(with_comments(reviews, comments, &places))
+}
+
+/// The reviews of the project's plan `plan` the user sees, newest first,
+/// each with its comments, as `list`.
+pub async fn list_in_plan(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    plan: &str,
+) -> Result<Vec<ReviewWithComments>, ReviewError> {
+    if projects::asks_the_server(deployment).await? {
+        let path = format!(
+            "/api/projects/{project_id}/plans/{}/reviews",
+            artifacts::encoded_segments(plan)
+        );
+        return Ok(online_reads::get(deployment, &path).await?);
+    }
+    let mut tx = deployment.begin().await?;
+    let reviews = app_reviews::list_visible_in_plan(&mut tx, user.id, project_id, plan).await?;
+    let comments =
+        app_reviews_comments::list_visible_in_project(&mut tx, user.id, project_id).await?;
+    let project = app_projects::get_visible(&mut tx, user.id, project_id).await?;
+    tx.commit().await?;
+    let comments: Vec<ReviewComment> = comments
+        .into_iter()
+        .filter(|comment| reviews.iter().any(|review| review.id == comment.review_id))
+        .collect();
+    let places = places_in(project.as_ref(), Some(plan), &comments).await;
     Ok(with_comments(reviews, comments, &places))
 }
 
@@ -219,14 +254,20 @@ fn with_comments(
         .collect()
 }
 
-/// Where the comments' lines are now in the project's worktree: none
-/// when it is merged or closed, so has none.
+/// Where the comments' lines are now: in the plan's folder, for a review
+/// of the plan `plan`, else in the project's worktree, none when it is
+/// merged or closed, so has none.
 async fn places_in(
     project: Option<&Project>,
+    plan: Option<&str>,
     comments: &[ReviewComment],
 ) -> Vec<ReviewCommentPlace> {
-    match project {
-        Some(project) if project.status == ProjectStatus::Active => {
+    match (project, plan) {
+        (Some(project), Some(plan)) => match plans::folder_in(&project.artifacts_directory, plan) {
+            Ok(folder) => reviews_places::list_in(&folder, comments).await,
+            Err(_) => Vec::new(),
+        },
+        (Some(project), None) if project.status == ProjectStatus::Active => {
             reviews_places::list_in(Path::new(&project.worktree_path), comments).await
         }
         _ => Vec::new(),
@@ -250,7 +291,7 @@ pub async fn get(
     let comments = app_reviews_comments::list_in_review(&mut tx, review.id).await?;
     let project = app_projects::get_visible(&mut tx, user.id, review.project_id).await?;
     tx.commit().await?;
-    let places = places_in(project.as_ref(), &comments).await;
+    let places = places_in(project.as_ref(), review.plan.as_deref(), &comments).await;
     Ok(ReviewWithComments {
         review,
         comments,
@@ -464,13 +505,17 @@ async fn write_prompt(file: &Path, prompt: &str) -> std::io::Result<()> {
 }
 
 /// The review's prompt: what it is, how to answer, the note, then each
-/// comment numbered, with its file, lines, commit, code and words.
+/// comment numbered, with its file, lines, commit, code and words. A
+/// review of a plan has its plan's folder, and its files' lines.
 pub(crate) async fn prompt_for(
     project: &Project,
     review: &Review,
     note: &str,
     comments: &[ReviewComment],
 ) -> String {
+    if let Some(plan) = &review.plan {
+        return plan_prompt_for(project, review, plan, note, comments).await;
+    }
     let mut prompt = format!(
         "This is {} of the branch `{}`, written on Arc's Code page: comments on lines of the branch's changes.\n\n\
          Answer each comment on its own, under a heading with its number: `## 1`, `## 2` and so on. \
@@ -493,6 +538,49 @@ pub(crate) async fn prompt_for(
         let fence = fence_for(&code);
         prompt.push_str(&format!(
             "\n## {}. {}:{lines} (at {commit})\n\n{fence}\n{code}\n{fence}\n\n{}\n",
+            index + 1,
+            comment.path,
+            comment.body,
+        ));
+    }
+    prompt
+}
+
+/// The prompt of a review of the plan `plan`: what it is, where the plan
+/// is, how to answer, the note, then each comment numbered, with its
+/// file, lines, the lines as the file has them now, and its words.
+async fn plan_prompt_for(
+    project: &Project,
+    review: &Review,
+    plan: &str,
+    note: &str,
+    comments: &[ReviewComment],
+) -> String {
+    let folder = plans::folder_in(&project.artifacts_directory, plan)
+        .unwrap_or_else(|_| Path::new(&project.artifacts_directory).join(plans::PLANS_FOLDER));
+    let mut prompt = format!(
+        "This is {} of the plan `{plan}`, written on Arc's Plans page: comments on lines of the plan's files, in `{}`. \
+         `{}` is the plan's entry point; a line in it with `- [ ]` is not agreed yet.\n\n\
+         Answer each comment on its own, under a heading with its number: `## 1`, `## 2` and so on. \
+         Answer questions without changing files; change a file only when a comment asks for it, \
+         such as to check a line off, which removes its `- [ ]`.\n",
+        review_name(review),
+        folder.display(),
+        plans::PLAN_FILE,
+    );
+    if !note.is_empty() {
+        prompt.push_str(&format!("\n{note}\n"));
+    }
+    for (index, comment) in comments.iter().enumerate() {
+        let lines = if comment.end_line > comment.line {
+            format!("{}-{}", comment.line, comment.end_line)
+        } else {
+            comment.line.to_string()
+        };
+        let text = code_of(&folder, comment).await;
+        let fence = fence_for(&text);
+        prompt.push_str(&format!(
+            "\n## {}. {}:{lines}\n\n{fence}\n{text}\n{fence}\n\n{}\n",
             index + 1,
             comment.path,
             comment.body,

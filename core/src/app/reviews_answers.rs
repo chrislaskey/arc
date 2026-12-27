@@ -66,8 +66,8 @@ pub struct ReviewAnswers {
     pub general_answering: bool,
 }
 
-/// The answers of the project's sent reviews the user sees, newest
-/// review first: those with a comment not yet resolved.
+/// The answers of the project's sent reviews of its code the user sees,
+/// newest review first: those with a comment not yet resolved.
 pub async fn list(
     deployment: &Deployment,
     user: &User,
@@ -79,6 +79,36 @@ pub async fn list(
     }
     let mut tx = deployment.begin().await?;
     let reviews = app_reviews::list_visible_in_project(&mut tx, user.id, project_id).await?;
+    tx.commit().await?;
+    let mut listed = Vec::new();
+    for review in reviews
+        .into_iter()
+        .filter(|review| review.submitted_at.is_some())
+    {
+        if let Some(answers) = answers_of(deployment, &review, true).await? {
+            listed.push(answers);
+        }
+    }
+    Ok(listed)
+}
+
+/// The answers of the sent reviews of the project's plan `plan` the user
+/// sees, newest review first: those with a comment not yet resolved.
+pub async fn list_in_plan(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    plan: &str,
+) -> Result<Vec<ReviewAnswers>, ReviewError> {
+    if projects::asks_the_server(deployment).await? {
+        let path = format!(
+            "/api/projects/{project_id}/plans/{}/reviews_answers",
+            crate::app::artifacts::encoded_segments(plan)
+        );
+        return Ok(online_reads::get(deployment, &path).await?);
+    }
+    let mut tx = deployment.begin().await?;
+    let reviews = app_reviews::list_visible_in_plan(&mut tx, user.id, project_id, plan).await?;
     tx.commit().await?;
     let mut listed = Vec::new();
     for review in reviews
@@ -455,6 +485,7 @@ mod tests {
             user_id: Uuid::now_v7(),
             number: 2,
             note: String::new(),
+            plan: None,
             agent_id: Some(Uuid::now_v7()),
             submitted_at: Some(now),
             inserted_at: now,

@@ -282,6 +282,7 @@ impl From<ReviewError> for ApiError {
             | ReviewError::ReviewNotSubmitted
             | ReviewError::ReviewEmpty => StatusCode::CONFLICT,
             ReviewError::PathNotChanged
+            | ReviewError::PlanFileMissing
             | ReviewError::LineMissing(_)
             | ReviewError::Validation(_)
             | ReviewError::CommentValidation(_)

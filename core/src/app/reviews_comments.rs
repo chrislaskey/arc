@@ -1,12 +1,13 @@
 //! A review's comments: each on a line, or a range of lines, of a file
-//! the project changed, see `docs/suggestions/arc-code-reviews.md`. An
+//! the project changed, see `docs/suggestions/arc-code-reviews.md`, or of
+//! a file of one of its plans, see `docs/suggestions/arc-plans.md`. An
 //! online table, as reviews are: the server holds it, so a device sends
 //! each write to it at once.
 //!
-//! A new comment goes into the person's draft review in the project,
-//! made with their first comment. The server reads the line's text and
-//! the worktree's commit as the event is applied, so the comment can
-//! follow its line later. A draft's comments are edited and deleted; a
+//! A new comment goes into the person's draft review in the project, of
+//! its code or of the plan, made with their first comment there. The
+//! server reads the line's text, and for the code the worktree's commit,
+//! as the event is applied, so the comment can follow its line later. A draft's comments are edited and deleted; a
 //! submitted review's comments are only resolved.
 
 use std::path::Path;
@@ -16,6 +17,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use crate::app::artifacts;
+use crate::app::plans;
 use crate::app::projects;
 use crate::app::reviews::{GIT_REFUSAL, ReviewError, refused};
 use crate::data::app_events::{self, Conflicts, Event, EventKind, Fields};
@@ -34,17 +37,21 @@ use crate::sync::online_reads;
 use crate::sync::online_writes;
 use crate::sync::synced_table::TableError;
 
-/// The fields an event may set when it creates a comment. The server
-/// sets its review, the line's text and the commit.
-const CREATE_FIELDS: &[&str] = &["project_id", "path", "line", "end_line", "body"];
+/// The fields an event may set when it creates a comment: `plan` for a
+/// comment on a plan's file, whose path is from the plan's folder. The
+/// server sets its review, the line's text and the commit.
+const CREATE_FIELDS: &[&str] = &["project_id", "plan", "path", "line", "end_line", "body"];
 /// The fields an event may change: the body and a delete in a draft,
 /// the resolve once submitted.
 const UPDATE_FIELDS: &[&str] = &["body", "resolved_at", "deleted_at"];
 
 /// What a new comment says and where. No `end_line` is a comment on
-/// `line` alone.
+/// `line` alone. With `plan`, the path is a file of that plan, from its
+/// folder, and the comment goes into the user's draft review of the plan.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReviewCommentNew {
+    #[serde(default)]
+    pub plan: Option<String>,
     pub path: String,
     pub line: i32,
     #[serde(default)]
@@ -66,6 +73,7 @@ pub async fn create(
         Uuid::now_v7(),
         json::object_fields(json!({
             "project_id": project_id,
+            "plan": new.plan,
             "path": new.path.trim(),
             "line": new.line,
             "end_line": new.end_line.unwrap_or(new.line),
@@ -253,8 +261,9 @@ async fn apply_in(
 }
 
 /// Applies a create: the project must be active and seen by the user,
-/// and the file one it changed, with the line in it. The comment goes
-/// into the user's draft review, made here when they have none.
+/// and the file one it changed, or a file of the plan, with the line in
+/// it. The comment goes into the user's draft review of the code or the
+/// plan, made here when they have none.
 async fn created_in(
     tx: &mut Transaction,
     role: Role,
@@ -267,6 +276,13 @@ async fn created_in(
     if let Some(existing) = app_reviews_comments::get(tx, event.row_id).await? {
         return rejected(event, "exists", Some(existing));
     }
+    let plan = match event.changes.get("plan") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(plan)) => Some(plan.clone()),
+        Some(_) => return rejected(event, "invalid: a plan is its folder's name", None),
+    };
+    let mut fields = event.changes.clone();
+    fields.remove("plan");
     let now = now();
     let blank = ReviewComment {
         id: event.row_id,
@@ -286,7 +302,7 @@ async fn created_in(
         deleted_at: None,
     };
     let mut comment = match blank
-        .with_fields(&event.changes)
+        .with_fields(&fields)
         .and_then(|comment| Ok(AcceptedReviewComment::new(comment)?.into_row()))
     {
         Ok(comment) => comment,
@@ -298,30 +314,66 @@ async fn created_in(
     if project.status != ProjectStatus::Active {
         return rejected(event, "project_not_active", None);
     }
-    let worktree = Path::new(&project.worktree_path);
-    match line_and_commit(worktree, &project.base_branch, &comment.path, comment.line).await {
+    let found = match &plan {
+        Some(plan) => Ok(plan_line(
+            &project.artifacts_directory,
+            plan,
+            &comment.path,
+            comment.line,
+        )
+        .await),
+        None => {
+            let worktree = Path::new(&project.worktree_path);
+            line_and_commit(worktree, &project.base_branch, &comment.path, comment.line).await
+        }
+    };
+    match found {
         Ok(LineFound::Found { text, commit }) => {
             comment.line_text = text;
             comment.commit_sha = commit;
         }
         Ok(LineFound::PathNotChanged) => return rejected(event, "path_not_changed", None),
+        Ok(LineFound::PlanFileMissing) => return rejected(event, "plan_file_missing", None),
         Ok(LineFound::LineMissing) => {
             return rejected(event, format!("line_missing: {}", comment.line), None);
         }
         Err(error) => return rejected(event, format!("{GIT_REFUSAL}{error}"), None),
     }
-    let review = draft_review_in(tx, role, user, project.id).await?;
+    let review = draft_review_in(tx, role, user, project.id, plan.as_deref()).await?;
     comment.review_id = review.id;
     let comment =
         app_reviews_comments::create(tx, role, AcceptedReviewComment::new(comment)?).await?;
     finish(tx, user, event, Conflicts::new(), Some(comment)).await
 }
 
-/// What `line_and_commit` found.
+/// What `line_and_commit` or `plan_line` found.
 enum LineFound {
     Found { text: String, commit: String },
     PathNotChanged,
+    PlanFileMissing,
     LineMissing,
+}
+
+/// The line's text in the file at `path` of the plan, with no commit,
+/// when the plan has the file.
+async fn plan_line(artifacts_directory: &str, plan: &str, path: &str, line: i32) -> LineFound {
+    let Ok(folder) = plans::folder_in(artifacts_directory, plan) else {
+        return LineFound::PlanFileMissing;
+    };
+    let Ok(file) = artifacts::file_in(&folder, path) else {
+        return LineFound::PlanFileMissing;
+    };
+    let Ok(text) = tokio::fs::read_to_string(&file).await else {
+        return LineFound::PlanFileMissing;
+    };
+    let index = usize::try_from(line - 1).unwrap_or(usize::MAX);
+    match text.lines().nth(index) {
+        Some(line_text) => LineFound::Found {
+            text: line_text.to_string(),
+            commit: String::new(),
+        },
+        None => LineFound::LineMissing,
+    }
 }
 
 /// The line's text in the working tree and the worktree's commit, when
@@ -353,14 +405,20 @@ async fn line_and_commit(
     })
 }
 
-/// The user's draft review in the project, made when they have none.
+/// The user's draft review of the project's code, or of its plan `plan`,
+/// made when they have none.
 async fn draft_review_in(
     tx: &mut Transaction,
     role: Role,
     user: &User,
     project_id: Uuid,
+    plan: Option<&str>,
 ) -> Result<Review, ReviewError> {
-    if let Some(draft) = app_reviews::get_draft(tx, user.id, project_id).await? {
+    let draft = match plan {
+        Some(plan) => app_reviews::get_plan_draft(tx, user.id, project_id, plan).await?,
+        None => app_reviews::get_draft(tx, user.id, project_id).await?,
+    };
+    if let Some(draft) = draft {
         return Ok(draft);
     }
     let now = now();
@@ -370,6 +428,7 @@ async fn draft_review_in(
         user_id: user.id,
         number: app_reviews::next_number(tx, project_id).await?,
         note: String::new(),
+        plan: plan.map(str::to_string),
         agent_id: None,
         submitted_at: None,
         inserted_at: now,
@@ -592,6 +651,7 @@ pub(crate) mod tests {
 
     pub(crate) fn new_comment(line: i32, body: &str) -> ReviewCommentNew {
         ReviewCommentNew {
+            plan: None,
             path: "src/prompts.rs".to_string(),
             line,
             end_line: None,
@@ -646,6 +706,7 @@ pub(crate) mod tests {
             let project = changed_project(&deployment, &alice, folder.path()).await;
 
             let unchanged = ReviewCommentNew {
+                plan: None,
                 path: "README.md".to_string(),
                 ..new_comment(1, "Hm")
             };
@@ -654,6 +715,7 @@ pub(crate) mod tests {
             let missing = create(&deployment, &alice, project.id, &new_comment(9, "Hm")).await;
             assert!(matches!(missing, Err(ReviewError::LineMissing(9))));
             let outside = ReviewCommentNew {
+                plan: None,
                 path: "../secrets.txt".to_string(),
                 ..new_comment(1, "Hm")
             };
@@ -744,6 +806,122 @@ pub(crate) mod tests {
                 .expect("listed");
             assert!(listed[0].comments.is_empty());
             assert_eq!(sync::status(&device).await.expect("status").pending, 0);
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn reviews_comments_on_a_plan_go_into_the_plan_s_own_draft() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let deployment = server(database);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = changed_project(&deployment, &alice, folder.path()).await;
+            let plan_folder = Path::new(&project.artifacts_directory).join("plans/plans-in-arc");
+            std::fs::create_dir_all(plan_folder.join("questions")).expect("folders");
+            std::fs::write(
+                plan_folder.join("plan.md"),
+                "# Plans in Arc\n\n- [ ] Where does a → open? [→](questions/05.md)\n",
+            )
+            .expect("written");
+            std::fs::write(
+                plan_folder.join("questions/05.md"),
+                "# Where does a → open?\n\nInline or wide?\n",
+            )
+            .expect("written");
+            let on_plan = |path: &str, line: i32, body: &str| ReviewCommentNew {
+                plan: Some("plans-in-arc".to_string()),
+                path: path.to_string(),
+                line,
+                end_line: None,
+                body: body.to_string(),
+            };
+
+            let code = create(&deployment, &alice, project.id, &new_comment(1, "Name?"))
+                .await
+                .expect("a comment on the code");
+            let first = create(
+                &deployment,
+                &alice,
+                project.id,
+                &on_plan("plan.md", 3, "Wide, I think"),
+            )
+            .await
+            .expect("a comment on plan.md");
+            let second = create(
+                &deployment,
+                &alice,
+                project.id,
+                &on_plan("questions/05.md", 3, "Both?"),
+            )
+            .await
+            .expect("a comment on a file of the plan");
+
+            assert_eq!(
+                first.line_text,
+                "- [ ] Where does a → open? [→](questions/05.md)"
+            );
+            assert_eq!(first.commit_sha, "");
+            assert_eq!(first.review_id, second.review_id);
+            assert_ne!(first.review_id, code.review_id);
+            let missing = create(
+                &deployment,
+                &alice,
+                project.id,
+                &on_plan("questions/06.md", 1, "?"),
+            )
+            .await;
+            assert!(matches!(missing, Err(ReviewError::PlanFileMissing)));
+            let outside = create(
+                &deployment,
+                &alice,
+                project.id,
+                &on_plan("../plan.md", 1, "?"),
+            )
+            .await;
+            assert!(matches!(outside, Err(ReviewError::Invalid(_))));
+            let past_the_end =
+                create(&deployment, &alice, project.id, &on_plan("plan.md", 9, "?")).await;
+            assert!(matches!(past_the_end, Err(ReviewError::LineMissing(9))));
+
+            let code_reviews = reviews::list(&deployment, &alice, project.id)
+                .await
+                .expect("listed");
+            assert_eq!(code_reviews.len(), 1);
+            assert_eq!(code_reviews[0].comments, vec![code]);
+            let plan_reviews =
+                reviews::list_in_plan(&deployment, &alice, project.id, "plans-in-arc")
+                    .await
+                    .expect("listed");
+            assert_eq!(plan_reviews.len(), 1);
+            let review = &plan_reviews[0];
+            assert_eq!(review.review.plan.as_deref(), Some("plans-in-arc"));
+            assert_eq!(review.review.number, 2);
+            assert_eq!(review.comments, vec![first, second]);
+            assert_eq!(review.places.len(), 2);
+            assert!(
+                reviews::list_in_plan(&deployment, &alice, project.id, "other")
+                    .await
+                    .expect("listed")
+                    .is_empty()
+            );
+
+            let prompt =
+                reviews::prompt_for(&project, &review.review, "Quick ones", &review.comments).await;
+            assert!(
+                prompt.contains("This is Review 2 of the plan `plans-in-arc`"),
+                "{prompt}"
+            );
+            assert!(prompt.contains("\nQuick ones\n"), "{prompt}");
+            assert!(
+                prompt.contains("## 1. plan.md:3\n\n```\n- [ ] Where does a → open?"),
+                "{prompt}"
+            );
+            assert!(
+                prompt.contains("## 2. questions/05.md:3\n\n```\nInline or wide?\n```\n\nBoth?\n"),
+                "{prompt}"
+            );
+            assert!(!prompt.contains("(at "), "no commit for a plan's lines");
         })
         .await;
     }

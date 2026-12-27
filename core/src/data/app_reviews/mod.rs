@@ -1,6 +1,6 @@
 //! Review records: the `Review` schema, its baseline validation, and the
 //! reads and writes of `app_reviews`. An online table: no device holds
-//! it. A review is in a project; the live members of the project's
+//! it. A review is in a project, of its code or of one of its plans; the live members of the project's
 //! community see the submitted reviews, and each person their own draft.
 //! Callers own and commit the transaction. Writes are crate-private:
 //! each is part of an event applied by `app::reviews_comments` or
@@ -31,6 +31,10 @@ pub struct Review {
     pub number: i32,
     /// What the person said about the whole review when submitting it.
     pub note: String,
+    /// The plan's folder name, for a review of a plan's files; none for a
+    /// review of the code.
+    #[serde(default)]
+    pub plan: Option<String>,
     /// The agent that answers it, once submitted.
     pub agent_id: Option<Uuid>,
     /// When it was sent to its agent; none while it is a draft.
@@ -93,15 +97,26 @@ macro_rules! query {
     };
 }
 
-/// The project's live reviews the user sees, newest first: every
-/// submitted one, and their own draft, when the user is a live member of
-/// the project's community.
+/// The project's live reviews of its code the user sees, newest first:
+/// every submitted one, and their own draft, when the user is a live
+/// member of the project's community.
 pub async fn list_visible_in_project(
     tx: &mut Transaction,
     user_id: Uuid,
     project_id: Uuid,
 ) -> Result<Vec<Review>, sqlx::Error> {
     query!(tx, list_visible_in_project(user_id, project_id))
+}
+
+/// The live reviews of the project's plan `plan` the user sees, newest
+/// first, as `list_visible_in_project`.
+pub async fn list_visible_in_plan(
+    tx: &mut Transaction,
+    user_id: Uuid,
+    project_id: Uuid,
+    plan: &str,
+) -> Result<Vec<Review>, sqlx::Error> {
+    query!(tx, list_visible_in_plan(user_id, project_id, plan))
 }
 
 /// The live review, if the user sees it, as `list_visible_in_project`.
@@ -118,7 +133,7 @@ pub async fn get(tx: &mut Transaction, id: Uuid) -> Result<Option<Review>, sqlx:
     query!(tx, get(id))
 }
 
-/// The user's live draft review in the project, if they have one.
+/// The user's live draft review of the project's code, if they have one.
 pub async fn get_draft(
     tx: &mut Transaction,
     user_id: Uuid,
@@ -127,7 +142,18 @@ pub async fn get_draft(
     query!(tx, get_draft(user_id, project_id))
 }
 
-/// The number the project's next review takes: one past its highest,
+/// The user's live draft review of the project's plan `plan`, if they
+/// have one.
+pub async fn get_plan_draft(
+    tx: &mut Transaction,
+    user_id: Uuid,
+    project_id: Uuid,
+    plan: &str,
+) -> Result<Option<Review>, sqlx::Error> {
+    query!(tx, get_plan_draft(user_id, project_id, plan))
+}
+
+/// The number the project's next review takes, of its code or a plan: one past its highest,
 /// deleted reviews included, so a number is never used twice.
 pub async fn next_number(tx: &mut Transaction, project_id: Uuid) -> Result<i32, sqlx::Error> {
     query!(tx, next_number(project_id))
@@ -177,6 +203,7 @@ mod tests {
             user_id: Uuid::now_v7(),
             number: 1,
             note: " First pass ".to_string(),
+            plan: None,
             agent_id: None,
             submitted_at: None,
             inserted_at: now,

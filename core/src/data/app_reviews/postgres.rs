@@ -14,6 +14,7 @@ struct ReviewRow {
     user_id: Uuid,
     number: i32,
     note: String,
+    plan: Option<String>,
     agent_id: Option<Uuid>,
     submitted_at: Option<DateTime<Utc>>,
     inserted_at: DateTime<Utc>,
@@ -30,6 +31,7 @@ impl From<ReviewRow> for Review {
             user_id: row.user_id,
             number: row.number,
             note: row.note,
+            plan: row.plan,
             agent_id: row.agent_id,
             submitted_at: row.submitted_at,
             inserted_at: row.inserted_at,
@@ -43,7 +45,7 @@ impl From<ReviewRow> for Review {
 macro_rules! select {
     ($($rest:expr),+ $(,)?) => {
         concat!(
-            "SELECT id, project_id, user_id, number, note, agent_id, submitted_at, inserted_at, updated_at, version, deleted_at FROM app_reviews ",
+            "SELECT id, project_id, user_id, number, note, plan, agent_id, submitted_at, inserted_at, updated_at, version, deleted_at FROM app_reviews ",
             $($rest),+
         )
     };
@@ -63,12 +65,31 @@ pub async fn list_visible_in_project(
     project_id: Uuid,
 ) -> Result<Vec<Review>, sqlx::Error> {
     let rows: Vec<ReviewRow> = sqlx::query_as(select!(
-        "WHERE project_id = $2 AND deleted_at IS NULL AND ",
+        "WHERE project_id = $2 AND plan IS NULL AND deleted_at IS NULL AND ",
         visible_to!(),
         " ORDER BY number DESC"
     ))
     .bind(user_id)
     .bind(project_id)
+    .fetch_all(connection)
+    .await?;
+    Ok(rows.into_iter().map(Review::from).collect())
+}
+
+pub async fn list_visible_in_plan(
+    connection: &mut PgConnection,
+    user_id: Uuid,
+    project_id: Uuid,
+    plan: &str,
+) -> Result<Vec<Review>, sqlx::Error> {
+    let rows: Vec<ReviewRow> = sqlx::query_as(select!(
+        "WHERE project_id = $2 AND plan = $3 AND deleted_at IS NULL AND ",
+        visible_to!(),
+        " ORDER BY number DESC"
+    ))
+    .bind(user_id)
+    .bind(project_id)
+    .bind(plan)
     .fetch_all(connection)
     .await?;
     Ok(rows.into_iter().map(Review::from).collect())
@@ -104,10 +125,27 @@ pub async fn get_draft(
     project_id: Uuid,
 ) -> Result<Option<Review>, sqlx::Error> {
     let row: Option<ReviewRow> = sqlx::query_as(select!(
-        "WHERE user_id = $1 AND project_id = $2 AND submitted_at IS NULL AND deleted_at IS NULL ORDER BY number DESC LIMIT 1"
+        "WHERE user_id = $1 AND project_id = $2 AND plan IS NULL AND submitted_at IS NULL AND deleted_at IS NULL ORDER BY number DESC LIMIT 1"
     ))
     .bind(user_id)
     .bind(project_id)
+    .fetch_optional(connection)
+    .await?;
+    Ok(row.map(Review::from))
+}
+
+pub async fn get_plan_draft(
+    connection: &mut PgConnection,
+    user_id: Uuid,
+    project_id: Uuid,
+    plan: &str,
+) -> Result<Option<Review>, sqlx::Error> {
+    let row: Option<ReviewRow> = sqlx::query_as(select!(
+        "WHERE user_id = $1 AND project_id = $2 AND plan = $3 AND submitted_at IS NULL AND deleted_at IS NULL ORDER BY number DESC LIMIT 1"
+    ))
+    .bind(user_id)
+    .bind(project_id)
+    .bind(plan)
     .fetch_optional(connection)
     .await?;
     Ok(row.map(Review::from))
@@ -125,14 +163,15 @@ pub async fn next_number(
 
 pub async fn insert(connection: &mut PgConnection, review: &Review) -> Result<(), sqlx::Error> {
     sqlx::query(
-        "INSERT INTO app_reviews (id, project_id, user_id, number, note, agent_id, submitted_at, inserted_at, updated_at, version, deleted_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+        "INSERT INTO app_reviews (id, project_id, user_id, number, note, plan, agent_id, submitted_at, inserted_at, updated_at, version, deleted_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
     )
     .bind(review.id)
     .bind(review.project_id)
     .bind(review.user_id)
     .bind(review.number)
     .bind(&review.note)
+    .bind(&review.plan)
     .bind(review.agent_id)
     .bind(review.submitted_at)
     .bind(review.inserted_at)

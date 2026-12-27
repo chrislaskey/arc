@@ -327,6 +327,40 @@ disk, and a device asks the server, as Artifacts does.
    its agent. Show closed lists the closed reviews.
 9. **A review's page**, as on the Code page, reached from its name.
 
+## Built
+
+- **Steps 1 and 2, reading a plan** (2026-12-27). `app/plans.rs` lists
+  the project's plans (`plans/*/plan.md`) with their titles and open
+  counts, and reads plan.md with its open lines by section.
+  `app/plans_files.rs` reads any file of a plan as lines, and resolves
+  each `→` link from the plan's folder. Links in a line's HTML become
+  `#plan-file:<path>` or `#plan-artifact:<path>`. The routes are
+  `GET /api/projects/:id/plans`, `/plans/:plan` and
+  `/plans/:plan/files/*path`, with the Tauri commands `plans_list`,
+  `plans_get` and `plans_files_get`.
+- **Step 3, the pages** (2026-12-27). The Plans tile comes after Project.
+  The pages are `/projects/:id/plans`, `/projects/:id/plans/:plan` (with
+  the Open panel on the right) and `/projects/:id/plans/:plan/files/*path`
+  (with a back link to plan.md). A link to a file of the plan opens as a
+  page of the app.
+- **Step 4, Open in vim** (2026-12-27). `app/plans_editor_windows.rs`
+  runs `rex window new <file> --cwd <folder> -- vim <file>`, in the Rex
+  session the server runs in when it has one (`REX_SESSION`), else in
+  the session Rex picks. It is a POST by the bearer token alone, as Show
+  in terminal is, so it works from the desktop app and not from a
+  browser.
+- **Step 5, reviews of a plan in core** (2026-12-27). As the user chose,
+  one migration adds `app_reviews.plan`, the plan's folder name, empty
+  for a Code review. A comment with `plan` is checked against the plan's
+  file and goes into the user's draft review of that plan. It keeps the
+  line's text, with no commit. Code's lists, draft and answers leave
+  plan reviews out. `reviews::list_in_plan` and
+  `reviews_answers::list_in_plan` give a plan's own. Places are read
+  from the plan's folder. The prompt says it is a review of the plan,
+  names the plan's folder, and says `- [ ]` is not agreed yet and that
+  checking a line off removes it. Numbers stay shared across the
+  project.
+
 ## Open questions for you
 
 - Open in editor as a per-person setting: when? Step 4 opens vim only,
