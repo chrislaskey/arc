@@ -389,11 +389,49 @@ pub(crate) async fn create_with(
     new: &AgentNew,
     settings: Option<AgentSettings>,
 ) -> Result<Agent, AgentError> {
+    let event = create_event(project_id, new)?;
+    written(deployment, user, event, settings).await?.agent()
+}
+
+/// `create_with`, on the server, starting the agent with a file's text
+/// as its first prompt, as New plan does.
+pub(crate) async fn create_with_first_prompt(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    new: &AgentNew,
+    first_prompt_file: &Path,
+    settings: &AgentSettings,
+) -> Result<Agent, AgentError> {
+    if deployment.role == Role::Device {
+        return Err(AgentError::Rejected("online_only".to_string()));
+    }
+    let event = create_event(project_id, new)?;
+    let mut tx = deployment.begin().await?;
+    let applied = apply_in(
+        &mut tx,
+        deployment.role,
+        user,
+        &event,
+        settings,
+        Some(first_prompt_file),
+    )
+    .await?;
+    tx.commit().await?;
+    Written {
+        answer: Some(applied.answer),
+        agent: applied.agent,
+    }
+    .agent()
+}
+
+/// The event that creates the agent New agent asks for.
+fn create_event(project_id: Uuid, new: &AgentNew) -> Result<Event, AgentError> {
     let name = new.name.trim();
     if !name.is_empty() {
         app_agents::checked_name(name)?;
     }
-    let event = Event::create(
+    Ok(Event::create(
         TABLE,
         Uuid::now_v7(),
         json::object_fields(json!({
@@ -403,12 +441,7 @@ pub(crate) async fn create_with(
             "terminal": new.terminal,
         })),
         now(),
-    );
-    let written = written(deployment, user, event, settings).await?;
-    written.checked()?;
-    written
-        .agent
-        .ok_or_else(|| AgentError::Invalid("no agent in the answer".to_string()))
+    ))
 }
 
 /// Whether this deployment asks the server for agents: a device does,
@@ -448,7 +481,7 @@ async fn written(
         None => AgentSettings::detected().await.clone(),
     };
     let mut tx = deployment.begin().await?;
-    let applied = apply_in(&mut tx, deployment.role, user, &event, &settings).await?;
+    let applied = apply_in(&mut tx, deployment.role, user, &event, &settings, None).await?;
     tx.commit().await?;
     Ok(Written {
         answer: Some(applied.answer),
@@ -478,6 +511,13 @@ impl Written {
                     .unwrap_or_else(|| "rejected".to_string()),
             )),
         }
+    }
+
+    /// The agent written, or why it wasn't.
+    fn agent(self) -> Result<Agent, AgentError> {
+        self.checked()?;
+        self.agent
+            .ok_or_else(|| AgentError::Invalid("no agent in the answer".to_string()))
     }
 }
 
@@ -702,13 +742,15 @@ struct Applied {
 /// fields and that the user sees the project, names the agent and its
 /// terminal, picks its port and session id, starts the terminal, writes
 /// the row, and records the answer. A device holds no agents, so applies
-/// none. Agents are not changed yet, so an update is refused.
+/// none. Agents are not changed yet, so an update is refused. The agent
+/// starts with `first_prompt_file`'s text, when given.
 async fn apply_in(
     tx: &mut Transaction,
     role: Role,
     user: &User,
     event: &Event,
     settings: &AgentSettings,
+    first_prompt_file: Option<&Path>,
 ) -> Result<Applied, AgentError> {
     if role == Role::Device {
         return rejected(event, "online_only", None);
@@ -760,7 +802,7 @@ async fn apply_in(
         agent: asked.agent,
         terminal: asked.terminal,
         inserted_at: asked.inserted_at,
-        first_prompt_file: None,
+        first_prompt_file,
     };
     let agent = match start_in(tx, role, user, &project, &start, settings).await? {
         Ok(agent) => agent,
@@ -990,7 +1032,9 @@ impl EventTable for Online {
             return Ok(Answer::rejected(event.id, "online_only", None));
         }
         let settings = AgentSettings::detected().await;
-        Ok(apply_in(tx, role, user, event, settings).await?.answer)
+        Ok(apply_in(tx, role, user, event, settings, None)
+            .await?
+            .answer)
     }
 }
 

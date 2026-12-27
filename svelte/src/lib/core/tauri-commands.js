@@ -571,6 +571,22 @@ export function plansGet(projectId, plan) {
 }
 
 /**
+ * @typedef {{name: string, prompt: string, agent: "claude" | "codex", terminal: "tmux" | "rex"}} PlanNew
+ * @typedef {{slug: string, agent: Agent}} PlanCreated
+ */
+
+/**
+ * A new plan: its folder, from its name, with plan.md and its first
+ * sections, and its agent started on the server with the prompt.
+ * @param {string} projectId
+ * @param {PlanNew} plan
+ * @returns {Promise<PlanCreated>}
+ */
+export function plansCreate(projectId, plan) {
+  return invoke("plans_create", { projectId, plan });
+}
+
+/**
  * Open in vim: opens a file of the plan in vim, in a new Rex window on
  * the server's machine.
  * @param {string} projectId

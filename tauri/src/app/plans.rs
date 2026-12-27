@@ -4,7 +4,7 @@
 use tauri::State;
 use uuid::Uuid;
 
-use app_core::app::plans::{self, Plan, PlansList};
+use app_core::app::plans::{self, Plan, PlanCreated, PlanNew, PlansList};
 
 use crate::command_error::CommandError;
 use crate::device_accounts::DeviceAccounts;
@@ -29,4 +29,16 @@ pub async fn plans_get(
 ) -> Result<Plan, CommandError> {
     let (deployment, user) = signed_in(&device).await?;
     Ok(plans::get(&deployment, &user, project_id, &plan).await?)
+}
+
+/// A new plan, with its agent started on the server, see
+/// `plans::create`.
+#[tauri::command]
+pub async fn plans_create(
+    device: State<'_, DeviceAccounts>,
+    project_id: Uuid,
+    plan: PlanNew,
+) -> Result<PlanCreated, CommandError> {
+    let (deployment, transport) = device.active_with_transport().await?;
+    Ok(plans::create_on_device(&deployment, &transport, project_id, &plan).await?)
 }

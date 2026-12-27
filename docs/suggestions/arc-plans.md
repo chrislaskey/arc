@@ -426,6 +426,15 @@ Built:
 - **Step 2, the plan format** (2026-12-27). `plans::instructions` says
   how a plan's files are written, and `agents::artifacts_instructions`
   ends with it, so every agent is told, and told again on resume.
+- **Step 3, New plan in core** (2026-12-27). `plans::create`, on the
+  server: the name gives the folder (`Billing v2` is `billing-v2`), and
+  a folder taken is refused. It writes plan.md with the title and an
+  Overview, Requirements and Questions section, each with its `00.md`,
+  and the prompt in `plan-prompts/<slug>.md`. The agent, `Plan <slug>`,
+  starts with the prompt (`agents::create_with_first_prompt`). When it
+  doesn't start, the folder is removed. `POST /api/projects/:id/plans`
+  takes the bearer token alone, as New agent does, with the Tauri
+  command `plans_create` and `plansCreate` in `lib/core`.
 
 ## Not built: possible next steps
 

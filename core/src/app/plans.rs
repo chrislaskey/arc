@@ -13,18 +13,44 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
+use crate::app::agents::{self, AgentError, AgentNew, AgentSettings};
 use crate::app::artifacts;
 use crate::app::plans_files::{self, PlanFile, PlanLine, PlanLineKind};
 use crate::app::projects::{self, ProjectError};
 use crate::app::users::UserError;
+use crate::data::app_agents::{self, Agent, AgentProgram, AgentTerminal};
 use crate::data::app_users::User;
-use crate::deployment::Deployment;
+use crate::deployment::{Deployment, Role};
 use crate::sync::online_reads::{self, OnlineReadError};
 
 /// The folder of the artifacts directory that holds the plans.
 pub const PLANS_FOLDER: &str = "plans";
 /// A plan's entry point, in its folder.
 pub const PLAN_FILE: &str = "plan.md";
+/// The folder of the artifacts directory New plan writes its prompts in.
+const PROMPTS_FOLDER: &str = "plan-prompts";
+/// The longest name a new plan takes.
+const MAX_NAME_LENGTH: usize = 200;
+/// The longest folder name a new plan's name gives.
+const MAX_SLUG_LENGTH: usize = 60;
+/// The sections New plan writes, each with its folder's `00.md`.
+const FIRST_SECTIONS: [(&str, &str, &str); 3] = [
+    (
+        "Overview",
+        "overview",
+        "What the plan is for, and who it is for.",
+    ),
+    (
+        "Requirements",
+        "requirements",
+        "Every requirement, including dropped ones.",
+    ),
+    (
+        "Questions",
+        "questions",
+        "Every question raised, including ones not in plan.md. A question leaves plan.md when it is dropped, and stays here.",
+    ),
+];
 /// The most files of a plan's folder read for its last change.
 const MAX_FILES_LOOKED_AT: usize = 2_000;
 
@@ -69,6 +95,36 @@ pub enum PlanError {
     Read(String),
     #[error("the file could not be opened in the editor: {0}")]
     Editor(String),
+    #[error("a plan needs a name with a letter or a digit")]
+    NameBlank,
+    #[error("a plan's name is at most {MAX_NAME_LENGTH} characters")]
+    NameTooLong,
+    #[error("there is already a plan in {slug}")]
+    Exists { slug: String },
+    #[error("the plan could not be written: {0}")]
+    Write(String),
+    #[error(transparent)]
+    Agent(#[from] AgentError),
+}
+
+/// What New plan asks for: the plan's name, which gives its folder, the
+/// agent's first prompt, and the agent.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlanNew {
+    pub name: String,
+    #[serde(default)]
+    pub prompt: String,
+    #[serde(default)]
+    pub agent: AgentProgram,
+    #[serde(default)]
+    pub terminal: AgentTerminal,
+}
+
+/// The plan New plan wrote, and the agent writing the rest.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlanCreated {
+    pub slug: String,
+    pub agent: Agent,
 }
 
 /// A plan, as the plans index shows it.
@@ -154,6 +210,202 @@ pub async fn get(
     tokio::task::spawn_blocking(move || get_in(&directory, &slug))
         .await
         .map_err(|error| PlanError::Read(error.to_string()))?
+}
+
+/// Starts a plan on the server: writes its folder, from its name, with
+/// its plan.md and first sections, then starts its agent with the
+/// prompt. Refused when the folder is taken.
+pub async fn create(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    new: &PlanNew,
+) -> Result<PlanCreated, PlanError> {
+    if deployment.role == Role::Device {
+        return Err(AgentError::Rejected("online_only".to_string()).into());
+    }
+    let settings = AgentSettings::for_project(deployment, user, project_id).await?;
+    create_with(deployment, user, project_id, new, &settings).await
+}
+
+/// `create`, asked of the server by the user signed in on this device.
+#[cfg(feature = "sync-http")]
+pub async fn create_on_device(
+    deployment: &Deployment,
+    server: &crate::services::web_server::Http,
+    project_id: Uuid,
+    new: &PlanNew,
+) -> Result<PlanCreated, PlanError> {
+    let (_user, token) = crate::app::users::signed_in_with_token(deployment).await?;
+    let body = serde_json::to_value(new).map_err(|error| PlanError::Write(error.to_string()))?;
+    let path = format!("/api/projects/{project_id}/plans");
+    let answer = server
+        .json(reqwest::Method::POST, &token, &path, Some(&body))
+        .await
+        .map_err(|error| AgentError::Rejected(error.to_string()))?;
+    serde_json::from_value(answer).map_err(|error| PlanError::Read(error.to_string()))
+}
+
+/// `create`, with the terminal settings given.
+pub(crate) async fn create_with(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    new: &PlanNew,
+    settings: &AgentSettings,
+) -> Result<PlanCreated, PlanError> {
+    let name = checked_name(&new.name)?;
+    let slug = slug_of(&name);
+    let project = projects::get(deployment, user, project_id).await?;
+    let folder = folder_in(&project.artifacts_directory, &slug)?;
+    let prompt_file = PathBuf::from(&project.artifacts_directory)
+        .join(PROMPTS_FOLDER)
+        .join(format!("{slug}.md"));
+    let prompt = first_prompt(&name, &folder, new.prompt.trim());
+    let written = {
+        let (folder, prompt_file, name, slug) = (
+            folder.clone(),
+            prompt_file.clone(),
+            name.clone(),
+            slug.clone(),
+        );
+        tokio::task::spawn_blocking(move || {
+            write_first_files(&folder, &slug, &name)?;
+            write_prompt(&prompt_file, &prompt)
+        })
+        .await
+        .map_err(|error| PlanError::Write(error.to_string()))?
+    };
+    if let Err(error) = written {
+        if !matches!(error, PlanError::Exists { .. }) {
+            remove_folder(&folder).await;
+        }
+        return Err(error);
+    }
+    let agent_new = AgentNew {
+        name: agent_name(&slug),
+        agent: new.agent,
+        terminal: new.terminal,
+    };
+    match agents::create_with_first_prompt(
+        deployment,
+        user,
+        project_id,
+        &agent_new,
+        &prompt_file,
+        settings,
+    )
+    .await
+    {
+        Ok(agent) => Ok(PlanCreated { slug, agent }),
+        Err(error) => {
+            remove_folder(&folder).await;
+            Err(error.into())
+        }
+    }
+}
+
+/// The name, trimmed, refused when blank or too long.
+fn checked_name(name: &str) -> Result<String, PlanError> {
+    let name = name.trim();
+    if name.chars().count() > MAX_NAME_LENGTH {
+        return Err(PlanError::NameTooLong);
+    }
+    if slug_of(name).is_empty() {
+        return Err(PlanError::NameBlank);
+    }
+    Ok(name.to_string())
+}
+
+/// The folder name a plan's name gives: its letters and digits in lower
+/// case, with a `-` between words, at most `MAX_SLUG_LENGTH` characters.
+fn slug_of(name: &str) -> String {
+    let words: Vec<String> = name
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase)
+        .collect();
+    let mut slug = String::new();
+    for word in words {
+        let separator = usize::from(!slug.is_empty());
+        if slug.chars().count() + separator + word.chars().count() > MAX_SLUG_LENGTH {
+            if slug.is_empty() {
+                slug = word.chars().take(MAX_SLUG_LENGTH).collect();
+            }
+            break;
+        }
+        if separator == 1 {
+            slug.push('-');
+        }
+        slug.push_str(&word);
+    }
+    slug
+}
+
+/// The plan agent's name, as terminals and transcripts keep it: `Plan
+/// <slug>`. Not translated.
+fn agent_name(slug: &str) -> String {
+    let name = format!("Plan {slug}");
+    name.chars().take(app_agents::MAX_NAME_LENGTH).collect()
+}
+
+/// What the plan's agent starts with: which plan it is and where, then
+/// the person's prompt, or a question when there is none.
+fn first_prompt(name: &str, folder: &Path, prompt: &str) -> String {
+    let folder = folder.display();
+    let asked = if prompt.is_empty() {
+        "Ask me what the plan is for."
+    } else {
+        prompt
+    };
+    format!(
+        "This is the plan {name}, in {folder}. Arc wrote its {PLAN_FILE} with the title \
+         and the first sections; write the rest with me.\n\n{asked}\n"
+    )
+}
+
+/// Writes the plan's folder, refused when it exists: plan.md with the
+/// title and a line per section, and each section's `00.md`.
+fn write_first_files(folder: &Path, slug: &str, name: &str) -> Result<(), PlanError> {
+    let write_error = |error: std::io::Error| PlanError::Write(error.to_string());
+    if let Some(parent) = folder.parent() {
+        std::fs::create_dir_all(parent).map_err(write_error)?;
+    }
+    match std::fs::create_dir(folder) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            return Err(PlanError::Exists {
+                slug: format!("{PLANS_FOLDER}/{slug}/"),
+            });
+        }
+        Err(error) => return Err(write_error(error)),
+    }
+    let mut plan = format!("# {name}\n");
+    for (heading, section, about) in FIRST_SECTIONS {
+        plan.push_str(&format!("\n## {heading} [→]({section}/00.md)\n"));
+        let section_folder = folder.join(section);
+        std::fs::create_dir(&section_folder).map_err(write_error)?;
+        std::fs::write(
+            section_folder.join("00.md"),
+            format!("# {heading}\n\n{about}\n"),
+        )
+        .map_err(write_error)?;
+    }
+    std::fs::write(folder.join(PLAN_FILE), plan).map_err(write_error)
+}
+
+fn write_prompt(file: &Path, prompt: &str) -> Result<(), PlanError> {
+    let write_error = |error: std::io::Error| PlanError::Write(error.to_string());
+    if let Some(directory) = file.parent() {
+        std::fs::create_dir_all(directory).map_err(write_error)?;
+    }
+    std::fs::write(file, prompt).map_err(write_error)
+}
+
+/// Removes the folder New plan just wrote, when its agent didn't start,
+/// so the name can be tried again.
+async fn remove_folder(folder: &Path) {
+    let _ = tokio::fs::remove_dir_all(folder).await;
 }
 
 /// The folder of the project's plan `slug`, refused when the slug isn't
@@ -293,6 +545,136 @@ fn last_change_in(folder: &Path) -> DateTime<Utc> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::agents::tests::test_settings;
+    use crate::app::posts::tests::user;
+    use crate::app::reviews_comments::tests::changed_project;
+    use crate::database::with_each_database;
+    use crate::services::tmux::tests::{TestServer, tmux_installed};
+
+    fn plan_new(name: &str, prompt: &str) -> PlanNew {
+        PlanNew {
+            name: name.to_string(),
+            prompt: prompt.to_string(),
+            agent: AgentProgram::Claude,
+            terminal: AgentTerminal::Tmux,
+        }
+    }
+
+    #[test]
+    fn plans_slug_of_keeps_words_in_lower_case() {
+        assert_eq!(slug_of("  Billing v2: for Teams! "), "billing-v2-for-teams");
+        assert_eq!(slug_of("Café menü"), "café-menü");
+        assert_eq!(slug_of("--- ..."), "");
+        let long = slug_of(&"word ".repeat(30));
+        assert!(long.chars().count() <= MAX_SLUG_LENGTH, "{long}");
+        assert!(!long.ends_with('-'), "{long}");
+        assert_eq!(slug_of(&"a".repeat(70)).chars().count(), MAX_SLUG_LENGTH);
+    }
+
+    #[test]
+    fn plans_checked_name_refuses_blank_and_long_names() {
+        assert_eq!(checked_name(" Billing ").expect("a name"), "Billing");
+        assert!(matches!(checked_name(" ?! "), Err(PlanError::NameBlank)));
+        assert!(matches!(
+            checked_name(&"a".repeat(MAX_NAME_LENGTH + 1)),
+            Err(PlanError::NameTooLong)
+        ));
+    }
+
+    #[tokio::test]
+    async fn plans_create_writes_the_plan_and_starts_its_agent() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("plans-create");
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = changed_project(&deployment, &alice, folder.path()).await;
+            let settings = test_settings(&terminals);
+
+            let created = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &plan_new("Billing v2", "Interview me."),
+                &settings,
+            )
+            .await
+            .expect("a plan");
+
+            assert_eq!(created.slug, "billing-v2");
+            assert_eq!(created.agent.name, "Plan billing-v2");
+            assert_eq!(
+                terminals
+                    .tmux
+                    .has_session(&created.agent.terminal_session_id)
+                    .await,
+                Ok(true)
+            );
+            let plan = get(&deployment, &alice, project.id, "billing-v2")
+                .await
+                .expect("the plan");
+            assert_eq!(plan.title, "Billing v2");
+            let artifacts = Path::new(&project.artifacts_directory);
+            let questions =
+                std::fs::read_to_string(artifacts.join("plans/billing-v2/questions/00.md"))
+                    .expect("the questions' index");
+            assert!(questions.starts_with("# Questions\n"), "{questions}");
+            let prompt = std::fs::read_to_string(artifacts.join("plan-prompts/billing-v2.md"))
+                .expect("the prompt");
+            assert!(
+                prompt.starts_with("This is the plan Billing v2, in "),
+                "{prompt}"
+            );
+            assert!(prompt.ends_with("\n\nInterview me.\n"), "{prompt}");
+
+            let again = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &plan_new("billing  V2", ""),
+                &settings,
+            )
+            .await;
+            assert!(
+                matches!(&again, Err(PlanError::Exists { slug }) if slug == "plans/billing-v2/"),
+                "{again:?}"
+            );
+            assert!(artifacts.join("plans/billing-v2/plan.md").is_file());
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn plans_create_removes_the_folder_when_the_agent_does_not_start() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("plans-create-refused");
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = changed_project(&deployment, &alice, folder.path()).await;
+            let in_rex = PlanNew {
+                terminal: AgentTerminal::Rex,
+                ..plan_new("Billing", "")
+            };
+
+            let refused = create_with(
+                &deployment,
+                &alice,
+                project.id,
+                &in_rex,
+                &test_settings(&terminals),
+            )
+            .await;
+
+            assert!(matches!(refused, Err(PlanError::Agent(_))), "{refused:?}");
+            let plan_folder = Path::new(&project.artifacts_directory).join("plans/billing");
+            assert!(!plan_folder.exists());
+        })
+        .await;
+    }
 
     fn write(path: &Path, text: &str) {
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("folders");

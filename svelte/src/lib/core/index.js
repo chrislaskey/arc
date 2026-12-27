@@ -89,6 +89,7 @@ export const artifactsLinksCreate = core.artifactsLinksCreate;
 export const artifactsLinksOpen = core.artifactsLinksOpen;
 export const plansList = core.plansList;
 export const plansGet = core.plansGet;
+export const plansCreate = core.plansCreate;
 export const plansFilesGet = core.plansFilesGet;
 export const plansEditorWindowsCreate = core.plansEditorWindowsCreate;
 export const reviewsList = core.reviewsList;

@@ -1798,6 +1798,26 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
 
+    let new_plan = json!({ "name": "Billing", "prompt": "Interview me." });
+    let (status, _, _) = send_with(
+        &router.router,
+        None,
+        Some(&cookie),
+        Method::POST,
+        &format!("{path}/plans"),
+        Some(new_plan),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "the cookie is not read");
+    let (status, _) = send(
+        &router,
+        Method::POST,
+        &format!("{path}/plans"),
+        Some(json!({ "name": " ?! " })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "a name is needed");
+
     let plan_comment =
         json!({ "plan": "plans-in-arc", "path": "plan.md", "line": 5, "body": "Wide?" });
     let (status, comment) =

@@ -133,7 +133,10 @@ fn app_api() -> Router<AppState> {
             put(reviews_comments::resolve),
         )
         .route("/api/projects/{id}/artifacts", get(artifacts::list))
-        .route("/api/projects/{id}/plans", get(plans::list))
+        .route(
+            "/api/projects/{id}/plans",
+            get(plans::list).post(plans::create),
+        )
         .route("/api/projects/{id}/plans/{plan}", get(plans::get))
         .route(
             "/api/projects/{id}/plans/{plan}/reviews",

@@ -204,15 +204,21 @@ impl From<ProjectPlanError> for ApiError {
             ProjectPlanError::PathRefused { .. }
             | ProjectPlanError::TooLarge { .. }
             | ProjectPlanError::NotText { .. }
-            | ProjectPlanError::Editor(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            | ProjectPlanError::Editor(_)
+            | ProjectPlanError::NameBlank
+            | ProjectPlanError::NameTooLong => StatusCode::UNPROCESSABLE_ENTITY,
+            ProjectPlanError::Exists { .. } => StatusCode::CONFLICT,
+            ProjectPlanError::Write(_) => StatusCode::INTERNAL_SERVER_ERROR,
             // Online reads are a device's; the server answers its own
             ProjectPlanError::Project(_)
+            | ProjectPlanError::Agent(_)
             | ProjectPlanError::OnlineRead(_)
             | ProjectPlanError::User(_)
             | ProjectPlanError::Read(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         match error {
             ProjectPlanError::Project(error) => ApiError::from(error),
+            ProjectPlanError::Agent(error) => ApiError::from(error),
             error => ApiError::new(status, error.to_string()),
         }
     }
