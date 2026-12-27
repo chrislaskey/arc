@@ -4,8 +4,8 @@
 // to its overview, and the open section follows it:
 // `Projects › Sign-in providers › Agents`. A page inside a section
 // follows that: `… › Agents › New agent`, or the agent's name on its
-// page, once loaded, Review on a review's page, or an artifact's file
-// name on its page. The project's name
+// page, once loaded, Review on a review's page, an artifact's file
+// name on its page, or a plan's folder name, then a plan's file's name. The project's name
 // has a switcher beside it, to other projects, and so does an agent's
 // name, to the project's other agents (components/ProjectsSwitcher.svelte,
 // components/AgentsSwitcher.svelte).
@@ -19,6 +19,7 @@ import {
   homeUrl,
   projectsAgentsNewUrl,
   projectsAgentsShowUrl,
+  projectsPlansShowUrl,
   projectsShowUrl,
 } from "../routes.js";
 import { projectIdOfPath, projectSections } from "./project_sections.js";
@@ -59,8 +60,27 @@ export function breadcrumbsFor(pathname, project, agent = null) {
   if (!section) return [projects, projectCrumb];
   if (pathname === section.href) return [projects, projectCrumb, { label: section.label }];
   const sectionCrumb = { label: section.label, href: section.href };
+  return [projects, projectCrumb, sectionCrumb, ...sectionPages(pathname, projectId, agent)];
+}
+
+/**
+ * The crumbs of a page inside a project's section, none for the
+ * section's own page. A plan's file is under its plan.
+ * @param {string} pathname
+ * @param {string} projectId
+ * @param {{id: string, name: string} | null} agent
+ * @returns {Breadcrumb[]}
+ */
+function sectionPages(pathname, projectId, agent) {
+  const planFile = pathname.match(/^\/projects\/[^/]+\/plans\/([^/]+)\/files\/(?:.*\/)?([^/]+)$/);
+  if (planFile) {
+    const plan = decodeURIComponent(planFile[1]);
+    return [{ label: plan, href: projectsPlansShowUrl(projectId, plan) }, { label: decodeURIComponent(planFile[2]) }];
+  }
+  const plan = pathname.match(/^\/projects\/[^/]+\/plans\/([^/]+)$/);
+  if (plan) return [{ label: decodeURIComponent(plan[1]) }];
   const page = sectionPage(pathname, projectId, agent);
-  return page ? [projects, projectCrumb, sectionCrumb, page] : [projects, projectCrumb, sectionCrumb];
+  return page ? [page] : [];
 }
 
 /**

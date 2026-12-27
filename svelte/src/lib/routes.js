@@ -33,6 +33,9 @@ export const PROJECTS_AGENTS_NEW_PATH = "/projects/:id/agents/new";
 export const PROJECTS_AGENTS_SHOW_PATH = "/projects/:id/agents/:agent_id";
 export const PROJECTS_CODE_SHOW_PATH = "/projects/:id/code";
 export const PROJECTS_CODE_REVIEWS_SHOW_PATH = "/projects/:id/code/reviews/:review_id";
+export const PROJECTS_PLANS_INDEX_PATH = "/projects/:id/plans";
+export const PROJECTS_PLANS_SHOW_PATH = "/projects/:id/plans/:plan";
+export const PROJECTS_PLANS_FILES_SHOW_PATH = "/projects/:id/plans/:plan/files/*path";
 export const PROJECTS_ARTIFACTS_INDEX_PATH = "/projects/:id/artifacts";
 // An artifact's path from the directory, folders and all, is its id.
 export const PROJECTS_ARTIFACTS_SHOW_PATH = "/projects/:id/artifacts/*path";
@@ -247,6 +250,31 @@ export function projectsCodeShowUrl(id, { comment = "" } = {}) {
  */
 export function projectsCodeReviewsShowUrl(id, reviewId) {
   return PROJECTS_CODE_REVIEWS_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace(":review_id", encodeURIComponent(reviewId));
+}
+
+/** The project's plans. @param {string} id */
+export function projectsPlansIndexUrl(id) {
+  return PROJECTS_PLANS_INDEX_PATH.replace(":id", encodeURIComponent(id));
+}
+
+/**
+ * A plan of the project: its plan.md.
+ * @param {string} id
+ * @param {string} plan the plan's folder name
+ */
+export function projectsPlansShowUrl(id, plan) {
+  return PROJECTS_PLANS_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace(":plan", encodeURIComponent(plan));
+}
+
+/**
+ * A file of a plan, by its path from the plan's folder.
+ * @param {string} id
+ * @param {string} plan
+ * @param {string} path
+ */
+export function projectsPlansFilesShowUrl(id, plan, path) {
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return PROJECTS_PLANS_FILES_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace(":plan", encodeURIComponent(plan)).replace("*path", encodedPath);
 }
 
 /** The project's artifacts. @param {string} id */

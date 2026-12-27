@@ -1,15 +1,15 @@
 // The projects, agents and section pages opened in this window, most
 // recent first, read from the page's path as it changes (AppNav calls
 // recentlyOpenedUpdate). The breadcrumbs' switchers open the previous
-// project or agent on a double click, and the gutter's Agents, Code and
-// Artifacts tiles open the page last opened in that section of the
+// project or agent on a double click, and the gutter's Plans, Agents,
+// Code and Artifacts tiles open the page last opened in that section of the
 // project, such as an agent's or a review's. Kept only while the window
 // is open.
 import { projectsAgentsIndexUrl, projectsAgentsNewUrl } from "../routes.js";
 import { projectIdOfPath, projectSections } from "./project_sections.js";
 
 /** The sections whose tiles open the page last opened in them. */
-const SECTIONS_REMEMBERED = ["agents", "code", "artifacts"];
+const SECTIONS_REMEMBERED = ["plans", "agents", "code", "artifacts"];
 
 /**
  * @type {{projectIds: string[], agentIdsByProject: Record<string, string[]>, sectionUrlsByProject: Record<string, Record<string, string>>}}

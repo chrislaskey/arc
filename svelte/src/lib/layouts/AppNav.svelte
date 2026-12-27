@@ -4,11 +4,11 @@
      app's header (AppHeader), the Settings tile. On the desktop its empty parts drag the
      window. On small windows the gutter is hidden and BottomBar
      takes its place. Arc's gutter: Home and + New (the New project
-     page), then the sections (Project, Agents, Code and Artifacts) of
+     page), then the sections (Project, Plans, Agents, Code and Artifacts) of
      the open project, or elsewhere of the project last opened, once one
      was, so the tiles stay put, see
-     docs/suggestions/arc-projects-and-review.md. Agents, Code and
-     Artifacts open the page last opened in them in the project, such as
+     docs/suggestions/arc-projects-and-review.md. Plans, Agents, Code
+     and Artifacts open the page last opened in them in the project, such as
      an agent's or a review's, and a double click the section's own page
      (../arc/recently_opened.svelte.js).
      Arc has no Communities, Support or Forum tabs.

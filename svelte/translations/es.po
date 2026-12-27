@@ -102,7 +102,7 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/arc/breadcrumbs.js:48 src/lib/layouts/AppNav.svelte:115
+#: src/lib/arc/breadcrumbs.js:49 src/lib/layouts/AppNav.svelte:115
 #: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:84
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
@@ -129,7 +129,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:40
+#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:41
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr "Proyectos"
@@ -351,7 +351,7 @@ msgstr "Todavía no hay artefactos."
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
-#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:46
+#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:47
 #: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:86
 msgid "New project"
@@ -442,6 +442,59 @@ msgstr "Crear proyecto"
 #: src/projects/components/ProjectsFromPullRequest.svelte:122
 msgid "Log in to create a project."
 msgstr "Inicia sesión para crear un proyecto."
+
+#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:53
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:18
+#: src/projects/plans/ProjectsPlansShowPage.svelte:23
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:24
+msgid "Reload"
+msgstr "Recargar"
+
+#: src/projects/plans/ProjectsPlansShowPage.svelte:24
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:25
+msgid "Plans need a connection to the server."
+msgstr "Los planes necesitan conexión con el servidor."
+
+#: src/accounts/current/AccountsCurrentShowPage.svelte:38
+#: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:13
+#: src/lib/arc/project_sections.js:47
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:14
+msgid "Plans"
+msgstr "Planes"
+
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:16
+msgid ""
+"The plans agents write with you, each a folder of Markdown in the project's "
+"artifacts directory."
+msgstr ""
+"Los planes que los agentes escriben contigo, cada uno una carpeta de Markdown "
+"en el directorio de artefactos del proyecto."
+
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:23
+msgid "${ count } open"
+msgid_plural "${ count } open"
+msgstr[0] "${ count } abierta"
+msgstr[1] "${ count } abiertas"
+
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:23
+msgid "Nothing open"
+msgstr "Nada abierto"
+
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
+msgid "No plans yet."
+msgstr "Todavía no hay planes."
+
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:26
+msgid "A plan is a folder with a plan.md, in:"
+msgstr "Un plan es una carpeta con un plan.md, en:"
+
+#: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:30
+msgid "This file is empty."
+msgstr "Este archivo está vacío."
+
+#: src/projects/plans/components/PlansOpenPanel.svelte:23
+msgid "Nothing open: every line is settled."
+msgstr "Nada abierto: todas las líneas están acordadas."
 
 #: src/projects/components/ProjectsFromPullRequest.svelte:141
 #, javascript-format
@@ -549,7 +602,7 @@ msgstr[1] "Crear ${ newCount } proyectos"
 msgid "Review ${ number }"
 msgstr "Revisión ${ number }"
 
-#: src/lib/arc/project_sections.js:53 src/lib/arc/prompt_presets.js:24
+#: src/lib/arc/project_sections.js:61 src/lib/arc/prompt_presets.js:24
 #: src/lib/components/CodeInput.svelte:15
 #: src/projects/code/ProjectsCodeShowPage.svelte:157
 msgid "Code"
@@ -617,12 +670,12 @@ msgstr ""
 msgid "Open the agent"
 msgstr "Abrir el agente"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:188
-#: src/projects/code/ProjectsCodeShowPage.svelte:189
+#: src/projects/code/ProjectsCodeShowPage.svelte:198
+#: src/projects/code/ProjectsCodeShowPage.svelte:199
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
-#: src/lib/arc/breadcrumbs.js:76
+#: src/lib/arc/breadcrumbs.js:96
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
 msgid "Review"
 msgstr "Revisión"
@@ -1169,10 +1222,6 @@ msgid_plural "${ file.omitted_line_count } more lines are not shown."
 msgstr[0] "No se muestra ${ file.omitted_line_count } línea más."
 msgstr[1] "No se muestran ${ file.omitted_line_count } líneas más."
 
-#: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:53
-msgid "Reload"
-msgstr "Recargar"
-
 #: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:56
 msgid "Open in browser"
 msgstr "Abrir en el navegador"
@@ -1181,7 +1230,7 @@ msgstr "Abrir en el navegador"
 msgid "Artifacts need a connection to the server."
 msgstr "Los artefactos necesitan conexión con el servidor."
 
-#: src/lib/arc/project_sections.js:60 src/lib/arc/prompt_presets.js:25
+#: src/lib/arc/project_sections.js:68 src/lib/arc/prompt_presets.js:25
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:20
 msgid "Artifacts"
 msgstr "Artefactos"
@@ -1264,7 +1313,7 @@ msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
-#: src/lib/arc/breadcrumbs.js:83
+#: src/lib/arc/breadcrumbs.js:103
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:86
 #: src/projects/agents/components/AgentMessage.svelte:16
@@ -1341,7 +1390,7 @@ msgstr ""
 "Los mensajes del agente aparecen aquí cuando escribe su transcripción, "
 "después del primer prompt."
 
-#: src/lib/arc/breadcrumbs.js:75
+#: src/lib/arc/breadcrumbs.js:95
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
@@ -1389,7 +1438,7 @@ msgstr "Iniciando…"
 msgid "Start agent"
 msgstr "Iniciar agente"
 
-#: src/lib/arc/project_sections.js:46 src/lib/arc/prompt_presets.js:23
+#: src/lib/arc/project_sections.js:54 src/lib/arc/prompt_presets.js:23
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:19
 msgid "Agents"
 msgstr "Agentes"
@@ -2398,24 +2447,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1202
+#: src/lib/core/http-api.js:1248
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1632
+#: src/lib/core/http-api.js:1678
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1636
+#: src/lib/core/http-api.js:1682
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1640
+#: src/lib/core/http-api.js:1686
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1221
+#: src/lib/core/http-api.js:1267
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -2481,7 +2530,7 @@ msgstr ""
 "Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el "
 "directorio de artefactos."
 
-#: src/lib/arc/breadcrumbs.js:52 src/lib/arc/project_sections.js:39
+#: src/lib/arc/breadcrumbs.js:53 src/lib/arc/project_sections.js:40
 msgid "Project"
 msgstr "Proyecto"
 
@@ -3474,11 +3523,6 @@ msgstr "Cancelar el plan"
 msgid "Keep plan"
 msgstr "Mantener el plan"
 
-#: src/accounts/current/AccountsCurrentShowPage.svelte:38
-#: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:13
-msgid "Plans"
-msgstr "Planes"
-
 #: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:15
 msgid "No plan yet."
 msgstr "Todavía no tienes ningún plan."
@@ -4116,6 +4160,11 @@ msgstr "El pago no se completó y no se cobró nada."
 #: src/accounts/checkouts/AccountsCheckoutsShowPage.svelte:62
 msgid "This checkout expired, and nothing was charged."
 msgstr "Este pago caducó y no se cobró nada."
+
+#: src/projects/plans/components/PlansOpenPanel.svelte:21
+msgctxt "not settled"
+msgid "Open"
+msgstr "Abiertas"
 
 #: src/projects/agents/components/message_filters.js:8
 msgctxt "messages"

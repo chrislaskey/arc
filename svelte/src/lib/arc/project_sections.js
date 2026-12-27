@@ -1,5 +1,5 @@
 // A project's sections, each a page under /projects/:id: Project (its
-// overview), Agents, Code and Artifacts. The gutter shows them as tiles
+// overview), Plans, Agents, Code and Artifacts. The gutter shows them as tiles
 // inside a project, and the breadcrumbs name the open one, see
 // docs/suggestions/arc-projects-and-review.md.
 import { t } from "ttag";
@@ -8,6 +8,7 @@ import {
   projectsAgentsIndexUrl,
   projectsArtifactsIndexUrl,
   projectsCodeShowUrl,
+  projectsPlansIndexUrl,
   projectsShowUrl,
 } from "../routes.js";
 
@@ -40,6 +41,13 @@ export function projectSections(id) {
       icon: "hero-folder",
       href: overview,
       opens: (pathname) => pathname === overview,
+    },
+    {
+      id: "plans",
+      label: t`Plans`,
+      icon: "hero-clipboard-document-list",
+      href: projectsPlansIndexUrl(id),
+      opens: opensUnder(projectsPlansIndexUrl(id)),
     },
     {
       id: "agents",
