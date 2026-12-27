@@ -2,10 +2,13 @@
      it: headings, groups, items, quotes and paragraphs, each on its own
      line, and code blocks and tables whole. An item with `- [ ]` has an
      empty box: not agreed yet. A line's → opens its file's page, and so
-     does a link to a file of the plan in its words. -->
+     does a link to a file of the plan in its words. Given `onask`, a line
+     shows Ask while hovered, and `below` draws what goes under a line: its
+     comments and the new comment's box. -->
 <script>
   import { navigateToUrl } from "../../../lib/router.js";
-  import { Heading, Link, Text } from "../../../lib/components/index.js";
+  import { t } from "ttag";
+  import { Button, Heading, Icon, Link, Text } from "../../../lib/components/index.js";
   import { planFileUrl, planLineElementId, planLinkUrl } from "./plans.js";
 
   /**
@@ -13,10 +16,12 @@
    * @property {string} projectId
    * @property {string} plan the plan's folder name
    * @property {import("../../../lib/core/http-api.js").PlanLine[]} lines
+   * @property {(line: import("../../../lib/core/http-api.js").PlanLine) => void} [onask] opens a new comment's box under the line
+   * @property {import("svelte").Snippet<[import("../../../lib/core/http-api.js").PlanLine]>} [below] what goes under a line
    */
 
   /** @type {Props} */
-  let { projectId, plan, lines } = $props();
+  let { projectId, plan, lines, onask, below } = $props();
 
   /**
    * Opens a link to a file of the plan, or to an artifact, as a page of the app.
@@ -47,7 +52,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="plan-lines" onclick={openLink}>
   {#each lines as line (line.number)}
-    <div id={planLineElementId(line.number)} class="plan-line scroll-mt-20">
+    <div id={planLineElementId(line.number)} class={["plan-line group relative scroll-mt-20", onask && "pr-20"]}>
       {#if line.kind === "heading"}
         <Heading level={headingLevel(line.level)} class={line.level <= 2 ? "mt-7 mb-1 text-xl font-semibold" : "mt-5 mb-1 text-base font-semibold"}>
           <span class="plan-html">{@html line.html}</span>{@render arrow(line.link)}
@@ -80,7 +85,19 @@
       {:else}
         <Text class="py-0.5"><span class="plan-html">{@html line.html}</span>{@render arrow(line.link)}</Text>
       {/if}
+      {#if onask}
+        <Button
+          size="xs"
+          variant="ghost"
+          class="absolute top-0.5 right-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          onclick={() => onask(line)}
+        >
+          <Icon name="hero-chat-bubble-left-micro" class="size-3.5" />
+          {t`Ask`}
+        </Button>
+      {/if}
     </div>
+    {#if below}{@render below(line)}{/if}
   {/each}
 </div>
 

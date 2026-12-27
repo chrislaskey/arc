@@ -1,6 +1,7 @@
 <!-- A plan, at /projects/:id/plans/:plan: its plan.md as a document,
-     line by line (components/PlanLines.svelte), with a line's → opening
-     its file's page, and on the right the Open panel, the lines not
+     line by line, with a line's → opening its file's page, Ask on each
+     line and the plan's reviews (components/PlanDocument.svelte), and on
+     the right the Reviews panel, then the Open panel, the lines not
      agreed yet. Reload reads the files again, after an agent or an
      editor changed them; Open in vim opens plan.md in a Rex window. See docs/suggestions/arc-plans.md. -->
 <script>
@@ -13,9 +14,8 @@
   import { Button, ErrorMessage, Icon, Text } from "../../lib/components/index.js";
   import PageHeader from "../../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../../lib/arc/components/PageWithBackground.svelte";
-  import PlanLines from "./components/PlanLines.svelte";
+  import PlanDocument from "./components/PlanDocument.svelte";
   import PlansEditorButton from "./components/PlansEditorButton.svelte";
-  import PlansOpenPanel from "./components/PlansOpenPanel.svelte";
   import { PLAN_FILE } from "./components/plans.js";
 
   const id = pathParams().id;
@@ -48,13 +48,6 @@
   <ErrorMessage message={plan.error} />
   <ErrorMessage message={editorError} />
   {#if plan.value}
-    <div class="flex items-start gap-6 max-sm:flex-col">
-      <article class="min-w-0 flex-1">
-        <PlanLines projectId={id} plan={slug} lines={plan.value.file.lines} />
-      </article>
-      <div class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-72 shrink-0 flex-col gap-4 max-sm:static max-sm:order-first max-sm:max-h-none max-sm:w-full">
-        <PlansOpenPanel sections={plan.value.open} />
-      </div>
-    </div>
+    <PlanDocument projectId={id} plan={slug} path={PLAN_FILE} lines={plan.value.file.lines} openSections={plan.value.open} />
   {/if}
 </PageWithBackground>

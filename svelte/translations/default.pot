@@ -210,8 +210,8 @@ msgstr ""
 
 #: src/communities/CommunitiesEditPage.svelte:54
 #: src/files/FilesEditPage.svelte:59
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:115
 #: src/posts/PostsEditPage.svelte:44
-#: src/projects/code/components/ReviewsCommentBox.svelte:115
 #: src/settings/presets/SettingsPresetsEditPage.svelte:99
 #: src/settings/projects/SettingsProjectsEditPage.svelte:81
 msgid "Save"
@@ -418,11 +418,11 @@ msgstr ""
 
 #: src/accounts/components/AccountsCustomServer.svelte:65
 #: src/accounts/components/AccountsSignInDialog.svelte:47
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:113
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:62
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:111
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:51
-#: src/projects/code/components/ReviewsCommentBox.svelte:113
-#: src/projects/code/components/ReviewsCommentForm.svelte:61
 msgid "Cancel"
 msgstr ""
 
@@ -445,12 +445,12 @@ msgstr ""
 
 #: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:53
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:18
-#: src/projects/plans/ProjectsPlansShowPage.svelte:27
+#: src/projects/plans/ProjectsPlansShowPage.svelte:26
 #: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:27
 msgid "Reload"
 msgstr ""
 
-#: src/projects/plans/ProjectsPlansShowPage.svelte:32
+#: src/projects/plans/ProjectsPlansShowPage.svelte:31
 #: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:31
 msgid "Plans need a connection to the server."
 msgstr ""
@@ -497,6 +497,29 @@ msgstr ""
 
 #: src/projects/plans/components/PlansEditorButton.svelte:34
 msgid "Open in vim"
+msgstr ""
+
+#: src/projects/plans/components/PlanLines.svelte:54
+msgid "Ask"
+msgstr ""
+
+#: src/lib/arc/reviews/reviews.js:16
+#: src/projects/code/ProjectsCodeShowPage.svelte:91
+#: src/projects/plans/components/PlanDocument.svelte:70
+#, javascript-format
+msgid "Review ${ number }"
+msgstr ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:180
+#: src/projects/plans/components/PlanDocument.svelte:130
+#, javascript-format
+msgid "Sent ${ name } to its agent. Its answers will show under each comment."
+msgstr ""
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:182
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
+#: src/projects/plans/components/PlanDocument.svelte:132
+msgid "Open the agent"
 msgstr ""
 
 #: src/projects/components/ProjectsFromPullRequest.svelte:141
@@ -594,12 +617,6 @@ msgid_plural "Create ${ newCount } projects"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:91
-#: src/projects/code/components/reviews.js:16
-#, javascript-format
-msgid "Review ${ number }"
-msgstr ""
-
 #: src/lib/arc/project_sections.js:61
 #: src/lib/arc/prompt_presets.js:24
 #: src/lib/components/CodeInput.svelte:15
@@ -651,16 +668,6 @@ msgstr[1] ""
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:180
-#, javascript-format
-msgid "Sent ${ name } to its agent. Its answers will show under each comment."
-msgstr ""
-
-#: src/projects/code/ProjectsCodeShowPage.svelte:182
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
-msgid "Open the agent"
-msgstr ""
-
 #: src/projects/code/ProjectsCodeShowPage.svelte:198
 #: src/projects/code/ProjectsCodeShowPage.svelte:199
 msgid "Show the files"
@@ -708,10 +715,10 @@ msgstr ""
 msgid "Show in Code"
 msgstr ""
 
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:103
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:122
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:125
 #: src/projects/agents/components/AgentMessage.svelte:14
-#: src/projects/code/components/ReviewsCommentBox.svelte:103
-#: src/projects/code/components/ReviewsCommentBox.svelte:122
-#: src/projects/code/components/ReviewsCommentBox.svelte:125
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:49
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:52
 msgid "You"
@@ -734,8 +741,8 @@ msgstr ""
 msgid "Not about one line. It goes to ${ name }, and shows on its agent's page too."
 msgstr ""
 
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:152
 #: src/projects/agents/components/PromptForm.svelte:130
-#: src/projects/code/components/ReviewsCommentBox.svelte:152
 #: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:64
 msgid "Send"
 msgstr ""
@@ -754,154 +761,6 @@ msgstr ""
 
 #: src/projects/code/components/change_styles.js:23
 msgid "renamed"
-msgstr ""
-
-#: src/projects/code/components/ReviewsSubmitBar.svelte:28
-#, javascript-format
-msgid "${ commentCount } comment"
-msgid_plural "${ commentCount } comments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/projects/code/components/ReviewsSubmitBar.svelte:29
-msgid "A note for the whole review (optional)"
-msgstr ""
-
-#: src/projects/agents/components/AgentMessage.svelte:38
-#: src/projects/code/components/ReviewsSubmitBar.svelte:30
-msgid "Note"
-msgstr ""
-
-#: src/projects/agents/components/PromptForm.svelte:130
-#: src/projects/code/components/ReviewsSubmitBar.svelte:33
-msgid "Sending…"
-msgstr ""
-
-#: src/projects/code/components/ReviewsSubmitBar.svelte:33
-msgid "Submit review"
-msgstr ""
-
-#: src/projects/code/components/ReviewsPanel.svelte:19
-msgid "Reviews"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:123
-#: src/projects/code/components/ReviewsPanel.svelte:24
-msgid "Not sent"
-msgstr ""
-
-#: src/projects/code/components/ReviewsPanel.svelte:27
-msgid "Submit"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentForm.svelte:25
-#, javascript-format
-msgid "lines ${ line }–${ endLine }"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentForm.svelte:25
-#, javascript-format
-msgid "line ${ line }"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentForm.svelte:49
-msgid "New comment"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentForm.svelte:54
-msgid "Leave a comment or a question"
-msgstr ""
-
-#: src/posts/components/PostsComments.svelte:69
-#: src/projects/code/components/ReviewsCommentBox.svelte:108
-#: src/projects/code/components/ReviewsCommentForm.svelte:55
-msgid "Comment"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentForm.svelte:58
-#, javascript-format
-msgid "Goes into ${ draftName }, sent when you submit it."
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentForm.svelte:63
-msgid "Add to review"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:49
-msgid "This line is gone from the code now. Does that answer the comment?"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:49
-msgid "This line changed since. Is your answer still right?"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:105
-#, javascript-format
-msgid "${ answerCount } answer"
-msgid_plural "${ answerCount } answers"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:116
-msgid "This line is gone from the code since you commented."
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:116
-msgid "This line changed since you commented."
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:121
-msgid "Ask again"
-msgstr ""
-
-#: src/communities/CommunitiesShowPage.svelte:81
-#: src/files/FilesShowPage.svelte:130
-#: src/posts/PostsShowPage.svelte:94
-#: src/projects/code/components/ReviewsCommentBox.svelte:131
-msgid "Edit"
-msgstr ""
-
-#: src/communities/CommunitiesShowPage.svelte:84
-#: src/files/FilesShowPage.svelte:132
-#: src/posts/PostsShowPage.svelte:96
-#: src/posts/components/PostsComments.svelte:63
-#: src/projects/code/components/ReviewsCommentBox.svelte:134
-msgid "Delete"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:138
-msgid "Reply…"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:139
-msgid "Reply"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:141
-#, javascript-format
-msgid "Resolved, in ${ name }"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:141
-#, javascript-format
-msgid "${ name } is answering"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:141
-#, javascript-format
-msgid "Replies go to ${ name }"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:144
-msgid "Reopen"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:147
-msgid "Resolve"
-msgstr ""
-
-#: src/projects/code/components/ReviewsCommentBox.svelte:150
-msgid "Collapse"
 msgstr ""
 
 #: src/projects/code/components/LineCounts.svelte:8
@@ -1492,6 +1351,11 @@ msgstr ""
 msgid "Attach"
 msgstr ""
 
+#: src/lib/arc/reviews/ReviewsSubmitBar.svelte:35
+#: src/projects/agents/components/PromptForm.svelte:130
+msgid "Sending…"
+msgstr ""
+
 #: src/projects/agents/components/PromptForm.svelte:68
 #, javascript-format
 msgid "Could not add ${ name }: ${ error }"
@@ -1734,6 +1598,11 @@ msgstr ""
 msgid "Interrupted"
 msgstr ""
 
+#: src/lib/arc/reviews/ReviewsSubmitBar.svelte:32
+#: src/projects/agents/components/AgentMessage.svelte:38
+msgid "Note"
+msgstr ""
+
 #: src/projects/agents/components/AgentMessage.svelte:44
 msgid "Cut short, the rest is in the transcript."
 msgstr ""
@@ -1848,6 +1717,21 @@ msgstr ""
 msgid "in ${ communityNames }"
 msgstr ""
 
+#: src/communities/CommunitiesShowPage.svelte:81
+#: src/files/FilesShowPage.svelte:130
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:131
+#: src/posts/PostsShowPage.svelte:94
+msgid "Edit"
+msgstr ""
+
+#: src/communities/CommunitiesShowPage.svelte:84
+#: src/files/FilesShowPage.svelte:132
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:134
+#: src/posts/PostsShowPage.svelte:96
+#: src/posts/components/PostsComments.svelte:63
+msgid "Delete"
+msgstr ""
+
 #: src/posts/PostsShowPage.svelte:98
 #, javascript-format
 msgid "Remove from ${ name }"
@@ -1917,6 +1801,12 @@ msgstr ""
 #: src/posts/components/PostsComments.svelte:66
 #: src/posts/components/PostsComments.svelte:67
 msgid "Add a comment"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:108
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:56
+#: src/posts/components/PostsComments.svelte:69
+msgid "Comment"
 msgstr ""
 
 #: src/posts/components/PostsComments.svelte:45
@@ -2369,24 +2259,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1260
+#: src/lib/core/http-api.js:1283
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1690
+#: src/lib/core/http-api.js:1713
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1694
+#: src/lib/core/http-api.js:1717
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1698
+#: src/lib/core/http-api.js:1721
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1279
+#: src/lib/core/http-api.js:1302
 msgid "Could not copy the image"
 msgstr ""
 
@@ -2444,6 +2334,123 @@ msgstr ""
 #: src/lib/arc/breadcrumbs.js:53
 #: src/lib/arc/project_sections.js:40
 msgid "Project"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsSubmitBar.svelte:30
+#, javascript-format
+msgid "${ commentCount } comment"
+msgid_plural "${ commentCount } comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/lib/arc/reviews/ReviewsSubmitBar.svelte:31
+msgid "A note for the whole review (optional)"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsSubmitBar.svelte:35
+msgid "Submit review"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsPanel.svelte:28
+msgid "Reviews"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:123
+#: src/lib/arc/reviews/ReviewsPanel.svelte:34
+msgid "Not sent"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsPanel.svelte:37
+msgid "Submit"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:26
+#, javascript-format
+msgid "lines ${ line }–${ endLine }"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:26
+#, javascript-format
+msgid "line ${ line }"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:50
+msgid "New comment"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:55
+msgid "Leave a comment or a question"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:59
+#, javascript-format
+msgid "Goes into ${ draftName }, sent when you submit it."
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentForm.svelte:64
+msgid "Add to review"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:49
+msgid "This line is gone now. Does that answer the comment?"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:49
+msgid "This line changed since. Is your answer still right?"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:105
+#, javascript-format
+msgid "${ answerCount } answer"
+msgid_plural "${ answerCount } answers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:116
+msgid "This line is gone since you commented."
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:116
+msgid "This line changed since you commented."
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:121
+msgid "Ask again"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:138
+msgid "Reply…"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:139
+msgid "Reply"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:141
+#, javascript-format
+msgid "Resolved, in ${ name }"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:141
+#, javascript-format
+msgid "${ name } is answering"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:141
+#, javascript-format
+msgid "Replies go to ${ name }"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:144
+msgid "Reopen"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:147
+msgid "Resolve"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:150
+msgid "Collapse"
 msgstr ""
 
 #: src/lib/arc/components/ProjectsSwitcher.svelte:46

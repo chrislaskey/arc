@@ -58,7 +58,7 @@
   let drift = $derived(place?.state === "changed" || place?.state === "removed" ? place.state : null);
 
   function askAgain() {
-    const question = drift === "removed" ? t`This line is gone from the code now. Does that answer the comment?` : t`This line changed since. Is your answer still right?`;
+    const question = drift === "removed" ? t`This line is gone now. Does that answer the comment?` : t`This line changed since. Is your answer still right?`;
     return run(() => reviewsMessagesCreate(review.id, comment.id, question, { followLine: true }));
   }
 
@@ -138,7 +138,7 @@
     <div class="flex flex-col gap-2.5 px-3.5 pt-2.5 pb-1">
       {#if drift && place}
         <div class="flex flex-col gap-1 rounded-lg border border-base-content/10 bg-base-200/60 px-2.5 py-2 text-xs">
-          <Text as="span" class="text-xs">{drift === "removed" ? t`This line is gone from the code since you commented.` : t`This line changed since you commented.`}</Text>
+          <Text as="span" class="text-xs">{drift === "removed" ? t`This line is gone since you commented.` : t`This line changed since you commented.`}</Text>
           <pre class="overflow-x-auto rounded-md font-mono text-[11px] leading-[18px]"><span class="block bg-error/15 px-2">{comment.line_text}</span>{#if drift === "changed"}<span class="block bg-success/15 px-2">{place.line_text}</span>{/if}</pre>
           {#if !isDraft && !comment.resolved_at}
             <div><Button size="xs" onclick={askAgain} disabled={busy || answering}>{t`Ask again`}</Button></div>

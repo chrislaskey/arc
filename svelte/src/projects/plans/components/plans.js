@@ -41,3 +41,34 @@ export function planLinkUrl(projectId, plan, href) {
 export function planLineElementId(number) {
   return `plan-line-${number}`;
 }
+
+/** @typedef {import("../../../lib/core/http-api.js").ReviewWithComments} ReviewWithComments */
+/** @typedef {import("../../../lib/arc/reviews/reviews.js").PlacedComment} PlacedComment */
+
+/**
+ * The comments on the file that aren't resolved, and the revealed one even
+ * when it is, each with its review and where its line is now, by the line
+ * they show under: the last line shown at or before the comment's, which
+ * is a block's first line for a line inside a code block or a table, or
+ * the first line when it is before every line.
+ * @param {ReviewWithComments[]} reviews
+ * @param {string} path the file, from the plan's folder
+ * @param {number[]} lineNumbers the numbers of the lines shown, in order
+ * @param {string | null} revealedCommentId
+ * @returns {Map<number, PlacedComment[]>}
+ */
+export function commentsByLine(reviews, path, lineNumbers, revealedCommentId) {
+  /** @type {Map<number, PlacedComment[]>} */
+  const byLine = new Map();
+  if (lineNumbers.length === 0) return byLine;
+  for (const { review, comments, places } of reviews) {
+    for (const comment of comments) {
+      if (comment.path !== path || (comment.resolved_at && comment.id !== revealedCommentId)) continue;
+      const place = places.find((found) => found.comment_id === comment.id) ?? null;
+      const line = place?.line ?? comment.line;
+      const shownAt = lineNumbers.findLast((number) => number <= line) ?? lineNumbers[0];
+      byLine.set(shownAt, [...(byLine.get(shownAt) ?? []), { comment, review, place }]);
+    }
+  }
+  return byLine;
+}

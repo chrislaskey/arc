@@ -1,7 +1,8 @@
 <!-- A new comment's box, under the line it is on, the code box's full
      width: what it says, then Add to review, which writes it into the
-     person's draft review. `onadded` is called once it is written, so the
-     page reads the reviews again. -->
+     person's draft review, of the code or, given `plan`, of that plan's
+     files. `onadded` is called once it is written, so the page reads the
+     reviews again. -->
 <script>
   import { t } from "ttag";
   import { reviewsCommentsCreate } from "../../core/index.js";
@@ -12,6 +13,7 @@
   /**
    * @type {{
    *   projectId: string,
+   *   plan?: string | null,
    *   path: string,
    *   line: number,
    *   endLine: number,
@@ -20,7 +22,7 @@
    *   onadded: () => Promise<void> | void,
    * }}
    */
-  let { projectId, path, line, endLine, draftName, oncancel, onadded } = $props();
+  let { projectId, plan = null, path, line, endLine, draftName, oncancel, onadded } = $props();
 
   let body = $state("");
   let busy = $state(false);
@@ -34,7 +36,7 @@
     busy = true;
     error = "";
     try {
-      await reviewsCommentsCreate(projectId, { path, line, end_line: endLine, body });
+      await reviewsCommentsCreate(projectId, { plan, path, line, end_line: endLine, body });
       await onadded();
     } catch (problem) {
       error = errorMessageOf(problem);

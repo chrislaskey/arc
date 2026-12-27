@@ -1,6 +1,8 @@
 <!-- A file of a plan, at /projects/:id/plans/:plan/files/<path>: the file
-     a line's → or a link opens, shown line by line just as plan.md is,
-     with a link back to plan.md, Reload, and Open in vim. See
+     a line's → or a link opens, shown just as plan.md is, with Ask on
+     each line and the Reviews panel (../components/PlanDocument.svelte),
+     but no Open panel; with a link back to plan.md, Reload, and Open in
+     vim. See
      docs/suggestions/arc-plans.md. -->
 <script>
   import { t } from "ttag";
@@ -12,7 +14,7 @@
   import { Button, ErrorMessage, Icon, Text } from "../../../lib/components/index.js";
   import PageHeader from "../../../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../../../lib/arc/components/PageWithBackground.svelte";
-  import PlanLines from "../components/PlanLines.svelte";
+  import PlanDocument from "../components/PlanDocument.svelte";
   import PlansEditorButton from "../components/PlansEditorButton.svelte";
 
   const id = pathParams().id;
@@ -46,12 +48,10 @@
   <ErrorMessage message={file.error} />
   <ErrorMessage message={editorError} />
   {#if file.value}
-    <article class="max-w-4xl min-w-0">
-      {#if file.value.lines.length}
-        <PlanLines projectId={id} plan={slug} lines={file.value.lines} />
-      {:else}
-        <Text tone="muted">{t`This file is empty.`}</Text>
-      {/if}
-    </article>
+    {#if file.value.lines.length}
+      <PlanDocument projectId={id} plan={slug} {path} lines={file.value.lines} />
+    {:else}
+      <Text tone="muted">{t`This file is empty.`}</Text>
+    {/if}
   {/if}
 </PageWithBackground>

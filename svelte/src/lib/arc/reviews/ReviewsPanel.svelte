@@ -1,6 +1,6 @@
 <!-- The project's reviews, a rounded section under the files on the right
      of the Code page, newest first: each review's name, "Not sent" for
-     the draft and its Submit (its name opens its page), then a row per comment, `prompts.rs:14`,
+     the draft and its Submit (its name opens its page, given `reviewHref`), then a row per comment, `prompts.rs:14`,
      which shows the comment in the code, its line as it is now. A review glows while its agent
      is answering one of its comments. A resolved comment's row is struck through;
      it opens the comment again. -->
@@ -14,13 +14,22 @@
    * @type {{
    *   projectId: string,
    *   reviews: import("../../core/http-api.js").ReviewWithComments[],
+   *   reviewHref?: ((review: import("../../core/http-api.js").Review) => string) | null,
    *   onshowcomment: (comment: import("../../core/http-api.js").ReviewComment) => void,
    *   onsubmit: () => void,
    *   submitting: boolean,
    *   answeringReviewIds: Set<string>,
    * }}
    */
-  let { projectId, reviews, onshowcomment, onsubmit, submitting, answeringReviewIds } = $props();
+  let {
+    projectId,
+    reviews,
+    reviewHref = (review) => projectsCodeReviewsShowUrl(projectId, review.id),
+    onshowcomment,
+    onsubmit,
+    submitting,
+    answeringReviewIds,
+  } = $props();
 </script>
 
 <section class="flex min-h-0 flex-col rounded-xl border border-base-300 bg-base-100 shadow-sm">
@@ -32,7 +41,11 @@
     {#each reviews as { review, comments, places } (review.id)}
       <li class={["rounded-lg border border-transparent px-2.5 pt-1.5 pb-2", answeringReviewIds.has(review.id) && "agent-busy"]}>
         <div class="flex items-baseline gap-2">
-          <Link href={projectsCodeReviewsShowUrl(projectId, review.id)} class="text-[13px] font-semibold no-underline hover:underline">{reviewName(review)}</Link>
+          {#if reviewHref}
+            <Link href={reviewHref(review)} class="text-[13px] font-semibold no-underline hover:underline">{reviewName(review)}</Link>
+          {:else}
+            <span class="text-[13px] font-semibold">{reviewName(review)}</span>
+          {/if}
           {#if review.submitted_at === null}
             <Text as="span" tone="muted" class="text-xs">{t`Not sent`}</Text>
             <Button size="xs" variant="primary" class="ml-auto" onclick={onsubmit} disabled={submitting}>{t`Submit`}</Button>
