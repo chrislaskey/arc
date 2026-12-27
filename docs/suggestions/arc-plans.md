@@ -441,6 +441,10 @@ Built:
   asks what the plan is for), and the agent and its terminal. Start plan
   opens the agent's page. A plan can't be named `new`, which the page's
   path uses.
+- **Step 5, the Plans panel** (2026-12-27). On the project's page,
+  first, as Plans is the first section after Project: the five last
+  changed plans with their open counts, New, and All plans. It is asked
+  again as the Artifacts panel is, since agents write plans.
 
 ## Not built: possible next steps
 

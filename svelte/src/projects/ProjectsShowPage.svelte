@@ -1,14 +1,16 @@
 <!-- A project's overview, at /projects/:id: its name, repository, branch
      and the branch it started from, status and worktree, then a panel
-     each for its Agents, Code and Artifacts, linking to their pages (see
-     mockup 8 in docs/suggestions/arc-projects-and-review.md). The Agents
+     each for its Plans, Agents, Code and Artifacts, linking to their pages
+     (see mockup 8 in docs/suggestions/arc-projects-and-review.md). The
+     Plans panel lists the last changed plans with their open counts, and
+     New opens the New plan page, asked again as artifacts are. The Agents
      panel lists the agents with their live status, asked again every 2
      seconds while the page is visible, and New opens the New agent
      page. The Artifacts panel lists the newest files, asked again every
      few seconds. The project's actions, Merge and Close, come here
      later. -->
 <script>
-  import { t } from "ttag";
+  import { msgid, ngettext, t } from "ttag";
   import { pathParams } from "../lib/router.js";
   import { loaded } from "../lib/loaded.svelte.js";
   import { currentProjectLoad } from "../lib/arc/current_project.svelte.js";
@@ -17,8 +19,15 @@
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
-  import { homeUrl, projectsAgentsNewUrl, projectsAgentsShowUrl, projectsArtifactsShowUrl } from "../lib/routes.js";
-  import { artifactsList } from "../lib/core/index.js";
+  import {
+    homeUrl,
+    projectsAgentsNewUrl,
+    projectsAgentsShowUrl,
+    projectsArtifactsShowUrl,
+    projectsPlansNewUrl,
+    projectsPlansShowUrl,
+  } from "../lib/routes.js";
+  import { artifactsList, plansList } from "../lib/core/index.js";
   import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../lib/arc/repeat_while_visible.js";
   import AgentStatusBadge from "./agents/components/AgentStatusBadge.svelte";
@@ -27,15 +36,19 @@
 
   /** How many of the newest artifacts the panel lists. */
   const ARTIFACTS_SHOWN = 5;
+  /** How many of the last changed plans the panel lists. */
+  const PLANS_SHOWN = 5;
 
   const id = pathParams().id;
   const project = loaded(() => currentProjectLoad(id), { table: "app_projects" });
   const agents = loaded(() => agentsWithStatusesList(id), { table: "app_agents" });
 
   const artifacts = loaded(() => artifactsList(id), { table: "app_projects" });
+  const plans = loaded(() => plansList(id), { table: "app_projects" });
 
   $effect(() => repeatWhileVisible(agents.reload, AGENTS_REFRESH_MS));
   $effect(() => repeatWhileVisible(artifacts.reload, ARTIFACTS_REFRESH_MS));
+  $effect(() => repeatWhileVisible(plans.reload, ARTIFACTS_REFRESH_MS));
 
   let sections = $derived(Object.fromEntries(projectSections(id).map((section) => [section.id, section])));
 
@@ -68,7 +81,37 @@
       {/snippet}
     </PageHeader>
 
-    <div class="grid gap-4 lg:grid-cols-3">
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <Panel as="section">
+        <div class="flex items-center gap-2">
+          <Icon name={sections.plans.icon} class="size-5" />
+          <Heading class="grow">{sections.plans.label}</Heading>
+          <Button size="sm" href={projectsPlansNewUrl(id)}>
+            <Icon name="hero-plus-micro" class="size-4" />
+            {t`New`}
+          </Button>
+        </div>
+        <ErrorMessage message={plans.error} />
+        {#if plans.value?.plans.length}
+          <ul class="flex flex-col gap-1">
+            {#each plans.value.plans.slice(0, PLANS_SHOWN) as plan (plan.slug)}
+              {@const count = plan.open_count}
+              <li>
+                <a href={projectsPlansShowUrl(id, plan.slug)} class="flex items-center justify-between gap-2 rounded px-1 hover:bg-base-content/5">
+                  <!-- untranslated: a plan's title, from its file -->
+                  <Text class="truncate" title={`plans/${plan.slug}/`}>{plan.title}</Text>
+                  <Text tone="muted" size="sm" class="flex-none">
+                    {count ? ngettext(msgid`${count} open`, `${count} open`, count) : t`Nothing open`}
+                  </Text>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        {:else if plans.value}
+          <Text tone="muted">{t`No plans yet.`}</Text>
+        {/if}
+        <Button size="sm" class="self-start" href={sections.plans.href}>{t`All plans`}</Button>
+      </Panel>
       <Panel as="section">
         <div class="flex items-center gap-2">
           <Icon name={sections.agents.icon} class="size-5" />

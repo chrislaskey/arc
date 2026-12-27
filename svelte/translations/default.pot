@@ -313,47 +313,70 @@ msgstr ""
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:35
+#: src/projects/ProjectsShowPage.svelte:46
 msgid "Active"
 msgstr ""
 
 #: src/home/HomePage.svelte:36
-#: src/projects/ProjectsShowPage.svelte:39
+#: src/projects/ProjectsShowPage.svelte:50
 #: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr ""
 
 #: src/lib/feeds/FeedsList.svelte:81
 #: src/lib/layouts/AppNav.svelte:59
-#: src/projects/ProjectsShowPage.svelte:51
+#: src/projects/ProjectsShowPage.svelte:62
+#: src/projects/ProjectsShowPage.svelte:74
 msgid "New"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:55
+#: src/projects/ProjectsShowPage.svelte:67
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
+#, javascript-format
+msgid "${ count } open"
+msgid_plural "${ count } open"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/projects/ProjectsShowPage.svelte:67
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
+msgid "Nothing open"
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:68
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:27
+msgid "No plans yet."
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:70
+msgid "All plans"
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:78
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:30
 msgid "No agents yet."
 msgstr ""
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:57
+#: src/projects/ProjectsShowPage.svelte:80
 msgid "All agents"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:60
+#: src/projects/ProjectsShowPage.svelte:83
 #: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:62
+#: src/projects/ProjectsShowPage.svelte:85
 msgid "Open diff"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:71
+#: src/projects/ProjectsShowPage.svelte:94
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
 msgid "No artifacts yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:73
+#: src/projects/ProjectsShowPage.svelte:96
 msgid "All artifacts"
 msgstr ""
 
@@ -523,21 +546,6 @@ msgstr ""
 msgid ""
 "The plans agents write with you, each a folder of Markdown in the project's "
 "artifacts directory."
-msgstr ""
-
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
-#, javascript-format
-msgid "${ count } open"
-msgid_plural "${ count } open"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
-msgid "Nothing open"
-msgstr ""
-
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:27
-msgid "No plans yet."
 msgstr ""
 
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:28

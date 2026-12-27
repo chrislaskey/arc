@@ -315,45 +315,68 @@ msgstr "Copiando…"
 
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:35
+#: src/projects/ProjectsShowPage.svelte:46
 msgid "Active"
 msgstr "Activo"
 
-#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:39
+#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:50
 #: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
 #: src/lib/feeds/FeedsList.svelte:81 src/lib/layouts/AppNav.svelte:59
-#: src/projects/ProjectsShowPage.svelte:51
+#: src/projects/ProjectsShowPage.svelte:62
+#: src/projects/ProjectsShowPage.svelte:74
 msgid "New"
 msgstr "Nuevo"
 
-#: src/projects/ProjectsShowPage.svelte:55
+#: src/projects/ProjectsShowPage.svelte:67
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
+#, javascript-format
+msgid "${ count } open"
+msgid_plural "${ count } open"
+msgstr[0] "${ count } abierta"
+msgstr[1] "${ count } abiertas"
+
+#: src/projects/ProjectsShowPage.svelte:67
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
+msgid "Nothing open"
+msgstr "Nada abierto"
+
+#: src/projects/ProjectsShowPage.svelte:68
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:27
+msgid "No plans yet."
+msgstr "Todavía no hay planes."
+
+#: src/projects/ProjectsShowPage.svelte:70
+msgid "All plans"
+msgstr "Todos los planes"
+
+#: src/projects/ProjectsShowPage.svelte:78
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:30
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:57
+#: src/projects/ProjectsShowPage.svelte:80
 msgid "All agents"
 msgstr "Todos los agentes"
 
-#: src/projects/ProjectsShowPage.svelte:60
+#: src/projects/ProjectsShowPage.svelte:83
 #: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
-#: src/projects/ProjectsShowPage.svelte:62
+#: src/projects/ProjectsShowPage.svelte:85
 msgid "Open diff"
 msgstr "Abrir diff"
 
-#: src/projects/ProjectsShowPage.svelte:71
+#: src/projects/ProjectsShowPage.svelte:94
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
 msgid "No artifacts yet."
 msgstr "Todavía no hay artefactos."
 
-#: src/projects/ProjectsShowPage.svelte:73
+#: src/projects/ProjectsShowPage.svelte:96
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
@@ -471,7 +494,9 @@ msgstr "Nuevo plan"
 msgid ""
 "Writes the plan's first files, then starts an agent to write the rest with "
 "you, and opens its page."
-msgstr "Escribe los primeros archivos del plan, luego inicia un agente que escribe el resto contigo y abre su página."
+msgstr ""
+"Escribe los primeros archivos del plan, luego inicia un agente que escribe "
+"el resto contigo y abre su página."
 
 #: src/projects/plans/ProjectsPlansNewPage.svelte:44
 msgid "Billing for teams"
@@ -485,11 +510,14 @@ msgstr "La carpeta del plan lleva su nombre, como plans/billing-for-teams/."
 msgid ""
 "What the plan is for. A preset says how the session goes; edit it, or write "
 "your own."
-msgstr "Para qué es el plan. Un predefinido dice cómo va la sesión; edítalo o escribe el tuyo."
+msgstr ""
+"Para qué es el plan. Un predefinido dice cómo va la sesión; edítalo o "
+"escribe el tuyo."
 
 #: src/projects/plans/ProjectsPlansNewPage.svelte:51
 msgid "Optional. Left blank, the agent asks what the plan is for."
-msgstr "Opcional. Si lo dejas en blanco, el agente pregunta para qué es el plan."
+msgstr ""
+"Opcional. Si lo dejas en blanco, el agente pregunta para qué es el plan."
 
 #: src/lib/arc/breadcrumbs.js:109
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
@@ -527,21 +555,6 @@ msgid ""
 msgstr ""
 "Los planes que los agentes escriben contigo, cada uno una carpeta de "
 "Markdown en el directorio de artefactos del proyecto."
-
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
-#, javascript-format
-msgid "${ count } open"
-msgid_plural "${ count } open"
-msgstr[0] "${ count } abierta"
-msgstr[1] "${ count } abiertas"
-
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
-msgid "Nothing open"
-msgstr "Nada abierto"
-
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:27
-msgid "No plans yet."
-msgstr "Todavía no hay planes."
 
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:28
 msgid "A plan is a folder with a plan.md, in:"
