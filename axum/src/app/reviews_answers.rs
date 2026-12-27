@@ -24,6 +24,18 @@ pub async fn list(
     ))
 }
 
+/// The answers of the sent reviews of the project's plan with an open
+/// comment, see `reviews_answers::list_in_plan`.
+pub async fn list_in_plan(
+    State(deployment): State<Deployment>,
+    CurrentUser(user): CurrentUser,
+    Path((project_id, plan)): Path<(Uuid, String)>,
+) -> Result<Json<Vec<ReviewAnswers>>, ApiError> {
+    Ok(Json(
+        reviews_answers::list_in_plan(&deployment, &user, project_id, &plan).await?,
+    ))
+}
+
 /// One sent review's answers, see `reviews_answers::get`.
 pub async fn get(
     State(deployment): State<Deployment>,

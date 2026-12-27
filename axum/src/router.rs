@@ -135,6 +135,14 @@ fn app_api() -> Router<AppState> {
         .route("/api/projects/{id}/plans", get(plans::list))
         .route("/api/projects/{id}/plans/{plan}", get(plans::get))
         .route(
+            "/api/projects/{id}/plans/{plan}/reviews",
+            get(reviews::list_in_plan),
+        )
+        .route(
+            "/api/projects/{id}/plans/{plan}/reviews_answers",
+            get(reviews_answers::list_in_plan),
+        )
+        .route(
             "/api/projects/{id}/plans/{plan}/editor_windows",
             post(plans_editor_windows::create),
         )

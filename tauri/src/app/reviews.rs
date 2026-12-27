@@ -21,6 +21,18 @@ pub async fn reviews_list(
     Ok(reviews::list(&deployment, &user, project_id).await?)
 }
 
+/// The reviews of the project's plan, newest first, with their comments,
+/// see `reviews::list_in_plan`.
+#[tauri::command]
+pub async fn reviews_list_in_plan(
+    device: State<'_, DeviceAccounts>,
+    project_id: Uuid,
+    plan: String,
+) -> Result<Vec<ReviewWithComments>, CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(reviews::list_in_plan(&deployment, &user, project_id, &plan).await?)
+}
+
 /// One review, with its comments, see `reviews::get`.
 #[tauri::command]
 pub async fn reviews_get(

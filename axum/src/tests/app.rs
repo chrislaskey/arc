@@ -1751,20 +1751,6 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
         "nothing to commit"
     );
 
-    let (status, rebased) = send(&router, Method::POST, &format!("{path}/rebases"), None).await;
-    assert_eq!(status, StatusCode::CREATED);
-    assert_eq!(rebased["outcome"], json!("already_up_to_date"));
-
-    let (status, merged) = send(&router, Method::POST, &format!("{path}/merge"), None).await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(merged["status"], json!("merged"));
-    assert!(repository.join("new.txt").exists(), "main moved");
-    assert!(!worktree.exists());
-    let (status, _) = get(&router, &format!("{path}/code_changes")).await;
-    assert_eq!(status, StatusCode::CONFLICT, "no worktree to compare");
-    let (status, _) = send(&router, Method::POST, &format!("{path}/close"), None).await;
-    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "merged already");
-
     let plans =
         std::path::PathBuf::from(created["artifacts_directory"].as_str().unwrap()).join("plans");
     std::fs::create_dir_all(plans.join("plans-in-arc/questions")).expect("folders");
@@ -1811,6 +1797,41 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     )
     .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    let plan_comment =
+        json!({ "plan": "plans-in-arc", "path": "plan.md", "line": 5, "body": "Wide?" });
+    let (status, comment) =
+        send(&router, Method::POST, &reviews_comments, Some(plan_comment)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(
+        comment["line_text"],
+        json!("- [ ] Where does a → open? [→](questions/05.md)")
+    );
+    let (status, plan_reviews) = get(&router, &format!("{path}/plans/plans-in-arc/reviews")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(plan_reviews[0]["review"]["plan"], json!("plans-in-arc"));
+    assert_eq!(plan_reviews[0]["comments"], json!([comment]));
+    let (status, answers) = get(
+        &router,
+        &format!("{path}/plans/plans-in-arc/reviews_answers"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(answers, json!([]), "a draft has no answers");
+
+    let (status, rebased) = send(&router, Method::POST, &format!("{path}/rebases"), None).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(rebased["outcome"], json!("already_up_to_date"));
+
+    let (status, merged) = send(&router, Method::POST, &format!("{path}/merge"), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(merged["status"], json!("merged"));
+    assert!(repository.join("new.txt").exists(), "main moved");
+    assert!(!worktree.exists());
+    let (status, _) = get(&router, &format!("{path}/code_changes")).await;
+    assert_eq!(status, StatusCode::CONFLICT, "no worktree to compare");
+    let (status, _) = send(&router, Method::POST, &format!("{path}/close"), None).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "merged already");
     std::fs::remove_dir_all(&folder).expect("removed");
 }
 

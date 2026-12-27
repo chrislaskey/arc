@@ -21,6 +21,18 @@ pub async fn reviews_answers_list(
     Ok(reviews_answers::list(&deployment, &user, project_id).await?)
 }
 
+/// The answers of the sent reviews of the project's plan with an open
+/// comment, see `reviews_answers::list_in_plan`.
+#[tauri::command]
+pub async fn reviews_answers_list_in_plan(
+    device: State<'_, DeviceAccounts>,
+    project_id: Uuid,
+    plan: String,
+) -> Result<Vec<ReviewAnswers>, CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(reviews_answers::list_in_plan(&deployment, &user, project_id, &plan).await?)
+}
+
 /// One sent review's answers, see `reviews_answers::get`.
 #[tauri::command]
 pub async fn reviews_answers_get(

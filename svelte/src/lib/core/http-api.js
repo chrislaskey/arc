@@ -634,11 +634,11 @@ export async function artifactsLinksOpen(url) {
 }
 
 /**
- * @typedef {{id: string, project_id: string, user_id: string, number: number, note: string, agent_id: string | null, submitted_at: string | null, inserted_at: string, updated_at: string, version: number}} Review
+ * @typedef {{id: string, project_id: string, user_id: string, number: number, note: string, plan: string | null, agent_id: string | null, submitted_at: string | null, inserted_at: string, updated_at: string, version: number}} Review
  * @typedef {{id: string, review_id: string, project_id: string, user_id: string, path: string, line: number, end_line: number, line_text: string, commit_sha: string, body: string, resolved_at: string | null, inserted_at: string, updated_at: string, version: number}} ReviewComment
  * @typedef {{comment_id: string, state: "same" | "moved" | "changed" | "removed", line: number, end_line: number, line_text: string}} ReviewCommentPlace
  * @typedef {{review: Review, comments: ReviewComment[], places: ReviewCommentPlace[]}} ReviewWithComments
- * @typedef {{path: string, line: number, end_line?: number | null, body: string}} ReviewCommentNew
+ * @typedef {{plan?: string | null, path: string, line: number, end_line?: number | null, body: string}} ReviewCommentNew
  */
 
 // Reviews are comments on a project's lines, sent together to an agent,
@@ -652,6 +652,17 @@ export async function artifactsLinksOpen(url) {
  */
 export function reviewsList(projectId) {
   return send("GET", `/api/projects/${encodeURIComponent(projectId)}/reviews`);
+}
+
+/**
+ * The reviews of the project's plan, newest first, each with its
+ * comments, as `reviewsList`.
+ * @param {string} projectId
+ * @param {string} plan the plan's folder name
+ * @returns {Promise<ReviewWithComments[]>}
+ */
+export function reviewsListInPlan(projectId, plan) {
+  return send("GET", `/api/projects/${encodeURIComponent(projectId)}/plans/${encodeURIComponent(plan)}/reviews`);
 }
 
 /**
@@ -680,7 +691,8 @@ const reviewCommentPath = (id) => `/api/reviews_comments/${encodeURIComponent(id
 
 /**
  * A new comment on a line of the project's code, in the person's draft
- * review, made with their first comment.
+ * review, made with their first comment; with `plan`, on a line of a
+ * file of that plan, in their draft review of the plan.
  * @param {string} projectId
  * @param {ReviewCommentNew} comment
  * @returns {Promise<ReviewComment>}
@@ -704,6 +716,17 @@ export function reviewsCommentsCreate(projectId, comment) {
  */
 export function reviewsAnswersList(projectId) {
   return send("GET", `/api/projects/${encodeURIComponent(projectId)}/reviews_answers`);
+}
+
+/**
+ * What the agents of the sent reviews of the project's plan answered,
+ * as `reviewsAnswersList`.
+ * @param {string} projectId
+ * @param {string} plan the plan's folder name
+ * @returns {Promise<ReviewAnswers[]>}
+ */
+export function reviewsAnswersListInPlan(projectId, plan) {
+  return send("GET", `/api/projects/${encodeURIComponent(projectId)}/plans/${encodeURIComponent(plan)}/reviews_answers`);
 }
 
 /**

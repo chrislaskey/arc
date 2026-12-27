@@ -23,6 +23,18 @@ pub async fn list(
     Ok(Json(reviews::list(&deployment, &user, project_id).await?))
 }
 
+/// The reviews of the project's plan, newest first, with their comments,
+/// see `reviews::list_in_plan`.
+pub async fn list_in_plan(
+    State(deployment): State<Deployment>,
+    CurrentUser(user): CurrentUser,
+    Path((project_id, plan)): Path<(Uuid, String)>,
+) -> Result<Json<Vec<ReviewWithComments>>, ApiError> {
+    Ok(Json(
+        reviews::list_in_plan(&deployment, &user, project_id, &plan).await?,
+    ))
+}
+
 /// One review, with its comments, see `reviews::get`.
 pub async fn get(
     State(deployment): State<Deployment>,
