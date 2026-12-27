@@ -12,7 +12,7 @@ only the diff: no grouping, no tracing, no inputs/outputs analysis").
   pull request shows it), including commits, staged and unstaged
   changes, and untracked files. Read on the server's disk, never
   stored. A device asks the server.
-- **A files panel on the left**: a rounded section on the dotted
+- **A files panel** (on the left at first; on the right since 2026-12-27): a rounded section on the dotted
   background, listing the changed files with their status and line
   counts. A click scrolls to the file. A button closes it; when closed
   it is not shown at all, and a button opens it again.
@@ -83,6 +83,10 @@ All five steps (2026-12-20), not yet checked in the app.
   the page to see new ones.
 - **After a look in the app** (2026-12-21): no dotted background, and
   no margin or padding left of the files panel.
+- **The column moved to the right** (2026-12-27, the user's ask): the
+  files and Reviews panels sit after the code, so the Code page looks
+  like the Plans page's right column. On a phone they stay above the
+  code. Their show and hide chevrons point the other way.
 
 ## Git menu (plan, 2026-12-21)
 

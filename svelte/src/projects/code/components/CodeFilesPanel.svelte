@@ -1,4 +1,4 @@
-<!-- The changed files, a rounded section on the left of the Code page,
+<!-- The changed files, a rounded section on the right of the Code page,
      in its sticky column:
      each file's status, name and line counts. A
      click scrolls to the file's code. Close hides the panel. -->
@@ -45,7 +45,7 @@
       aria-label={t`Hide the files`}
       class="ml-auto flex size-7 cursor-pointer items-center justify-center rounded-md text-base-content/60 hover:bg-base-content/10"
     >
-      <Icon name="hero-chevron-double-left-micro" class="size-4" />
+      <Icon name="hero-chevron-double-right-micro" class="size-4" />
     </button>
   </div>
   <ul class="overflow-y-auto p-1.5">

@@ -148,7 +148,7 @@ from the transcript. The options were:
   comment under its last line, or after the file's lines when the diff
   no longer shows that line: a draft's with Edit and Delete, a sent
   one's with Resolve. `ReviewsPanel` sits under Files in the sticky
-  left column, which hides with the files; a row shows its comment, a
+  right column (on the left until 2026-12-27), which hides with the files; a row shows its comment, a
   resolved one too, with Reopen.
 - **Step 5, Submit** (2026-12-22). `reviews::submit` is an update of
   `app_reviews` (`note`, `submitted_at`), now an online table too. Applied

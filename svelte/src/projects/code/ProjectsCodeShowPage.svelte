@@ -1,10 +1,10 @@
 <!-- The project's code, at /projects/:id/code: what its worktree changed
      against its base branch, commits and uncommitted changes alike, read
      on the server's disk (core/src/app/code_changes.rs). Beside the
-     title, the Git menu; above the code, the git status line. The files
-     panel on the left, which can be hidden, and
-     each file's code on the right, a change in a Rust or Elixir function
-     shown with the whole function. A line's + opens a new review comment
+     title, the Git menu; above the code, the git status line. Each
+     file's code, with a change in a Rust or Elixir function shown as the
+     whole function. The files panel is on the right, and can be hidden;
+     on a phone it is above the code. A line's + opens a new review comment
      under it, after its number selects it, or a range with shift-click;
      the comments show under their lines, and the Reviews panel, under
      the files, lists them (core/src/app/reviews.rs). A merged or closed
@@ -234,33 +234,6 @@
             </Alert>
           {/if}
           <div class="flex items-start gap-4 max-sm:flex-col">
-            {#if filesOpen}
-              <div
-                class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-64 shrink-0 flex-col gap-4 max-sm:static max-sm:max-h-none max-sm:w-full"
-              >
-                <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
-                {#if shownReviews.length > 0}
-                  <ReviewsPanel
-                    {projectId}
-                    reviews={shownReviews}
-                    onshowcomment={showComment}
-                    onsubmit={submitDraft}
-                    {submitting}
-                    {answeringReviewIds}
-                  />
-                {/if}
-              </div>
-            {:else}
-              <button
-                type="button"
-                onclick={() => (filesOpen = true)}
-                title={t`Show the files`}
-                aria-label={t`Show the files`}
-                class="sticky top-4 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-base-300 bg-base-100 text-base-content/60 shadow-sm hover:text-base-content max-sm:static"
-              >
-                <Icon name="hero-chevron-double-right-micro" class="size-4" />
-              </button>
-            {/if}
             <div class="flex w-full min-w-0 flex-1 flex-col gap-4">
               {#each files as file, index (file.path)}
                 <CodeFile
@@ -290,6 +263,33 @@
                 />
               {/if}
             </div>
+            {#if filesOpen}
+              <div
+                class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-64 shrink-0 flex-col gap-4 max-sm:static max-sm:order-first max-sm:max-h-none max-sm:w-full"
+              >
+                <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
+                {#if shownReviews.length > 0}
+                  <ReviewsPanel
+                    {projectId}
+                    reviews={shownReviews}
+                    onshowcomment={showComment}
+                    onsubmit={submitDraft}
+                    {submitting}
+                    {answeringReviewIds}
+                  />
+                {/if}
+              </div>
+            {:else}
+              <button
+                type="button"
+                onclick={() => (filesOpen = true)}
+                title={t`Show the files`}
+                aria-label={t`Show the files`}
+                class="sticky top-4 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-base-300 bg-base-100 text-base-content/60 shadow-sm hover:text-base-content max-sm:static max-sm:order-first"
+              >
+                <Icon name="hero-chevron-double-left-micro" class="size-4" />
+              </button>
+            {/if}
           </div>
         {/if}
       {/if}

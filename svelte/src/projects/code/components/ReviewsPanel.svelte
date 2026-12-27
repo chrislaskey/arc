@@ -1,4 +1,4 @@
-<!-- The project's reviews, a rounded section under the files on the left
+<!-- The project's reviews, a rounded section under the files on the right
      of the Code page, newest first: each review's name, "Not sent" for
      the draft and its Submit (its name opens its page), then a row per comment, `prompts.rs:14`,
      which shows the comment in the code, its line as it is now. A review glows while its agent
