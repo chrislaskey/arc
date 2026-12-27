@@ -361,7 +361,56 @@ disk, and a device asks the server, as Artifacts does.
   checking a line off removes it. Numbers stay shared across the
   project.
 
+- **Step 6, API, commands and `lib/core`** (2026-12-27).
+  `GET /api/projects/:id/plans/:plan/reviews` and `/reviews_answers`,
+  with the Tauri commands `reviews_list_in_plan` and
+  `reviews_answers_list_in_plan`. A new comment's `plan` goes through the
+  existing `POST /api/projects/:id/reviews_comments`. Submit, get,
+  replies and resolve are the Code page's routes, unchanged.
+- **Step 7, asking on the pages** (2026-12-27). The Code page's comment
+  boxes, Reviews panel and Submit bar moved to `lib/arc/reviews/`, so
+  both pages share them. The panel's link to a review's page, and the
+  bar's presets, became options, and Plans shows no presets. The
+  sentences about a gone line no longer say "the code".
+  `projects/plans/components/PlanDocument.svelte` holds a file's
+  document and its reviews, and both plan pages use it. Ask shows on a
+  hovered line. Comments show under the last line at or before their
+  own, so a comment in a code block shows under the block. A row in the
+  Reviews panel opens its comment's file at the comment (`?comment=<id>`).
+- **Step 8, Close** (2026-12-27). `reviews::close` resolves a sent
+  review's open comments and stops its agent. It is
+  `POST /api/reviews/:id/close`, by the bearer token alone, and only the
+  review's writer may close it. A review whose comments are all resolved
+  is closed. The panel lists closed reviews after Show closed.
+- **Step 9, a review's page** (2026-12-27). It is
+  `/projects/:id/plans/:plan/reviews/:review_id`, as on the Code page,
+  with Close, Open the agent, and Show in the plan. Each comment shows
+  its line's text, since plan lines aren't code. The messages box about
+  the whole review moved to `lib/arc/reviews/` too.
+- **A sample plan** to try the pages: `docs/mockups/arc-plans/sample-plan/`,
+  made from round 4's data. Copy it to `<artifacts>/plans/plans-in-arc/`.
+
+## Not built: possible next steps
+
+Each of these came up in the brainstorm or while building, and none was
+asked for:
+
+- **Open the review from a plan review's agent page.** The agent page
+  finds its review in the Code page's list, which leaves plan reviews
+  out. This needs a lookup of a review by its agent.
+- **Open in editor as a person's setting**, with other editors than vim
+  in Rex. Step 4 opens vim only, as agreed for the start.
+- **A Plans section in Settings → Presets.** The Submit bar shows none
+  on Plans for now (round 1's Start a plan, Raise questions, and so on).
+- **New plan**, a page that starts an agent to write a first plan.md
+  (round 2's tab 1). For now, an agent is asked on the Agents page.
+- **Extra files** (`01.md.screenshot.png`) shown under their file. Today
+  a link to one opens it on the Artifacts page.
+- **Marking lines an agent changed** since you last read them (round 2's
+  tab 7).
+- **Reading again on its own.** Plans read their files on Reload only;
+  answers already come every 2 seconds.
+
 ## Open questions for you
 
-- Open in editor as a per-person setting: when? Step 4 opens vim only,
-  as agreed for the start.
+- None open from the build. The ones above are suggestions to decide on.
