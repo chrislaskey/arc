@@ -4,7 +4,8 @@
      review of the plan. Each comment shows under its line, with the
      agent's answers, Reply, Resolve and Reopen, or Edit and Delete in a
      draft. The draft's Submit bar is under the document. On the right,
-     the Reviews panel, whose rows open the comment's file at its line,
+     the Reviews panel, whose names open a review's page and whose rows
+     open the comment's file at its line,
      with Close, which resolves a sent review's comments and stops its
      agent; a review whose comments are all resolved is closed, listed
      after Show closed. Then `openSections`, when given, as the Open panel. ?comment=<id> in
@@ -13,7 +14,7 @@
   import { t } from "ttag";
   import { loaded } from "../../../lib/loaded.svelte.js";
   import { navigateToUrl } from "../../../lib/router.js";
-  import { projectsAgentsShowUrl } from "../../../lib/routes.js";
+  import { projectsAgentsShowUrl, projectsPlansReviewsShowUrl } from "../../../lib/routes.js";
   import { reviewsAnswersListInPlan, reviewsClose, reviewsListInPlan, reviewsSubmit } from "../../../lib/core/index.js";
   import { errorMessageOf } from "../../../lib/error_message.js";
   import { Alert, ErrorMessage, Link } from "../../../lib/components/index.js";
@@ -211,7 +212,7 @@
       <ReviewsPanel
         {projectId}
         reviews={shownReviews}
-        reviewHref={null}
+        reviewHref={(review) => projectsPlansReviewsShowUrl(projectId, plan, review.id)}
         onshowcomment={showComment}
         onsubmit={submitDraft}
         {submitting}

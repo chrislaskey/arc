@@ -6,15 +6,15 @@
      message is sent. -->
 <script>
   import { t } from "ttag";
-  import { reviewsMessagesCreate } from "../../../../lib/core/index.js";
-  import { errorMessageOf } from "../../../../lib/error_message.js";
-  import { Button, ErrorMessage, Text, Textarea } from "../../../../lib/components/index.js";
-  import { reviewName } from "../../../../lib/arc/reviews/reviews.js";
+  import { reviewsMessagesCreate } from "../../core/index.js";
+  import { errorMessageOf } from "../../error_message.js";
+  import { Button, ErrorMessage, Text, Textarea } from "../../components/index.js";
+  import { reviewName } from "./reviews.js";
 
   /**
    * @type {{
-   *   review: import("../../../../lib/core/http-api.js").Review,
-   *   answers: import("../../../../lib/core/http-api.js").ReviewAnswers | null,
+   *   review: import("../../core/http-api.js").Review,
+   *   answers: import("../../core/http-api.js").ReviewAnswers | null,
    *   onchanged: () => Promise<void> | void,
    * }}
    */

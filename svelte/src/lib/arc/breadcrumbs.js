@@ -5,7 +5,8 @@
 // `Projects › Sign-in providers › Agents`. A page inside a section
 // follows that: `… › Agents › New agent`, or the agent's name on its
 // page, once loaded, Review on a review's page, an artifact's file
-// name on its page, or a plan's folder name, then a plan's file's name. The project's name
+// name on its page, or a plan's folder name, then a plan's file's name
+// or Review. The project's name
 // has a switcher beside it, to other projects, and so does an agent's
 // name, to the project's other agents (components/ProjectsSwitcher.svelte,
 // components/AgentsSwitcher.svelte).
@@ -76,6 +77,11 @@ function sectionPages(pathname, projectId, agent) {
   if (planFile) {
     const plan = decodeURIComponent(planFile[1]);
     return [{ label: plan, href: projectsPlansShowUrl(projectId, plan) }, { label: decodeURIComponent(planFile[2]) }];
+  }
+  const planReview = pathname.match(/^\/projects\/[^/]+\/plans\/([^/]+)\/reviews\/[^/]+$/);
+  if (planReview) {
+    const plan = decodeURIComponent(planReview[1]);
+    return [{ label: plan, href: projectsPlansShowUrl(projectId, plan) }, { label: t`Review` }];
   }
   const plan = pathname.match(/^\/projects\/[^/]+\/plans\/([^/]+)$/);
   if (plan) return [{ label: decodeURIComponent(plan[1]) }];

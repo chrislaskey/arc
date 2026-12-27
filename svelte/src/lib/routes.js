@@ -36,6 +36,7 @@ export const PROJECTS_CODE_REVIEWS_SHOW_PATH = "/projects/:id/code/reviews/:revi
 export const PROJECTS_PLANS_INDEX_PATH = "/projects/:id/plans";
 export const PROJECTS_PLANS_SHOW_PATH = "/projects/:id/plans/:plan";
 export const PROJECTS_PLANS_FILES_SHOW_PATH = "/projects/:id/plans/:plan/files/*path";
+export const PROJECTS_PLANS_REVIEWS_SHOW_PATH = "/projects/:id/plans/:plan/reviews/:review_id";
 export const PROJECTS_ARTIFACTS_INDEX_PATH = "/projects/:id/artifacts";
 // An artifact's path from the directory, folders and all, is its id.
 export const PROJECTS_ARTIFACTS_SHOW_PATH = "/projects/:id/artifacts/*path";
@@ -275,6 +276,16 @@ export function projectsPlansShowUrl(id, plan) {
 export function projectsPlansFilesShowUrl(id, plan, path) {
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
   return PROJECTS_PLANS_FILES_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace(":plan", encodeURIComponent(plan)).replace("*path", encodedPath);
+}
+
+/**
+ * A review of a plan: its comments and its agent's answers.
+ * @param {string} id
+ * @param {string} plan
+ * @param {string} reviewId
+ */
+export function projectsPlansReviewsShowUrl(id, plan, reviewId) {
+  return PROJECTS_PLANS_REVIEWS_SHOW_PATH.replace(":id", encodeURIComponent(id)).replace(":plan", encodeURIComponent(plan)).replace(":review_id", encodeURIComponent(reviewId));
 }
 
 /** The project's artifacts. @param {string} id */

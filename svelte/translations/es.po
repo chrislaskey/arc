@@ -22,7 +22,9 @@ msgstr "Todavía no hay nada aquí."
 #: src/lib/components/Dialog.svelte:25
 #: src/lib/layouts/CurrentCommunityMenu.svelte:65
 #: src/lib/layouts/FlashMessages.svelte:10
-#: src/lib/layouts/FlashMessages.svelte:11 src/setup/SetupShowPage.svelte:125
+#: src/lib/layouts/FlashMessages.svelte:11
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:87
+#: src/setup/SetupShowPage.svelte:125
 msgid "Close"
 msgstr "Cerrar"
 
@@ -103,7 +105,7 @@ msgstr "Abrir Ajustes"
 msgid "Step ${ number } of ${ count }"
 msgstr "Paso ${ number } de ${ count }"
 
-#: src/lib/arc/breadcrumbs.js:49 src/lib/layouts/AppNav.svelte:115
+#: src/lib/arc/breadcrumbs.js:50 src/lib/layouts/AppNav.svelte:115
 #: src/lib/layouts/BottomBar.svelte:42 src/projects/ProjectsNewPage.svelte:84
 #: src/settings/SettingsIndexPage.svelte:24
 msgid "Settings"
@@ -130,7 +132,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:41
+#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:42
 #: src/settings/SettingsIndexPage.svelte:38
 msgid "Projects"
 msgstr "Proyectos"
@@ -353,7 +355,7 @@ msgstr "Todavía no hay artefactos."
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
-#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:47
+#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:48
 #: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:86
 msgid "New project"
@@ -491,6 +493,69 @@ msgstr "Todavía no hay planes."
 msgid "A plan is a folder with a plan.md, in:"
 msgstr "Un plan es una carpeta con un plan.md, en:"
 
+#: src/lib/arc/breadcrumbs.js:84 src/lib/arc/breadcrumbs.js:102
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:81
+msgid "Review"
+msgstr "Revisión"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:96
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:83
+msgid ""
+"The review's comments with the agent's answers, to come back to. Refreshes "
+"every 2 seconds."
+msgstr ""
+"Los comentarios de la revisión con las respuestas del agente, para volver a "
+"ellos. Se actualiza cada 2 segundos."
+
+#: src/lib/arc/reviews/ReviewsPanel.svelte:45
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:84
+msgid "Resolves its comments and stops its agent"
+msgstr "Resuelve sus comentarios y detiene su agente"
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:182
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
+#: src/projects/plans/components/PlanDocument.svelte:161
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:89
+msgid "Open the agent"
+msgstr "Abrir el agente"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:101
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:93
+#, javascript-format
+msgid "${ count } comment"
+msgid_plural "${ count } comments"
+msgstr[0] "${ count } comentario"
+msgstr[1] "${ count } comentarios"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:102
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:94
+msgid "not sent yet"
+msgstr "sin enviar todavía"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:103
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:95
+msgid "all resolved"
+msgstr "todos resueltos"
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:106
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:98
+msgid "No comments in this review."
+msgstr "Esta revisión no tiene comentarios."
+
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:99
+msgid "Press Ask on a line of the plan to comment."
+msgstr "Pulsa Preguntar en una línea del plan para comentar."
+
+#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:110
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:102
+msgid "Resolved"
+msgstr "Resuelto"
+
+#: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:104
+msgid "Show in the plan"
+msgstr "Mostrar en el plan"
+
 #: src/projects/plans/files/ProjectsPlansFilesShowPage.svelte:37
 msgid "This file is empty."
 msgstr "Este archivo está vacío."
@@ -521,12 +586,6 @@ msgid "Sent ${ name } to its agent. Its answers will show under each comment."
 msgstr ""
 "${ name } se envió a su agente. Sus respuestas aparecerán bajo cada "
 "comentario."
-
-#: src/projects/code/ProjectsCodeShowPage.svelte:182
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
-#: src/projects/plans/components/PlanDocument.svelte:161
-msgid "Open the agent"
-msgstr "Abrir el agente"
 
 #: src/projects/plans/components/PlanDocument.svelte:175
 msgid "Hide closed"
@@ -698,84 +757,13 @@ msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
-#: src/lib/arc/breadcrumbs.js:96
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:94
-msgid "Review"
-msgstr "Revisión"
-
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:96
-msgid ""
-"The review's comments with the agent's answers, to come back to. Refreshes "
-"every 2 seconds."
-msgstr ""
-"Los comentarios de la revisión con las respuestas del agente, para volver a "
-"ellos. Se actualiza cada 2 segundos."
-
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:101
-#, javascript-format
-msgid "${ count } comment"
-msgid_plural "${ count } comments"
-msgstr[0] "${ count } comentario"
-msgstr[1] "${ count } comentarios"
-
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:102
-msgid "not sent yet"
-msgstr "sin enviar todavía"
-
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:103
-msgid "all resolved"
-msgstr "todos resueltos"
-
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:106
-msgid "No comments in this review."
-msgstr "Esta revisión no tiene comentarios."
-
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:107
 msgid "Press + on a line of the Code page to comment."
 msgstr "Pulsa + en una línea de la página de código para comentar."
 
-#: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:110
-msgid "Resolved"
-msgstr "Resuelto"
-
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:112
 msgid "Show in Code"
 msgstr "Ver en el código"
-
-#: src/lib/arc/reviews/ReviewsCommentBox.svelte:103
-#: src/lib/arc/reviews/ReviewsCommentBox.svelte:122
-#: src/lib/arc/reviews/ReviewsCommentBox.svelte:125
-#: src/projects/agents/components/AgentMessage.svelte:14
-#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:49
-#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:52
-msgid "You"
-msgstr "Tú"
-
-#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:51
-msgid "No note for the whole review."
-msgstr "Sin nota para toda la revisión."
-
-#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:58
-msgid "About the whole review…"
-msgstr "Sobre toda la revisión…"
-
-#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:59
-msgid "Message about the whole review"
-msgstr "Mensaje sobre toda la revisión"
-
-#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:62
-#, javascript-format
-msgid ""
-"Not about one line. It goes to ${ name }, and shows on its agent's page too."
-msgstr ""
-"No trata de una línea. Va a ${ name } y aparece también en la página de su "
-"agente."
-
-#: src/lib/arc/reviews/ReviewsCommentBox.svelte:152
-#: src/projects/agents/components/PromptForm.svelte:130
-#: src/projects/code/reviews/components/ReviewsGeneralBox.svelte:64
-msgid "Send"
-msgstr "Enviar"
 
 #: src/projects/code/components/change_styles.js:20
 msgid "added"
@@ -1189,7 +1177,7 @@ msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
-#: src/lib/arc/breadcrumbs.js:103
+#: src/lib/arc/breadcrumbs.js:109
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:40
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:86
 #: src/projects/agents/components/AgentMessage.svelte:16
@@ -1266,7 +1254,7 @@ msgstr ""
 "Los mensajes del agente aparecen aquí cuando escribe su transcripción, "
 "después del primer prompt."
 
-#: src/lib/arc/breadcrumbs.js:95
+#: src/lib/arc/breadcrumbs.js:101
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:18
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:36
 msgid "New agent"
@@ -1428,6 +1416,12 @@ msgstr "Adjuntar"
 #: src/projects/agents/components/PromptForm.svelte:130
 msgid "Sending…"
 msgstr "Enviando…"
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:152
+#: src/lib/arc/reviews/ReviewsGeneralBox.svelte:64
+#: src/projects/agents/components/PromptForm.svelte:130
+msgid "Send"
+msgstr "Enviar"
 
 #: src/projects/agents/components/PromptForm.svelte:68
 #, javascript-format
@@ -1654,6 +1648,15 @@ msgstr "Mostrar: ${ filterLabel }"
 #: src/projects/agents/components/AgentMessagesControls.svelte:41
 msgid "Which messages show"
 msgstr "Qué mensajes se muestran"
+
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:103
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:122
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:125
+#: src/lib/arc/reviews/ReviewsGeneralBox.svelte:49
+#: src/lib/arc/reviews/ReviewsGeneralBox.svelte:52
+#: src/projects/agents/components/AgentMessage.svelte:14
+msgid "You"
+msgstr "Tú"
 
 #: src/projects/agents/components/AgentMessage.svelte:18
 msgid "Agent CLI"
@@ -2437,7 +2440,7 @@ msgstr ""
 "Ejecuta la app, haz una captura de la página que cambiaste y guárdala en el "
 "directorio de artefactos."
 
-#: src/lib/arc/breadcrumbs.js:53 src/lib/arc/project_sections.js:40
+#: src/lib/arc/breadcrumbs.js:54 src/lib/arc/project_sections.js:40
 msgid "Project"
 msgstr "Proyecto"
 
@@ -2469,9 +2472,25 @@ msgstr "Sin enviar"
 msgid "Submit"
 msgstr "Enviar"
 
-#: src/lib/arc/reviews/ReviewsPanel.svelte:45
-msgid "Resolves its comments and stops its agent"
-msgstr "Resuelve sus comentarios y detiene su agente"
+#: src/lib/arc/reviews/ReviewsGeneralBox.svelte:51
+msgid "No note for the whole review."
+msgstr "Sin nota para toda la revisión."
+
+#: src/lib/arc/reviews/ReviewsGeneralBox.svelte:58
+msgid "About the whole review…"
+msgstr "Sobre toda la revisión…"
+
+#: src/lib/arc/reviews/ReviewsGeneralBox.svelte:59
+msgid "Message about the whole review"
+msgstr "Mensaje sobre toda la revisión"
+
+#: src/lib/arc/reviews/ReviewsGeneralBox.svelte:62
+#, javascript-format
+msgid ""
+"Not about one line. It goes to ${ name }, and shows on its agent's page too."
+msgstr ""
+"No trata de una línea. Va a ${ name } y aparece también en la página de su "
+"agente."
 
 #: src/lib/arc/reviews/ReviewsCommentForm.svelte:26
 #, javascript-format

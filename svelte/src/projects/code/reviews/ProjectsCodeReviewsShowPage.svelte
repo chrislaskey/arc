@@ -28,7 +28,7 @@
   import ReviewsCommentBox from "../../../lib/arc/reviews/ReviewsCommentBox.svelte";
   import ReviewsSubmitBar from "../../../lib/arc/reviews/ReviewsSubmitBar.svelte";
   import { reviewName } from "../../../lib/arc/reviews/reviews.js";
-  import ReviewsGeneralBox from "./components/ReviewsGeneralBox.svelte";
+  import ReviewsGeneralBox from "../../../lib/arc/reviews/ReviewsGeneralBox.svelte";
 
   /** Lines shown above a comment's own. */
   const LINES_ABOVE = 3;
