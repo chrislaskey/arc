@@ -4,9 +4,9 @@
      page reads the reviews again. -->
 <script>
   import { t } from "ttag";
-  import { reviewsCommentsCreate } from "../../../lib/core/index.js";
-  import { errorMessageOf } from "../../../lib/error_message.js";
-  import { Button, ErrorMessage, Text, Textarea } from "../../../lib/components/index.js";
+  import { reviewsCommentsCreate } from "../../core/index.js";
+  import { errorMessageOf } from "../../error_message.js";
+  import { Button, ErrorMessage, Text, Textarea } from "../../components/index.js";
   import { fileName } from "./reviews.js";
 
   /**

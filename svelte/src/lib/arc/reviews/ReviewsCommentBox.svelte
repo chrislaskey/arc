@@ -18,9 +18,9 @@
     reviewsCommentsResolve,
     reviewsCommentsUpdate,
     reviewsMessagesCreate,
-  } from "../../../lib/core/index.js";
-  import { errorMessageOf } from "../../../lib/error_message.js";
-  import { Button, ErrorMessage, Text, Textarea } from "../../../lib/components/index.js";
+  } from "../../core/index.js";
+  import { errorMessageOf } from "../../error_message.js";
+  import { Button, ErrorMessage, Text, Textarea } from "../../components/index.js";
   import {
     reviewCommentElementId,
     reviewCommentReadCountGet,
@@ -30,10 +30,10 @@
 
   /**
    * @type {{
-   *   comment: import("../../../lib/core/http-api.js").ReviewComment,
-   *   review: import("../../../lib/core/http-api.js").Review,
-   *   answers?: import("../../../lib/core/http-api.js").ReviewCommentAnswers | null,
-   *   place?: import("../../../lib/core/http-api.js").ReviewCommentPlace | null,
+   *   comment: import("../../core/http-api.js").ReviewComment,
+   *   review: import("../../core/http-api.js").Review,
+   *   answers?: import("../../core/http-api.js").ReviewCommentAnswers | null,
+   *   place?: import("../../core/http-api.js").ReviewCommentPlace | null,
    *   onchanged: () => Promise<void> | void,
    * }}
    */

@@ -25,9 +25,9 @@
   import { languageForPath } from "../../../lib/arc/syntax_highlight.js";
   import { Button, ErrorMessage, Link, Panel, Text } from "../../../lib/components/index.js";
   import ProjectsSectionPage from "../../components/ProjectsSectionPage.svelte";
-  import ReviewsCommentBox from "../components/ReviewsCommentBox.svelte";
-  import ReviewsSubmitBar from "../components/ReviewsSubmitBar.svelte";
-  import { reviewName } from "../components/reviews.js";
+  import ReviewsCommentBox from "../../../lib/arc/reviews/ReviewsCommentBox.svelte";
+  import ReviewsSubmitBar from "../../../lib/arc/reviews/ReviewsSubmitBar.svelte";
+  import { reviewName } from "../../../lib/arc/reviews/reviews.js";
   import ReviewsGeneralBox from "./components/ReviewsGeneralBox.svelte";
 
   /** Lines shown above a comment's own. */

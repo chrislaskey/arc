@@ -7,8 +7,8 @@
      shares them. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
-  import { Button, ErrorMessage, Input, Text } from "../../../lib/components/index.js";
-  import PromptPresets from "../../../lib/arc/components/PromptPresets.svelte";
+  import { Button, ErrorMessage, Input, Text } from "../../components/index.js";
+  import PromptPresets from "../components/PromptPresets.svelte";
 
   /**
    * @type {{

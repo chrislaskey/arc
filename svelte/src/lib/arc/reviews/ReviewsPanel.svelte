@@ -6,15 +6,15 @@
      it opens the comment again. -->
 <script>
   import { t } from "ttag";
-  import { Button, Link, Text } from "../../../lib/components/index.js";
-  import { projectsCodeReviewsShowUrl } from "../../../lib/routes.js";
+  import { Button, Link, Text } from "../../components/index.js";
+  import { projectsCodeReviewsShowUrl } from "../../routes.js";
   import { fileName, reviewName } from "./reviews.js";
 
   /**
    * @type {{
    *   projectId: string,
-   *   reviews: import("../../../lib/core/http-api.js").ReviewWithComments[],
-   *   onshowcomment: (comment: import("../../../lib/core/http-api.js").ReviewComment) => void,
+   *   reviews: import("../../core/http-api.js").ReviewWithComments[],
+   *   onshowcomment: (comment: import("../../core/http-api.js").ReviewComment) => void,
    *   onsubmit: () => void,
    *   submitting: boolean,
    *   answeringReviewIds: Set<string>,

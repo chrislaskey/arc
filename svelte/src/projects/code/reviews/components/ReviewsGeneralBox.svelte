@@ -9,7 +9,7 @@
   import { reviewsMessagesCreate } from "../../../../lib/core/index.js";
   import { errorMessageOf } from "../../../../lib/error_message.js";
   import { Button, ErrorMessage, Text, Textarea } from "../../../../lib/components/index.js";
-  import { reviewName } from "../../components/reviews.js";
+  import { reviewName } from "../../../../lib/arc/reviews/reviews.js";
 
   /**
    * @type {{

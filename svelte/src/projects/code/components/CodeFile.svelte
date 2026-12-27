@@ -13,9 +13,9 @@
   import { languageForPath } from "../../../lib/arc/syntax_highlight.js";
   import { CHANGE_STYLES, changeLabel, codeFileElementId } from "./change_styles.js";
   import LineCounts from "./LineCounts.svelte";
-  import ReviewsCommentBox from "./ReviewsCommentBox.svelte";
-  import ReviewsCommentForm from "./ReviewsCommentForm.svelte";
-  import { commentsInFile } from "./reviews.js";
+  import ReviewsCommentBox from "../../../lib/arc/reviews/ReviewsCommentBox.svelte";
+  import ReviewsCommentForm from "../../../lib/arc/reviews/ReviewsCommentForm.svelte";
+  import { commentsInFile } from "../../../lib/arc/reviews/reviews.js";
 
   /** @typedef {{ path: string, start: number, end: number }} LineRange */
 

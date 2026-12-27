@@ -3,9 +3,9 @@
 // core/src/app/reviews.rs.
 import { t } from "ttag";
 
-/** @typedef {import("../../../lib/core/http-api.js").Review} Review */
-/** @typedef {import("../../../lib/core/http-api.js").ReviewComment} ReviewComment */
-/** @typedef {import("../../../lib/core/http-api.js").ReviewWithComments} ReviewWithComments */
+/** @typedef {import("../../core/http-api.js").Review} Review */
+/** @typedef {import("../../core/http-api.js").ReviewComment} ReviewComment */
+/** @typedef {import("../../core/http-api.js").ReviewWithComments} ReviewWithComments */
 
 /**
  * What a review is called, `Review 3`. Called as the page draws.
@@ -32,7 +32,7 @@ export function fileName(path) {
   return path.split("/").pop() ?? path;
 }
 
-/** @typedef {import("../../../lib/core/http-api.js").ReviewCommentPlace} ReviewCommentPlace */
+/** @typedef {import("../../core/http-api.js").ReviewCommentPlace} ReviewCommentPlace */
 /** @typedef {{comment: ReviewComment, review: Review, place: ReviewCommentPlace | null}} PlacedComment */
 
 /**

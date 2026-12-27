@@ -25,9 +25,9 @@
   import CodeFilesPanel from "./components/CodeFilesPanel.svelte";
   import GitMenu from "./components/GitMenu.svelte";
   import GitStatusLine from "./components/GitStatusLine.svelte";
-  import ReviewsPanel from "./components/ReviewsPanel.svelte";
-  import ReviewsSubmitBar from "./components/ReviewsSubmitBar.svelte";
-  import { reviewCommentElementId, reviewName } from "./components/reviews.js";
+  import ReviewsPanel from "../../lib/arc/reviews/ReviewsPanel.svelte";
+  import ReviewsSubmitBar from "../../lib/arc/reviews/ReviewsSubmitBar.svelte";
+  import { reviewCommentElementId, reviewName } from "../../lib/arc/reviews/reviews.js";
 
   const projectId = pathParams().id;
   const changes = loaded(() => codeChangesList(projectId), { table: "app_projects" });
