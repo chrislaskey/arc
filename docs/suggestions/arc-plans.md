@@ -435,6 +435,12 @@ Built:
   doesn't start, the folder is removed. `POST /api/projects/:id/plans`
   takes the bearer token alone, as New agent does, with the Tauri
   command `plans_create` and `plansCreate` in `lib/core`.
+- **Step 4, the New plan page** (2026-12-27). `/projects/:id/plans/new`,
+  from New plan on the plans index: the name, the Plans presets as chips
+  that fill the prompt box, the prompt (optional: left blank, the agent
+  asks what the plan is for), and the agent and its terminal. Start plan
+  opens the agent's page. A plan can't be named `new`, which the page's
+  path uses.
 
 ## Not built: possible next steps
 

@@ -1,13 +1,13 @@
 <!-- The project's plans, at /projects/:id/plans: each folder of plans/ in
      its artifacts directory with a plan.md, the last changed first, with
      its title, how many of its lines are open, and when it last changed.
-     A row opens the plan. An agent writes a plan's files. See
+     A row opens the plan, and New plan starts one. See
      docs/suggestions/arc-plans.md. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
   import { pathParams } from "../../lib/router.js";
   import { loaded } from "../../lib/loaded.svelte.js";
-  import { projectsPlansShowUrl, projectsShowUrl } from "../../lib/routes.js";
+  import { projectsPlansNewUrl, projectsPlansShowUrl, projectsShowUrl } from "../../lib/routes.js";
   import { plansList } from "../../lib/core/index.js";
   import { Button, ErrorMessage, Icon, Panel, Text } from "../../lib/components/index.js";
   import { timeAgo } from "../agents/components/messages_formats.js";
@@ -26,6 +26,10 @@
     <Button size="sm" variant="ghost" onclick={plans.reload}>
       <Icon name="hero-arrow-path-micro" class="size-4" />
       {t`Reload`}
+    </Button>
+    <Button variant="primary" href={projectsPlansNewUrl(id)}>
+      <Icon name="hero-plus-micro" class="size-4" />
+      {t`New plan`}
     </Button>
   {/snippet}
   {#snippet children()}

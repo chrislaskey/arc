@@ -238,10 +238,12 @@ msgstr ""
 #: src/profile/ProfileEditPage.svelte:158
 #: src/projects/ProjectsNewPage.svelte:98
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:41
+#: src/projects/plans/ProjectsPlansNewPage.svelte:43
 #: src/settings/presets/SettingsPresetsEditPage.svelte:81
 msgid "Name"
 msgstr ""
 
+#: src/projects/plans/ProjectsPlansNewPage.svelte:48
 #: src/settings/presets/SettingsPresetsEditPage.svelte:83
 msgid "Prompt"
 msgstr ""
@@ -425,6 +427,7 @@ msgstr ""
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:111
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:51
+#: src/projects/plans/ProjectsPlansNewPage.svelte:59
 msgid "Cancel"
 msgstr ""
 
@@ -457,6 +460,57 @@ msgstr ""
 msgid "Plans need a connection to the server."
 msgstr ""
 
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:20
+#: src/projects/plans/ProjectsPlansNewPage.svelte:39
+msgid "New plan"
+msgstr ""
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:41
+msgid ""
+"Writes the plan's first files, then starts an agent to write the rest with "
+"you, and opens its page."
+msgstr ""
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:44
+msgid "Billing for teams"
+msgstr ""
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:45
+msgid "The plan's folder is named after it, such as plans/billing-for-teams/."
+msgstr ""
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:50
+msgid ""
+"What the plan is for. A preset says how the session goes; edit it, or write "
+"your own."
+msgstr ""
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:51
+msgid "Optional. Left blank, the agent asks what the plan is for."
+msgstr ""
+
+#: src/lib/arc/breadcrumbs.js:109
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
+#: src/projects/agents/components/AgentMessage.svelte:16
+#: src/projects/plans/ProjectsPlansNewPage.svelte:52
+msgid "Agent"
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:44
+#: src/projects/plans/ProjectsPlansNewPage.svelte:53
+msgid "Terminal"
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:53
+#: src/projects/plans/ProjectsPlansNewPage.svelte:61
+msgid "Starting…"
+msgstr ""
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:61
+msgid "Start plan"
+msgstr ""
+
 #: src/accounts/current/AccountsCurrentShowPage.svelte:38
 #: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:13
 #: src/lib/arc/project_sections.js:47
@@ -471,22 +525,22 @@ msgid ""
 "artifacts directory."
 msgstr ""
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:23
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 #, javascript-format
 msgid "${ count } open"
 msgid_plural "${ count } open"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:23
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 msgid "Nothing open"
 msgstr ""
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:27
 msgid "No plans yet."
 msgstr ""
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:26
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:28
 msgid "A plan is a folder with a plan.md, in:"
 msgstr ""
 
@@ -1140,13 +1194,6 @@ msgstr ""
 msgid "The agent isn't running in its terminal."
 msgstr ""
 
-#: src/lib/arc/breadcrumbs.js:109
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
-#: src/projects/agents/components/AgentMessage.svelte:16
-msgid "Agent"
-msgstr ""
-
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:88
 msgid ""
 "The agent's status and the messages it writes as it works. A prompt sent "
@@ -1230,18 +1277,10 @@ msgid ""
 "agent.agent } 1."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:44
-msgid "Terminal"
-msgstr ""
-
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:48
 msgid ""
 "It runs in the project's worktree, with a PORT of its own for the servers "
 "it starts."
-msgstr ""
-
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:53
-msgid "Starting…"
 msgstr ""
 
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:53
@@ -2276,24 +2315,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1294
+#: src/lib/core/http-api.js:1312
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1724
+#: src/lib/core/http-api.js:1742
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1728
+#: src/lib/core/http-api.js:1746
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1732
+#: src/lib/core/http-api.js:1750
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1313
+#: src/lib/core/http-api.js:1331
 msgid "Could not copy the image"
 msgstr ""
 

@@ -240,10 +240,12 @@ msgstr ""
 #: src/files/FilesEditPage.svelte:53 src/profile/ProfileEditPage.svelte:158
 #: src/projects/ProjectsNewPage.svelte:98
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:41
+#: src/projects/plans/ProjectsPlansNewPage.svelte:43
 #: src/settings/presets/SettingsPresetsEditPage.svelte:81
 msgid "Name"
 msgstr "Nombre"
 
+#: src/projects/plans/ProjectsPlansNewPage.svelte:48
 #: src/settings/presets/SettingsPresetsEditPage.svelte:83
 msgid "Prompt"
 msgstr "Prompt"
@@ -428,6 +430,7 @@ msgstr "Se inicia en el nuevo worktree y se abre su página."
 #: src/lib/components/ConfirmDialog.svelte:45
 #: src/projects/ProjectsNewPage.svelte:111
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:51
+#: src/projects/plans/ProjectsPlansNewPage.svelte:59
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -459,6 +462,57 @@ msgstr "Recargar"
 msgid "Plans need a connection to the server."
 msgstr "Los planes necesitan conexión con el servidor."
 
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:20
+#: src/projects/plans/ProjectsPlansNewPage.svelte:39
+msgid "New plan"
+msgstr "Nuevo plan"
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:41
+msgid ""
+"Writes the plan's first files, then starts an agent to write the rest with "
+"you, and opens its page."
+msgstr "Escribe los primeros archivos del plan, luego inicia un agente que escribe el resto contigo y abre su página."
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:44
+msgid "Billing for teams"
+msgstr "Facturación para equipos"
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:45
+msgid "The plan's folder is named after it, such as plans/billing-for-teams/."
+msgstr "La carpeta del plan lleva su nombre, como plans/billing-for-teams/."
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:50
+msgid ""
+"What the plan is for. A preset says how the session goes; edit it, or write "
+"your own."
+msgstr "Para qué es el plan. Un predefinido dice cómo va la sesión; edítalo o escribe el tuyo."
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:51
+msgid "Optional. Left blank, the agent asks what the plan is for."
+msgstr "Opcional. Si lo dejas en blanco, el agente pregunta para qué es el plan."
+
+#: src/lib/arc/breadcrumbs.js:109
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
+#: src/projects/agents/components/AgentMessage.svelte:16
+#: src/projects/plans/ProjectsPlansNewPage.svelte:52
+msgid "Agent"
+msgstr "Agente"
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:44
+#: src/projects/plans/ProjectsPlansNewPage.svelte:53
+msgid "Terminal"
+msgstr "Terminal"
+
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:53
+#: src/projects/plans/ProjectsPlansNewPage.svelte:61
+msgid "Starting…"
+msgstr "Iniciando…"
+
+#: src/projects/plans/ProjectsPlansNewPage.svelte:61
+msgid "Start plan"
+msgstr "Iniciar plan"
+
 #: src/accounts/current/AccountsCurrentShowPage.svelte:38
 #: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:13
 #: src/lib/arc/project_sections.js:47 src/lib/arc/prompt_presets.js:29
@@ -474,22 +528,22 @@ msgstr ""
 "Los planes que los agentes escriben contigo, cada uno una carpeta de "
 "Markdown en el directorio de artefactos del proyecto."
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:23
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 #, javascript-format
 msgid "${ count } open"
 msgid_plural "${ count } open"
 msgstr[0] "${ count } abierta"
 msgstr[1] "${ count } abiertas"
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:23
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 msgid "Nothing open"
 msgstr "Nada abierto"
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:25
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:27
 msgid "No plans yet."
 msgstr "Todavía no hay planes."
 
-#: src/projects/plans/ProjectsPlansIndexPage.svelte:26
+#: src/projects/plans/ProjectsPlansIndexPage.svelte:28
 msgid "A plan is a folder with a plan.md, in:"
 msgstr "Un plan es una carpeta con un plan.md, en:"
 
@@ -1177,13 +1231,6 @@ msgstr "La terminal del agente ya no existe. Continuar abre una nueva."
 msgid "The agent isn't running in its terminal."
 msgstr "El agente no se está ejecutando en su terminal."
 
-#: src/lib/arc/breadcrumbs.js:109
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
-#: src/projects/agents/components/AgentMessage.svelte:16
-msgid "Agent"
-msgstr "Agente"
-
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:88
 msgid ""
 "The agent's status and the messages it writes as it works. A prompt sent "
@@ -1282,10 +1329,6 @@ msgstr ""
 "Opcional. Si se deja en blanco, lleva el nombre del agente y un número, como "
 "${ agent.agent } 1."
 
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:44
-msgid "Terminal"
-msgstr "Terminal"
-
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:48
 msgid ""
 "It runs in the project's worktree, with a PORT of its own for the servers it "
@@ -1293,10 +1336,6 @@ msgid ""
 msgstr ""
 "Se ejecuta en el worktree del proyecto, con un PORT propio para los "
 "servidores que inicie."
-
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:53
-msgid "Starting…"
-msgstr "Iniciando…"
 
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:53
 msgid "Start agent"
@@ -2357,24 +2396,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1294
+#: src/lib/core/http-api.js:1312
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1724
+#: src/lib/core/http-api.js:1742
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1728
+#: src/lib/core/http-api.js:1746
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1732
+#: src/lib/core/http-api.js:1750
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1313
+#: src/lib/core/http-api.js:1331
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -2449,7 +2488,10 @@ msgid ""
 "Interview me about this plan. Ask one question at a time, starting with the "
 "ones the others depend on. Record each answer in the plan once I agree, and "
 "add each new question as an open item."
-msgstr "Entrevístame sobre este plan. Haz una pregunta cada vez, empezando por aquellas de las que dependen las demás. Anota cada respuesta en el plan cuando esté de acuerdo, y añade cada pregunta nueva como un punto abierto."
+msgstr ""
+"Entrevístame sobre este plan. Haz una pregunta cada vez, empezando por "
+"aquellas de las que dependen las demás. Anota cada respuesta en el plan "
+"cuando esté de acuerdo, y añade cada pregunta nueva como un punto abierto."
 
 #: src/lib/arc/prompt_presets.js:85
 msgid "Raise questions"
@@ -2460,7 +2502,10 @@ msgid ""
 "Read the plan and list what is still unclear or missing. Add each as an open "
 "item under its section, with a detail file saying why it matters. Don't "
 "decide anything."
-msgstr "Lee el plan y enumera lo que aún no está claro o falta. Añade cada cosa como un punto abierto en su sección, con un archivo de detalle que explique por qué importa. No decidas nada."
+msgstr ""
+"Lee el plan y enumera lo que aún no está claro o falta. Añade cada cosa como "
+"un punto abierto en su sección, con un archivo de detalle que explique por "
+"qué importa. No decidas nada."
 
 #: src/lib/arc/prompt_presets.js:90
 msgid "Discuss the open items"
@@ -2471,7 +2516,10 @@ msgid ""
 "Go through the plan's open items one at a time, in the order they can be "
 "answered. For each, give the options, their trade-offs and your "
 "recommendation, then wait for my answer before recording it."
-msgstr "Repasa los puntos abiertos del plan uno a uno, en el orden en que se pueden responder. Para cada uno, da las opciones, sus ventajas e inconvenientes y tu recomendación, y espera mi respuesta antes de anotarla."
+msgstr ""
+"Repasa los puntos abiertos del plan uno a uno, en el orden en que se pueden "
+"responder. Para cada uno, da las opciones, sus ventajas e inconvenientes y "
+"tu recomendación, y espera mi respuesta antes de anotarla."
 
 #: src/lib/arc/prompt_presets.js:95
 msgid "Write the build plan"
@@ -2482,7 +2530,11 @@ msgid ""
 "Write the build plan: small numbered steps an agent can follow exactly, each "
 "with the decisions it relies on and how to check it. Ask me first about "
 "anything still open that a step needs."
-msgstr "Escribe el plan de construcción: pasos pequeños y numerados que un agente pueda seguir al pie de la letra, cada uno con las decisiones en las que se basa y cómo comprobarlo. Pregúntame antes por lo que siga abierto y necesite un paso."
+msgstr ""
+"Escribe el plan de construcción: pasos pequeños y numerados que un agente "
+"pueda seguir al pie de la letra, cada uno con las decisiones en las que se "
+"basa y cómo comprobarlo. Pregúntame antes por lo que siga abierto y necesite "
+"un paso."
 
 #: src/lib/arc/prompt_presets.js:100
 msgid "Cold read"
@@ -2492,7 +2544,10 @@ msgstr "Lectura en frío"
 msgid ""
 "Read the plan as someone new to it. List what is unclear, contradicts itself "
 "or is missing, with the file and line of each. Don't change the files."
-msgstr "Lee el plan como alguien que no lo conoce. Enumera lo que no está claro, se contradice o falta, con el archivo y la línea de cada cosa. No cambies los archivos."
+msgstr ""
+"Lee el plan como alguien que no lo conoce. Enumera lo que no está claro, se "
+"contradice o falta, con el archivo y la línea de cada cosa. No cambies los "
+"archivos."
 
 #: src/lib/arc/breadcrumbs.js:54 src/lib/arc/project_sections.js:40
 msgid "Project"

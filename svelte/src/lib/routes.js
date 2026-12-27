@@ -34,6 +34,7 @@ export const PROJECTS_AGENTS_SHOW_PATH = "/projects/:id/agents/:agent_id";
 export const PROJECTS_CODE_SHOW_PATH = "/projects/:id/code";
 export const PROJECTS_CODE_REVIEWS_SHOW_PATH = "/projects/:id/code/reviews/:review_id";
 export const PROJECTS_PLANS_INDEX_PATH = "/projects/:id/plans";
+export const PROJECTS_PLANS_NEW_PATH = "/projects/:id/plans/new";
 export const PROJECTS_PLANS_SHOW_PATH = "/projects/:id/plans/:plan";
 export const PROJECTS_PLANS_FILES_SHOW_PATH = "/projects/:id/plans/:plan/files/*path";
 export const PROJECTS_PLANS_REVIEWS_SHOW_PATH = "/projects/:id/plans/:plan/reviews/:review_id";
@@ -256,6 +257,11 @@ export function projectsCodeReviewsShowUrl(id, reviewId) {
 /** The project's plans. @param {string} id */
 export function projectsPlansIndexUrl(id) {
   return PROJECTS_PLANS_INDEX_PATH.replace(":id", encodeURIComponent(id));
+}
+
+/** New plan, written by an agent. @param {string} id */
+export function projectsPlansNewUrl(id) {
+  return PROJECTS_PLANS_NEW_PATH.replace(":id", encodeURIComponent(id));
 }
 
 /**

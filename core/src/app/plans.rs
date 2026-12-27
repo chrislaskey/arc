@@ -31,6 +31,9 @@ pub const PLAN_FILE: &str = "plan.md";
 const PROMPTS_FOLDER: &str = "plan-prompts";
 /// The longest name a new plan takes.
 const MAX_NAME_LENGTH: usize = 200;
+/// The folder names a plan can't have, since its pages' paths use them:
+/// `/projects/:id/plans/new`.
+const RESERVED_SLUGS: [&str; 1] = ["new"];
 /// The longest folder name a new plan's name gives.
 const MAX_SLUG_LENGTH: usize = 60;
 /// The sections New plan writes, each with its folder's `00.md`.
@@ -99,6 +102,8 @@ pub enum PlanError {
     NameBlank,
     #[error("a plan's name is at most {MAX_NAME_LENGTH} characters")]
     NameTooLong,
+    #[error("a plan can't be named {slug}, which the pages use")]
+    NameReserved { slug: String },
     #[error("there is already a plan in {slug}")]
     Exists { slug: String },
     #[error("the plan could not be written: {0}")]
@@ -305,14 +310,18 @@ pub(crate) async fn create_with(
     }
 }
 
-/// The name, trimmed, refused when blank or too long.
+/// The name, trimmed, refused when blank, too long or reserved.
 fn checked_name(name: &str) -> Result<String, PlanError> {
     let name = name.trim();
     if name.chars().count() > MAX_NAME_LENGTH {
         return Err(PlanError::NameTooLong);
     }
-    if slug_of(name).is_empty() {
+    let slug = slug_of(name);
+    if slug.is_empty() {
         return Err(PlanError::NameBlank);
+    }
+    if RESERVED_SLUGS.contains(&slug.as_str()) {
+        return Err(PlanError::NameReserved { slug });
     }
     Ok(name.to_string())
 }
@@ -575,6 +584,10 @@ mod tests {
     fn plans_checked_name_refuses_blank_and_long_names() {
         assert_eq!(checked_name(" Billing ").expect("a name"), "Billing");
         assert!(matches!(checked_name(" ?! "), Err(PlanError::NameBlank)));
+        assert!(matches!(
+            checked_name("New"),
+            Err(PlanError::NameReserved { .. })
+        ));
         assert!(matches!(
             checked_name(&"a".repeat(MAX_NAME_LENGTH + 1)),
             Err(PlanError::NameTooLong)

@@ -206,7 +206,8 @@ impl From<ProjectPlanError> for ApiError {
             | ProjectPlanError::NotText { .. }
             | ProjectPlanError::Editor(_)
             | ProjectPlanError::NameBlank
-            | ProjectPlanError::NameTooLong => StatusCode::UNPROCESSABLE_ENTITY,
+            | ProjectPlanError::NameTooLong
+            | ProjectPlanError::NameReserved { .. } => StatusCode::UNPROCESSABLE_ENTITY,
             ProjectPlanError::Exists { .. } => StatusCode::CONFLICT,
             ProjectPlanError::Write(_) => StatusCode::INTERNAL_SERVER_ERROR,
             // Online reads are a device's; the server answers its own
