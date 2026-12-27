@@ -1,0 +1,812 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arc: Plan Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Brainstorm for a Plan section. Drawn as Arc draws its pages (the header, the gutter's tabs, the page),
+   with the chrome of docs/mockups/arc-code-reviews. Every direction reads the same sample plan,
+   the plan for this Plan section itself, so a choice made in one direction shows in the others. */
+:root {
+  --base-100: #ffffff; --base-200: #f8f8f8; --base-300: #ededed; --content: #18181b;
+  --primary: #4a2fd6; --success: #00a86b; --error: #e5484d; --warning: #d98a00;
+  --c35: rgb(24 24 27 / 0.35); --c50: rgb(24 24 27 / 0.5); --c60: rgb(24 24 27 / 0.6); --c70: rgb(24 24 27 / 0.7);
+  --c5: rgb(24 24 27 / 0.05); --c10: rgb(24 24 27 / 0.1);
+  --add: rgb(0 168 107 / 0.13); --del: rgb(229 72 77 / 0.13);
+  --gutter-bg: color-mix(in oklab, var(--base-100) 55%, var(--base-200));
+  --ring: rgb(0 0 0 / 0.06); --gshadow: rgb(0 0 0 / 0.1);
+  --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:root[data-theme="dark"] {
+  --base-100: #1d232a; --base-200: #191e24; --base-300: #15191e; --content: #dfe5ec;
+  --primary: #7c6cff; --success: #2fd197; --error: #ff6b6f; --warning: #f5b53d;
+  --c35: rgb(223 229 236 / 0.35); --c50: rgb(223 229 236 / 0.5); --c60: rgb(223 229 236 / 0.6); --c70: rgb(223 229 236 / 0.7);
+  --c5: rgb(223 229 236 / 0.05); --c10: rgb(223 229 236 / 0.1);
+  --add: rgb(47 209 151 / 0.13); --del: rgb(255 107 111 / 0.14);
+  --ring: rgb(255 255 255 / 0.08); --gshadow: rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e4e6ea; color: #18181b; font-family: var(--sans); font-size: 14px; line-height: 1.45; padding: 16px 16px 40px; }
+:root[data-theme="dark"] body { background: #0b0d10; color: #dfe5ec; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--c5); padding: 1px 4px; border-radius: 4px; }
+
+/* ---------- Mockup chrome (outside the Arc window) ---------- */
+.mock { max-width: 1280px; margin: 0 auto 12px; }
+.mock-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 10px; }
+.mock-title { font-weight: 700; font-size: 18px; }
+.mock-title span { font-weight: 500; opacity: 0.6; font-size: 14px; margin-left: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 3px; background: rgb(0 0 0 / 0.07); padding: 3px; border-radius: 9px; }
+:root[data-theme="dark"] .seg { background: rgb(255 255 255 / 0.08); }
+.seg button { border: 0; background: transparent; padding: 4px 10px; border-radius: 7px; font-weight: 600; font-size: 12.5px; opacity: 0.65; }
+.seg button b { font-family: var(--mono); font-size: 11px; font-weight: 500; margin-right: 5px; }
+.seg button.on { background: var(--base-100); color: var(--content); opacity: 1; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+.notes { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; background: var(--base-100); color: var(--content); border-radius: 12px; padding: 14px 16px; }
+.notes h2 { margin: 0 0 4px; font-size: 16px; }
+.notes h3 { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c60); }
+.notes p { margin: 0; color: var(--c70); }
+.notes ul { margin: 0; padding-left: 18px; color: var(--c70); }
+.stage-scroll { overflow-x: auto; padding-bottom: 8px; }
+#stage { width: max-content; margin: 0 auto; }
+
+/* ---------- Arc's window: header, gutter, page ---------- */
+.window { width: 1280px; height: 800px; background: var(--gutter-bg); color: var(--content); border-radius: 12px; box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.35); overflow: hidden; display: grid; grid-template-rows: 44px 1fr; grid-template-columns: 84px 1fr; position: relative; }
+.app-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 12px; }
+.traffic { display: flex; gap: 8px; width: 72px; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; background: var(--c10); display: block; }
+.hbtn { border: 0; background: none; width: 28px; height: 28px; border-radius: 6px; color: var(--c60); display: grid; place-items: center; }
+.hbtn:hover { background: var(--c5); }
+.crumbs { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--c60); margin-left: 4px; }
+.crumbs b { color: var(--content); font-weight: 600; }
+.avatar { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in oklab, var(--primary) 18%, var(--base-100)); color: var(--primary); font-weight: 700; font-size: 11px; display: grid; place-items: center; }
+.app-gutter { display: flex; flex-direction: column; padding-top: 1.5rem; padding-bottom: 10px; }
+.tile { position: relative; height: 62px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; font-size: 11px; color: var(--c60); }
+.tile svg { width: 22px; height: 22px; }
+.tile:not(.current):hover::before { content: ""; position: absolute; inset: 4px 7px; border-radius: 10px; background: var(--c5); }
+.tile.current { color: var(--content); background: var(--base-100); border-radius: 10px 0 0 10px; margin-left: 6px; box-shadow: -1px 0 0 var(--ring), 0 -1px 0 var(--ring), 0 1px 0 var(--ring), -3px 1px 7px -2px var(--gshadow); clip-path: inset(-10px 0 -10px -10px); }
+.tile.current svg { color: var(--primary); }
+.tile .new { position: absolute; top: 8px; right: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
+.gline { height: 1px; background: var(--c10); margin: 6px 22px; }
+.gspacer { flex: 1; }
+.page-area { background: var(--base-100); border-top-left-radius: 10px; box-shadow: -1px 0 0 var(--ring), 0 -1px 0 var(--ring), -3px 1px 7px var(--gshadow); min-width: 0; min-height: 0; display: flex; position: relative; z-index: 1; }
+.main { flex: 1; min-width: 0; overflow: auto; position: relative; }
+.page { padding: 1.5rem; max-width: 100%; }
+.page-header { padding-bottom: 1.25rem; }
+.page-header h1 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 600; }
+.page-desc { margin-top: 4px; display: flex; align-items: center; gap: 16px; color: var(--c70); }
+.page-desc .actions { margin-left: auto; display: flex; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--base-300); background: var(--base-100); font-weight: 600; font-size: 13px; white-space: nowrap; box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); }
+.btn:hover { background: var(--base-200); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--c70); }
+.btn.ghost:hover { background: var(--c5); color: var(--content); }
+.btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+.btn svg { width: 15px; height: 15px; }
+.text-muted { color: var(--c60); }
+.small { font-size: 12px; }
+.mono { font-family: var(--mono); }
+.box { border: 1px solid var(--base-300); border-radius: 12px; background: var(--base-100); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.box-head { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--c10); font-size: 14px; font-weight: 600; }
+.box-head .n { font-family: var(--mono); font-size: 11px; color: var(--c50); font-weight: 400; }
+.box-head .right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.box-body { padding: 12px 16px; }
+.row { display: flex; gap: 16px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+
+/* Status: one dot and one word per state */
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--c60); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c35); display: inline-block; }
+.dot.open { background: transparent; box-shadow: inset 0 0 0 1.6px var(--c60); }
+.dot.blocked { background: transparent; box-shadow: inset 0 0 0 1.6px var(--c35); border: 0; opacity: 0.8; background-image: repeating-linear-gradient(45deg, var(--c35) 0 1.5px, transparent 1.5px 3px); }
+.dot.discussing { background: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 25%, transparent); animation: pulse 1.8s ease-in-out infinite; }
+.dot.proposed { background: var(--warning); }
+.dot.decided { background: var(--success); }
+.dot.dropped { background: var(--c35); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--primary) 8%, transparent); } }
+.qid { font-family: var(--mono); font-size: 11px; color: var(--c50); font-weight: 500; }
+.chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--c5); color: var(--c70); white-space: nowrap; }
+.chip.lv-product { background: color-mix(in oklab, #d94f8a 14%, transparent); color: color-mix(in oklab, #d94f8a 85%, var(--content)); }
+.chip.lv-rules { background: color-mix(in oklab, #d98a00 15%, transparent); color: color-mix(in oklab, #b87200 85%, var(--content)); }
+.chip.lv-design { background: color-mix(in oklab, #2f7de1 14%, transparent); color: color-mix(in oklab, #2f7de1 85%, var(--content)); }
+.chip.lv-build { background: color-mix(in oklab, #00a86b 14%, transparent); color: color-mix(in oklab, #00895a 85%, var(--content)); }
+.chip.rec { background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); }
+.dropped-t { text-decoration: line-through; color: var(--c50); }
+.bar { height: 6px; border-radius: 999px; background: var(--c10); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar .d { background: var(--success); } .bar .p { background: var(--warning); } .bar .s { background: var(--primary); }
+
+/* Lists of questions */
+.qlist { list-style: none; margin: 0; padding: 6px; }
+.qitem { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; text-align: left; border-radius: 7px; padding: 6px 8px; }
+.qitem:hover { background: var(--c5); }
+.qitem.sel { background: color-mix(in oklab, var(--primary) 10%, transparent); }
+.qitem .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+
+/* An option of a question */
+.opt-card { display: block; width: 100%; text-align: left; border: 1px solid var(--base-300); background: var(--base-100); border-radius: 10px; padding: 10px 12px; }
+.opt-card:hover { border-color: color-mix(in oklab, var(--primary) 45%, var(--base-300)); }
+.opt-card.chosen { border-color: var(--success); box-shadow: 0 0 0 1px var(--success) inset; }
+.opt-card .ot { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; }
+.opt-card .ot .key { font-family: var(--mono); font-size: 11px; color: var(--c50); border: 1px solid var(--c10); border-radius: 4px; padding: 0 5px; }
+.opt-card .od { margin-top: 3px; color: var(--c70); font-size: 12.5px; }
+.opts-col { display: flex; flex-direction: column; gap: 8px; }
+
+/* Agent messages, as an agent's page shows them */
+.msg { display: flex; flex-direction: column; gap: 3px; }
+.msg .who { font-weight: 600; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+.msg .who span { font-weight: 400; color: var(--c50); }
+.msg .tx { font-size: 13px; color: var(--content); }
+.msg.me .tx { background: var(--c5); border-radius: 10px; padding: 8px 12px; }
+.msg .tx p { margin: 0 0 6px; } .msg .tx p:last-child { margin: 0; }
+.prompt { border: 1px solid var(--base-300); border-radius: 12px; padding: 8px 10px; }
+.prompt textarea { width: 100%; border: 0; resize: none; background: transparent; outline: none; font-size: 13px; height: 44px; }
+.prompt .pbar { display: flex; gap: 6px; align-items: center; }
+.presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.preset { border: 1px dashed var(--c35); background: none; border-radius: 999px; height: 24px; padding: 0 10px; font-size: 11.5px; font-weight: 600; color: var(--c70); }
+.preset:hover { border-style: solid; color: var(--content); }
+.preset b { font-family: var(--mono); font-weight: 500; color: var(--primary); }
+
+/* Diff of a proposed file change */
+.diff { font-family: var(--mono); font-size: 11.5px; line-height: 19px; border-top: 1px solid var(--c10); }
+.diff .fh { padding: 6px 12px; color: var(--c60); background: var(--c5); }
+.diff .l { padding: 0 12px; white-space: pre-wrap; }
+.diff .l.a { background: var(--add); } .diff .l.r { background: var(--del); }
+
+/* Board */
+.board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.bcol { background: var(--base-200); border-radius: 12px; padding: 8px; min-height: 560px; }
+.bcol h4 { margin: 2px 4px 8px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.bcol h4 .n { font-family: var(--mono); color: var(--c50); font-weight: 400; }
+.card { display: block; width: 100%; text-align: left; background: var(--base-100); border: 1px solid var(--base-300); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+.card:hover { border-color: var(--c35); }
+.card.sel { border-color: var(--primary); }
+.card .t { font-size: 12.5px; font-weight: 600; margin: 3px 0 5px; }
+.card .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* Map */
+.map { position: relative; }
+.map svg.edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.node { position: absolute; width: 214px; height: 60px; border: 1px solid var(--base-300); border-radius: 10px; background: var(--base-100); padding: 6px 10px; text-align: left; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.node:hover { border-color: var(--c35); }
+.node.sel { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent); }
+.node.st-decided { background: color-mix(in oklab, var(--success) 6%, var(--base-100)); }
+.node.st-blocked, .node.st-dropped { opacity: 0.55; border-style: dashed; }
+.node .t { font-size: 12px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.node .hd { display: flex; gap: 6px; align-items: center; }
+.lane-h { position: absolute; top: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c50); }
+.lane-bg { position: absolute; top: 24px; bottom: 0; border-radius: 12px; background: var(--c5); }
+
+/* Document with margin threads */
+.doc { font-size: 14px; line-height: 1.6; max-width: 640px; }
+.doc h2 { font-size: 18px; margin: 22px 0 6px; }
+.doc h3 { font-size: 14.5px; margin: 0; display: flex; gap: 8px; align-items: center; }
+.doc ul { margin: 0; padding-left: 20px; }
+.doc .qblock { border-left: 3px solid var(--c10); padding: 6px 12px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+.doc .qblock.discussing { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 5%, transparent); }
+.doc .qblock.proposed { border-color: var(--warning); background: color-mix(in oklab, var(--warning) 6%, transparent); }
+.doc .qblock.decided { border-color: var(--success); }
+.doc .qblock .ans { font-size: 13px; color: var(--c70); margin-top: 2px; }
+.margin-card { border: 1px solid var(--base-300); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; background: var(--base-100); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+
+/* Timeline */
+.tl { position: relative; padding-left: 26px; }
+.tl::before { content: ""; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 2px; background: var(--c10); }
+.tl-item { position: relative; padding: 0 0 18px; }
+.tl-item .dot { position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; }
+.tl-day { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c50); margin: 0 0 10px -26px; }
+
+/* Build steps */
+.step { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--c10); }
+.step:last-child { border-bottom: 0; }
+.step .num { width: 26px; height: 26px; border-radius: 50%; background: var(--c5); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none; }
+.step.ready .num { background: var(--primary); color: #fff; }
+.step .t { font-weight: 600; font-size: 13.5px; }
+.refs { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+.ref { font-family: var(--mono); font-size: 11px; border: 1px solid var(--c10); border-radius: 5px; padding: 0 5px; color: var(--c70); background: none; }
+.ref:hover { border-color: var(--primary); color: var(--primary); }
+.checks { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--c70); }
+
+/* Mechanisms explainer (outside the window) */
+.explain { width: 1280px; background: var(--base-100); color: var(--content); border-radius: 12px; padding: 22px 24px; box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.25); }
+.explain h2 { margin: 0 0 4px; font-size: 20px; }
+.explain h3 { margin: 22px 0 8px; font-size: 15px; }
+.models { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.model { border: 1px solid var(--base-300); border-radius: 12px; padding: 12px 14px; }
+.model.rec { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
+.model h4 { margin: 0 0 8px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.model ul { margin: 6px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--c70); }
+.model .pro::marker { content: "+  "; color: var(--success); font-weight: 700; }
+.model .con::marker { content: "−  "; color: var(--error); font-weight: 700; }
+.diagram { height: 120px; position: relative; background: var(--base-200); border-radius: 8px; }
+.lifecycle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lifecycle .stage { border: 1px solid var(--base-300); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; min-width: 150px; }
+.lifecycle .stage b { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.lifecycle .arrow { color: var(--c35); font-size: 18px; }
+.tree { font-family: var(--mono); font-size: 12px; line-height: 1.7; background: var(--base-200); border-radius: 10px; padding: 12px 16px; white-space: pre; }
+.tree .c { color: var(--c50); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ptable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ptable td, .ptable th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--c10); vertical-align: top; }
+.ptable th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c50); }
+.kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--c10); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--c60); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.toast.on { opacity: 1; }
+</style>
+
+<div class="mock">
+  <div class="mock-top">
+    <div class="mock-title">Arc: Plan<span>early brainstorm · every direction reads one sample plan</span></div>
+    <div class="seg" id="theme"></div>
+    <button class="btn sm ghost" data-act="reset" style="margin-left:auto">Reset</button>
+  </div>
+  <div class="mock-top"><div class="seg" id="dirs"></div></div>
+  <div class="notes" id="notes"></div>
+</div>
+<div class="stage-scroll"><div id="stage"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- The sample plan: the plan for this Plan section ----------
+const LEVELS = [
+  { id: "product", name: "Product", hint: "What and why" },
+  { id: "rules", name: "Rules", hint: "Requirements, guidelines" },
+  { id: "design", name: "Design", hint: "Flows, data, UI" },
+  { id: "build", name: "Build", hint: "Order and steps" },
+];
+const RULES = [
+  { id: "R-1", text: "Nothing is settled until you agree to it. Agents may propose; only you decide." },
+  { id: "R-2", text: "A plan is plain markdown that reads well without Arc." },
+  { id: "R-3", text: "Every decision has its why in one line, and a link to the notes for the rest." },
+  { id: "R-4", text: "The build plan reads on its own: no history, links for context." },
+  { id: "R-5", text: "One question per thread. A new question raised in a thread is written down, not answered there." },
+];
+const SEED = [
+  { id: "Q-1", level: "product", title: "Is a plan part of a project, or its own thing?", status: "decided", raisedBy: null, blockedBy: [],
+    context: "Planning often starts before there's a branch. But Arc's agents, terminals and artifacts all hang off a project.",
+    options: [
+      { label: "A project's section", detail: "A Plan tile beside Agents, Code and Artifacts. Files in the worktree." },
+      { label: "Its own top-level section", detail: "Plans live alone and can start projects later." },
+      { label: "Both", detail: "A plan starts alone and moves into a project when building starts." }],
+    rec: 0, answer: 0, why: "Agents need a worktree to read the code; a planning project can be made with no code changes.", day: "Dec 26" },
+  { id: "Q-2", level: "product", title: "What is the unit of discussion?", status: "decided", raisedBy: null, blockedBy: [],
+    context: "Today one chat holds 50+ questions. Something smaller needs to be the thing you answer and track.",
+    options: [
+      { label: "A question", detail: "Each with options, a recommendation and a status." },
+      { label: "A topic", detail: "A group of related questions, discussed together." }],
+    rec: 0, answer: 0, why: "A question has a clear end: an answer. A topic doesn't.", day: "Dec 26" },
+  { id: "Q-3", level: "rules", title: "One markdown file, or a folder of them?", status: "decided", raisedBy: "Q-2", blockedBy: [],
+    context: "Plans get long. The build agent should read a short file, not the history.",
+    options: [
+      { label: "One plan.md", detail: "Everything in one file, sections for each kind." },
+      { label: "A folder by kind", detail: "plan.md, questions.md, decisions.md, build.md, notes/." },
+      { label: "A file per question", detail: "questions/Q-12.md each, plus the summaries." }],
+    rec: 1, answer: 1, why: "Short files per kind; build.md stays small and links into notes/.", day: "Dec 26" },
+  { id: "Q-4", level: "rules", title: "How are questions marked so Arc can read them?", status: "proposed", raisedBy: "Q-3", blockedBy: ["Q-3"],
+    context: "Arc has to find each question, its status, options and links in plain markdown an agent writes.",
+    options: [
+      { label: "Heading + fields", detail: "## Q-12 Title, then Status:, Raised by:, Blocked by: lines." },
+      { label: "YAML front matter per file", detail: "Needs a file per question." },
+      { label: "A plan.json beside the markdown", detail: "Exact, but agents and people must keep two in step." }],
+    rec: 0, agent: "plan-q4", proposal: "Heading + fields: an agent writes it reliably and it reads as prose on GitHub." },
+  { id: "Q-5", level: "design", title: "One agent thread, many fresh ones, or forks?", status: "discussing", raisedBy: "Q-2", blockedBy: [],
+    context: "One long thread loses the picture; many threads lose shared context unless the files carry it.",
+    options: [
+      { label: "One long thread", detail: "Today's way, with Arc as the viewer of the files." },
+      { label: "A fresh thread per question", detail: "Each reads plan.md, its question and the decisions it depends on." },
+      { label: "A fork per question", detail: "Fork a briefed thread (claude --resume --fork-session) so each starts knowing everything." },
+      { label: "A thread per topic", detail: "Long-lived threads for Product, Data, UI." }],
+    rec: 1, agent: "plan-q5" },
+  { id: "Q-6", level: "design", title: "Who writes the files: agents only, or the page too?", status: "proposed", raisedBy: "Q-4", blockedBy: ["Q-4"],
+    context: "Clicking Agree on the page is quicker than telling an agent. But two writers can collide.",
+    options: [
+      { label: "Agents only", detail: "The page sends a prompt: \"Record Q-6 as decided with option 1.\"" },
+      { label: "The page writes status lines", detail: "Status and the chosen option; agents write the prose." },
+      { label: "The page writes everything", detail: "A form editor over the files." }],
+    rec: 1, agent: "plan-q6", proposal: "The page writes Status lines only; agents write every sentence." },
+  { id: "Q-7", level: "design", title: "What order are questions answered in?", status: "open", raisedBy: "Q-2", blockedBy: [],
+    context: "The problem today: questions come up in the order they're thought of, not the order they can be answered.",
+    options: [
+      { label: "Level, then blockers", detail: "Product before Rules before Design before Build; a blocked question waits." },
+      { label: "Blockers, then most unlocked", detail: "The question that unblocks the most others comes first." },
+      { label: "By hand", detail: "Drag to reorder; Arc only warns about blockers." }],
+    rec: 1 },
+  { id: "Q-8", level: "design", title: "Which view is the Plan's landing page?", status: "open", raisedBy: "Q-2", blockedBy: [],
+    context: "Each direction in this mockup could be the first page you see.",
+    options: [
+      { label: "The overview", detail: "The shape at a glance, then next up." },
+      { label: "The queue", detail: "Straight to the next question." },
+      { label: "The outline", detail: "Everything, with the selected question beside it." }],
+    rec: 0 },
+  { id: "Q-9", level: "design", title: "How does Arc notice an agent changed the files?", status: "open", raisedBy: "Q-4", blockedBy: ["Q-4"],
+    context: "The Artifacts page polls every 5 s today.",
+    options: [
+      { label: "Poll, as Artifacts does", detail: "Simple; a few seconds late." },
+      { label: "Watch the folder on the server", detail: "Instant; a watcher per open plan." }],
+    rec: 0 },
+  { id: "Q-10", level: "rules", title: "Does a decision need your approval?", status: "decided", raisedBy: "Q-5", blockedBy: [],
+    context: "Agents tend to treat their own recommendation as settled.",
+    options: [
+      { label: "Yes, always", detail: "Agents may only propose. Proposed is its own status." },
+      { label: "Only for Product and Rules", detail: "Agents decide Design and Build details." }],
+    rec: 0, answer: 0, why: "R-1: nothing is settled until agreed.", day: "Dec 26" },
+  { id: "Q-11", level: "design", title: "Can a decided question be reopened?", status: "open", raisedBy: "Q-10", blockedBy: [],
+    context: "Later questions sometimes undo earlier answers.",
+    options: [
+      { label: "Yes, it goes back to open", detail: "Its old answer is kept in the log as superseded." },
+      { label: "No, ask a new question instead", detail: "The new one replaces the old." }],
+    rec: 0 },
+  { id: "Q-12", level: "build", title: "Presets: a Plan section with {question} and {plan}?", status: "proposed", raisedBy: "Q-5", blockedBy: [],
+    context: "Settings → Presets has sections Agents, Code, Artifacts. Plan prompts need the question's id and the plan's folder.",
+    options: [
+      { label: "Yes, templated presets", detail: "A Plan section; {question}, {plan}, {base_branch} filled in." },
+      { label: "Fixed prompts in code", detail: "Plan's prompts aren't editable." }],
+    rec: 0, agent: "plan-q12", proposal: "A Plan section with templated presets; the templating serves every section." },
+  { id: "Q-13", level: "build", title: "build.md: one file, or a file per step?", status: "open", raisedBy: "Q-3", blockedBy: [],
+    context: "A building agent gets one step at a time, or the whole list.",
+    options: [
+      { label: "One file, numbered steps", detail: "Each step links the decisions it needs." },
+      { label: "A file per step", detail: "build/01-table.md; an agent gets exactly one." }],
+    rec: 0 },
+  { id: "Q-14", level: "build", title: "Run a cold read of the build plan before building?", status: "open", raisedBy: "Q-13", blockedBy: ["Q-13"],
+    context: "A fresh agent reads only build.md and lists what it would have to guess.",
+    options: [
+      { label: "Yes, a preset", detail: "\"Cold read\": list every guess, no code." },
+      { label: "No", detail: "" }],
+    rec: 0 },
+  { id: "Q-15", level: "build", title: "Fork an agent from Arc's Agents page?", status: "open", raisedBy: "Q-5", blockedBy: ["Q-5"],
+    context: "Arc resumes with claude --resume <id>. A fork adds --fork-session.",
+    options: [
+      { label: "Yes, a Fork button", detail: "On any agent's page, not only plans." },
+      { label: "Not now", detail: "Fresh threads only." }],
+    rec: 0 },
+  { id: "Q-16", level: "product", title: "Plans across several repositories?", status: "dropped", raisedBy: null, blockedBy: [],
+    context: "", options: [], why: "Not now: a plan belongs to one project.", day: "Dec 26" },
+];
+const STEPS = [
+  { n: 1, title: "Read a plan's folder", refs: ["D-3", "D-4"], checks: ["plans::get parses questions.md into questions with status, options, links", "A plan with no questions.md still shows plan.md"], size: "S" },
+  { n: 2, title: "The Plan tile and the overview page", refs: ["D-1", "Q-8"], checks: ["/projects/:id/plan shows the counts by level", "Next up lists unblocked open questions"], size: "M" },
+  { n: 3, title: "A question's page", refs: ["D-2", "D-10"], checks: ["Options, recommendation, Agree, Discuss", "Agree writes the Status line only"], size: "M" },
+  { n: 4, title: "Discuss starts a fresh agent", refs: ["Q-5", "Q-12", "R-5"], checks: ["The agent's prompt is the Discuss preset with {question} filled", "The question shows its agents"], size: "M" },
+  { n: 5, title: "Proposed changes: accept or keep discussing", refs: ["D-10", "R-1"], checks: ["A proposal shows as a diff of the plan's files", "Only Accept sets decided"], size: "L" },
+  { n: 6, title: "Write build.md and its cold read", refs: ["Q-13", "Q-14", "R-4"], checks: ["The Distill preset writes build.md", "Cold read lists guesses with the step they're in"], size: "M" },
+];
+const THREAD = [
+  { who: "me", text: "Discuss Q-5. Read plans/plan-section/plan.md and the decisions Q-5 depends on." },
+  { who: "agent", text: "<p>I read plan.md, Q-2 and D-2. The four options differ in where the shared context lives.</p><p><b>Fresh per question</b> (my recommendation): the files are the memory, so each thread starts small and can't drift from what's written. It costs a re-read of plan.md each time, a few thousand words.</p><p><b>Forks</b> start knowing everything, but they carry the briefing's stale reasoning too, and you can't see what they know.</p>" },
+  { who: "me", text: "What about the side discussions? Sometimes I want to try an option out before picking it." },
+  { who: "agent", text: "<p>That's where a fork fits: fork <i>this</i> thread to try one option, then come back with what you learned. The fork's result goes into the notes, not into the main thread's history.</p><p>That raises a new question, which I've written down rather than answered: <b>Q-15 Fork an agent from Arc's Agents page?</b></p>" },
+];
+const FORK = [
+  { who: "me", text: "Fork: suppose we keep one long thread. What breaks first?" },
+  { who: "agent", text: "<p>Compaction. After ~40 questions the early answers are summarized, and the summaries lose the why. The files keep it, but the thread starts quoting its summary instead of the file.</p>" },
+];
+const NOTES_WORDS = { plan: 620, rules: 180, questions: 4100, decisions: 1300, build: 950, notes: 14200 };
+
+// ---------- State ----------
+const THEME_KEY = "arc-plans-theme", DIR_KEY = "arc-plans-dir";
+let THEME = localStorage.getItem(THEME_KEY) || "light";
+let S = fresh();
+function fresh() { return { qs: structuredClone(SEED), sel: "Q-5", dir: localStorage.getItem(DIR_KEY) || "mech", thread: "main", deferred: [], boardGroup: "status" }; }
+const qOf = (id) => S.qs.find((q) => q.id === id);
+function statusOf(q) {
+  if (q.status === "open" && q.blockedBy.some((b) => qOf(b)?.status !== "decided")) return "blocked";
+  return q.status;
+}
+const STATUS_NAME = { open: "Open", blocked: "Waiting", discussing: "Discussing", proposed: "Proposed", decided: "Decided", dropped: "Dropped" };
+const levelIndex = (l) => LEVELS.findIndex((x) => x.id === l);
+const unlocks = (q) => S.qs.filter((x) => x.blockedBy.includes(q.id) || x.raisedBy === q.id).filter((x) => statusOf(x) !== "decided");
+function nextUp() {
+  return S.qs.filter((q) => statusOf(q) === "open" || statusOf(q) === "proposed")
+    .sort((a, b) => (S.deferred.includes(a.id) - S.deferred.includes(b.id)) || (statusOf(a) === "proposed" ? -1 : 0) - (statusOf(b) === "proposed" ? -1 : 0) || levelIndex(a.level) - levelIndex(b.level) || unlocks(b).length - unlocks(a).length);
+}
+function counts(level) {
+  const qs = S.qs.filter((q) => (!level || q.level === level) && q.status !== "dropped");
+  const c = { total: qs.length, decided: 0, proposed: 0, discussing: 0, open: 0, blocked: 0 };
+  for (const q of qs) c[statusOf(q)]++;
+  return c;
+}
+const decisionId = (q) => "D-" + q.id.slice(2);
+
+// ---------- Helpers ----------
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]); }
+const A = (act, arg = "") => `data-act="${act}" data-arg="${esc(arg)}"`;
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  agents: '<path d="M4 5h16v11H8l-4 4z"/>',
+  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  artifacts: '<path d="M4 4h16v16H4zM4 15l5-5 4 4 2-2 5 5"/>',
+  plan: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11"/><circle cx="5" cy="18" r="1.4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  back: '<path d="m15 18-6-6 6-6"/>', fwd: '<path d="m9 18 6-6-6-6"/>',
+  fork: '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/>',
+  check: '<path d="m5 12 5 5L20 7"/>', chat: '<path d="M4 5h16v11H8l-4 4z"/>', skip: '<path d="m5 5 7 7-7 7M13 5l7 7-7 7"/>',
+  play: '<path d="M7 4v16l13-8z"/>', file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>', eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+};
+const svg = (name, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[name]}</svg>`;
+const dot = (q) => `<span class="dot ${statusOf(q)}"></span>`;
+const stat = (q) => `<span class="st">${dot(q)}${STATUS_NAME[statusOf(q)]}</span>`;
+const lvl = (l) => `<span class="chip lv-${l}">${LEVELS[levelIndex(l)].name}</span>`;
+const qRef = (id) => `<button class="ref" ${A("select", id)}>${esc(id)}</button>`;
+function answerText(q) {
+  if (q.status === "decided") return q.options[q.answer]?.label ?? "";
+  if (q.status === "proposed") return q.proposal ?? q.options[q.rec]?.label;
+  return "";
+}
+function bar(c) {
+  const w = (n) => (c.total ? (n / c.total) * 100 : 0);
+  return `<div class="bar"><i class="d" style="width:${w(c.decided)}%"></i><i class="p" style="width:${w(c.proposed)}%"></i><i class="s" style="width:${w(c.discussing)}%"></i></div>`;
+}
+
+// ---------- Directions ----------
+const DIRS = [
+  { id: "mech", n: "0", name: "Mechanisms" },
+  { id: "overview", n: "1", name: "Overview" },
+  { id: "outline", n: "2", name: "Outline" },
+  { id: "queue", n: "3", name: "One at a time" },
+  { id: "map", n: "4", name: "Question map" },
+  { id: "board", n: "5", name: "Board" },
+  { id: "doc", n: "6", name: "Document + margin" },
+  { id: "thread", n: "7", name: "Question page + threads" },
+  { id: "log", n: "8", name: "Decision log" },
+  { id: "build", n: "9", name: "Build plan" },
+];
+const NOTES = {
+  mech: { idea: "Not a page: how discussion could work underneath every direction. The files are the memory; agent threads are disposable.", good: ["Answers 'one thread or many, fork or fresh' before the UI", "Shows how Presets fit"], risk: ["The markdown conventions must be simple enough that agents keep them"] },
+  overview: { idea: "The Plan's landing page: the whole shape on one screen. Progress by level, next up, recently decided, the rules.", good: ["Rebuilds the mental picture in seconds", "Next up answers 'what now?'"], risk: ["A summary only: you still need somewhere to answer"] },
+  outline: { idea: "Every question in a tree, grouped by level, indented under the question that raised it. The selected one opens beside it.", good: ["Nothing can dangle: every question is visible with its status", "Familiar: like the Code page's files panel"], risk: ["Long plans make a long list; filters needed"] },
+  queue: { idea: "One question at a time, in a logical order. Pick an option, discuss, or defer. Answering unlocks what it raised.", good: ["Lowest mental load: answer, next", "Keys 1–4, D, S make it fast", "Order is Arc's job, not yours"], risk: ["Loses the big picture; pair it with the overview or map"] },
+  map: { idea: "Questions as a graph in four lanes, Product → Build. Lines show which question raised which. Faded ones wait on a blocker.", good: ["Shows the shape and where it's stuck", "Makes 'answer the roots first' visible"], risk: ["Graphs get messy past ~40 nodes", "Layout is real work to build"] },
+  board: { idea: "A board by status: Open, Waiting, Discussing, Proposed, Decided. Proposed is where agents hand work back to you.", good: ["Proposed is your inbox at a glance", "Simple to build"], risk: ["Hides dependencies and order"] },
+  doc: { idea: "plan.md rendered as a document, with each question inline and its agent thread in the margin, as Code reviews do on lines.", good: ["Reuses the Code reviews pattern", "Reads like the file an agent and GitHub see"], risk: ["Document order isn't answering order"] },
+  thread: { idea: "A question's own page: options, its agents (a fresh thread, and a fork to try an option), and a proposed change to the files you accept.", good: ["Decisions land in files only when you accept", "Forks are side trips; their outcome goes to notes"], risk: ["Diff review per decision may feel heavy; could be one-click"] },
+  log: { idea: "Decisions in the order they were made, each with its one-line why, and superseded ones struck through.", good: ["Answers 'why did we decide this?' later", "Shows reversals instead of hiding them"], risk: ["History view; not where work happens"] },
+  build: { idea: "The end result: build.md as numbered steps, each linking the decisions it needs, with checks. A cold read lists what a fresh agent would guess.", good: ["Small context for the building agent", "Cold read catches gaps before code", "Start step 1 is an agent with one step"], risk: ["Distilling well depends on the preset's prompt"] },
+};
+
+// ---------- Rendering ----------
+function render() {
+  document.documentElement.dataset.theme = THEME;
+  document.getElementById("theme").innerHTML = ["light", "dark"].map((t) => `<button class="${t === THEME ? "on" : ""}" ${A("theme", t)}>${t === "light" ? "Light" : "Dark"}</button>`).join("");
+  document.getElementById("dirs").innerHTML = DIRS.map((d) => `<button class="${d.id === S.dir ? "on" : ""}" ${A("dir", d.id)}><b>${d.n}</b>${d.name}</button>`).join("");
+  const n = NOTES[S.dir];
+  document.getElementById("notes").innerHTML = `<div><h3>Direction ${DIRS.find((d) => d.id === S.dir).n}</h3><h2>${DIRS.find((d) => d.id === S.dir).name}</h2><p>${n.idea}</p></div>
+    <div><h3>Good for</h3><ul>${n.good.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+    <div><h3>Risks</h3><ul>${n.risk.map((x) => `<li>${x}</li>`).join("")}</ul></div>`;
+  const main = document.getElementById("main"), scroll = main?.scrollTop ?? 0;
+  document.getElementById("stage").innerHTML = S.dir === "mech" ? renderMechanisms() : renderWindow();
+  const m2 = document.getElementById("main"); if (m2 && main) m2.scrollTop = scroll;
+}
+
+function renderWindow() {
+  const crumbs = { overview: "", outline: " › Outline", queue: " › Next", map: " › Map", board: " › Board", doc: " › plan.md", thread: ` › ${S.sel}`, log: " › Decisions", build: " › Build" }[S.dir];
+  const page = { overview: vOverview, outline: vOutline, queue: vQueue, map: vMap, board: vBoard, doc: vDoc, thread: vThread, log: vLog, build: vBuild }[S.dir]();
+  const tile = (name, label, current, extra = "") => `<button class="tile ${current ? "current" : ""}">${svg(name)}${label}${extra}</button>`;
+  const proposed = S.qs.filter((q) => q.status === "proposed").length;
+  return `<div class="window">
+    <header class="app-header"><div class="traffic"><i></i><i></i><i></i></div>
+      <button class="hbtn">${svg("back", 'width="18" height="18"')}</button><button class="hbtn">${svg("fwd", 'width="18" height="18"')}</button>
+      <span class="crumbs">Projects › plan-section › <b>Plan${esc(crumbs)}</b></span><span class="avatar">CL</span></header>
+    <nav class="app-gutter">${tile("home", "Home")}<div class="gline"></div>${tile("folder", "Project")}${tile("plan", "Plan", true, proposed ? '<span class="new"></span>' : "")}${tile("agents", "Agents")}${tile("code", "Code")}${tile("artifacts", "Artifacts")}<div class="gspacer"></div>${tile("settings", "Settings")}</nav>
+    <div class="page-area"><div class="main" id="main"><div class="page">${page}</div></div></div>
+  </div>`;
+}
+
+function header(title, desc = "", actions = "") {
+  return `<header class="page-header"><h1>${title}</h1><div class="page-desc"><span class="mono small">plans/plan-section/</span>${desc}<div class="actions">${actions}</div></div></header>`;
+}
+const viewSwitch = () => `<div class="seg" style="background:var(--c5)">${["overview", "outline", "queue", "map", "board", "doc"].map((d) => `<button class="${S.dir === d ? "on" : ""}" ${A("dir", d)}>${DIRS.find((x) => x.id === d).name}</button>`).join("")}</div>`;
+
+// 1. Overview
+function vOverview() {
+  const all = counts();
+  const levelCard = (L) => {
+    const c = counts(L.id);
+    return `<div class="box" style="flex:1"><div class="box-body">
+      <div style="display:flex;align-items:center;gap:8px">${lvl(L.id)}<span class="text-muted small">${L.hint}</span><span class="mono small" style="margin-left:auto">${c.decided}/${c.total}</span></div>
+      <div style="margin:10px 0 8px">${bar(c)}</div>
+      <div class="small text-muted">${[c.proposed && `${c.proposed} proposed`, c.discussing && `${c.discussing} discussing`, c.open && `${c.open} open`, c.blocked && `${c.blocked} waiting`].filter(Boolean).join(" · ") || "All decided"}</div></div></div>`;
+  };
+  const up = nextUp().slice(0, 5);
+  const recent = S.qs.filter((q) => q.status === "decided").slice(-4).reverse();
+  return header("Plan: the Plan section", `<span class="small">${all.decided} of ${all.total} decided</span>`, `<button class="btn">${svg("file")}Files</button><button class="btn">${svg("chat")}Raise questions</button><button class="btn primary" ${A("dir", "queue")}>${svg("play")}Answer next</button>`) + `
+    <div class="box" style="margin-bottom:16px"><div class="box-body" style="display:flex;gap:24px;align-items:flex-start">
+      <div class="grow"><div class="small text-muted" style="font-weight:600;margin-bottom:2px">Goal · plan.md</div>
+      <div style="font-size:15px">Walk through a large feature's questions in a logical order, so the end is a short build plan an agent follows exactly. Plans stay plain markdown, written by agents.</div></div>
+      <div style="width:220px;flex:none"><div class="small text-muted" style="font-weight:600;margin-bottom:6px">Whole plan</div>${bar(all)}
+      <div class="small text-muted" style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap"><span class="st"><span class="dot decided"></span>${all.decided}</span><span class="st"><span class="dot proposed"></span>${all.proposed}</span><span class="st"><span class="dot discussing"></span>${all.discussing}</span><span class="st"><span class="dot open"></span>${all.open}</span><span class="st"><span class="dot blocked"></span>${all.blocked}</span></div></div>
+    </div></div>
+    <div class="row" style="margin-bottom:16px">${LEVELS.map(levelCard).join("")}</div>
+    <div class="row">
+      <div class="box grow"><div class="box-head">Next up<span class="n">${nextUp().length}</span><span class="right text-muted small" style="font-weight:400">Proposed first, then by level and what it unlocks</span></div>
+        <ul class="qlist">${up.map((q) => `<li><button class="qitem" ${A("open", q.id)}>${dot(q)}<span class="qid">${q.id}</span><span class="t">${esc(q.title)}</span>${lvl(q.level)}${unlocks(q).length ? `<span class="small text-muted">unlocks ${unlocks(q).length}</span>` : ""}</button></li>`).join("")}</ul></div>
+      <div class="col" style="width:360px;flex:none">
+        <div class="box"><div class="box-head">Recently decided</div><ul class="qlist">${recent.map((q) => `<li><button class="qitem" ${A("open", q.id)}>${dot(q)}<span class="qid">${decisionId(q)}</span><span class="t">${esc(answerText(q))}</span></button></li>`).join("")}</ul></div>
+        <div class="box"><div class="box-head">Rules<span class="n">${RULES.length}</span></div><div class="box-body" style="padding-top:8px">${RULES.slice(0, 3).map((r) => `<div class="small" style="display:flex;gap:8px;margin-bottom:6px"><span class="qid">${r.id}</span><span>${esc(r.text)}</span></div>`).join("")}<button class="btn sm ghost">All rules</button></div></div>
+      </div>
+    </div>`;
+}
+
+// The detail of one question, shared by Outline, Map and Board
+function detail(q, { compact = false } = {}) {
+  const s = statusOf(q);
+  const parent = q.raisedBy ? qOf(q.raisedBy) : null;
+  return `<div class="box"><div class="box-head"><span class="qid">${q.id}</span>${lvl(q.level)}<span class="right">${stat(q)}</span></div>
+    <div class="box-body" style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:16px;font-weight:600;line-height:1.35">${esc(q.title)}</div>
+      ${q.context ? `<div class="small text-muted">${esc(q.context)}</div>` : ""}
+      ${s === "decided" ? `<div class="opt-card chosen"><div class="ot">${svg("check", 'width="15" height="15"')}${esc(answerText(q))}<span class="qid" style="margin-left:auto">${decisionId(q)}</span></div><div class="od">Why: ${esc(q.why)}</div></div>` : ""}
+      ${s === "proposed" ? `<div class="opt-card" style="border-color:var(--warning)"><div class="ot"><span class="dot proposed"></span>Proposed by ${q.agent}</div><div class="od">${esc(q.proposal)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm primary" ${A("agree", `${q.id}:${q.rec}`)}>Accept</button><button class="btn sm" ${A("open", q.id)}>See the change</button></div></div>` : ""}
+      ${s !== "decided" && s !== "dropped" && !compact ? `<div class="opts-col">${q.options.map((o, i) => `<button class="opt-card" ${A("agree", `${q.id}:${i}`)}><div class="ot">${esc(o.label)}${i === q.rec ? '<span class="chip rec">Recommended</span>' : ""}</div><div class="od">${esc(o.detail)}</div></button>`).join("")}</div>` : ""}
+      ${s === "blocked" ? `<div class="small" style="color:var(--warning)">Waiting on ${q.blockedBy.filter((b) => qOf(b).status !== "decided").map(qRef).join(" ")}</div>` : ""}
+      <div class="small text-muted" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${parent ? `Raised by ${qRef(parent.id)}` : "Raised at the start"}${unlocks(q).length ? ` · Raised ${unlocks(q).map((x) => qRef(x.id)).join(" ")}` : ""}</div>
+      <div style="display:flex;gap:6px">${s === "discussing" ? `<button class="btn sm primary" ${A("open", q.id)}>${svg("chat")}Open ${q.agent}</button>` : `<button class="btn sm" ${A("discuss", q.id)}>${svg("chat")}Discuss</button>`}<button class="btn sm ghost" ${A("open", q.id)}>Question page</button></div>
+    </div></div>`;
+}
+
+// 2. Outline
+function vOutline() {
+  const children = (id) => S.qs.filter((q) => q.raisedBy === id);
+  const item = (q, depth) => `<li><button class="qitem ${S.sel === q.id ? "sel" : ""}" style="padding-left:${8 + depth * 18}px" ${A("select", q.id)}>${dot(q)}<span class="qid">${q.id}</span><span class="t ${q.status === "dropped" ? "dropped-t" : ""}">${esc(q.title)}</span></button></li>` +
+    children(q.id).filter((c) => c.level === q.level).map((c) => item(c, depth + 1)).join("");
+  const roots = (L) => S.qs.filter((q) => q.level === L.id && (!q.raisedBy || qOf(q.raisedBy).level !== L.id));
+  return header("Plan", "", viewSwitch()) + `<div class="row">
+    <div class="box" style="width:440px;flex:none"><div class="box-head">Questions<span class="n">${S.qs.length}</span><span class="right"><button class="btn sm ghost">Hide decided</button></span></div>
+      ${LEVELS.map((L) => { const c = counts(L.id); return `<div style="display:flex;align-items:center;gap:8px;padding:10px 14px 2px">${lvl(L.id)}<span class="mono small text-muted">${c.decided}/${c.total}</span><div style="flex:1">${bar(c)}</div></div><ul class="qlist">${roots(L).map((q) => item(q, 0)).join("")}</ul>`; }).join("")}
+    </div>
+    <div class="grow">${detail(qOf(S.sel))}</div></div>`;
+}
+
+// 3. One at a time
+function vQueue() {
+  const up = nextUp();
+  const q = up[0];
+  const all = counts();
+  if (!q) return header("Next question") + `<div class="box"><div class="box-body">Nothing to answer. ${all.discussing} discussing, ${all.blocked} waiting.</div></div>`;
+  const s = statusOf(q);
+  return header("Next question", `<span class="small">${all.decided} of ${all.total} decided · ${up.length} ready · ${all.blocked} waiting</span>`, `<button class="btn ghost" ${A("dir", "overview")}>Overview</button>`) + `
+    <div style="max-width:760px;margin:0 auto">
+      <div style="display:flex;gap:3px;margin-bottom:18px">${S.qs.filter((x) => x.status !== "dropped").map((x) => `<span title="${x.id}" style="flex:1;height:5px;border-radius:3px;background:${{ decided: "var(--success)", proposed: "var(--warning)", discussing: "var(--primary)" }[statusOf(x)] || (x.id === q.id ? "var(--content)" : "var(--c10)")}"></span>`).join("")}</div>
+      <div class="box"><div class="box-body" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:8px"><span class="qid">${q.id}</span>${lvl(q.level)}${stat(q)}${q.raisedBy ? `<span class="small text-muted" style="margin-left:auto">Raised by ${qRef(q.raisedBy)} ${esc(qOf(q.raisedBy).title)}</span>` : ""}</div>
+        <div style="font-size:21px;font-weight:600;line-height:1.3">${esc(q.title)}</div>
+        <div class="text-muted">${esc(q.context)}</div>
+        ${s === "proposed" ? `<div class="small" style="color:var(--warning);font-weight:600">${q.agent} proposes: ${esc(q.proposal)}</div>` : ""}
+        <div class="opts-col">${q.options.map((o, i) => `<button class="opt-card" ${A("agree", `${q.id}:${i}`)}><div class="ot"><span class="key">${i + 1}</span>${esc(o.label)}${i === q.rec ? '<span class="chip rec">Recommended</span>' : ""}</div><div class="od">${esc(o.detail)}</div></button>`).join("")}</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" ${A("discuss", q.id)}>${svg("chat")}Discuss <span class="kbd">D</span></button><button class="btn ghost" ${A("defer", q.id)}>${svg("skip")}Later <span class="kbd">S</span></button><button class="btn ghost">Write my own answer</button>
+          ${unlocks(q).length ? `<span class="small text-muted" style="margin-left:auto">Answering this unlocks ${unlocks(q).map((x) => qRef(x.id)).join(" ")}</span>` : ""}</div>
+      </div></div>
+      <div class="small text-muted" style="margin-top:14px">After this: ${up.slice(1, 4).map((x) => `${qRef(x.id)} ${esc(x.title)}`).join(" · ")}</div>
+    </div>`;
+}
+
+// 4. Question map
+function vMap() {
+  const W = 214, H = 60, colW = 270, rowH = 84, top = 40;
+  const pos = {};
+  LEVELS.forEach((L, c) => S.qs.filter((q) => q.level === L.id).forEach((q, r) => { pos[q.id] = { x: 12 + c * colW, y: top + r * rowH }; }));
+  const edges = S.qs.filter((q) => q.raisedBy && pos[q.raisedBy]).map((q) => {
+    const a = pos[q.raisedBy], b = pos[q.id];
+    let d;
+    if (a.x === b.x) { const x = a.x + W; d = `M${x} ${a.y + H / 2} C${x + 30} ${a.y + H / 2} ${x + 30} ${b.y + H / 2} ${x} ${b.y + H / 2}`; }
+    else { const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mx = (x1 + x2) / 2; d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; }
+    const hot = S.sel === q.id || S.sel === q.raisedBy;
+    return `<path d="${d}" fill="none" stroke="${hot ? "var(--primary)" : "var(--c35)"}" stroke-width="${hot ? 2 : 1.3}" ${q.blockedBy.includes(q.raisedBy) ? "" : 'stroke-dasharray="4 4"'}/>`;
+  }).join("");
+  const h = top + 6 * rowH;
+  return header("Plan", `<span class="small">Solid line: waits on it · dashed: raised by it</span>`, viewSwitch()) + `<div class="row">
+    <div class="map" style="width:${LEVELS.length * colW}px;height:${h}px;flex:none">
+      ${LEVELS.map((L, c) => `<div class="lane-bg" style="left:${c * colW}px;width:${W + 24}px"></div><div class="lane-h" style="left:${12 + c * colW}px">${L.name} <span class="mono" style="font-weight:400">${counts(L.id).decided}/${counts(L.id).total}</span></div>`).join("")}
+      <svg class="edges" width="${LEVELS.length * colW}" height="${h}">${edges}</svg>
+      ${S.qs.map((q) => `<button class="node st-${statusOf(q)} ${S.sel === q.id ? "sel" : ""}" style="left:${pos[q.id].x}px;top:${pos[q.id].y}px" ${A("select", q.id)}><div class="hd">${dot(q)}<span class="qid">${q.id}</span>${q.agent && statusOf(q) === "discussing" ? `<span class="small" style="color:var(--primary);margin-left:auto">${q.agent}</span>` : ""}</div><div class="t ${q.status === "dropped" ? "dropped-t" : ""}">${esc(q.status === "decided" ? answerText(q) : q.title)}</div></button>`).join("")}
+    </div>
+    <div class="grow" style="min-width:0">${detail(qOf(S.sel), { compact: true })}</div></div>`;
+}
+
+// 5. Board
+function vBoard() {
+  const cols = ["open", "blocked", "discussing", "proposed", "decided"];
+  return header("Plan", "", viewSwitch()) + `<div class="board">${cols.map((c) => {
+    const qs = S.qs.filter((q) => statusOf(q) === c);
+    return `<div class="bcol"><h4><span class="dot ${c}"></span>${STATUS_NAME[c]}<span class="n">${qs.length}</span>${c === "proposed" ? '<span class="small text-muted" style="font-weight:400;margin-left:auto">yours to accept</span>' : ""}</h4>
+      ${qs.map((q) => `<button class="card ${S.sel === q.id ? "sel" : ""}" ${A("select", q.id)}><div class="meta"><span class="qid">${q.id}</span>${lvl(q.level)}</div><div class="t">${esc(q.title)}</div>
+        <div class="meta small text-muted">${c === "decided" ? `→ ${esc(answerText(q))}` : c === "proposed" ? `${q.agent}: ${esc(q.proposal)}` : c === "blocked" ? `waits on ${q.blockedBy.join(", ")}` : c === "discussing" ? `${q.agent} is working` : `${q.options.length} options${unlocks(q).length ? ` · unlocks ${unlocks(q).length}` : ""}`}</div></button>`).join("")}</div>`;
+  }).join("")}</div>`;
+}
+
+// 6. Document + margin threads
+function vDoc() {
+  const qb = (q) => {
+    const s = statusOf(q);
+    const margin = s === "discussing" ? `<div class="margin-card" style="border-color:var(--primary)"><div class="msg"><div class="who"><span class="dot discussing"></span>${q.agent}<span>working</span></div><div class="tx small">Fresh per question: the files are the memory, so each thread starts small…</div></div><button class="btn sm" style="margin-top:6px" ${A("open", q.id)}>Open</button></div>`
+      : s === "proposed" ? `<div class="margin-card" style="border-color:var(--warning)"><div class="who small" style="font-weight:600">${q.agent} proposes</div><div class="small text-muted">${esc(q.proposal)}</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm primary" ${A("agree", `${q.id}:${q.rec}`)}>Accept</button><button class="btn sm" ${A("open", q.id)}>Reply</button></div></div>`
+      : s === "open" ? `<button class="btn sm ghost" ${A("discuss", q.id)}>${svg("chat")}Discuss</button>` : "";
+    return `<div style="display:flex;gap:24px;align-items:flex-start"><div class="qblock ${s}" style="flex:1;max-width:640px"><h3><span class="qid">${q.id}</span>${esc(q.title)}</h3>
+      <div class="small text-muted mono" style="margin-top:2px">Status: ${s}${q.raisedBy ? ` · Raised by: ${q.raisedBy}` : ""}${q.blockedBy.length ? ` · Blocked by: ${q.blockedBy.join(", ")}` : ""}</div>
+      ${answerText(q) ? `<div class="ans">→ ${esc(answerText(q))}</div>` : ""}</div><div style="width:280px;flex:none;padding-top:8px">${margin}</div></div>`;
+  };
+  return header("plan.md", `<span class="small">rendered; questions from questions.md shown in place</span>`, viewSwitch()) + `<div class="doc" style="max-width:none">
+    <h2 style="margin-top:0">Goal</h2><p style="max-width:640px;margin:0">Walk through a large feature's questions in a logical order, so the end is a short build plan an agent follows exactly.</p>
+    <h2>Rules</h2><ul style="max-width:640px">${RULES.map((r) => `<li><span class="qid">${r.id}</span> ${esc(r.text)}</li>`).join("")}</ul>
+    ${LEVELS.map((L) => `<h2>${L.name} questions</h2>${S.qs.filter((q) => q.level === L.id && q.status !== "dropped").map(qb).join("")}`).join("")}
+  </div>`;
+}
+
+// 7. Question page + threads
+function vThread() {
+  const q = qOf(S.sel);
+  const s = statusOf(q);
+  const msgs = S.thread === "main" ? THREAD : FORK;
+  const isQ5 = q.id === "Q-5";
+  const agentName = q.agent || `plan-${q.id.toLowerCase().replace("-", "")}`;
+  const thread = isQ5 ? msgs : [{ who: "me", text: `Discuss ${q.id}.` }, { who: "agent", text: `<p>${esc(q.proposal || "Reading the plan…")}</p>` }];
+  const branches = `<div style="display:flex;gap:6px;align-items:center;margin-bottom:12px">
+      <button class="btn sm ${S.thread === "main" ? "primary" : ""}" ${A("thread", "main")}>${svg("chat")}${agentName} · fresh</button>
+      ${isQ5 ? `<span class="text-muted">${svg("fork", 'width="15" height="15"')}</span><button class="btn sm ${S.thread === "fork" ? "primary" : ""}" ${A("thread", "fork")}>fork: try one long thread</button>` : ""}
+      <button class="btn sm ghost" style="margin-left:auto">${svg("fork")}Fork to try an option</button></div>`;
+  const proposal = isQ5 && S.thread === "main" ? `
+    <div class="box" style="border-color:var(--warning)"><div class="box-head"><span class="dot proposed"></span>Proposed change<span class="right text-muted small" style="font-weight:400">${agentName} wants to write 2 files</span></div>
+      <div class="diff"><div class="fh">decisions.md</div>
+        <div class="l a">+ ## D-5 A fresh thread per question</div><div class="l a">+ Why: the files are the memory; each thread starts small. Forks are</div><div class="l a">+ side trips to try an option. See notes/threads.md#forks.</div>
+        <div class="fh">questions.md</div><div class="l r">- Status: discussing</div><div class="l a">+ Status: decided</div><div class="l a">+ </div><div class="l a">+ ## Q-15 Fork an agent from Arc's Agents page?</div><div class="l a">+ Status: open · Raised by: Q-5 · Blocked by: Q-5</div></div>
+      <div class="box-body" style="display:flex;gap:6px"><button class="btn sm primary" ${A("agree", "Q-5:1")}>${svg("check")}Accept: decided</button><button class="btn sm">Edit the why</button><button class="btn sm ghost">Keep discussing</button></div></div>` :
+    S.thread === "fork" ? `<div class="box"><div class="box-body small text-muted">A fork doesn't propose decisions. <button class="btn sm" style="margin-left:6px">Save what it found to notes/threads.md</button></div></div>` : "";
+  return header(`<span class="qid" style="font-size:16px;margin-right:8px">${q.id}</span>${esc(q.title)}`, `${lvl(q.level)}${stat(q)}`, `<button class="btn ghost" ${A("dir", "outline")}>All questions</button>`) + `<div class="row">
+    <div class="grow col">
+      <div class="box"><div class="box-body">${branches}<div style="display:flex;flex-direction:column;gap:14px">${thread.map((m) => `<div class="msg ${m.who}"><div class="who">${m.who === "me" ? "You" : agentName}${m.who === "agent" ? `<span>${S.thread === "fork" ? "fork" : "claude"}</span>` : ""}</div><div class="tx">${m.text}</div></div>`).join("")}</div></div></div>
+      ${proposal}
+      <div class="prompt"><div class="presets">${["Record as decided", "Raise questions", "Explain the options", "Which do you recommend?"].map((p) => `<button class="preset">${p}</button>`).join("")}<button class="preset"><b>{question}</b> Cold read</button></div><textarea placeholder="Reply to ${agentName}…"></textarea><div class="pbar"><span class="small text-muted">Presets from Settings → Presets, Plan section</span><button class="btn sm primary" style="margin-left:auto">Send</button></div></div>
+    </div>
+    <div class="col" style="width:330px;flex:none">
+      <div class="box"><div class="box-head">Options</div><div class="box-body opts-col">${q.options.map((o, i) => `<div class="small" style="display:flex;gap:8px"><span class="key mono text-muted">${i + 1}</span><div><b>${esc(o.label)}</b>${i === q.rec ? ' <span class="chip rec">Rec.</span>' : ""}<div class="text-muted">${esc(o.detail)}</div></div></div>`).join("")}</div></div>
+      <div class="box"><div class="box-head">Context the agent read</div><div class="box-body small" style="display:flex;flex-direction:column;gap:4px">
+        <div>${svg("file", 'width="13" height="13"')} plan.md <span class="text-muted">620 words</span></div><div>${svg("file", 'width="13" height="13"')} rules.md <span class="text-muted">180</span></div>
+        <div>${q.raisedBy ? `${qRef(decisionId(qOf(q.raisedBy)))} ${esc(answerText(qOf(q.raisedBy)))}` : ""}</div><div class="text-muted">Not read: notes/ (14,200 words)</div></div></div>
+      <div class="box"><div class="box-head">Agents on ${q.id}<span class="n">${isQ5 ? 2 : 1}</span></div><ul class="qlist"><li class="qitem"><span class="dot ${s === "discussing" ? "discussing" : "decided"}"></span><span class="t">${agentName}</span><span class="small text-muted">fresh</span></li>${isQ5 ? '<li class="qitem"><span class="dot decided"></span><span class="t">plan-q5-fork-1</span><span class="small text-muted">fork</span></li>' : ""}</ul></div>
+    </div></div>`;
+}
+
+// 8. Decision log
+function vLog() {
+  const decided = S.qs.filter((q) => q.status === "decided" || q.status === "dropped");
+  return header("Decisions", `<span class="small">decisions.md · ${decided.length} entries</span>`, `<button class="btn">${svg("file")}Open decisions.md</button>`) + `<div class="row"><div class="grow" style="max-width:760px">
+    <div class="tl"><div class="tl-day">Today · Dec 26</div>
+      ${decided.map((q) => `<div class="tl-item"><span class="dot ${q.status}"></span><div style="display:flex;gap:8px;align-items:center"><span class="qid">${q.status === "dropped" ? q.id : decisionId(q)}</span>${lvl(q.level)}<b class="${q.status === "dropped" ? "dropped-t" : ""}">${esc(q.status === "dropped" ? q.title : answerText(q))}</b></div>
+        <div class="small text-muted" style="margin-top:2px">${q.status === "dropped" ? "" : `${esc(q.title)} · `}Why: ${esc(q.why)}</div><div class="refs">${q.status === "dropped" ? "" : qRef(q.id)}<button class="ref">notes/${q.id.toLowerCase()}.md</button>${q.agent ? `<button class="ref">${q.agent}</button>` : ""}</div></div>`).join("")}
+      <div class="tl-day">Dec 24</div>
+      <div class="tl-item"><span class="dot dropped"></span><div style="display:flex;gap:8px;align-items:center"><span class="qid">D-3</span>${lvl("rules")}<b class="dropped-t">One plan.md for everything</b><span class="chip">superseded by D-3 today</span></div><div class="small text-muted">Why it changed: build agents skipped half the file.</div></div>
+    </div></div>
+    <div class="box" style="width:320px;flex:none"><div class="box-head">Filter</div><div class="box-body small" style="display:flex;flex-direction:column;gap:8px">${LEVELS.map((L) => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked>${lvl(L.id)}</label>`).join("")}<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked>Show superseded</label></div></div></div>`;
+}
+
+// 9. Build plan
+function vBuild() {
+  const open = S.qs.filter((q) => ["open", "blocked", "discussing", "proposed"].includes(statusOf(q)));
+  const stepRefs = (st) => st.refs.map((r) => {
+    const q = r.startsWith("D-") ? qOf("Q-" + r.slice(2)) : r.startsWith("Q-") ? qOf(r) : null;
+    const undecided = r.startsWith("Q-") && q && q.status !== "decided";
+    return `<button class="ref" ${q ? A("select", q.id) : ""} ${undecided ? 'style="border-color:var(--warning);color:var(--warning)"' : ""}>${undecided ? "⚠ " : ""}${r}</button>`;
+  }).join("");
+  const total = Object.values(NOTES_WORDS).reduce((a, b) => a + b, 0);
+  return header("Build plan", `<span class="small">build.md · ${STEPS.length} steps · ${NOTES_WORDS.build} words</span>`, `<button class="btn">${svg("eye")}Cold read</button><button class="btn">Rewrite from decisions</button><button class="btn primary">${svg("play")}Start step 1</button>`) + `<div class="row">
+    <div class="box grow">${STEPS.map((st, i) => `<div class="step ${i === 0 ? "ready" : ""}"><span class="num">${st.n}</span><div class="grow"><div style="display:flex;gap:8px;align-items:center"><span class="t">${esc(st.title)}</span><span class="chip">${st.size}</span>${i === 0 ? '<span class="small" style="color:var(--primary);margin-left:auto;font-weight:600">Ready</span>' : ""}</div>
+      <div class="refs"><span class="small text-muted">Reads</span>${stepRefs(st)}</div><ul class="checks">${st.checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div></div>`).join("")}</div>
+    <div class="col" style="width:350px;flex:none">
+      <div class="box"><div class="box-head">${svg("eye", 'width="16" height="16"')}Cold read<span class="right small text-muted" style="font-weight:400">plan-cold-read · 2 min ago</span></div><div class="box-body small" style="display:flex;flex-direction:column;gap:8px">
+        <div>A fresh agent read build.md alone and listed what it would guess:</div>
+        <div style="display:flex;gap:6px"><b>Step 1</b><span>Which file holds rules: plan.md or rules.md?</span></div>
+        <div style="display:flex;gap:6px"><b>Step 4</b><span>What is a "fresh" agent's first prompt? Q-12 isn't decided.</span></div>
+        <div style="display:flex;gap:6px"><b>Step 5</b><span>Where does a proposal live before it's accepted?</span></div>
+        <button class="btn sm" style="align-self:flex-start">Raise these as questions</button></div></div>
+      <div class="box"><div class="box-head">Before building<span class="n">${open.length}</span></div><div class="box-body small" style="padding-top:8px">${open.filter((q) => STEPS.some((st) => st.refs.includes(q.id))).map((q) => `<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">${dot(q)}${qRef(q.id)}<span class="text-muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(q.title)}</span></div>`).join("")}<div class="text-muted" style="margin-top:6px">Steps that read an undecided question are flagged ⚠.</div></div></div>
+      <div class="box"><div class="box-head">Context a step's agent reads</div><div class="box-body small">${[["build.md (its step)", 160], ["decisions it links", 420], ["rules.md", NOTES_WORDS.rules]].map(([n, w]) => `<div style="display:flex;justify-content:space-between"><span>${n}</span><span class="mono">${w}</span></div>`).join("")}
+        <div style="display:flex;justify-content:space-between;color:var(--c50);margin-top:6px;border-top:1px solid var(--c10);padding-top:6px"><span>Everything in the plan</span><span class="mono">${total.toLocaleString()}</span></div></div></div>
+    </div></div>`;
+}
+
+// 0. Mechanisms
+function renderMechanisms() {
+  const node = (x, y, label, cls = "") => `<div style="position:absolute;left:${x}px;top:${y}px;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;background:var(--base-100);border:1px solid ${cls === "f" ? "var(--success)" : cls === "k" ? "var(--primary)" : "var(--base-300)"};white-space:nowrap">${label}</div>`;
+  const line = (d, dash) => `<path d="${d}" fill="none" stroke="var(--c35)" stroke-width="1.3" ${dash ? 'stroke-dasharray="3 3"' : ""}/>`;
+  const dia = (inner, lines) => `<div class="diagram"><svg width="100%" height="120" style="position:absolute;inset:0">${lines}</svg>${inner}</div>`;
+  return `<div class="explain">
+    <h2>Mechanisms: where the state of a plan lives</h2>
+    <p class="text-muted" style="margin:0;max-width:880px">The recommendation for every UI direction below: <b>the markdown files are the memory, and agent threads are disposable.</b> A thread exists to settle one question. What it settles is written to the files, and only when you accept it. Any new agent can then pick up from the files alone.</p>
+
+    <h3>1. One thread, or many? Fresh, fork, or per topic?</h3>
+    <div class="models">
+      <div class="model"><h4>A · One long thread</h4>${dia(node(10, 50, "you") + node(70, 50, "one agent · 50+ questions", "k") + node(10, 92, "plan files", "f"), line("M60 60 L70 60") + line("M120 70 L60 100", true))}
+        <ul><li class="pro">What you do today; no new machinery</li><li class="pro">Arc only adds the viewer</li><li class="con">Compaction loses the why of early answers</li><li class="con">Order is the order things come up</li></ul></div>
+      <div class="model rec"><h4>B · Fresh per question <span class="chip rec">Recommended</span></h4>${dia(node(10, 50, "plan files", "f") + node(110, 10, "Q-4 agent", "k") + node(110, 50, "Q-5 agent", "k") + node(110, 90, "Q-7 agent", "k"), line("M80 60 C95 60 95 20 110 20") + line("M80 60 L110 60") + line("M80 60 C95 60 95 100 110 100"))}
+        <ul><li class="pro">Small context; can't drift from the files</li><li class="pro">Several questions in parallel</li><li class="pro">Works with any agent, Claude or Codex</li><li class="con">Each re-reads plan.md (a few thousand words)</li><li class="con">Relies on the files being complete</li></ul></div>
+      <div class="model"><h4>C · Fork per question</h4>${dia(node(10, 50, "briefed agent", "k") + node(140, 10, "fork Q-4") + node(140, 50, "fork Q-5") + node(140, 90, "fork Q-7"), line("M95 60 C115 60 120 20 140 20") + line("M95 60 L140 60") + line("M95 60 C115 60 120 100 140 100"))}
+        <ul><li class="pro">Starts knowing everything; no re-read</li><li class="pro"><code>claude --resume ID --fork-session</code>; Arc already resumes by id</li><li class="con">Carries stale reasoning you can't see</li><li class="con">Claude only; Codex differs</li></ul></div>
+      <div class="model"><h4>D · A thread per topic</h4>${dia(node(10, 10, "Product agent", "k") + node(10, 50, "Data agent", "k") + node(10, 90, "UI agent", "k") + node(160, 50, "plan files", "f"), line("M105 20 L160 58", true) + line("M95 60 L160 60", true) + line("M85 100 L160 64", true))}
+        <ul><li class="pro">Related questions share context</li><li class="con">Each topic thread grows long: A's problem, smaller</li><li class="con">Questions cross topics</li></ul></div>
+    </div>
+    <p class="small text-muted" style="margin:10px 0 0">B with C as a side trip: a fresh thread per question, and a <b>fork of that thread</b> when you want to try an option out. A fork never writes a decision; what it found is saved to <code>notes/</code>. A briefing thread (C) could become worth it later if re-reading gets slow.</p>
+
+    <div class="grid2">
+      <div><h3>2. A question's life</h3>
+        <div class="lifecycle">
+          <div class="stage"><b><span class="dot open"></span>Open</b><span class="text-muted">raised by you or an agent</span></div><span class="arrow">→</span>
+          <div class="stage"><b><span class="dot discussing"></span>Discussing</b><span class="text-muted">a fresh agent on it</span></div><span class="arrow">→</span>
+          <div class="stage"><b><span class="dot proposed"></span>Proposed</b><span class="text-muted">agent's answer, a diff</span></div><span class="arrow">→</span>
+          <div class="stage"><b><span class="dot decided"></span>Decided</b><span class="text-muted">only you, R-1</span></div>
+        </div>
+        <p class="small text-muted">Also: <span class="st"><span class="dot blocked"></span>Waiting</span> (a blocker isn't decided; derived, not written), <span class="st"><span class="dot dropped"></span>Dropped</span>. You can skip Discussing: pick an option and it's decided. A thread that finds a new question writes it as Open with <code>Raised by:</code>, and doesn't answer it (R-5).</p>
+        <h3>3. Presets: a Plan section</h3>
+        <table class="ptable"><tr><th>Preset</th><th>What the agent does</th></tr>
+          <tr><td><b>Start a plan</b></td><td>Writes plan.md and rules.md from your description; raises the first questions. Asks before deciding anything.</td></tr>
+          <tr><td><b>Raise questions</b></td><td>Reads the plan, adds open questions with level, options, a recommendation and blockers. Answers none.</td></tr>
+          <tr><td><b>Discuss <code>{question}</code></b></td><td>Reads plan.md, rules.md, and the decisions <code>{question}</code> depends on. Discusses only it.</td></tr>
+          <tr><td><b>Record as decided</b></td><td>Writes the decision with a one-line why; long reasoning to notes/.</td></tr>
+          <tr><td><b>Write the build plan</b></td><td>Distills decisions into build.md: numbered steps, checks, links. No history.</td></tr>
+          <tr><td><b>Cold read</b></td><td>A fresh agent reads build.md only and lists every guess it would make.</td></tr>
+        </table>
+        <p class="small text-muted">Needs templated presets (<code>{question}</code>, <code>{plan}</code>), already an idea in arc-agents.md. The shared instructions (the conventions) go to every plan agent the way the artifacts directory does, by <code>--append-system-prompt</code>.</p>
+      </div>
+      <div><h3>4. The files (portable, no Arc needed)</h3>
+<div class="tree">plans/plan-section/
+  plan.md        <span class="c"># goal, scope, who it's for — short</span>
+  rules.md       <span class="c"># R-1… requirements and guidelines</span>
+  questions.md   <span class="c"># Q-1… open ones and their status</span>
+  decisions.md   <span class="c"># D-1… answer + one-line why + links</span>
+  build.md       <span class="c"># numbered steps for the building agent</span>
+  notes/         <span class="c"># history, long reasoning, fork findings</span>
+    threads.md
+    q-5.md</div>
+<div class="tree" style="margin-top:10px"><span class="c"># questions.md</span>
+## Q-5 One agent thread, many fresh ones, or forks?
+Status: discussing · Level: design
+Raised by: Q-2 · Blocked by: —
+1. One long thread — today's way.
+2. A fresh thread per question. (recommended)
+3. A fork per question.
+Notes: notes/q-5.md</div>
+        <h3>5. Branch and fork in the app?</h3>
+        <p class="small" style="margin:0">Not at first. Fresh threads from Arc's existing New agent cover B. A <b>Fork</b> button on any agent's page is a small, general step later (Q-15): Arc keeps each agent's session id and already types <code>claude --resume &lt;id&gt;</code>; a fork adds <code>--fork-session</code>. Git branches aren't needed: the plan lives in the project's worktree and is committed with it.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---------- Actions ----------
+function toast(text) { const t = document.getElementById("toast"); t.textContent = text; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); }
+const ACTIONS = {
+  theme(t) { THEME = t; localStorage.setItem(THEME_KEY, t); },
+  dir(d) { S.dir = d; localStorage.setItem(DIR_KEY, d); },
+  reset() { const d = S.dir; S = fresh(); S.dir = d; },
+  select(id) { S.sel = id; if (S.dir === "queue" || S.dir === "log" || S.dir === "build" || S.dir === "overview") S.dir = "outline"; },
+  open(id) { S.sel = id; S.dir = "thread"; S.thread = "main"; },
+  agree(arg) { const [id, i] = arg.split(":"); const q = qOf(id); q.status = "decided"; q.answer = Number(i); q.why = q.why || "Agreed on the page."; q.day = "Dec 26"; toast(`${decisionId(q)} decided: ${q.options[q.answer].label}`); },
+  discuss(id) { const q = qOf(id); q.status = "discussing"; q.agent = q.agent || `plan-${id.toLowerCase().replace("-", "")}`; toast(`Started ${q.agent} with the Discuss preset`); },
+  defer(id) { S.deferred = S.deferred.filter((x) => x !== id).concat(id); toast(`${id} moved to later`); },
+  thread(t) { S.thread = t; },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  ACTIONS[el.dataset.act]?.(el.dataset.arg);
+  render();
+});
+document.addEventListener("keydown", (e) => {
+  if (S.dir !== "queue" || e.target.matches("input, textarea")) return;
+  const q = nextUp()[0]; if (!q) return;
+  if (/^[1-4]$/.test(e.key) && q.options[e.key - 1]) ACTIONS.agree(`${q.id}:${e.key - 1}`);
+  else if (e.key === "d") ACTIONS.discuss(q.id);
+  else if (e.key === "s") ACTIONS.defer(q.id);
+  else return;
+  render();
+});
+render();
+</script>

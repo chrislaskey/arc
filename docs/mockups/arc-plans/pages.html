@@ -1,0 +1,622 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arc: Plan, every file a page (round 4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Round 4: every file is a page, plan.md and each linked file alike. Ask opens under its line with
+   Add to review; reviews work as on the Code page, with the Reviews panel on the right.
+   No tinted backgrounds: the only status is the glow of a working agent.
+   The sample plan is plan-data.js, shared with rounds 2 and 3. */
+:root {
+  --base-100: #ffffff; --base-200: #f8f8f8; --base-300: #ededed; --content: #18181b;
+  --primary: #4a2fd6; --error: #e5484d;
+  --c35: rgb(24 24 27 / 0.35); --c50: rgb(24 24 27 / 0.5); --c60: rgb(24 24 27 / 0.6); --c70: rgb(24 24 27 / 0.7);
+  --c5: rgb(24 24 27 / 0.05); --c10: rgb(24 24 27 / 0.1);
+  --gutter-bg: color-mix(in oklab, var(--base-100) 55%, var(--base-200));
+  --ring: rgb(0 0 0 / 0.06); --gshadow: rgb(0 0 0 / 0.1);
+  --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:root[data-theme="dark"] {
+  --base-100: #1d232a; --base-200: #191e24; --base-300: #15191e; --content: #dfe5ec;
+  --primary: #7c6cff; --error: #ff6b6f;
+  --c35: rgb(223 229 236 / 0.35); --c50: rgb(223 229 236 / 0.5); --c60: rgb(223 229 236 / 0.6); --c70: rgb(223 229 236 / 0.7);
+  --c5: rgb(223 229 236 / 0.05); --c10: rgb(223 229 236 / 0.1);
+  --ring: rgb(255 255 255 / 0.08); --gshadow: rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e4e6ea; color: #18181b; font-family: var(--sans); font-size: 14px; line-height: 1.45; padding: 16px 16px 40px; }
+:root[data-theme="dark"] body { background: #0b0d10; color: #dfe5ec; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--c5); padding: 1px 4px; border-radius: 4px; }
+a { color: inherit; }
+
+/* Mockup chrome */
+.mock { max-width: 1280px; margin: 0 auto 12px; }
+.mock-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 10px; }
+.mock-title { font-weight: 700; font-size: 18px; }
+.mock-title span { font-weight: 500; opacity: 0.6; font-size: 14px; margin-left: 6px; }
+.mock-title a { font-weight: 500; font-size: 13px; margin-left: 10px; opacity: 0.7; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 3px; background: rgb(0 0 0 / 0.07); padding: 3px; border-radius: 9px; }
+:root[data-theme="dark"] .seg { background: rgb(255 255 255 / 0.08); }
+.seg button { border: 0; background: transparent; padding: 4px 10px; border-radius: 7px; font-weight: 600; font-size: 12.5px; opacity: 0.65; }
+.seg button b { font-family: var(--mono); font-size: 11px; font-weight: 500; margin-right: 5px; }
+.seg button.on { background: var(--base-100); color: var(--content); opacity: 1; box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+.notes { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; background: var(--base-100); color: var(--content); border-radius: 12px; padding: 14px 16px; }
+.notes h2 { margin: 0 0 4px; font-size: 16px; }
+.notes h3 { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c60); }
+.notes p { margin: 0; color: var(--c70); }
+.notes ul { margin: 0; padding-left: 18px; color: var(--c70); }
+.stage-scroll { overflow-x: auto; padding-bottom: 8px; }
+#stage { width: max-content; margin: 0 auto; }
+
+/* Arc's window */
+.window { width: 1280px; height: 800px; background: var(--gutter-bg); color: var(--content); border-radius: 12px; box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.35); overflow: hidden; display: grid; grid-template-rows: 44px 1fr; grid-template-columns: 84px 1fr; position: relative; }
+.app-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 12px; }
+.traffic { display: flex; gap: 8px; width: 72px; }
+.traffic i { width: 12px; height: 12px; border-radius: 50%; background: var(--c10); display: block; }
+.hbtn { border: 0; background: none; width: 28px; height: 28px; border-radius: 6px; color: var(--c60); display: grid; place-items: center; padding: 0; }
+.hbtn:hover { background: var(--c5); color: var(--content); }
+.hbtn svg { width: 16px; height: 16px; }
+.crumbs { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--c60); margin-left: 4px; }
+.crumbs b { color: var(--content); font-weight: 600; }
+.avatar { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in oklab, var(--primary) 18%, var(--base-100)); color: var(--primary); font-weight: 700; font-size: 11px; display: grid; place-items: center; }
+.app-gutter { display: flex; flex-direction: column; padding-top: 1.5rem; padding-bottom: 10px; }
+.tile { position: relative; height: 62px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; font-size: 11px; color: var(--c60); }
+.tile svg { width: 22px; height: 22px; }
+.tile.current { color: var(--content); background: var(--base-100); border-radius: 10px 0 0 10px; margin-left: 6px; box-shadow: -1px 0 0 var(--ring), 0 -1px 0 var(--ring), 0 1px 0 var(--ring), -3px 1px 7px -2px var(--gshadow); clip-path: inset(-10px 0 -10px -10px); }
+.tile.current svg { color: var(--primary); }
+.gline { height: 1px; background: var(--c10); margin: 6px 22px; }
+.gspacer { flex: 1; }
+.page-area { background: var(--base-100); border-top-left-radius: 10px; box-shadow: -1px 0 0 var(--ring), 0 -1px 0 var(--ring), -3px 1px 7px var(--gshadow); min-width: 0; min-height: 0; display: flex; position: relative; z-index: 1; }
+.main { flex: 1; min-width: 0; overflow: auto; position: relative; }
+.page { padding: 1.5rem; }
+.page-header { padding-bottom: 1.25rem; }
+.page-header h1 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 600; }
+.page-desc { margin-top: 4px; display: flex; align-items: center; gap: 14px; color: var(--c70); }
+.page-desc .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--base-300); background: var(--base-100); font-weight: 600; font-size: 13px; white-space: nowrap; box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); }
+.btn:hover { background: var(--base-200); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--c70); }
+.btn.ghost:hover { background: var(--c5); color: var(--content); }
+.btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+.btn svg { width: 15px; height: 15px; }
+.text-muted { color: var(--c60); }
+.small { font-size: 12px; }
+.mono { font-family: var(--mono); }
+.box { border: 1px solid var(--base-300); border-radius: 12px; background: var(--base-100); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.box-head { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--c10); font-size: 14px; font-weight: 600; }
+.box-head .right { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.linkish { border: 0; background: none; padding: 0; color: var(--c60); font-size: 12px; font-weight: 600; }
+.linkish:hover { color: var(--content); text-decoration: underline; }
+
+/* Layout: sidebar | document */
+.layout { display: flex; gap: 20px; align-items: flex-start; }
+.side { position: sticky; top: 0; width: 290px; flex: none; display: flex; flex-direction: column; gap: 12px; max-height: 720px; overflow: auto; }
+.docwrap { flex: 1; min-width: 0; }
+.open-sec { padding: 8px 16px 2px; }
+.open-sec .linkish { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c50); }
+.open-row { display: flex; gap: 7px; align-items: flex-start; width: calc(100% - 12px); margin: 0 6px; border: 0; background: none; text-align: left; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; }
+.open-row:hover { background: var(--c5); }
+.open-row .tx { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.on-review { flex: none; font-size: 10.5px; font-weight: 600; color: var(--c60); border: 1px solid var(--c10); border-radius: 999px; padding: 0 6px; margin-top: 1px; }
+.on-review.working { border-color: color-mix(in oklab, var(--primary) 45%, transparent); box-shadow: 0 0 8px -2px color-mix(in oklab, var(--primary) 50%, transparent); }
+.toolbar { display: flex; align-items: center; gap: 4px; margin-bottom: 14px; }
+.toolbar .path { font-family: var(--mono); font-size: 12px; color: var(--c60); margin-right: 6px; }
+
+/* Sidebar panels, as the Code page's files and reviews */
+.ol { list-style: none; margin: 0; padding: 6px; }
+.ol button { display: flex; justify-content: space-between; width: 100%; border: 0; background: none; text-align: left; border-radius: 6px; padding: 4px 10px; font-size: 13px; }
+.ol button:hover { background: var(--c5); }
+.ol .n { font-family: var(--mono); font-size: 11px; color: var(--c50); }
+.review { margin: 6px; padding: 7px 10px 8px; border-radius: 10px; border: 1px solid transparent; }
+.review.working { border-color: color-mix(in oklab, var(--primary) 40%, transparent); box-shadow: 0 0 10px -2px color-mix(in oklab, var(--primary) 45%, transparent); animation: glow 1.8s ease-in-out infinite; }
+.review.closed { opacity: 0.55; }
+@keyframes glow { 50% { box-shadow: 0 0 14px 0 color-mix(in oklab, var(--primary) 30%, transparent); } }
+.review-head { display: flex; align-items: baseline; gap: 6px; }
+.review-name { border: 0; background: none; padding: 0; font-weight: 600; font-size: 13px; }
+.review-name:hover { text-decoration: underline; }
+.review-head .note { font-size: 11.5px; color: var(--c50); }
+.review-head .right { margin-left: auto; display: flex; gap: 4px; }
+.review-row { display: flex; gap: 6px; width: 100%; border: 0; background: none; text-align: left; padding: 1px 2px; border-radius: 4px; font-size: 12px; }
+.review-row:hover { background: var(--c5); }
+.review-row .num { font-family: var(--mono); font-size: 11px; color: var(--c50); flex: none; width: 20px; }
+.review-row .tx { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.review-row.resolved .tx { color: var(--c35); text-decoration: line-through; }
+.side-empty { font-size: 12px; color: var(--c50); padding: 8px 16px 12px; }
+
+/* The document */
+.doc { font-size: 14.5px; line-height: 1.6; }
+.doc h1.dt { font-size: 26px; margin: 0 0 6px; line-height: 1.3; }
+.dsec { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 6px; }
+.dsec h2 { font-size: 19px; margin: 0; }
+.dsec .cnt { font-size: 11.5px; font-weight: 600; color: var(--c50); }
+.dgroup { font-weight: 700; font-size: 13.5px; margin: 12px 0 2px; }
+.ln { position: relative; display: flex; gap: 8px; align-items: flex-start; padding: 2px 0; }
+.ln .mark { width: 16px; flex: none; display: flex; justify-content: center; color: var(--c50); }
+.ln .txt { flex: 1; min-width: 0; }
+.ln.quote .txt { font-size: 15.5px; color: var(--c70); border-left: 3px solid var(--c10); padding-left: 12px; }
+.ln .edited { font-size: 11px; color: var(--c50); margin-left: 6px; }
+.cb { width: 15px; height: 15px; border: 1.6px solid var(--c50); border-radius: 4px; margin-top: 4px; }
+/* Ask, shown at the right of a line while it's hovered */
+.ln { padding-right: 70px; }
+.ask { position: absolute; right: 0; top: 1px; display: none; }
+.ln:hover > .ask, .blk-line:hover > .ask { display: inline-flex; }
+.blk-line { display: block; position: relative; padding-right: 70px; }
+.arrow { border: 0; background: none; padding: 0 3px; margin-left: 2px; border-radius: 4px; color: var(--primary); font-weight: 700; }
+.arrow:hover { background: var(--c5); }
+.arrow.on { text-decoration: underline; }
+.count { margin-left: 6px; border: 0; background: none; padding: 0 4px; font-size: 11px; color: var(--c50); border-radius: 4px; }
+.count:hover { background: var(--c5); color: var(--content); }
+
+/* A comment and its answers, full width under its line, as on the Code page */
+.cm { margin: 4px 0 10px 24px; border: 1px solid var(--base-300); border-radius: 10px; background: var(--base-100); font-size: 13px; line-height: 1.5; }
+.cm.draft { border-style: dashed; }
+.cm.working { border-color: color-mix(in oklab, var(--primary) 45%, var(--base-300)); box-shadow: 0 0 12px -2px color-mix(in oklab, var(--primary) 40%, transparent); animation: glow 1.8s ease-in-out infinite; }
+.cm-h { display: flex; align-items: center; gap: 8px; padding: 7px 8px 0 14px; font-size: 12px; }
+.cm-h .who { font-weight: 600; }
+.cm-h .muted { color: var(--c50); }
+.cm-h .right { margin-left: auto; display: flex; gap: 2px; align-items: center; }
+.cm-b { padding: 6px 14px 10px; display: flex; flex-direction: column; gap: 10px; }
+.msg .w { font-weight: 600; font-size: 12px; }
+.msg .w span { font-weight: 400; color: var(--c50); margin-left: 6px; }
+.msg .t { overflow-wrap: anywhere; }
+.cm textarea { width: 100%; min-height: 38px; border: 1px solid var(--base-300); border-radius: 8px; padding: 6px 9px; font-size: 13px; resize: vertical; background: var(--base-100); }
+.cm .acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.cm .acts .right { margin-left: auto; display: flex; gap: 6px; }
+.cm-line { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px 24px; border: 1px solid var(--base-300); border-radius: 8px; padding: 3px 4px 3px 12px; font-size: 12px; color: var(--c60); width: calc(100% - 24px); background: none; text-align: left; }
+.cm-line:hover { border-color: var(--c35); color: var(--content); }
+.cm-line b { color: var(--content); font-weight: 600; }
+.cm-line .tx { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.presets { display: flex; gap: 5px; flex-wrap: wrap; }
+.preset { border: 1px dashed var(--c35); background: none; border-radius: 999px; height: 22px; padding: 0 8px; font-size: 11px; font-weight: 600; color: var(--c70); }
+.preset:hover { border-style: solid; color: var(--content); }
+.typing { display: inline-flex; gap: 3px; }
+.typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.2s; } .typing i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 50% { opacity: 0.25; } }
+.menu { position: relative; display: inline-flex; }
+.menu-pop { position: absolute; right: 0; top: 30px; z-index: 6; width: 290px; background: var(--base-100); border: 1px solid var(--base-300); border-radius: 10px; box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.3); padding: 4px; }
+.menu-pop button { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 7px; padding: 7px 10px; font-size: 12.5px; }
+.menu-pop button:hover { background: var(--c5); }
+.menu-pop button span { display: block; color: var(--c60); font-size: 11.5px; }
+
+/* A detail file, unfolded under its line */
+.detail { margin: 4px 0 12px 24px; border: 1px solid var(--base-300); border-radius: 10px; }
+.detail-h { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--c10); font-family: var(--mono); font-size: 11.5px; color: var(--c60); position: sticky; top: 0; background: var(--base-100); border-radius: 10px 10px 0 0; z-index: 2; }
+.detail-h .right { margin-left: auto; display: flex; gap: 2px; font-family: var(--sans); }
+.detail-b { padding: 10px 16px 6px 16px; }
+.detail-b.capped { max-height: 360px; overflow: auto; }
+.more { display: block; width: 100%; border: 0; border-top: 1px solid var(--c10); background: none; padding: 6px; font-size: 12px; font-weight: 600; color: var(--c60); border-radius: 0 0 10px 10px; }
+.more:hover { color: var(--content); background: var(--c5); }
+.md { font-size: 13.5px; line-height: 1.6; }
+.md .blk { position: relative; }
+.md h1.blk { font-size: 18px; margin: 0 0 8px; line-height: 1.3; }
+.md h2.blk { font-size: 14px; margin: 14px 0 4px; }
+.md h3.blk { font-size: 13.5px; margin: 10px 0 2px; }
+.md p.blk { margin: 0 0 8px; }
+.md ul, .md ol { margin: 0 0 8px; padding-left: 20px; }
+.md .convo { border-left: 2px solid var(--c10); padding-left: 10px; margin-bottom: 6px; }
+.md .cm, .md .cm-line { margin-left: 0; width: 100%; }
+.md .empty { color: var(--c50); font-style: italic; }
+
+/* Submit bar, as the Code page's */
+.submitbar { position: sticky; bottom: 0; z-index: 5; margin-top: 18px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--base-100); border: 1px solid var(--base-300); box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.3); }
+.submitbar input { flex: 1; min-width: 160px; border: 1px solid var(--base-300); border-radius: 8px; height: 32px; padding: 0 10px; font-size: 13px; background: var(--base-100); }
+
+
+/* Explainer */
+.explain { width: 1280px; background: var(--base-100); color: var(--content); border-radius: 12px; padding: 22px 24px; box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.25); }
+.explain h2 { margin: 0 0 6px; font-size: 20px; }
+.explain h3 { margin: 18px 0 6px; font-size: 15px; }
+.explain p { margin: 0 0 8px; color: var(--c70); }
+.explain ul { margin: 0 0 8px; padding-left: 18px; }
+.explain li { margin-bottom: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.flow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; margin: 6px 0 10px; }
+.flow .st { border: 1px solid var(--base-300); border-radius: 8px; padding: 5px 10px; }
+.flow .ar { color: var(--c35); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #18181b; color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 10; }
+.toast.on { opacity: 1; }
+
+/* Round 4 */
+.title-row { display: flex; align-items: center; gap: 6px; }
+.back { border: 0; background: none; width: 30px; height: 30px; border-radius: 8px; color: var(--c60); display: grid; place-items: center; padding: 0; margin-left: -6px; }
+.back:hover { background: var(--c5); color: var(--content); }
+.back svg { width: 20px; height: 20px; }
+.page-desc.indent { padding-left: 24px; }
+.flink { color: var(--primary); text-decoration: none; }
+.flink:hover { text-decoration: underline; }
+.review-row .where { font-family: var(--mono); font-size: 10.5px; color: var(--c50); }
+.open-sec { padding: 8px 16px 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c50); }
+.open-row { display: block; width: calc(100% - 12px); margin: 0 6px; border: 0; background: none; text-align: left; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; line-height: 1.4; }
+.open-row:hover { background: var(--c5); }
+.cm.resolved { opacity: 0.75; }
+.cm.flush { margin-left: 0; }
+.review-page { max-width: 880px; }
+.rnote { padding: 10px 16px; font-size: 13px; margin-bottom: 12px; }
+.rnote b { margin-right: 6px; }
+.ritem { padding: 14px 16px; border-bottom: 1px solid var(--c10); }
+.ritem:last-child { border-bottom: 0; }
+.ritem-where .linkish { font-family: var(--mono); font-size: 11.5px; }
+.ritem-line { font-size: 13.5px; border-left: 3px solid var(--c10); padding-left: 10px; margin: 4px 0 8px; }
+.doc .md h2.blk { font-size: 17px; margin-top: 20px; }
+.doc .md h3.blk { font-size: 14.5px; }
+.doc .md { font-size: 14.5px; line-height: 1.65; }
+</style>
+
+<div class="mock">
+  <div class="mock-top">
+    <div class="mock-title">Arc: Plan, every file a page<span>round 4 · reviews as on the Code page</span><a href="inline.html">Round 3 →</a><a href="document.html">Round 2 →</a><a href="index.html">Round 1 →</a></div>
+    <div class="seg" id="theme"></div>
+    <button class="btn sm ghost" data-act="reset" style="margin-left:auto">Reset</button>
+  </div>
+  <div class="mock-top"><div class="seg" id="dirs"></div></div>
+  <div class="notes" id="notes"></div>
+</div>
+<div class="stage-scroll"><div id="stage"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="plan-data.js"></script>
+<script>
+// ---------- Reviews, as on the Code page ----------
+// An ask is anchored to a line of a file: plan.md (by the line's → link) or a linked file (by the line's text).
+// Add to review puts it in the draft review; Submit sends the draft to one agent. Close ends a review.
+const SEED_REVIEWS = [
+  { n: 1, agent: "plan-review-1", state: "closed", note: "", items: [
+    { anchor: { file: "plan.md", key: "questions/01.md" }, text: "Record: document first, dashboards later.", state: "resolved", msgs: [{ who: "agent", text: "Recorded in questions/01.md, and checked it off in plan.md." }] },
+    { anchor: { file: "plan.md", key: "questions/02.md" }, text: "Record: Open in editor is a person's setting.", state: "resolved", msgs: [{ who: "agent", text: "Recorded in questions/02.md, and checked it off." }] }] },
+  { n: 2, agent: "plan-review-2", state: "open", note: "Quick ones.", items: [
+    { anchor: { file: "plan.md", key: "questions/08.md" }, text: "Reload only to start, unless there's a reason not to?", state: "answered", msgs: [{ who: "agent", text: "Reload only is fine to start. Polling can come later, as the Artifacts page does every 5 s. Want me to record it and check it off?" }], answer: "Arc reads the files again on Reload; it doesn't watch them yet" },
+    { anchor: { file: "plan.md", key: "questions/09.md" }, text: "Keep my naming unless there's a better one.", state: "answered", msgs: [{ who: "agent", text: "Keep `<n>.md.<name>.<ext>`: it's the only name that keeps `01.md` first when sorted, and it says which file owns it. Shall I check it off?" }], answer: "Extra files are named <n>.md.<name>.<ext>, so the markdown file sorts first" },
+    { anchor: { file: "questions/05.md", key: "Too narrow for a long file: lines wrap, tables and code blocks scroll sideways, and the conversation is squeezed under it. Probably rarely used." }, text: "Agreed. Drop Beside?", state: "answered", msgs: [{ who: "agent", text: "Yes. I'd mark Beside as dropped in this file rather than delete it, so the reason stays." }] }] },
+  { n: 3, agent: "plan-review-3", state: "open", note: "", items: [
+    { anchor: { file: "plan.md", key: "questions/06.md" }, text: "One agent per detail file, or one per plan? Thinking out loud with you.", state: "working", msgs: [] }] },
+  { n: 4, agent: null, state: "draft", note: "", items: [
+    { anchor: { file: "plan.md", key: "questions/03.md" }, text: "I lean to 3, both. What would a 00.md look like?", state: "draft", msgs: [] },
+    { anchor: { file: "plan.md", key: "requirements/05.md" }, text: "A summary and a link to the transcript is enough.", state: "draft", msgs: [] }] },
+];
+
+// ---------- State ----------
+const THEME_KEY = "arc-plans4-theme", DIR_KEY = "arc-plans4-dir";
+let THEME = localStorage.getItem(THEME_KEY) || "light";
+let S = fresh();
+function fresh() {
+  return { view: { kind: "file", path: "plan.md" }, text: PLAN_MD, files: structuredClone(FILES), reviews: structuredClone(SEED_REVIEWS),
+    composer: null, showClosed: false, folded: new Set(), revealed: new Set(), edited: new Map(), jump: null, editing: null };
+}
+
+// ---------- plan.md, parsed as in rounds 2 and 3 ----------
+const LINK = /\s*\[→\]\(([^)]+)\)\s*\.?\s*$/;
+function parse(text) {
+  const out = { title: "", sections: [] }; let sec = null, group = null;
+  text.split("\n").forEach((raw) => {
+    const line = raw.replace(/\s+$/, ""); if (!line.trim()) return;
+    const m = line.match(LINK), link = m ? m[1] : null, body = m ? line.slice(0, m.index) : line;
+    if (body.startsWith("# ")) { out.title = body.slice(2); return; }
+    if (body.startsWith("## ")) { sec = { name: body.slice(3), link, groups: [] }; group = { name: null, items: [] }; sec.groups.push(group); out.sections.push(sec); return; }
+    if (!sec) return;
+    const g = body.match(/^\*\*([^*]+)\*\*$/); if (g) { group = { name: g[1], items: [] }; sec.groups.push(group); return; }
+    const it = { link, kind: "line", open: false, lead: null, text: body };
+    if (body.startsWith("> ")) { it.kind = "quote"; it.text = body.slice(2); }
+    else if (/^- \[ \] /.test(body)) { it.kind = "check"; it.open = true; it.text = body.slice(6); }
+    else if (body.startsWith("- ")) { it.kind = "bullet"; it.text = body.slice(2); }
+    const lead = it.text.match(/^\*\*([^*]+)\*\*\s*(.*)$/); if (lead) { it.lead = lead[1]; it.text = lead[2]; }
+    group.items.push(it);
+  });
+  return out;
+}
+const plan = () => parse(S.text);
+const allItems = () => plan().sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((it) => ({ ...it, section: s.name }))));
+const itemOf = (link) => allItems().find((x) => x.link === link);
+const fileTitle = (path) => path === "plan.md" ? plan().title : (S.files[path] || "").split("\n")[0].replace(/^# /, "") || path;
+
+// ---------- Reviews ----------
+const draft = () => S.reviews.find((r) => r.state === "draft");
+const sameAnchor = (a, b) => a.file === b.file && a.key === b.key;
+const anchorId = (a) => "a-" + (a.file + "|" + a.key).replace(/[^A-Za-z0-9]+/g, "-").slice(0, 80);
+const reviewName = (r) => `Review ${r.n}`;
+const itemKey = (r, i) => `${r.n}:${i}`;
+function anchorLabel(a) {
+  if (a.file === "plan.md") return itemOf(a.key)?.text ?? a.key;
+  return a.key;
+}
+// The asks shown under a line: resolved ones only when revealed from the Reviews panel
+const itemsAt = (anchor) => S.reviews.flatMap((r) => r.items.map((it, i) => ({ review: r, it, i })))
+  .filter((x) => sameAnchor(x.it.anchor, anchor) && (x.it.state !== "resolved" || S.revealed.has(itemKey(x.review, x.i))));
+
+// ---------- Helpers ----------
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]); }
+const A = (act, arg = "") => `data-act="${act}" data-arg="${esc(arg)}"`;
+const resolvePath = (from, rel) => rel.includes("/") ? rel : `${from.split("/")[0]}/${rel}`;
+function inline(s, from = "plan.md") {
+  return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/~~([^~]+)~~/g, "<s>$1</s>").replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => `<a href="#" class="flink" ${A("open", resolvePath(from, h))}>${t}</a>`);
+}
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  agents: '<path d="M4 5h16v11H8l-4 4z"/>', code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>', artifacts: '<path d="M4 4h16v16H4zM4 15l5-5 4 4 2-2 5 5"/>',
+  plan: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11"/><circle cx="5" cy="18" r="1.4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  back: '<path d="m15 18-6-6 6-6"/>', fwd: '<path d="m9 18 6-6-6-6"/>', reload: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
+  term: '<path d="M4 5h16v14H4z"/><path d="m7 10 3 2-3 2M12 15h5"/>', chat: '<path d="M4 5h16v11H8l-4 4z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  down: '<path d="m6 9 6 6 6-6"/>', min: '<path d="M6 12h12"/>',
+};
+const svg = (name, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[name]}</svg>`;
+
+// ---------- Tabs: each one only sets where the mockup starts ----------
+const DIRS = [
+  { id: "how", n: "0", name: "How it works" },
+  { id: "plan", n: "1", name: "plan.md" },
+  { id: "file", n: "2", name: "A linked file" },
+  { id: "review", n: "3", name: "A review's page" },
+];
+const NOTES = {
+  how: { idea: "Round 4: every file is a page, plan.md and each linked file alike, with Ask inline and the Reviews panel on the right. Reviews work as on the Code page: Add to review, Submit, Resolve, Close.", good: ["One page shape for every file", "Same words and actions as the Code page"], risk: ["Moving between files is by click; the back button and the Reviews panel are the way back"] },
+  plan: { idea: "plan.md as a page. A → opens its file as a page of its own. The right column: Reviews, then Open, each open line as text; a click scrolls to it.", good: ["No counts on headings: Open is the summary", "Clicking an ask in Reviews opens its file at its line"], risk: ["Open repeats plan.md's own open lines; worth it for a long plan"] },
+  file: { idea: "A linked file loads just like plan.md: a back button to plan.md, Ask on any line, the draft's Submit bar, and the Reviews panel. No Open panel here.", good: ["Ask about the one paragraph you mean", "A review can hold asks from several files"], risk: ["A link from one linked file to another: back still goes to plan.md, a level up"] },
+  review: { idea: "A review's own page, as on the Code page: its note, then each ask with the line it's on, its answers, Reply and Resolve. The agent itself opens on the Agents page.", good: ["Work through a review in one place", "Each ask links to its line in its file"], risk: [] },
+};
+function currentTab() { return S.view.kind === "review" ? "review" : S.view.path === "plan.md" ? "plan" : "file"; }
+
+// ---------- Rendering ----------
+function render() {
+  document.documentElement.dataset.theme = THEME;
+  document.getElementById("theme").innerHTML = ["light", "dark"].map((t) => `<button class="${t === THEME ? "on" : ""}" ${A("theme", t)}>${t === "light" ? "Light" : "Dark"}</button>`).join("");
+  const tab = S.how ? "how" : currentTab();
+  document.getElementById("dirs").innerHTML = DIRS.map((d) => `<button class="${d.id === tab ? "on" : ""}" ${A("dir", d.id)}><b>${d.n}</b>${d.name}</button>`).join("");
+  const d = DIRS.find((x) => x.id === tab), n = NOTES[tab];
+  document.getElementById("notes").innerHTML = `<div><h3>Tab ${d.n}</h3><h2>${d.name}</h2><p>${n.idea}</p></div><div><h3>Good for</h3><ul>${n.good.map((x) => `<li>${x}</li>`).join("")}</ul></div><div><h3>Risks</h3><ul>${n.risk.map((x) => `<li>${x}</li>`).join("") || "<li>—</li>"}</ul></div>`;
+  const main = document.getElementById("main"), scroll = main?.scrollTop ?? 0, same = S.lastView === JSON.stringify(S.view);
+  const ae = document.activeElement, focusKey = ae?.dataset?.bind, val = ae?.value;
+  document.getElementById("stage").innerHTML = S.how ? renderHow() : renderWindow();
+  const m2 = document.getElementById("main"); if (m2 && main && same) m2.scrollTop = scroll;
+  S.lastView = JSON.stringify(S.view);
+  if (focusKey) { const el = document.querySelector(`[data-bind="${CSS.escape(focusKey)}"]`); if (el) { el.value = val; el.focus(); } }
+  if (S.jump) { document.getElementById(S.jump)?.scrollIntoView({ block: "center" }); S.jump = null; }
+}
+function renderWindow() {
+  const v = S.view;
+  const crumb = v.kind === "review" ? `Review ${v.n}` : v.path === "plan.md" ? "" : v.path;
+  const tile = (name, label, current) => `<button class="tile ${current ? "current" : ""}">${svg(name)}${label}</button>`;
+  return `<div class="window"><header class="app-header"><div class="traffic"><i></i><i></i><i></i></div><button class="hbtn">${svg("back")}</button><button class="hbtn">${svg("fwd")}</button>
+    <span class="crumbs">Projects › plan-section › Plans › <b>Plans in Arc${crumb ? " › " + esc(crumb) : ""}</b></span><span class="avatar">CL</span></header>
+    <nav class="app-gutter">${tile("home", "Home")}<div class="gline"></div>${tile("folder", "Project")}${tile("plan", "Plans", true)}${tile("agents", "Agents")}${tile("code", "Code")}${tile("artifacts", "Artifacts")}<div class="gspacer"></div>${tile("settings", "Settings")}</nav>
+    <div class="page-area"><div class="main" id="main"><div class="page">${v.kind === "review" ? vReview() : vFile()}</div></div></div></div>`;
+}
+
+// The page header. A linked file and a review have the back button, as a review's page on the Code page does.
+function pageHeader({ title, back, desc, actions = "" }) {
+  return `<header class="page-header"><div class="title-row">${back ? `<button class="back" title="Back to plan.md" ${A("open", "plan.md")}>${svg("back")}</button>` : ""}<h1>${title}</h1></div>
+    <div class="page-desc ${back ? "indent" : ""}">${desc}<div class="actions">${actions}</div></div></header>`;
+}
+
+// ---------- A file's page: plan.md or a linked file ----------
+function vFile() {
+  const path = S.view.path, isPlan = path === "plan.md";
+  const tools = `<button class="btn ghost" ${A("reload")}>${svg("reload")}Reload</button><button class="btn" ${A("editor", path)}>${svg("term")}Open in vim</button>`;
+  const head = isPlan
+    ? pageHeader({ title: esc(plan().title), desc: `<span class="small">A plan of the project <b>plan-section</b> · <span class="mono">${PLAN_DIR}/plan.md</span></span>`, actions: tools })
+    : pageHeader({ title: inline(fileTitle(path), path), back: true, desc: `<span class="small mono">${PLAN_DIR}/${esc(path)}</span>${planLineFor(path)}`, actions: tools });
+  const body = isPlan ? planBody() : S.files[path] !== undefined ? fileBody(path) : `<p class="text-muted">${esc(path)} doesn't exist yet. Ask about its line in plan.md to have an agent write it.</p>`;
+  return head + `<div class="layout"><div class="docwrap"><div class="doc">${body}</div>${submitBar()}</div>${sidebar({ withOpen: isPlan })}</div>`;
+}
+function planLineFor(path) {
+  const it = itemOf(path);
+  return it ? `<span class="small text-muted">· in plan.md: ${it.open ? "not settled" : "settled"}</span>` : "";
+}
+function planBody() {
+  const p = plan();
+  let html = "";
+  for (const s of p.sections) {
+    html += `<div class="dsec" id="${anchorId({ file: "plan.md", key: "§" + s.name })}"><h2>${esc(s.name)}</h2>${s.link ? `<button class="arrow" title="${esc(s.link)}" ${A("open", s.link)}>→</button>` : ""}</div>`;
+    for (const g of s.groups) {
+      if (g.name) html += `<div class="dgroup">${esc(g.name)}</div>`;
+      for (const it of g.items) html += planLine(it);
+    }
+  }
+  return html;
+}
+function planLine(it) {
+  const anchor = { file: "plan.md", key: it.link };
+  const mark = it.kind === "check" ? (it.open ? `<span class="cb"></span>` : "") : it.kind === "bullet" ? "•" : "";
+  const edited = S.edited.get(it.link);
+  return `<div class="ln ${it.kind === "quote" ? "quote" : ""}" id="${anchorId(anchor)}"><span class="mark">${mark}</span><div class="txt">${it.lead ? `<b>${esc(it.lead)}</b> ` : ""}${inline(it.text)}${it.link ? `<button class="arrow" title="${esc(it.link)}" ${A("open", it.link)}>→</button>` : ""}${edited ? `<span class="edited">changed by ${esc(edited)}</span>` : ""}</div>${it.link ? askButton(anchor) : ""}</div>`
+    + (it.link ? itemsAt(anchor).map(threadHtml).join("") + composerAt(anchor) : "");
+}
+// A linked file, drawn line by line; each line takes asks, as plan.md's do
+function fileBody(path) {
+  let html = "", list = null, convo = false, first = true;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  const blk = (tag, inner, key) => {
+    const anchor = { file: path, key };
+    return `<${tag} class="blk" id="${anchorId(anchor)}"><span class="blk-line">${inner}${askButton(anchor)}</span>${itemsAt(anchor).map(threadHtml).join("")}${composerAt(anchor)}</${tag}>`;
+  };
+  for (const l of S.files[path].split("\n")) {
+    if (!l.trim()) { close(); continue; }
+    let m;
+    if ((m = l.match(/^(#{1,3}) (.*)$/))) { close(); if (first && m[1] === "#") { first = false; continue; } if (m[1] === "##") convo = m[2] === "Conversation"; html += blk("h" + (m[1].length + 0), inline(m[2], path), m[2]); continue; }
+    first = false;
+    if ((m = l.match(/^(\d+\.|-) (.*)$/))) { const t = m[1] === "-" ? "ul" : "ol"; if (list !== t) { close(); html += `<${t}>`; list = t; } html += blk("li", inline(m[2], path), m[2]); continue; }
+    close();
+    html += convo ? blk("div", `<div class="convo">${inline(l, path)}</div>`, l) : blk("p", inline(l, path), l);
+  }
+  close();
+  return `<div class="md">${html || `<p class="empty">This file is empty.</p>`}</div>`;
+}
+const askButton = (anchor) => `<button class="btn sm ghost ask" title="Ask about this line" ${A("compose", JSON.stringify(anchor))}>${svg("chat")}Ask</button>`;
+
+// ---------- An ask and its answers, under its line ----------
+function threadHtml({ review, it, i }) {
+  const key = itemKey(review, i), label = `${reviewName(review)} · #${i + 1}`;
+  if (S.folded.has(key)) {
+    const last = it.msgs[it.msgs.length - 1];
+    return `<button class="cm-line" ${A("unfold", key)}><b>${label}</b><span class="tx">${esc(it.text)}${last ? " — " + esc(last.text.replace(/`/g, "")) : ""}</span>${svg("down", 'width="14" height="14"')}</button>`;
+  }
+  if (it.state === "draft" && S.editing === key) {
+    return `<div class="cm draft"><div class="cm-h"><span class="who">${label}</span><span class="muted">not sent</span></div><div class="cm-b"><textarea data-bind="edit:${key}">${esc(it.text)}</textarea>
+      <div class="acts"><span class="right"><button class="btn sm ghost" ${A("cancelEdit")}>Cancel</button><button class="btn sm primary" ${A("saveEdit", key)}>Save</button></span></div></div></div>`;
+  }
+  const head = `<div class="cm-h"><span class="who">${label}</span><span class="muted">${it.state === "draft" ? "not sent" : it.state === "resolved" ? "resolved" : esc(review.agent)}</span><span class="right">
+    ${it.state === "draft" ? `<button class="btn sm ghost" ${A("editDraft", key)}>Edit</button><button class="btn sm ghost" ${A("deleteDraft", key)}>Delete</button>` : ""}
+    ${it.state === "answered" ? `<button class="hbtn" title="Fold" ${A("fold", key)}>${svg("min")}</button>` : ""}</span></div>`;
+  const msgs = [{ who: "me", text: it.text }, ...it.msgs].map((m) => `<div class="msg"><div class="w">${m.who === "me" ? "You" : esc(review.agent)}</div><div class="t">${inline(m.text)}</div></div>`).join("");
+  const acts = it.state === "answered"
+    ? `<textarea data-bind="reply:${key}" placeholder="Reply to #${i + 1}, or ask the agent to check it off…"></textarea><div class="acts"><button class="btn sm" ${A("reply", key)}>Reply</button><span class="right"><button class="btn sm" ${A("resolve", key)}>Resolve</button></span></div>`
+    : it.state === "resolved" ? `<div class="acts"><span class="right"><button class="btn sm ghost" ${A("reopen", key)}>Reopen</button></span></div>` : "";
+  return `<div class="cm ${it.state}" id="t-${key.replace(":", "-")}"><div>${head}<div class="cm-b">${msgs}${it.state === "working" ? `<div class="typing"><i></i><i></i><i></i></div>` : ""}${acts}</div></div></div>`;
+}
+function composerAt(anchor) {
+  if (!S.composer || !sameAnchor(S.composer, anchor)) return "";
+  const d = draft();
+  return `<div class="cm"><div class="cm-b"><textarea data-bind="compose" placeholder="Ask about this line…"></textarea>
+    <div class="acts"><span class="right"><button class="btn sm ghost" ${A("cancel")}>Cancel</button><button class="btn sm primary" ${A("addToReview")}>Add to ${d ? reviewName(d) : `Review ${nextNumber()}`}</button></span></div></div></div>`;
+}
+const nextNumber = () => Math.max(0, ...S.reviews.map((r) => r.n)) + 1;
+function submitBar() {
+  const d = draft(); if (!d || !d.items.length) return "";
+  return `<div class="submitbar"><b>${reviewName(d)}</b><span class="text-muted small">${d.items.length} ask${d.items.length > 1 ? "s" : ""}</span><input data-bind="note" placeholder="A note for the whole review (optional)" value="${esc(d.note)}"><button class="btn primary" ${A("submit")}>Submit review</button></div>`;
+}
+
+// ---------- The right column: Reviews, then Open (on plan.md only) ----------
+function sidebar({ withOpen }) {
+  const shown = [...S.reviews].reverse().filter((r) => S.showClosed || r.state !== "closed");
+  const closed = S.reviews.filter((r) => r.state === "closed").length;
+  const box = (r) => {
+    const working = r.items.some((x) => x.state === "working");
+    const rows = r.items.map((x, i) => `<button class="review-row ${x.state}" title="${esc(x.anchor.file)}" ${A("showItem", itemKey(r, i))}><span class="num">#${i + 1}</span><span class="tx">${x.anchor.file === "plan.md" ? "" : `<span class="where">${esc(x.anchor.file)}</span> `}${esc(anchorLabel(x.anchor))}</span></button>`).join("");
+    return `<div class="review ${working ? "working" : ""} ${r.state === "closed" ? "closed" : ""}"><div class="review-head"><button class="review-name" ${A("openReview", r.n)}>${reviewName(r)}</button><span class="note">${r.state === "draft" ? "not sent" : r.state === "closed" ? "closed" : ""}</span>
+      <span class="right">${r.state === "draft" ? `<button class="btn sm primary" ${A("submit")}>Submit</button>` : r.state === "open" ? `<button class="btn sm ghost" title="Close the review and stop its agent" ${A("closeReview", r.n)}>Close</button>` : ""}</span></div>${rows}</div>`;
+  };
+  const reviews = `<div class="box"><div class="box-head">Reviews<span class="right">${closed || S.showClosed ? `<button class="linkish" ${A("toggleClosed")}>${S.showClosed ? "Hide closed" : `Show closed (${closed})`}</button>` : ""}</span></div>
+    ${shown.length ? shown.map(box).join("") : `<div class="side-empty">No reviews yet. Hover a line and press Ask.</div>`}</div>`;
+  if (!withOpen) return `<aside class="side">${reviews}</aside>`;
+  const p = plan(), open = p.sections.map((s) => ({ s, items: s.groups.flatMap((g) => g.items).filter((x) => x.open) })).filter((x) => x.items.length);
+  const openBox = `<div class="box"><div class="box-head">Open<span class="mono small text-muted" style="font-weight:400">${open.reduce((n, x) => n + x.items.length, 0)}</span></div>
+    ${open.length ? open.map(({ s, items }) => `<div class="open-sec">${esc(s.name)}</div>${items.map((x) => `<button class="open-row" ${A("scrollTo", anchorId({ file: "plan.md", key: x.link }))}>${esc(x.text)}</button>`).join("")}`).join("") : `<div class="side-empty">Nothing open: every line is settled.</div>`}<div style="height:6px"></div></div>`;
+  return `<aside class="side">${reviews}${openBox}</aside>`;
+}
+
+// ---------- A review's page, as on the Code page ----------
+function vReview() {
+  const r = S.reviews.find((x) => x.n === S.view.n);
+  const actions = r.state === "open" ? `<button class="btn" ${A("agent", r.agent)}>${svg("agents")}Open ${esc(r.agent)}</button><button class="btn" ${A("closeReview", r.n)}>Close review</button>`
+    : r.state === "closed" ? `<button class="btn" ${A("agent", r.agent)}>${svg("agents")}Open ${esc(r.agent)}</button>` : "";
+  const desc = `<span class="small">${r.items.length} ask${r.items.length > 1 ? "s" : ""} · ${r.state === "draft" ? "not sent" : r.state === "closed" ? "closed" : "open"}</span>`;
+  const items = r.items.map((it, i) => `<div class="ritem"><div class="ritem-where"><button class="linkish" ${A("showItem", itemKey(r, i))}>${esc(it.anchor.file)}</button></div>
+      <div class="ritem-line">${esc(anchorLabel(it.anchor))}</div>${threadHtml({ review: r, it, i }).replace('class="cm ', 'class="cm flush ')}</div>`).join("");
+  return pageHeader({ title: reviewName(r), back: true, desc, actions }) + `<div class="review-page">
+    ${r.note ? `<div class="box rnote"><b>Note</b> ${esc(r.note)}</div>` : ""}
+    <div class="box">${items}</div>
+    ${r.state === "open" ? `<div class="cm flush" style="margin-top:12px"><div class="cm-b"><textarea placeholder="A message about the whole review…"></textarea><div class="acts"><span class="right"><button class="btn sm primary">Send</button></span></div></div></div>` : ""}
+    ${r.state === "draft" ? submitBar() : ""}</div>`;
+}
+
+// ---------- 0: how it works ----------
+function renderHow() {
+  return `<div class="explain"><h2>Round 4: every file is a page, and reviews work as on the Code page</h2>
+    <div class="grid2"><div>
+      <h3>Files</h3>
+      <ul><li><b>plan.md is a page</b>, and so is every linked file. A <b>→</b> opens its file, and so does a link inside a file.</li>
+      <li>A linked file's page loads just like plan.md's: its back button (‹) goes to plan.md, as a review's page on the Code page goes back to Code. Reload and Open in vim are on both.</li>
+      <li>No counts beside the headings. The <b>Open</b> panel is the summary of what isn't settled, on plan.md's page only: each <code>- [ ]</code> line, by section, as text. A click scrolls to it.</li></ul>
+      <h3>Asking</h3>
+      <ul><li><b>Ask</b> shows when a line is hovered, on any file's page. The box opens under the line with one button, <b>Add to review</b>, as a comment on the Code page.</li>
+      <li>The draft review's <b>Submit</b> bar is at the bottom of every file's page, with an optional note. A review can hold asks from several files.</li></ul>
+    </div><div>
+      <h3>Reviews</h3>
+      <ul><li><b>The Reviews panel</b> on the right of every file's page, as on the Code page (whose panels are now on the right too). Draft: <b>Submit</b>. Open: <b>Close</b>, which stops its agent. <b>Show closed</b> lists the closed ones.</li>
+      <li>A review's <b>name opens its page</b>, as on the Code page. An <b>ask's row opens the file it was made in</b>, at its line, so you can move between plan.md and a linked file quickly.</li>
+      <li>Each answered ask has <b>Reply</b> and <b>Resolve</b>, as a comment does. You decide when it's settled. To check a line off, tell the agent (“check it off”): it removes the <code>- [ ]</code> and writes the answer in the line's file.</li>
+      <li>A resolved ask leaves the page and stays in the panel struck through; its row shows it again, with Reopen.</li></ul>
+    </div></div></div>`;
+}
+
+// ---------- Actions ----------
+function toast(text) { const t = document.getElementById("toast"); t.textContent = text; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2000); }
+const findItem = (key) => { const [n, i] = key.split(":").map(Number); const review = S.reviews.find((r) => r.n === n); return { review, it: review.items[i], i }; };
+function answer(review, it, delay = 2200, asked = "") {
+  it.state = "working"; render();
+  setTimeout(() => {
+    const wantsCheck = /check|record/i.test(asked);
+    const item = it.anchor.file === "plan.md" ? itemOf(it.anchor.key) : null;
+    if (wantsCheck && item?.open) {
+      const text = it.answer || `${item.text.replace(/\?$/, "")}: as discussed`;
+      S.text = S.text.split("\n").map((l) => { const m = l.match(LINK); return m && m[1] === item.link ? `- ${text} [→](${item.link})` : l; }).join("\n");
+      S.files[item.link] = (S.files[item.link] || `# ${item.text}`) + `\n\n## Answer\n${text}.`;
+      S.edited.set(item.link, review.agent);
+      it.msgs.push({ who: "agent", text: `Recorded in ${item.link}, and checked it off in plan.md.` });
+      toast(`${review.agent} changed plan.md and ${item.link}`);
+    } else if (wantsCheck) {
+      it.msgs.push({ who: "agent", text: `Noted in ${it.anchor.file}, under that line.` });
+    } else {
+      it.msgs.push({ who: "agent", text: item?.open ? "My take: the first option, as the smallest step that can grow later. Want me to check it off?" : "That reads fine to me. I'd keep it, and add your point under it." });
+      if (item?.open && !it.answer) it.answer = `${item.text.replace(/\?$/, "")}: the first option`;
+    }
+    it.state = "answered"; render();
+  }, delay);
+}
+const ACTIONS = {
+  theme(t) { THEME = t; localStorage.setItem(THEME_KEY, t); },
+  dir(d) {
+    localStorage.setItem(DIR_KEY, d); S.how = d === "how"; S.composer = null;
+    if (d === "plan") S.view = { kind: "file", path: "plan.md" };
+    if (d === "file") S.view = { kind: "file", path: "questions/05.md" };
+    if (d === "review") S.view = { kind: "review", n: 2 };
+  },
+  reset() { const d = localStorage.getItem(DIR_KEY) || "plan"; S = fresh(); ACTIONS.dir(d); },
+  open(path) { S.view = { kind: "file", path }; S.composer = null; S.how = false; },
+  openReview(n) { S.view = { kind: "review", n: Number(n) }; S.composer = null; },
+  agent(name) { toast(`Opens ${name} on the Agents page`); return "keep"; },
+  compose(json) { S.composer = JSON.parse(json); },
+  cancel() { S.composer = null; },
+  addToReview() {
+    const text = document.querySelector('[data-bind="compose"]')?.value.trim(); if (!text) { toast("Write the ask first"); return "keep"; }
+    let d = draft(); if (!d) { d = { n: nextNumber(), agent: null, state: "draft", note: "", items: [] }; S.reviews.push(d); }
+    d.items.push({ anchor: S.composer, text, state: "draft", msgs: [] }); S.composer = null;
+  },
+  editDraft(key) { S.editing = key; },
+  cancelEdit() { S.editing = null; },
+  saveEdit(key) { const { it } = findItem(key); it.text = document.querySelector(`[data-bind="edit:${key}"]`)?.value.trim() || it.text; S.editing = null; },
+  deleteDraft(key) { const { review, i } = findItem(key); review.items.splice(i, 1); if (!review.items.length) S.reviews.splice(S.reviews.indexOf(review), 1); },
+  submit() {
+    const d = draft(); if (!d?.items.length) return;
+    d.state = "open"; d.agent = `plan-review-${d.n}`; toast(`Started ${d.agent} with ${d.items.length} asks`);
+    d.items.forEach((it, i) => { it.state = "working"; setTimeout(() => answer(d, it, 0), 1500 + i * 1000); });
+  },
+  reply(key) { const { review, it } = findItem(key); const text = document.querySelector(`[data-bind="reply:${key}"]`)?.value.trim() || "Tell me more."; it.msgs.push({ who: "me", text }); answer(review, it, 1800, text); return "keep"; },
+  resolve(key) { const { it } = findItem(key); it.state = "resolved"; S.revealed.delete(key); },
+  reopen(key) { const { it } = findItem(key); it.state = "answered"; },
+  fold(key) { S.folded.add(key); },
+  unfold(key) { S.folded.delete(key); },
+  closeReview(n) { const r = S.reviews.find((x) => x.n === Number(n)); r.items.forEach((it) => { if (it.state !== "resolved") it.state = "resolved"; }); r.state = "closed"; toast(`Closed ${reviewName(r)} and stopped ${r.agent}`); },
+  toggleClosed() { S.showClosed = !S.showClosed; },
+  showItem(key) {
+    const { review, it, i } = findItem(key);
+    S.view = { kind: "file", path: it.anchor.file }; S.composer = null;
+    if (it.state === "resolved") S.revealed.add(key);
+    S.folded.delete(key); S.jump = "t-" + `${review.n}-${i}`;
+  },
+  scrollTo(id) { S.jump = id; },
+  reload() { toast(`Read plan.md and ${Object.keys(S.files).length} files again`); return "keep"; },
+  editor(p) { toast(`Opened ${p} in vim, in a new Rex tab of this session`); return "keep"; },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  e.preventDefault();
+  if (ACTIONS[el.dataset.act]?.(el.dataset.arg, el) !== "keep") render();
+});
+document.addEventListener("input", (e) => { if (e.target.dataset?.bind === "note") { const d = draft(); if (d) d.note = e.target.value; } });
+// Review 3's agent answers after a few seconds.
+setTimeout(() => { const r = S.reviews.find((x) => x.n === 3), it = r?.items[0]; if (it?.state === "working") { it.msgs.push({ who: "agent", text: "Both, I think: an agent per review, whether it holds one ask or several, and a plan-wide agent later for raising questions. Want me to check it off?" }); it.state = "answered"; it.answer = "An agent per review, whether it holds one ask or several"; render(); } }, 4500);
+ACTIONS.dir(localStorage.getItem(DIR_KEY) || "plan");
+render();
+</script>
