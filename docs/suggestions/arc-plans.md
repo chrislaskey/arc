@@ -370,7 +370,7 @@ disk, and a device asks the server, as Artifacts does.
 - **Step 7, asking on the pages** (2026-12-27). The Code page's comment
   boxes, Reviews panel and Submit bar moved to `lib/arc/reviews/`, so
   both pages share them. The panel's link to a review's page, and the
-  bar's presets, became options, and Plans shows no presets. The
+  bar's presets, became options, and Plans showed no presets (it does since round 5). The
   sentences about a gone line no longer say "the code".
   `projects/plans/components/PlanDocument.svelte` holds a file's
   document and its reviews, and both plan pages use it. Ask shows on a
@@ -389,6 +389,40 @@ disk, and a device asks the server, as Artifacts does.
   the whole review moved to `lib/arc/reviews/` too.
 - **A sample plan** to try the pages: `docs/mockups/arc-plans/sample-plan/`,
   made from round 4's data. Copy it to `<artifacts>/plans/plans-in-arc/`.
+
+## Round 5: starting a plan (2026-12-27)
+
+Decided by the user:
+- **Presets have a Plans section**, beside Agents, Code and Artifacts.
+  Arc ships planning sessions there: Interview, Raise questions,
+  Discuss the open items, Write the build plan and Cold read. They also
+  show on a plan review's Submit bar.
+- **The plan format is Arc's, not a preset.** Arc tells every agent how
+  a plan's files are written, beside the artifacts directory, through
+  `--append-system-prompt` (Codex: `developer_instructions`). The
+  presets only say how the session goes, and None is a choice.
+- **The flags stay.** A custom start command must pass Arc's arguments
+  on (`"$@"`). The user will check this on their other workstations.
+- **A New plan page**: a name, which gives the plan's folder, the Plans
+  presets as chips that fill the prompt box, as elsewhere in the app,
+  the prompt, and the agent. Start plan opens the agent's page.
+- **Arc may write a plan's first files.** "Every change through an
+  agent" was for the first version's simplicity, not a design rule. New
+  plan writes `plan.md` with its title before the agent starts.
+- **A Plans panel on the project's page**, beside Agents and Artifacts.
+
+Build plan, a commit per step:
+1. The Plans section of presets, with the shipped planning presets.
+2. The plan format in every agent's instructions.
+3. New plan in core, the API, the Tauri command and `lib/core`.
+4. The New plan page.
+5. The Plans panel on the project's page.
+
+Built:
+- **Step 1, presets** (2026-12-27). `PromptPresetSection::Plans`, and
+  a Plans checkbox in Settings → Presets. Saved presets with none in
+  Plans, as saved before Plans existed, get the shipped Plans presets.
+  The plan pages' Submit bars show the Plans presets.
 
 ## Not built: possible next steps
 

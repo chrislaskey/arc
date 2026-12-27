@@ -1,6 +1,6 @@
 <!-- The preset prompts' settings, at /settings/presets/edit: each preset's
-     name, its prompt, and the sections it is shown in (Agents, Code and
-     Artifacts, all by default). They are kept in the current community's
+     name, its prompt, and the sections it is shown in (Agents, Code,
+     Artifacts and Plans, all by default). They are kept in the current community's
      settings, see lib/arc/prompt_presets.js. Until the first save, the
      list starts from the presets Arc ships. -->
 <script>

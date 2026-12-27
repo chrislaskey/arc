@@ -460,6 +460,7 @@ msgstr ""
 #: src/accounts/current/AccountsCurrentShowPage.svelte:38
 #: src/accounts/subscriptions/AccountsSubscriptionsIndexPage.svelte:13
 #: src/lib/arc/project_sections.js:47
+#: src/lib/arc/prompt_presets.js:29
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:14
 msgid "Plans"
 msgstr ""
@@ -580,11 +581,11 @@ msgstr ""
 msgid "Sent ${ name } to its agent. Its answers will show under each comment."
 msgstr ""
 
-#: src/projects/plans/components/PlanDocument.svelte:175
+#: src/projects/plans/components/PlanDocument.svelte:174
 msgid "Hide closed"
 msgstr ""
 
-#: src/projects/plans/components/PlanDocument.svelte:175
+#: src/projects/plans/components/PlanDocument.svelte:174
 #, javascript-format
 msgid "Show closed (${ closedCount })"
 msgstr ""
@@ -685,7 +686,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/lib/arc/project_sections.js:61
-#: src/lib/arc/prompt_presets.js:24
+#: src/lib/arc/prompt_presets.js:27
 #: src/lib/components/CodeInput.svelte:15
 #: src/projects/code/ProjectsCodeShowPage.svelte:157
 msgid "Code"
@@ -1060,7 +1061,7 @@ msgid "Artifacts need a connection to the server."
 msgstr ""
 
 #: src/lib/arc/project_sections.js:68
-#: src/lib/arc/prompt_presets.js:25
+#: src/lib/arc/prompt_presets.js:28
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:20
 msgid "Artifacts"
 msgstr ""
@@ -1217,7 +1218,7 @@ msgid ""
 "then opens its page."
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:38
+#: src/lib/arc/prompt_presets.js:48
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:42
 msgid "Review for bugs"
 msgstr ""
@@ -1248,7 +1249,7 @@ msgid "Start agent"
 msgstr ""
 
 #: src/lib/arc/project_sections.js:54
-#: src/lib/arc/prompt_presets.js:23
+#: src/lib/arc/prompt_presets.js:26
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:19
 msgid "Agents"
 msgstr ""
@@ -2301,50 +2302,105 @@ msgstr ""
 msgid "${ label }, digit ${ position } of ${ length }"
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:33
+#: src/lib/arc/prompt_presets.js:43
 msgid "Explain this change"
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:34
+#: src/lib/arc/prompt_presets.js:44
 msgid ""
 "Explain what changed on this branch and why, file by file. Point out "
 "anything surprising."
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:39
+#: src/lib/arc/prompt_presets.js:49
 msgid ""
 "Review the diff of this branch against main for bugs. List each finding "
 "with the file, line and a failure scenario. Don't change any code."
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:43
+#: src/lib/arc/prompt_presets.js:53
 msgid "Write tests"
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:44
+#: src/lib/arc/prompt_presets.js:54
 msgid ""
 "Write tests for the code changed on this branch. Run them and tell me what "
 "fails."
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:48
+#: src/lib/arc/prompt_presets.js:58
 msgid "Summarize for the PR"
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:49
+#: src/lib/arc/prompt_presets.js:59
 msgid ""
 "Write a pull request description for this branch: what changed, why, and "
 "how to check it."
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:53
+#: src/lib/arc/prompt_presets.js:63
 msgid "Save a screenshot"
 msgstr ""
 
-#: src/lib/arc/prompt_presets.js:54
+#: src/lib/arc/prompt_presets.js:64
 msgid ""
 "Run the app, take a screenshot of the page you changed and save it to the "
 "artifacts directory."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:80
+msgid "Interview"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:81
+msgid ""
+"Interview me about this plan. Ask one question at a time, starting with the "
+"ones the others depend on. Record each answer in the plan once I agree, and "
+"add each new question as an open item."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:85
+msgid "Raise questions"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:86
+msgid ""
+"Read the plan and list what is still unclear or missing. Add each as an "
+"open item under its section, with a detail file saying why it matters. "
+"Don't decide anything."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:90
+msgid "Discuss the open items"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:91
+msgid ""
+"Go through the plan's open items one at a time, in the order they can be "
+"answered. For each, give the options, their trade-offs and your "
+"recommendation, then wait for my answer before recording it."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:95
+msgid "Write the build plan"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:96
+msgid ""
+"Write the build plan: small numbered steps an agent can follow exactly, "
+"each with the decisions it relies on and how to check it. Ask me first "
+"about anything still open that a step needs."
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:100
+msgid "Cold read"
+msgstr ""
+
+#: src/lib/arc/prompt_presets.js:101
+msgid ""
+"Read the plan as someone new to it. List what is unclear, contradicts "
+"itself or is missing, with the file and line of each. Don't change the "
+"files."
 msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:54

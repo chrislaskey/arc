@@ -18,7 +18,7 @@
    *   busy: boolean,
    *   error: string,
    *   onsubmit: () => void,
-   *   presetsSection?: "code" | null,
+   *   presetsSection?: "code" | "plans" | null,
    * }}
    */
   let { name, commentCount, note = $bindable(), busy, error, onsubmit, presetsSection = "code" } = $props();

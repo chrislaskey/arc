@@ -47,6 +47,7 @@ pub enum PromptPresetSection {
     Agents,
     Code,
     Artifacts,
+    Plans,
 }
 
 impl PromptPresetSection {
@@ -56,6 +57,7 @@ impl PromptPresetSection {
             PromptPresetSection::Agents,
             PromptPresetSection::Code,
             PromptPresetSection::Artifacts,
+            PromptPresetSection::Plans,
         ]
     }
 }
@@ -70,12 +72,14 @@ mod tests {
             "prompt_presets": [
                 { "name": "Review", "prompt": "Review it." },
                 { "name": "Screenshot", "prompt": "Take one.", "sections": ["artifacts"] },
+                { "name": "Interview", "prompt": "Ask me.", "sections": ["plans"] },
             ]
         }))
         .expect("settings");
         let presets = settings.prompt_presets.expect("presets");
         assert_eq!(presets[0].sections, PromptPresetSection::all());
         assert_eq!(presets[1].sections, [PromptPresetSection::Artifacts]);
+        assert_eq!(presets[2].sections, [PromptPresetSection::Plans]);
         let unknown = serde_json::from_value::<CommunitySettings>(serde_json::json!({
             "prompt_presets": [{ "name": "x", "prompt": "y", "sections": ["home"] }]
         }));

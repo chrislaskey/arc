@@ -203,7 +203,7 @@
         busy={submitting}
         error={submitError}
         onsubmit={submitDraft}
-        presetsSection={null}
+        presetsSection="plans"
       />
     {/if}
   </article>
