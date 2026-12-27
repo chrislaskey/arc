@@ -3,10 +3,13 @@
      the draft and its Submit (its name opens its page, given `reviewHref`), then a row per comment, `prompts.rs:14`,
      which shows the comment in the code, its line as it is now. A review glows while its agent
      is answering one of its comments. A resolved comment's row is struck through;
-     it opens the comment again. -->
+     it opens the comment again. Given `onclose`, the person's own sent review
+     with a comment not yet resolved has Close; `headerActions` go beside the
+     panel's title. -->
 <script>
   import { t } from "ttag";
   import { Button, Link, Text } from "../../components/index.js";
+  import { currentUser } from "../../current_user.svelte.js";
   import { projectsCodeReviewsShowUrl } from "../../routes.js";
   import { fileName, reviewName } from "./reviews.js";
 
@@ -19,6 +22,9 @@
    *   onsubmit: () => void,
    *   submitting: boolean,
    *   answeringReviewIds: Set<string>,
+   *   onclose?: ((review: import("../../core/http-api.js").Review) => void) | null,
+   *   closing?: boolean,
+   *   headerActions?: import("svelte").Snippet,
    * }}
    */
   let {
@@ -29,6 +35,9 @@
     onsubmit,
     submitting,
     answeringReviewIds,
+    onclose = null,
+    closing = false,
+    headerActions,
   } = $props();
 </script>
 
@@ -36,6 +45,7 @@
   <div class="flex h-11 shrink-0 items-center gap-2 border-b border-base-content/10 px-4">
     <span class="text-sm font-semibold">{t`Reviews`}</span>
     <span class="font-mono text-[11px] text-base-content/50">{reviews.length}</span>
+    {#if headerActions}<span class="ml-auto">{@render headerActions()}</span>{/if}
   </div>
   <ul class="flex flex-col gap-1 overflow-y-auto p-2.5">
     {#each reviews as { review, comments, places } (review.id)}
@@ -49,6 +59,15 @@
           {#if review.submitted_at === null}
             <Text as="span" tone="muted" class="text-xs">{t`Not sent`}</Text>
             <Button size="xs" variant="primary" class="ml-auto" onclick={onsubmit} disabled={submitting}>{t`Submit`}</Button>
+          {:else if onclose && review.user_id === currentUser.value?.id && comments.some((comment) => !comment.resolved_at)}
+            <Button
+              size="xs"
+              variant="ghost"
+              class="ml-auto"
+              title={t`Resolves its comments and stops its agent`}
+              onclick={() => onclose(review)}
+              disabled={closing}>{t`Close`}</Button
+            >
           {/if}
         </div>
         <ul class="mt-0.5">

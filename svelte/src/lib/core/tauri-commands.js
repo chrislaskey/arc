@@ -698,6 +698,17 @@ export function reviewsSubmit(id, note) {
 }
 
 /**
+ * Closes the sent review: resolves each of its comments and stops its
+ * agent. It stops a terminal: the server takes it from the apps alone, by
+ * their bearer token, so a browser's page is refused.
+ * @param {string} id
+ * @returns {Promise<ReviewWithComments>}
+ */
+export function reviewsClose(id) {
+  return invoke("reviews_close", { id });
+}
+
+/**
  * A new comment on a line of the project's code, in the person's draft
  * review, made with their first comment; with `plan`, on a line of a
  * file of that plan, in their draft review of the plan.

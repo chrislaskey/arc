@@ -5,14 +5,16 @@
      agent's answers, Reply, Resolve and Reopen, or Edit and Delete in a
      draft. The draft's Submit bar is under the document. On the right,
      the Reviews panel, whose rows open the comment's file at its line,
-     then `openSections`, when given, as the Open panel. ?comment=<id> in
+     with Close, which resolves a sent review's comments and stops its
+     agent; a review whose comments are all resolved is closed, listed
+     after Show closed. Then `openSections`, when given, as the Open panel. ?comment=<id> in
      the address shows that comment. See docs/suggestions/arc-plans.md. -->
 <script>
   import { t } from "ttag";
   import { loaded } from "../../../lib/loaded.svelte.js";
   import { navigateToUrl } from "../../../lib/router.js";
   import { projectsAgentsShowUrl } from "../../../lib/routes.js";
-  import { reviewsAnswersListInPlan, reviewsListInPlan, reviewsSubmit } from "../../../lib/core/index.js";
+  import { reviewsAnswersListInPlan, reviewsClose, reviewsListInPlan, reviewsSubmit } from "../../../lib/core/index.js";
   import { errorMessageOf } from "../../../lib/error_message.js";
   import { Alert, ErrorMessage, Link } from "../../../lib/components/index.js";
   import { AGENTS_REFRESH_MS } from "../../../lib/arc/agents_with_statuses.js";
@@ -70,7 +72,35 @@
       revealedCommentId,
     ),
   );
-  let shownReviews = $derived((reviews.value ?? []).filter((listed) => listed.comments.length > 0));
+  let listedReviews = $derived((reviews.value ?? []).filter((listed) => listed.comments.length > 0));
+  let closedCount = $derived(listedReviews.filter(isClosed).length);
+  let showClosed = $state(false);
+  let shownReviews = $derived(showClosed ? listedReviews : listedReviews.filter((listed) => !isClosed(listed)));
+
+  /**
+   * Whether the review was sent and its comments are all resolved.
+   * @param {import("../../../lib/core/http-api.js").ReviewWithComments} listed
+   */
+  function isClosed(listed) {
+    return listed.review.submitted_at !== null && listed.comments.every((comment) => comment.resolved_at);
+  }
+
+  let closing = $state(false);
+  let closeError = $state("");
+
+  /** @param {import("../../../lib/core/http-api.js").Review} review */
+  async function closeReview(review) {
+    closing = true;
+    closeError = "";
+    try {
+      await reviewsClose(review.id);
+      await Promise.all([reviews.reload(), answers.reload()]);
+    } catch (problem) {
+      closeError = errorMessageOf(problem);
+    } finally {
+      closing = false;
+    }
+  }
   let draft = $derived(reviews.value?.find((listed) => listed.review.submitted_at === null && listed.comments.length > 0) ?? null);
   let draftName = $derived.by(() => {
     const draft = reviews.value?.find((listed) => listed.review.submitted_at === null);
@@ -149,6 +179,7 @@
 {/snippet}
 
 <ErrorMessage message={reviews.error} />
+<ErrorMessage message={closeError} />
 {#if submitted}
   {@const name = reviewName(submitted)}
   <Alert tone="success" class="mb-3">
@@ -176,7 +207,7 @@
     {/if}
   </article>
   <div class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-72 shrink-0 flex-col gap-4 max-sm:static max-sm:order-first max-sm:max-h-none max-sm:w-full">
-    {#if shownReviews.length > 0}
+    {#if listedReviews.length > 0}
       <ReviewsPanel
         {projectId}
         reviews={shownReviews}
@@ -185,7 +216,17 @@
         onsubmit={submitDraft}
         {submitting}
         {answeringReviewIds}
-      />
+        onclose={closeReview}
+        {closing}
+      >
+        {#snippet headerActions()}
+          {#if closedCount > 0}
+            <Link size="sm" class="text-xs" onclick={() => (showClosed = !showClosed)}>
+              {showClosed ? t`Hide closed` : t`Show closed (${closedCount})`}
+            </Link>
+          {/if}
+        {/snippet}
+      </ReviewsPanel>
     {/if}
     {#if openSections}
       <PlansOpenPanel sections={openSections} />

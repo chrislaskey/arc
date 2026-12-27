@@ -95,6 +95,7 @@ export const reviewsList = core.reviewsList;
 export const reviewsListInPlan = core.reviewsListInPlan;
 export const reviewsGet = core.reviewsGet;
 export const reviewsSubmit = core.reviewsSubmit;
+export const reviewsClose = core.reviewsClose;
 export const reviewsCommentsCreate = core.reviewsCommentsCreate;
 export const reviewsAnswersList = core.reviewsAnswersList;
 export const reviewsAnswersListInPlan = core.reviewsAnswersListInPlan;

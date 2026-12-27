@@ -111,6 +111,7 @@ fn app_api() -> Router<AppState> {
         .route("/api/projects/{id}/reviews", get(reviews::list))
         .route("/api/reviews/{id}", get(reviews::get))
         .route("/api/reviews/{id}/submit", post(reviews::submit))
+        .route("/api/reviews/{id}/close", post(reviews::close))
         .route("/api/reviews/{id}/answers", get(reviews_answers::get))
         .route("/api/reviews/{id}/messages", post(reviews_messages::create))
         .route(

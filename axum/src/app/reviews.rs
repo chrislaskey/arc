@@ -55,3 +55,13 @@ pub async fn submit(
         reviews::submit(&deployment, &user, id, &submit).await?,
     ))
 }
+
+/// Closes the sent review: resolves its comments and stops its agent, see
+/// `reviews::close`. Stopping a terminal takes the bearer token alone.
+pub async fn close(
+    State(deployment): State<Deployment>,
+    CurrentUserFromBearerToken(user): CurrentUserFromBearerToken,
+    Path(id): Path<Uuid>,
+) -> Result<Json<ReviewWithComments>, ApiError> {
+    Ok(Json(reviews::close(&deployment, &user, id).await?))
+}

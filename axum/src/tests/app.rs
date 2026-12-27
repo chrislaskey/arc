@@ -1818,6 +1818,12 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(answers, json!([]), "a draft has no answers");
+    let close = format!(
+        "/api/reviews/{}/close",
+        plan_reviews[0]["review"]["id"].as_str().unwrap()
+    );
+    let (status, _) = send(&router, Method::POST, &close, None).await;
+    assert_eq!(status, StatusCode::CONFLICT, "a draft isn't closed");
 
     let (status, rebased) = send(&router, Method::POST, &format!("{path}/rebases"), None).await;
     assert_eq!(status, StatusCode::CREATED);

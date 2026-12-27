@@ -53,3 +53,14 @@ pub async fn reviews_submit(
     let (deployment, user) = signed_in(&device).await?;
     Ok(reviews::submit(&deployment, &user, id, &submit).await?)
 }
+
+/// Closes the sent review: resolves its comments and stops its agent, see
+/// `reviews::close`.
+#[tauri::command]
+pub async fn reviews_close(
+    device: State<'_, DeviceAccounts>,
+    id: Uuid,
+) -> Result<ReviewWithComments, CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(reviews::close(&deployment, &user, id).await?)
+}

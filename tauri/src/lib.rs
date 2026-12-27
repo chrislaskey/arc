@@ -154,6 +154,7 @@ pub fn run() {
             app::reviews::reviews_list_in_plan,
             app::reviews::reviews_get,
             app::reviews::reviews_submit,
+            app::reviews::reviews_close,
             app::reviews_answers::reviews_answers_list,
             app::reviews_answers::reviews_answers_list_in_plan,
             app::reviews_answers::reviews_answers_get,

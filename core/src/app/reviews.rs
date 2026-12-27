@@ -24,6 +24,7 @@ use crate::app::agents::{self, AgentError, AgentSettings, AgentStart};
 use crate::app::artifacts;
 use crate::app::plans;
 use crate::app::projects::{self, ProjectError};
+use crate::app::reviews_comments;
 use crate::app::reviews_places::{self, ReviewCommentPlace};
 use crate::app::users::UserError;
 use crate::data::app_agents::{AgentProgram, AgentTerminal};
@@ -347,6 +348,48 @@ pub(crate) async fn submit_with(
         return Err(refused(
             answer.reason.unwrap_or_else(|| "rejected".to_string()),
         ));
+    }
+    get(deployment, user, id).await
+}
+
+/// Closes the user's sent review: resolves each of its comments not yet
+/// resolved, and stops its agent, when it still runs. A review whose
+/// comments are all resolved is closed.
+pub async fn close(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+) -> Result<ReviewWithComments, ReviewError> {
+    close_with(deployment, user, id, None).await
+}
+
+/// `close`, with the terminal settings given, or detected on the server
+/// when none are.
+pub(crate) async fn close_with(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+    settings: Option<AgentSettings>,
+) -> Result<ReviewWithComments, ReviewError> {
+    let shown = get(deployment, user, id).await?;
+    if shown.review.user_id != user.id {
+        return Err(ReviewError::NotOwner);
+    }
+    if shown.review.submitted_at.is_none() {
+        return Err(ReviewError::ReviewNotSubmitted);
+    }
+    for comment in shown
+        .comments
+        .iter()
+        .filter(|comment| comment.resolved_at.is_none())
+    {
+        reviews_comments::resolve(deployment, user, comment.id, true).await?;
+    }
+    if let Some(agent_id) = shown.review.agent_id {
+        match agents::delete_with(deployment, user, agent_id, settings).await {
+            Ok(()) | Err(AgentError::NotFound { .. }) => {}
+            Err(error) => return Err(error.into()),
+        }
     }
     get(deployment, user, id).await
 }
@@ -801,6 +844,63 @@ mod tests {
                 .await
                 .expect("listed");
             assert_eq!(agents.len(), 1, "one agent, for the one review sent");
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn reviews_close_resolves_every_comment_and_stops_the_agent() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("reviews-close");
+            let deployment = server(database);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = changed_project(&deployment, &alice, folder.path()).await;
+            let comment =
+                reviews_comments::create(&deployment, &alice, project.id, &new_comment(1, "Name?"))
+                    .await
+                    .expect("a comment");
+            reviews_comments::create(&deployment, &alice, project.id, &new_comment(2, "Trim?"))
+                .await
+                .expect("another");
+            let settings = || Some(test_settings(&terminals));
+            let draft = close_with(&deployment, &alice, comment.review_id, settings()).await;
+            assert!(matches!(draft, Err(ReviewError::ReviewNotSubmitted)));
+            let sent = submit_with(
+                &deployment,
+                &alice,
+                comment.review_id,
+                &note(""),
+                settings(),
+            )
+            .await
+            .expect("submitted");
+            let agent_id = sent.review.agent_id.expect("an agent");
+            reviews_comments::resolve(&deployment, &alice, comment.id, true)
+                .await
+                .expect("one resolved first");
+
+            let closed = close_with(&deployment, &alice, comment.review_id, settings())
+                .await
+                .expect("closed");
+
+            assert!(
+                closed
+                    .comments
+                    .iter()
+                    .all(|comment| comment.resolved_at.is_some())
+            );
+            assert!(matches!(
+                agents::get(&deployment, &alice, agent_id).await,
+                Err(AgentError::NotFound { .. })
+            ));
+            let again = close_with(&deployment, &alice, comment.review_id, settings())
+                .await
+                .expect("closed again, with the agent gone");
+            assert_eq!(again.comments, closed.comments);
         })
         .await;
     }

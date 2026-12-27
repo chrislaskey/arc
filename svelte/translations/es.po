@@ -18,6 +18,7 @@ msgstr "Soporte"
 msgid "Nothing here yet."
 msgstr "Todavía no hay nada aquí."
 
+#: src/lib/arc/reviews/ReviewsPanel.svelte:48
 #: src/lib/components/Dialog.svelte:25
 #: src/lib/layouts/CurrentCommunityMenu.svelte:65
 #: src/lib/layouts/FlashMessages.svelte:10
@@ -508,13 +509,13 @@ msgstr "Preguntar"
 
 #: src/lib/arc/reviews/reviews.js:16
 #: src/projects/code/ProjectsCodeShowPage.svelte:91
-#: src/projects/plans/components/PlanDocument.svelte:70
+#: src/projects/plans/components/PlanDocument.svelte:98
 #, javascript-format
 msgid "Review ${ number }"
 msgstr "Revisión ${ number }"
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:180
-#: src/projects/plans/components/PlanDocument.svelte:130
+#: src/projects/plans/components/PlanDocument.svelte:159
 #, javascript-format
 msgid "Sent ${ name } to its agent. Its answers will show under each comment."
 msgstr ""
@@ -523,9 +524,18 @@ msgstr ""
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:182
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
-#: src/projects/plans/components/PlanDocument.svelte:132
+#: src/projects/plans/components/PlanDocument.svelte:161
 msgid "Open the agent"
 msgstr "Abrir el agente"
+
+#: src/projects/plans/components/PlanDocument.svelte:175
+msgid "Hide closed"
+msgstr "Ocultar las cerradas"
+
+#: src/projects/plans/components/PlanDocument.svelte:175
+#, javascript-format
+msgid "Show closed (${ closedCount })"
+msgstr "Mostrar las cerradas (${ closedCount })"
 
 #: src/projects/components/ProjectsFromPullRequest.svelte:141
 #, javascript-format
@@ -2344,24 +2354,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1283
+#: src/lib/core/http-api.js:1294
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1713
+#: src/lib/core/http-api.js:1724
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1717
+#: src/lib/core/http-api.js:1728
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1721
+#: src/lib/core/http-api.js:1732
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1302
+#: src/lib/core/http-api.js:1313
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -2446,18 +2456,22 @@ msgstr "Una nota para toda la revisión (opcional)"
 msgid "Submit review"
 msgstr "Enviar la revisión"
 
-#: src/lib/arc/reviews/ReviewsPanel.svelte:28
+#: src/lib/arc/reviews/ReviewsPanel.svelte:35
 msgid "Reviews"
 msgstr "Revisiones"
 
 #: src/lib/arc/reviews/ReviewsCommentBox.svelte:123
-#: src/lib/arc/reviews/ReviewsPanel.svelte:34
+#: src/lib/arc/reviews/ReviewsPanel.svelte:41
 msgid "Not sent"
 msgstr "Sin enviar"
 
-#: src/lib/arc/reviews/ReviewsPanel.svelte:37
+#: src/lib/arc/reviews/ReviewsPanel.svelte:44
 msgid "Submit"
 msgstr "Enviar"
+
+#: src/lib/arc/reviews/ReviewsPanel.svelte:45
+msgid "Resolves its comments and stops its agent"
+msgstr "Resuelve sus comentarios y detiene su agente"
 
 #: src/lib/arc/reviews/ReviewsCommentForm.svelte:26
 #, javascript-format

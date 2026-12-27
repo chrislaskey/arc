@@ -686,6 +686,17 @@ export function reviewsSubmit(id, note) {
   return send("POST", `/api/reviews/${encodeURIComponent(id)}/submit`, { note });
 }
 
+/**
+ * Closes the sent review: resolves each of its comments and stops its
+ * agent. It stops a terminal: the server takes it from the apps alone, by
+ * their bearer token, so a browser's page is refused.
+ * @param {string} id
+ * @returns {Promise<ReviewWithComments>}
+ */
+export function reviewsClose(id) {
+  return send("POST", `/api/reviews/${encodeURIComponent(id)}/close`);
+}
+
 /** @param {string} id */
 const reviewCommentPath = (id) => `/api/reviews_comments/${encodeURIComponent(id)}`;
 

@@ -19,6 +19,7 @@ msgstr ""
 msgid "Nothing here yet."
 msgstr ""
 
+#: src/lib/arc/reviews/ReviewsPanel.svelte:48
 #: src/lib/components/Dialog.svelte:25
 #: src/lib/layouts/CurrentCommunityMenu.svelte:65
 #: src/lib/layouts/FlashMessages.svelte:10
@@ -505,21 +506,30 @@ msgstr ""
 
 #: src/lib/arc/reviews/reviews.js:16
 #: src/projects/code/ProjectsCodeShowPage.svelte:91
-#: src/projects/plans/components/PlanDocument.svelte:70
+#: src/projects/plans/components/PlanDocument.svelte:98
 #, javascript-format
 msgid "Review ${ number }"
 msgstr ""
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:180
-#: src/projects/plans/components/PlanDocument.svelte:130
+#: src/projects/plans/components/PlanDocument.svelte:159
 #, javascript-format
 msgid "Sent ${ name } to its agent. Its answers will show under each comment."
 msgstr ""
 
 #: src/projects/code/ProjectsCodeShowPage.svelte:182
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
-#: src/projects/plans/components/PlanDocument.svelte:132
+#: src/projects/plans/components/PlanDocument.svelte:161
 msgid "Open the agent"
+msgstr ""
+
+#: src/projects/plans/components/PlanDocument.svelte:175
+msgid "Hide closed"
+msgstr ""
+
+#: src/projects/plans/components/PlanDocument.svelte:175
+#, javascript-format
+msgid "Show closed (${ closedCount })"
 msgstr ""
 
 #: src/projects/components/ProjectsFromPullRequest.svelte:141
@@ -2259,24 +2269,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1283
+#: src/lib/core/http-api.js:1294
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1713
+#: src/lib/core/http-api.js:1724
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1717
+#: src/lib/core/http-api.js:1728
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1721
+#: src/lib/core/http-api.js:1732
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1302
+#: src/lib/core/http-api.js:1313
 msgid "Could not copy the image"
 msgstr ""
 
@@ -2351,17 +2361,21 @@ msgstr ""
 msgid "Submit review"
 msgstr ""
 
-#: src/lib/arc/reviews/ReviewsPanel.svelte:28
+#: src/lib/arc/reviews/ReviewsPanel.svelte:35
 msgid "Reviews"
 msgstr ""
 
 #: src/lib/arc/reviews/ReviewsCommentBox.svelte:123
-#: src/lib/arc/reviews/ReviewsPanel.svelte:34
+#: src/lib/arc/reviews/ReviewsPanel.svelte:41
 msgid "Not sent"
 msgstr ""
 
-#: src/lib/arc/reviews/ReviewsPanel.svelte:37
+#: src/lib/arc/reviews/ReviewsPanel.svelte:44
 msgid "Submit"
+msgstr ""
+
+#: src/lib/arc/reviews/ReviewsPanel.svelte:45
+msgid "Resolves its comments and stops its agent"
 msgstr ""
 
 #: src/lib/arc/reviews/ReviewsCommentForm.svelte:26
