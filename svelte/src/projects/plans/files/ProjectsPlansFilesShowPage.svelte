@@ -26,7 +26,7 @@
   let editorError = $state("");
 </script>
 
-<PageWithBackground>
+<PageWithBackground class="max-w-[1120px]!">
   <PageHeader backHref={projectsPlansShowUrl(id, slug)}>
     <!-- untranslated: the file's title, or its path -->
     {file.value?.title ?? path}

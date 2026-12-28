@@ -102,6 +102,10 @@
 </div>
 
 <style>
+  /* The first line starts at the top, level with the panels beside it */
+  .plan-lines > .plan-line:first-child > :global(:first-child) {
+    margin-top: 0;
+  }
   .plan-lines :global(.plan-html a),
   .plan-lines :global(.plan-block a) {
     color: var(--color-primary);

@@ -17,7 +17,7 @@
   import { projectsAgentsShowUrl, projectsPlansReviewsShowUrl } from "../../../lib/routes.js";
   import { reviewsAnswersListInPlan, reviewsClose, reviewsListInPlan, reviewsSubmit } from "../../../lib/core/index.js";
   import { errorMessageOf } from "../../../lib/error_message.js";
-  import { Alert, ErrorMessage, Link } from "../../../lib/components/index.js";
+  import { Alert, ErrorMessage, Link, Panel } from "../../../lib/components/index.js";
   import { AGENTS_REFRESH_MS } from "../../../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../../../lib/arc/repeat_while_visible.js";
   import ReviewsCommentBox from "../../../lib/arc/reviews/ReviewsCommentBox.svelte";
@@ -192,9 +192,9 @@
 {/if}
 <div class="flex items-start gap-6 max-sm:flex-col">
   <article class="flex min-w-0 flex-1 flex-col gap-4">
-    <div>
+    <Panel>
       <PlanLines {projectId} {plan} {lines} onask={(line) => (composerLine = line.number)} {below} />
-    </div>
+    </Panel>
     {#if draft}
       <ReviewsSubmitBar
         name={reviewName(draft.review)}

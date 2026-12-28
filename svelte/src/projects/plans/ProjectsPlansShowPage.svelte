@@ -26,7 +26,7 @@
   let editorError = $state("");
 </script>
 
-<PageWithBackground>
+<PageWithBackground class="max-w-[1120px]!">
   <PageHeader backHref={projectsPlansIndexUrl(id)}>
     <!-- untranslated: the plan's title, from its file -->
     {plan.value?.title ?? slug}
