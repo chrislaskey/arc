@@ -382,8 +382,8 @@ mod tests {
             codex::mounted_session(Some(folder.path()), &format!("2026/12/24/{name}")).await;
         let unmounted = codex::mounted_session(None, &format!("2026/12/24/{name}")).await;
         assert_eq!(
-            unmounted.session_id, None,
-            "no metadata to identify the main thread"
+            unmounted.session_id, session.session_id,
+            "from the only name"
         );
         assert_eq!(unmounted.updated_at, None);
         assert_eq!(session.session_id, Some(id));

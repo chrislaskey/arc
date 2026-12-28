@@ -3,7 +3,8 @@
 //! after it: `sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl`.
 //! A running Codex is found with the main thread's rollout among the files
 //! its process has open, read with `lsof`. Session metadata distinguishes
-//! the main thread from its subagents. It is busy when that rollout was
+//! the main thread from its subagents, and the newest main one wins. It is
+//! busy when that rollout was
 //! written to in the last few seconds, since Codex reports no status. From Code Reviewer's
 //! `services/agents/codex.rs` and `recent_writes.rs`, without their cache
 //! of open files and without Codex's local server.
@@ -24,8 +25,10 @@ const SESSION_ID_LENGTH: usize = 36;
 /// A bit more than the pages' refresh interval, so a refresh doesn't
 /// fall between two writes.
 const BUSY_WINDOW: Duration = Duration::from_secs(10);
-/// Session metadata can include instructions, but never needs the whole rollout.
-const MAX_SESSION_META_BYTES: u64 = 256 * 1024;
+/// The most of a rollout read for its first line, the session metadata.
+/// That line carries Codex's instructions, which can be long, so this is
+/// far more than it needs, yet never a whole long rollout.
+const MAX_SESSION_META_BYTES: u64 = 16 * 1024 * 1024;
 
 /// A running Codex, as its rollout says.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,38 +59,43 @@ pub async fn read_session(pid: u32) -> Option<CodexSession> {
     Some(session_for_rollout(&rollout).await)
 }
 
-/// The sole main CLI thread among a process's open rollouts. Subagents run
-/// in the same process and can have the same working directory.
+/// The main CLI thread among a process's open rollouts, the one written
+/// to last when there are several, as when an old one is still open.
+/// Subagents run in the same process and can have the same working
+/// directory, so they are told apart by their metadata.
 async fn main_rollout(rollouts: &[PathBuf]) -> Option<PathBuf> {
     let mut seen = HashSet::new();
-    let mut selected = None;
+    let mut newest: Option<(Option<SystemTime>, PathBuf)> = None;
     for path in rollouts {
-        if !seen.insert(path) {
+        if !seen.insert(path) || !is_main_rollout(path).await {
             continue;
         }
-        let Ok(file) = tokio::fs::File::open(path).await else {
-            continue;
-        };
-        let mut first_line = String::new();
-        if BufReader::new(file.take(MAX_SESSION_META_BYTES))
-            .read_line(&mut first_line)
+        let modified = tokio::fs::metadata(path)
             .await
-            .is_err()
-        {
-            continue;
+            .ok()
+            .and_then(|metadata| metadata.modified().ok());
+        if newest.as_ref().is_none_or(|(newest, _)| modified > *newest) {
+            newest = Some((modified, path.clone()));
         }
-        let Ok(metadata) = serde_json::from_str::<Value>(&first_line) else {
-            continue;
-        };
-        if !is_main_session(&metadata, path) {
-            continue;
-        }
-        if selected.is_some() {
-            return None;
-        }
-        selected = Some(path.clone());
     }
-    selected
+    newest.map(|(_, path)| path)
+}
+
+/// Whether the rollout's first line says it is a main CLI thread.
+async fn is_main_rollout(path: &Path) -> bool {
+    let Ok(file) = tokio::fs::File::open(path).await else {
+        return false;
+    };
+    let mut first_line = String::new();
+    if BufReader::new(file.take(MAX_SESSION_META_BYTES))
+        .read_line(&mut first_line)
+        .await
+        .is_err()
+    {
+        return false;
+    }
+    serde_json::from_str::<Value>(&first_line)
+        .is_ok_and(|metadata| is_main_session(&metadata, path))
 }
 
 fn is_main_session(metadata: &Value, path: &Path) -> bool {
@@ -122,20 +130,32 @@ async fn session_for_rollout(rollout: &Path) -> CodexSession {
     }
 }
 
-/// Select a main rollout from dates and filenames under the configured mount.
-/// Docker's process ID belongs to Linux and cannot be passed to the host's lsof.
+/// The main rollout among dates and filenames under the configured mount.
+/// Docker's process ID belongs to Linux and cannot be passed to the host's
+/// lsof. Without the mount there is no metadata to read, so the session id
+/// comes from the name, when only one rollout is open.
 pub(super) async fn mounted_session(sessions: Option<&Path>, relatives: &str) -> CodexSession {
     let session = CodexSession {
         session_id: None,
         busy: false,
         updated_at: None,
     };
-    let Some(sessions) = sessions else {
-        return session;
-    };
-    let rollouts: Vec<_> = relatives
+    let relatives: Vec<&str> = relatives
         .lines()
-        .filter_map(|relative| mounted_rollout(sessions, relative))
+        .filter(|relative| is_mounted_rollout(relative))
+        .collect();
+    let Some(sessions) = sessions else {
+        return match relatives.as_slice() {
+            [only] => CodexSession {
+                session_id: session_id_of(Path::new(only)),
+                ..session
+            },
+            _ => session,
+        };
+    };
+    let rollouts: Vec<PathBuf> = relatives
+        .iter()
+        .map(|relative| sessions.join(relative))
         .collect();
     match main_rollout(&rollouts).await {
         Some(rollout) => session_for_rollout(&rollout).await,
@@ -143,23 +163,25 @@ pub(super) async fn mounted_session(sessions: Option<&Path>, relatives: &str) ->
     }
 }
 
-fn mounted_rollout(sessions: &Path, relative: &str) -> Option<PathBuf> {
+/// Whether `relative` is `<year>/<month>/<day>/rollout-…jsonl`, and
+/// nothing that could reach out of the mount.
+fn is_mounted_rollout(relative: &str) -> bool {
     let mut parts = relative.split('/');
     for length in [4, 2, 2] {
         if !parts
             .next()
             .is_some_and(|part| part.len() == length && part.bytes().all(|b| b.is_ascii_digit()))
         {
-            return None;
+            return false;
         }
     }
     if !parts.next().is_some_and(is_rollout_name) {
-        return None;
-    };
-    if parts.next().is_some() {
-        return None;
+        return false;
     }
-    Some(sessions.join(relative))
+    if parts.next().is_some() {
+        return false;
+    }
+    true
 }
 
 /// Whether `path` names a rollout, in a `sessions` directory wherever
@@ -298,7 +320,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn codex_refuses_subagent_only_unreadable_and_ambiguous_rollouts() {
+    async fn codex_refuses_subagent_only_and_unreadable_rollouts_and_takes_the_newest_main() {
         let directory = tempfile::tempdir().expect("rollouts");
         let child = write_rollout(
             directory.path(),
@@ -323,7 +345,19 @@ mod tests {
             &uuid::Uuid::now_v7().to_string(),
             serde_json::json!("cli"),
         );
-        assert_eq!(main_rollout(&[first, second]).await, None);
+        let older = SystemTime::now() - Duration::from_secs(60);
+        std::fs::File::options()
+            .write(true)
+            .open(&first)
+            .expect("rollout")
+            .set_modified(older)
+            .expect("set modified");
+        for paths in [
+            vec![first.clone(), second.clone()],
+            vec![second.clone(), first.clone()],
+        ] {
+            assert_eq!(main_rollout(&paths).await, Some(second.clone()));
+        }
     }
 
     #[tokio::test]
@@ -365,7 +399,27 @@ mod tests {
                 .session_id,
             None
         );
-        assert_eq!(mounted_session(None, &candidates).await.session_id, None);
+        assert_eq!(
+            mounted_session(None, &candidates).await.session_id,
+            None,
+            "several open, unmounted: no metadata to choose by"
+        );
+        let unmounted = mounted_session(None, &relative(&main)).await;
+        assert_eq!(unmounted.session_id, session_id_of(&main), "the only one");
+        assert!(!unmounted.busy);
+    }
+
+    #[tokio::test]
+    async fn codex_reads_long_session_metadata() {
+        let directory = tempfile::tempdir().expect("rollouts");
+        let id = uuid::Uuid::now_v7().to_string();
+        let path = directory.path().join(format!("rollout-time-{id}.jsonl"));
+        let metadata = serde_json::json!({
+            "type": "session_meta",
+            "payload": {"id": id, "source": "cli", "instructions": "x".repeat(1024 * 1024)}
+        });
+        std::fs::write(&path, format!("{metadata}\n")).expect("rollout metadata");
+        assert_eq!(main_rollout(std::slice::from_ref(&path)).await, Some(path));
     }
 
     #[test]
