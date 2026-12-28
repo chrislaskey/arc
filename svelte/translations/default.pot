@@ -34,11 +34,12 @@ msgstr ""
 msgid "This step has no page: ${ key }"
 msgstr ""
 
-#: src/lib/layouts/AppHeader.svelte:22
 #: src/lib/layouts/AppHeader.svelte:23
-#: src/lib/layouts/BottomBar.svelte:52
+#: src/lib/layouts/AppHeader.svelte:24
+#: src/lib/layouts/BottomBar.svelte:62
 #: src/settings/presets/SettingsPresetsEditPage.svelte:97
 #: src/settings/projects/SettingsProjectsEditPage.svelte:79
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:136
 #: src/setup/SetupShowPage.svelte:132
 msgid "Back"
 msgstr ""
@@ -105,55 +106,191 @@ msgstr ""
 
 #: src/lib/arc/breadcrumbs.js:50
 #: src/lib/layouts/AppNav.svelte:115
-#: src/lib/layouts/BottomBar.svelte:42
+#: src/lib/layouts/BottomBar.svelte:50
 #: src/projects/ProjectsNewPage.svelte:84
-#: src/settings/SettingsIndexPage.svelte:24
+#: src/settings/SettingsIndexPage.svelte:26
 msgid "Settings"
 msgstr ""
 
-#: src/settings/SettingsIndexPage.svelte:26
+#: src/settings/SettingsIndexPage.svelte:28
 #, javascript-format
 msgid "Version ${ version.value }"
 msgstr ""
 
-#: src/settings/SettingsIndexPage.svelte:29
+#: src/settings/SettingsIndexPage.svelte:31
 msgid "Website"
 msgstr ""
 
 #: src/lib/PublicPagesLinks.svelte:18
-#: src/settings/SettingsIndexPage.svelte:32
+#: src/settings/SettingsIndexPage.svelte:34
 msgid "Terms of Service"
 msgstr ""
 
-#: src/settings/SettingsIndexPage.svelte:34
+#: src/settings/SettingsIndexPage.svelte:36
 msgid "Setup guide"
 msgstr ""
 
-#: src/lib/layouts/BottomBar.svelte:43
-#: src/settings/SettingsIndexPage.svelte:36
+#: src/lib/layouts/BottomBar.svelte:53
+#: src/settings/SettingsIndexPage.svelte:38
 msgid "Theme"
 msgstr ""
 
 #: src/home/HomePage.svelte:30
 #: src/lib/arc/breadcrumbs.js:42
-#: src/settings/SettingsIndexPage.svelte:38
+#: src/settings/SettingsIndexPage.svelte:40
 msgid "Projects"
 msgstr ""
 
-#: src/settings/SettingsIndexPage.svelte:40
+#: src/settings/SettingsIndexPage.svelte:42
 msgid "Repository directories and artifacts"
 msgstr ""
 
 #: src/lib/arc/components/PromptPresets.svelte:22
-#: src/settings/SettingsIndexPage.svelte:42
+#: src/settings/SettingsIndexPage.svelte:44
 #: src/settings/presets/SettingsPresetsEditPage.svelte:77
 msgid "Presets"
 msgstr ""
 
+#: src/lib/layouts/BottomBar.svelte:52
+#: src/quick-picker/QuickPickerPage.svelte:142
+#: src/settings/SettingsIndexPage.svelte:46
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:107
+msgid "Quick agent"
+msgstr ""
+
+#: src/settings/SettingsIndexPage.svelte:48
+msgid "Shortcut, start command and Restart"
+msgstr ""
+
 #: src/accounts/current/AccountsCurrentShowPage.svelte:26
 #: src/lib/layouts/AccountMenu.svelte:37
-#: src/settings/SettingsIndexPage.svelte:44
+#: src/settings/SettingsIndexPage.svelte:50
 msgid "Account"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:36
+msgid "Not started yet: it starts when its window first opens."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:38
+msgid "Runs in the Rex session Arc."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:38
+#, javascript-format
+msgid "Runs in the tmux session ${ session }."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:108
+msgid ""
+"One agent that is always running on the server, for quick questions outside "
+"a project. Its window opens with the shortcut, anywhere on the Mac."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:110
+msgid "Shortcut"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:111
+msgid "Opens the window, on this Mac"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:114
+msgid "Click the box, then press the new shortcut: ⌃, ⌥ or ⌘ with a key."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:115
+#, javascript-format
+msgid "The shortcut is not registered: ${ quickAgentWindow.value.error }"
+msgstr ""
+
+#: src/communities/components/CommunitiesReactionsForm.svelte:63
+#: src/settings/presets/SettingsPresetsEditPage.svelte:95
+#: src/settings/projects/SettingsProjectsEditPage.svelte:77
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:117
+msgid "Saved."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:120
+msgid "Save shortcut"
+msgstr ""
+
+#: src/lib/arc/breadcrumbs.js:109
+#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
+#: src/projects/agents/components/AgentMessage.svelte:16
+#: src/projects/plans/ProjectsPlansNewPage.svelte:52
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:122
+msgid "Agent"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:125
+msgid "Start command"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:126
+msgid "Custom"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:127
+msgid "Custom command"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:128
+msgid ""
+"Typed into the terminal as it is. Status and messages show when it runs "
+"claude or codex."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:129
+msgid "Working directory"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:130
+msgid "Where it starts, on the server. A full path, starting with / or ~/."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:131
+msgid "Files directory"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:132
+msgid ""
+"Where pasted images and files are saved, on the server. The agent is told "
+"of it."
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:134
+msgid "Saved. Restart to start it with these settings."
+msgstr ""
+
+#: src/communities/CommunitiesEditPage.svelte:54
+#: src/files/FilesEditPage.svelte:59
+#: src/lib/arc/reviews/ReviewsCommentBox.svelte:115
+#: src/posts/PostsEditPage.svelte:44
+#: src/settings/presets/SettingsPresetsEditPage.svelte:99
+#: src/settings/projects/SettingsProjectsEditPage.svelte:81
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:138
+msgid "Save"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:140
+msgid "Running"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:145
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:147
+msgid "Restart"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:146
+msgid "Restart the Quick Agent?"
+msgstr ""
+
+#: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:152
+msgid ""
+"Its terminal ends and a new one starts with the saved settings, as a new "
+"session."
 msgstr ""
 
 #: src/settings/projects/SettingsProjectsEditPage.svelte:21
@@ -204,21 +341,6 @@ msgid ""
 "folder per repository. Each project gets a folder in it."
 msgstr ""
 
-#: src/communities/components/CommunitiesReactionsForm.svelte:63
-#: src/settings/presets/SettingsPresetsEditPage.svelte:95
-#: src/settings/projects/SettingsProjectsEditPage.svelte:77
-msgid "Saved."
-msgstr ""
-
-#: src/communities/CommunitiesEditPage.svelte:54
-#: src/files/FilesEditPage.svelte:59
-#: src/lib/arc/reviews/ReviewsCommentBox.svelte:115
-#: src/posts/PostsEditPage.svelte:44
-#: src/settings/presets/SettingsPresetsEditPage.svelte:99
-#: src/settings/projects/SettingsProjectsEditPage.svelte:81
-msgid "Save"
-msgstr ""
-
 #: src/settings/projects/SettingsProjectsEditPage.svelte:84
 msgid "Found"
 msgstr ""
@@ -261,54 +383,41 @@ msgstr ""
 msgid "Add a preset"
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:135
-msgid "Search images by name…"
+#: src/quick-picker/QuickPickerPage.svelte:45
+msgid "The Quick Agent's terminal is gone. It starts again in a few seconds."
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:148
-msgid "No images have that in their name"
+#: src/quick-picker/QuickPickerPage.svelte:47
+msgid "The Quick Agent isn't running in its terminal. Restart it in Settings."
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:148
-msgid "No images yet"
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:111
+#: src/quick-picker/QuickPickerPage.svelte:146
+msgid "No messages yet."
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:152
-msgid "allow Accessibility access"
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:153
-#, javascript-format
-msgid "Copies only: ${ accessibilityButton } to paste."
+#: src/quick-picker/QuickPickerPage.svelte:147
+msgid "Ask anything. The Quick Agent keeps running when this window closes."
 msgstr ""
 
 #: src/quick-picker/QuickPickerPage.svelte:155
-msgid "select"
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:156
-msgid "paste"
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:157
-#: src/quick-picker/QuickPickerPage.svelte:163
-msgid "close"
+msgid "Sends /clear: the agent starts a new conversation."
 msgstr ""
 
 #: src/quick-picker/QuickPickerPage.svelte:158
-msgid "Log in to Arc to pick from your images."
+msgid "Clearing…"
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:160
+#: src/quick-picker/QuickPickerPage.svelte:158
+msgid "Clear"
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:159
+msgid "Log in to Arc to ask the Quick Agent."
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:161
 msgid "Open Arc"
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:162
-msgid "open"
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:80
-msgid "Copying…"
 msgstr ""
 
 #: src/accounts/AccountsIndexPage.svelte:230
@@ -510,14 +619,6 @@ msgstr ""
 
 #: src/projects/plans/ProjectsPlansNewPage.svelte:51
 msgid "Optional. Left blank, the agent asks what the plan is for."
-msgstr ""
-
-#: src/lib/arc/breadcrumbs.js:109
-#: src/projects/agents/ProjectsAgentsNewPage.svelte:40
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:86
-#: src/projects/agents/components/AgentMessage.svelte:16
-#: src/projects/plans/ProjectsPlansNewPage.svelte:52
-msgid "Agent"
 msgstr ""
 
 #: src/projects/agents/ProjectsAgentsNewPage.svelte:44
@@ -1251,10 +1352,6 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:111
-msgid "No messages yet."
-msgstr ""
-
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:112
 msgid ""
 "The agent's messages show here once it writes its transcript, after the "
@@ -1382,36 +1479,36 @@ msgstr ""
 msgid "Only the prompts you wrote."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:119
+#: src/projects/agents/components/PromptForm.svelte:120
 msgid "Write to the agent. Enter sends, Shift+Enter starts a new line."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:125
+#: src/projects/agents/components/PromptForm.svelte:126
 msgid ""
 "Attach a file: it is saved in the artifacts directory and its path put in "
 "the prompt. You can also paste or drop one."
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:128
+#: src/projects/agents/components/PromptForm.svelte:129
 msgid "Attaching…"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:128
+#: src/projects/agents/components/PromptForm.svelte:129
 msgid "Attach"
 msgstr ""
 
 #: src/lib/arc/reviews/ReviewsSubmitBar.svelte:35
-#: src/projects/agents/components/PromptForm.svelte:130
+#: src/projects/agents/components/PromptForm.svelte:131
 msgid "Sending…"
 msgstr ""
 
 #: src/lib/arc/reviews/ReviewsCommentBox.svelte:152
 #: src/lib/arc/reviews/ReviewsGeneralBox.svelte:64
-#: src/projects/agents/components/PromptForm.svelte:130
+#: src/projects/agents/components/PromptForm.svelte:131
 msgid "Send"
 msgstr ""
 
-#: src/projects/agents/components/PromptForm.svelte:68
+#: src/projects/agents/components/PromptForm.svelte:69
 #, javascript-format
 msgid "Could not add ${ name }: ${ error }"
 msgstr ""
@@ -2152,23 +2249,23 @@ msgstr ""
 msgid "Join / Manage Communities"
 msgstr ""
 
-#: src/lib/layouts/BottomBar.svelte:32
+#: src/lib/layouts/BottomBar.svelte:40
 msgid "Close menu"
 msgstr ""
 
-#: src/lib/layouts/BottomBar.svelte:34
-#: src/lib/layouts/BottomBar.svelte:59
+#: src/lib/layouts/BottomBar.svelte:42
+#: src/lib/layouts/BottomBar.svelte:69
 msgid "Menu"
 msgstr ""
 
 #: src/lib/layouts/AppNav.svelte:105
-#: src/lib/layouts/BottomBar.svelte:45
+#: src/lib/layouts/BottomBar.svelte:55
 msgid "Main"
 msgstr ""
 
-#: src/lib/layouts/AppHeader.svelte:26
 #: src/lib/layouts/AppHeader.svelte:27
-#: src/lib/layouts/BottomBar.svelte:55
+#: src/lib/layouts/AppHeader.svelte:28
+#: src/lib/layouts/BottomBar.svelte:65
 msgid "Forward"
 msgstr ""
 
@@ -2323,24 +2420,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1312
+#: src/lib/core/http-api.js:1378
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1742
+#: src/lib/core/http-api.js:1807
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1746
+#: src/lib/core/http-api.js:1811
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1750
+#: src/lib/core/http-api.js:1815
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1331
+#: src/lib/core/http-api.js:1397
 msgid "Could not copy the image"
 msgstr ""
 
@@ -2587,6 +2684,11 @@ msgstr ""
 
 #: src/lib/arc/reviews/ReviewsCommentBox.svelte:150
 msgid "Collapse"
+msgstr ""
+
+#: src/lib/arc/components/QuickAgentWindowButton.svelte:10
+#, javascript-format
+msgid "Quick agent (${ label })"
 msgstr ""
 
 #: src/lib/arc/components/ProjectsSwitcher.svelte:46

@@ -351,4 +351,4 @@ examples = [
 
 [[divergence]]
 path = "svelte/src/lib/layouts/AppHeader.svelte"
-reason = "Arc's name and the page's breadcrumbs (lib/arc/components/AppHeaderBreadcrumbs.svelte); a breadcrumbs slot could go to the template once settled"
+reason = "Arc's name and the page's breadcrumbs (lib/arc/components/AppHeaderBreadcrumbs.svelte), and the Quick Agent's window link (lib/arc/components/QuickAgentWindowButton.svelte); a slot for an app's header items could go to the template once settled"

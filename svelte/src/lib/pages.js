@@ -33,6 +33,7 @@ import {
   SETTINGS_INDEX_PATH,
   SETTINGS_PROJECTS_EDIT_PATH,
   SETTINGS_PRESETS_EDIT_PATH,
+  SETTINGS_QUICK_AGENT_EDIT_PATH,
   SUPPORT_INDEX_PATH,
   homeUrl,
 } from "./routes.js";
@@ -67,6 +68,7 @@ export const APP_PAGES = {
   [SETTINGS_INDEX_PATH]: () => import("../settings/SettingsIndexPage.svelte"),
   [SETTINGS_PROJECTS_EDIT_PATH]: () => import("../settings/projects/SettingsProjectsEditPage.svelte"),
   [SETTINGS_PRESETS_EDIT_PATH]: () => import("../settings/presets/SettingsPresetsEditPage.svelte"),
+  [SETTINGS_QUICK_AGENT_EDIT_PATH]: () => import("../settings/quick-agent/SettingsQuickAgentEditPage.svelte"),
   [SUPPORT_INDEX_PATH]: () => import("../support/SupportIndexPage.svelte"),
   [FORUM_INDEX_PATH]: () => import("../forum/ForumIndexPage.svelte"),
 };

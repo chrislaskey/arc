@@ -1,7 +1,7 @@
 <!-- The app's navigation on small windows, where the gutter is hidden: a
      bar along the window's bottom edge with Home, Back, Forward and Menu.
-     Menu slides up a sheet with the navigation links, Settings and theme
-     choices; it
+     Menu slides up a sheet with the navigation links, Settings, in the
+     Mac app the Quick Agent's window, and theme choices; it
      closes on Menu, a tap above it, a choice and Escape. `links` and
      `current` are AppNav's; `current` marks the open tab in the sheet. -->
 <script>
@@ -10,6 +10,8 @@
   import Icon from "../components/Icon.svelte";
   import ThemeChoices from "./ThemeChoices.svelte";
   import { settingsIndexUrl } from "../routes.js";
+  import { quickPickerOpen } from "../core/index.js";
+  import { quickAgentWindow, quickAgentWindowLoad } from "../arc/quick_agent_window.svelte.js";
   import {
     goBackInHistory,
     goForwardInHistory,
@@ -33,6 +35,12 @@
   }
 
   $effect(() => trackNavigationHistory());
+  $effect(() => quickAgentWindowLoad());
+
+  function openQuickAgent() {
+    close();
+    quickPickerOpen();
+  }
 </script>
 
 <svelte:window onkeydown={closeOnEscape} />
@@ -56,6 +64,14 @@
           {t`Settings`}
         </a>
       </li>
+      {#if quickAgentWindow.value}
+        <li>
+          <button type="button" class="sheet-link w-full" onclick={openQuickAgent}>
+            <Icon name="hero-chat-bubble-oval-left-ellipsis" class="size-6" />
+            {t`Quick agent`}
+          </button>
+        </li>
+      {/if}
     </ul>
     <h2 class="sheet-heading">{t`Theme`}</h2>
     <ul class="menu w-full p-0">

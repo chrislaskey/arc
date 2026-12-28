@@ -4,7 +4,8 @@
      page's breadcrumbs (AppHeaderBreadcrumbs); the current
      community to switch, for someone signed in on a server with more
      than one community; then on the right the sync status (SyncMenu),
-     the person's own feed (FeedsMenu, when FEEDS_ENABLED) and the person
+     the person's own feed (FeedsMenu, when FEEDS_ENABLED), in the Mac
+     app the Quick Agent's window (QuickAgentWindowButton), and the person
      (AccountMenu). Its empty parts drag the window on the desktop. On small windows Back and Forward are
      the bottom bar's (BottomBar). -->
 <script>
@@ -15,6 +16,7 @@
   import { FEEDS_ENABLED } from "../feeds/feeds_kinds.js";
   import SyncMenu from "./SyncMenu.svelte";
   import AppHeaderBreadcrumbs from "../arc/components/AppHeaderBreadcrumbs.svelte";
+  import QuickAgentWindowButton from "../arc/components/QuickAgentWindowButton.svelte";
   import { Button, Icon } from "../components/index.js";
   import {
     goBackInHistory,
@@ -65,6 +67,9 @@
   {/if}
   {#if currentUser.value && FEEDS_ENABLED}
     <FeedsMenu />
+  {/if}
+  {#if currentUser.value}
+    <QuickAgentWindowButton />
   {/if}
   <AccountMenu />
 </header>

@@ -44,6 +44,8 @@ export const PROJECTS_ARTIFACTS_SHOW_PATH = "/projects/:id/artifacts/*path";
 // Where New project finds repositories, in the community's settings.
 export const SETTINGS_PROJECTS_EDIT_PATH = "/settings/projects/edit";
 export const SETTINGS_PRESETS_EDIT_PATH = "/settings/presets/edit";
+// The Quick Agent's settings, in the Mac app, whose window it is.
+export const SETTINGS_QUICK_AGENT_EDIT_PATH = "/settings/quick-agent/edit";
 export const POSTS_INDEX_PATH = "/posts";
 export const POSTS_NEW_PATH = "/posts/new";
 export const POSTS_SHOW_PATH = "/posts/:id";
@@ -315,6 +317,10 @@ export function settingsProjectsEditUrl() {
 
 export function settingsPresetsEditUrl() {
   return SETTINGS_PRESETS_EDIT_PATH;
+}
+
+export function settingsQuickAgentEditUrl() {
+  return SETTINGS_QUICK_AGENT_EDIT_PATH;
 }
 
 export function postsNewUrl() {

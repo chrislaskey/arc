@@ -1,13 +1,14 @@
 <!-- The settings, at /settings, which anyone sees: the app's version, the
      links to the public website, the setup guide when the app says so
      (docs/design/setup-guide.md), and the theme. Someone signed in sees
-     a link to Arc's projects settings, then the account menu's content,
-     AccountMenuContent. -->
+     a link to Arc's projects settings, in the Mac app the Quick Agent's,
+     then the account menu's content, AccountMenuContent. -->
 <script>
   import { t } from "ttag";
   import { publicPagesOpen, setupGuideGet, versionGet } from "../lib/core/index.js";
   import { loaded } from "../lib/loaded.svelte.js";
-  import { SETTINGS_INDEX_PATH, settingsPresetsEditUrl, settingsProjectsEditUrl, setupIndexUrl } from "../lib/routes.js";
+  import { SETTINGS_INDEX_PATH, settingsPresetsEditUrl, settingsProjectsEditUrl, settingsQuickAgentEditUrl, setupIndexUrl } from "../lib/routes.js";
+  import { quickAgentWindow, quickAgentWindowLoad } from "../lib/arc/quick_agent_window.svelte.js";
   import { currentUser } from "../lib/current_user.svelte.js";
   import { translationsShown } from "../lib/translations.js";
   import AccountMenuContent from "../lib/layouts/AccountMenuContent.svelte";
@@ -17,6 +18,7 @@
   const version = loaded(versionGet);
   const setupGuide = loaded(() => setupGuideGet("settings_page"));
   const locale = translationsShown();
+  $effect(() => quickAgentWindowLoad());
   const prefix = locale === "en" ? "" : `/${locale}`;
 
   /** @param {MouseEvent} event @param {"home" | "terms"} page */
@@ -49,6 +51,12 @@
       <li><Link href={settingsProjectsEditUrl()}>{t`Repository directories and artifacts`}</Link></li>
       <li><Link href={settingsPresetsEditUrl()}>{t`Presets`}</Link></li>
     </ul>
+    {#if quickAgentWindow.value}
+      <Heading level={2}>{t`Quick agent`}</Heading>
+      <ul class="flex flex-col gap-2">
+        <li><Link href={settingsQuickAgentEditUrl()}>{t`Shortcut, start command and Restart`}</Link></li>
+      </ul>
+    {/if}
     <Heading level={2}>{t`Account`}</Heading>
     <div class="w-full max-w-xs"><AccountMenuContent /></div>
   {/if}
