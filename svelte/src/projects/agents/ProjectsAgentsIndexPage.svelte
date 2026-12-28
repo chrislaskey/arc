@@ -1,7 +1,7 @@
 <!-- The project's agents, at /projects/:id/agents: each a coding agent
      (claude or codex) running in a terminal in the project's worktree,
      on the server's machine (core/src/app/agents.rs), newest first, with
-     its live status and the start of its last message
+     its live status, a working agent glowing, and the start of its last message
      (core/src/app/agents_statuses.rs), asked again every 2 seconds while
      the page is visible, each opening its page, and New agent. -->
 <script>
@@ -41,7 +41,7 @@
         {#each agents.value as { agent, status } (agent.id)}
           <li>
             <a href={projectsAgentsShowUrl(projectId, agent.id)} class="block rounded-box hover:bg-base-content/5">
-              <Panel layout="row" class="items-center justify-between gap-4">
+              <Panel layout="row" class={["items-center justify-between gap-4", status?.status === "busy" && "agent-busy"]}>
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
                     <Text class="truncate font-medium">{agent.name}</Text>
