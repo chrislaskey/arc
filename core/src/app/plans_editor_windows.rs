@@ -1,7 +1,8 @@
-//! Open in vim: opens a file of a plan in vim, in a new Rex window (a
-//! tab) on the server's machine, where the files are. The window goes in
-//! the Rex session the server runs in, when it was started in one, else in
-//! the session Rex picks. After an edit, Reload shows it. A device asks the
+//! Open in vim: opens a file of a plan in vim in Rex, on the server's
+//! machine, where the files are. When the server was started in a Rex
+//! terminal, vim opens in a new window (a tab) of that session. Otherwise
+//! it opens in a new session of its own, shown in the Rex app, which ends
+//! when vim exits. After an edit, Reload shows it. A device asks the
 //! server. See `docs/suggestions/arc-plans.md`.
 
 use std::path::Path;
@@ -13,12 +14,13 @@ use crate::app::artifacts::{self, ArtifactError};
 use crate::app::plans::{self, PlanError};
 use crate::data::app_users::User;
 use crate::deployment::{Deployment, Role};
-use crate::services::rex::Rex;
+use crate::services::rex::{Rex, RexError};
 
 /// The editor, as typed in the window.
 const EDITOR: &str = "vim";
-/// The variable Rex sets to the session of a terminal it opened.
-const REX_SESSION_VARIABLE: &str = "REX_SESSION";
+/// The variables Rex sets in a terminal it opened: its session, and its
+/// block, which Rex also takes in place of a session.
+const REX_SESSION_VARIABLES: [&str; 2] = ["REX_SESSION", "REX_BLOCK"];
 
 /// What Open in vim did.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,7 +44,10 @@ pub async fn create(
     let directory = plans::directory_of(deployment, user, project_id, plan).await?;
     let rex = Rex::find()
         .ok_or_else(|| PlanError::Editor("Rex isn't installed on the server".to_string()))?;
-    let session_id = std::env::var(REX_SESSION_VARIABLE).ok();
+    let session_id = REX_SESSION_VARIABLES
+        .iter()
+        .find_map(|variable| std::env::var(variable).ok())
+        .filter(|session_id| !session_id.is_empty());
     create_with(&rex, session_id.as_deref(), &directory, path).await
 }
 
@@ -69,7 +74,8 @@ pub async fn create_on_device(
 }
 
 /// Opens the file at `path` in the plan's folder `directory` in vim,
-/// refused when it isn't in the folder.
+/// refused when it isn't in the folder: in a new window of the session
+/// `session_id`, or without one in a new session, shown in the Rex app.
 async fn create_with(
     rex: &Rex,
     session_id: Option<&str>,
@@ -92,9 +98,22 @@ async fn create_with(
         .unwrap_or(directory)
         .to_string_lossy()
         .into_owned();
-    rex.create_window(session_id, &label, &folder, &command)
-        .await
-        .map_err(|error| PlanError::Editor(error.to_string()))?;
+    let editor_error = |error: RexError| PlanError::Editor(error.to_string());
+    match session_id {
+        Some(session_id) => rex
+            .create_window(Some(session_id), &label, &folder, &command)
+            .await
+            .map_err(editor_error)?,
+        None => {
+            let created = rex
+                .create_session_with_command(&label, &label, &folder, &[], &command)
+                .await
+                .map_err(editor_error)?;
+            if let Err(error) = rex.show_session(&created.session_id).await {
+                tracing::debug!(%error, "No Rex app showed the editor's session");
+            }
+        }
+    }
     Ok(EditorWindow {
         path: path.to_string(),
     })
@@ -129,13 +148,38 @@ mod tests {
             )]
         );
         assert!(matches!(
-            create_with(&fake.rex, None, &directory, "../secret.md").await,
+            create_with(&fake.rex, Some("session-7"), &directory, "../secret.md").await,
             Err(PlanError::PathRefused { .. })
         ));
         assert!(matches!(
-            create_with(&fake.rex, None, &directory, "questions/04.md").await,
+            create_with(&fake.rex, Some("session-7"), &directory, "questions/04.md").await,
             Err(PlanError::NotFound { .. })
         ));
         assert_eq!(fake.calls().len(), 1, "nothing opened for a refused path");
+    }
+
+    #[tokio::test]
+    async fn plans_editor_windows_create_with_opens_a_session_without_one() {
+        let fake = FakeRex::start();
+        let folder = tempfile::tempdir().expect("a folder");
+        let directory = folder.path().join("plans-in-arc");
+        std::fs::create_dir_all(&directory).expect("a folder");
+        std::fs::write(directory.join("plan.md"), "# Plan").expect("written");
+        let canonical = directory.canonicalize().expect("canonical");
+
+        create_with(&fake.rex, None, &directory, "plan.md")
+            .await
+            .expect("opened");
+
+        let calls = fake.calls();
+        assert_eq!(
+            calls[0],
+            format!(
+                "--autostart=false --timeout 3s new plan.md --cwd {} --window plan.md --json --shell=none -- vim {}",
+                canonical.display(),
+                canonical.join("plan.md").display()
+            )
+        );
+        assert_eq!(calls[1], "--autostart=false --timeout 3s client ls --json");
     }
 }
