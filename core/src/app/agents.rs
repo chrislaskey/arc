@@ -63,7 +63,7 @@ const ARTIFACTS_DIRECTORY_VARIABLE: &str = "ARC_ARTIFACTS_DIRECTORY";
 /// The variable the agent's instructions are set in, so the command
 /// typed into the terminal stays short: a new shell keeps at most 1024
 /// bytes typed before it reads them, and drops the rest and the Enter.
-const AGENT_INSTRUCTIONS_VARIABLE: &str = "ARC_AGENT_INSTRUCTIONS";
+pub(crate) const AGENT_INSTRUCTIONS_VARIABLE: &str = "ARC_AGENT_INSTRUCTIONS";
 /// How many numbered session names are tried when one is taken.
 const SESSION_NAME_ATTEMPTS: usize = 100;
 
@@ -217,6 +217,13 @@ fn artifacts_instructions_options(agent: AgentProgram, artifacts_directory: &str
     if artifacts_directory.trim().is_empty() {
         return String::new();
     }
+    instructions_options(agent)
+}
+
+/// The options that give the agent the instructions read from
+/// `AGENT_INSTRUCTIONS_VARIABLE`, with a space before them: Claude
+/// Code's `--append-system-prompt`, Codex's `developer_instructions`.
+pub(crate) fn instructions_options(agent: AgentProgram) -> String {
     match agent {
         AgentProgram::Claude => {
             format!(" --append-system-prompt \"${AGENT_INSTRUCTIONS_VARIABLE}\"")
@@ -234,11 +241,19 @@ fn agent_instructions_value(agent: AgentProgram, artifacts_directory: &str) -> O
     if artifacts_directory.trim().is_empty() {
         return None;
     }
-    let instructions = artifacts_instructions(artifacts_directory);
-    Some(match agent {
-        AgentProgram::Claude => instructions,
-        AgentProgram::Codex => serde_json::Value::String(instructions).to_string(),
-    })
+    Some(instructions_value(
+        agent,
+        &artifacts_instructions(artifacts_directory),
+    ))
+}
+
+/// The value of `AGENT_INSTRUCTIONS_VARIABLE` for the instructions: the
+/// text for Claude Code, and for Codex the same as a TOML string.
+pub(crate) fn instructions_value(agent: AgentProgram, instructions: &str) -> String {
+    match agent {
+        AgentProgram::Claude => instructions.to_string(),
+        AgentProgram::Codex => serde_json::Value::String(instructions.to_string()).to_string(),
+    }
 }
 
 #[derive(Debug, Error)]
@@ -588,7 +603,7 @@ fn shortened(name: &str, length: usize) -> String {
 
 /// `name`, or `name-2`, `name-3`… when tmux already runs a session so
 /// named.
-async fn free_session_name(tmux: &Tmux, name: &str) -> Result<String, tmux::TmuxError> {
+pub(crate) async fn free_session_name(tmux: &Tmux, name: &str) -> Result<String, tmux::TmuxError> {
     if !tmux.has_session(name).await? {
         return Ok(name.to_string());
     }

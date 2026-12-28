@@ -97,7 +97,7 @@ pub async fn create_on_device(
 /// Writes the file to a new file: an image in
 /// `<artifacts>/prompt-images/`, named for the time, any other file in
 /// `<artifacts>/prompt-files/` under its own name, numbered when taken.
-async fn save(
+pub(crate) async fn save(
     artifacts: &Path,
     media_type: &str,
     file_name: &str,
