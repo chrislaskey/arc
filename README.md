@@ -604,14 +604,15 @@ and in the small-window menu) dispatch, keeping the choice in `localStorage` und
 `index.html`, in dev and in builds. The pages' own styles
 (`svelte/src/styles.css`) take their colours from the theme's variables.
 
-### Quick picker
+### Quick Agent
 
-On macOS ⌃⌘T in any app opens a second window, a small panel under the
-text caret, a grid of the signed-in person's images
-(`svelte/src/quick-picker.html`, `tauri/src/quick_picker/`). Choosing
-one copies it and pastes it where the person was typing; with nobody
-signed in it sends them to the app to sign in. The design, its limits
-and how to test it by hand: `docs/design/quick-picker.md`.
+On macOS a shortcut in any app, ⌃⌘T unless changed in Settings → Quick
+agent, opens a second window near the top of the screen: the Quick
+Agent, one coding agent that is always running on the server, with its
+messages and a box for the next prompt (`svelte/src/quick-picker.html`,
+`tauri/src/quick_picker/`, `core/src/app/quick_agent.rs`). It replaces
+the template's image picker in its example files. The design, its
+limits and how to test it by hand: `docs/design/quick-agent.md`.
 
 ### Setup guide
 

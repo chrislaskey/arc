@@ -1,5 +1,8 @@
 # Quick picker
 
+In Arc the picker's example files are the Quick Agent's window
+instead, see `quick-agent.md`. This is the template's picker.
+
 ⌃⌘T in any app on the Mac opens a small window under the text caret. It
 shows the signed-in person's images, those the clipboard takes, as a
 grid under a search box: the files index's grid, searched and fetched
