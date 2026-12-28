@@ -7,7 +7,8 @@
      presets shown in Agents: clicking one puts its prompt in the box, to
      edit and send.
      `controls` shows on the left of the Send row; `large` makes the box
-     tall, for a long prompt.
+     tall, for a long prompt; `presets` false hides the presets, as the
+     Quick Agent's window does.
      From Code Reviewer, with the mockup's presets. -->
 <script>
   import { t } from "ttag";
@@ -22,12 +23,13 @@
    *   disabled?: boolean,
    *   disabledReason?: string,
    *   large?: boolean,
+   *   presets?: boolean,
    *   controls?: import("svelte").Snippet,
    *   onSend: (prompt: string) => Promise<boolean>,
    *   onAttachFile: (file: File) => Promise<string>,
    * }}
    */
-  let { agentId, disabled = false, disabledReason = "", large = false, controls, onSend, onAttachFile } = $props();
+  let { agentId, disabled = false, disabledReason = "", large = false, presets = true, controls, onSend, onAttachFile } = $props();
 
   // The page is shown again for another agent, so the id only matters at the start.
   // svelte-ignore state_referenced_locally
@@ -126,7 +128,9 @@
 
 <form onsubmit={send}>
   <Panel>
-    <PromptPresets section="agents" {disabled} onpick={usePreset} />
+    {#if presets}
+      <PromptPresets section="agents" {disabled} onpick={usePreset} />
+    {/if}
     <div bind:this={promptBox}>
       <Textarea
         rows={3}

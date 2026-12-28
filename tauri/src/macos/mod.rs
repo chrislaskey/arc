@@ -1,10 +1,5 @@
-//! macOS calls Tauri has no API for, through the `objc2-app-kit`,
-//! `core-foundation` and `core-graphics` bindings: the Accessibility API,
-//! running apps and keyboard events. The pasteboard is `clipboard`'s.
-
-pub mod accessibility;
-pub mod keyboard;
-pub mod running_app;
+//! macOS geometry the Quick Agent's window places itself by. The
+//! pasteboard is `clipboard`'s.
 
 /// A rectangle in screen points with the origin at the top left of the main
 /// display, the same space as Tauri's logical window positions.

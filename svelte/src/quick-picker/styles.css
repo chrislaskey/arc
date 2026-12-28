@@ -1,5 +1,5 @@
-/* The quick picker fills its small window: the search box, the grid,
-   which scrolls, and the footer. */
+/* The Quick Agent's window fills its small panel: its name and status,
+   the messages, which scroll, and the prompt form. */
 
 html,
 body {
@@ -11,7 +11,7 @@ body {
   height: 100%;
 }
 
-.quick-picker {
+.quick-agent {
   height: 100%;
   box-sizing: border-box;
   display: flex;
@@ -21,34 +21,13 @@ body {
   background: var(--card);
 }
 
-.quick-picker input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.5rem 0.65rem;
-  font: inherit;
-  font-size: 1rem;
-  color: var(--fg);
-  background: var(--color-base-200);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  outline: none;
-}
-
-.quick-picker input:focus {
-  border-color: var(--accent);
-}
-
-.quick-picker-files {
+.quick-agent-messages {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
 
-.quick-picker-files .empty {
-  padding: 0.3rem 0.65rem;
-}
-
-.quick-picker-signed-out {
+.quick-agent-signed-out {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -56,38 +35,4 @@ body {
   justify-content: center;
   gap: 0.75rem;
   text-align: center;
-}
-
-.quick-picker footer {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.quick-picker footer p {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.quick-picker footer .status {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
-}
-
-.quick-picker footer .selected-file {
-  min-width: 0;
-}
-
-.quick-picker footer .keys {
-  flex: none;
-  display: flex;
-  gap: 0.3em;
-}
-
-.quick-picker kbd {
-  font-family: inherit;
-  padding: 0 0.3em;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
 }

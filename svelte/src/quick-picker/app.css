@@ -1,4 +1,4 @@
-/* The app's stylesheet, then the quick picker's own styles. */
+/* The app's stylesheet, then the Quick Agent window's own styles. */
 
 @import "../app.css";
 @import "./styles.css" layer(base);

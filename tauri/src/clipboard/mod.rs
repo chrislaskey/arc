@@ -46,15 +46,6 @@ pub fn uniform_type_of(content_type: &str) -> Option<&'static str> {
         .map(|(_image_type, uniform_type)| *uniform_type)
 }
 
-/// The image content types the clipboard takes, as a search asks for them.
-#[cfg(target_os = "macos")]
-pub fn image_content_types() -> Vec<String> {
-    IMAGE_TYPES
-        .iter()
-        .map(|(image_type, _uniform_type)| image_type.to_string())
-        .collect()
-}
-
 /// Copies the image to the clipboard; call on the main thread, where
 /// the platform's pasteboard and images live. Returns the types written.
 pub fn copy_image(image: ClipboardImage<'_>) -> Result<Vec<String>, String> {

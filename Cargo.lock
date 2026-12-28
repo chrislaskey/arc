@@ -125,8 +125,6 @@ version = "0.1.0"
 dependencies = [
  "app_core",
  "chrono",
- "core-foundation",
- "core-graphics",
  "log",
  "objc2",
  "objc2-app-kit",

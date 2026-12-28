@@ -38,16 +38,14 @@ whoami = "2"
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
 tauri-plugin-oauth = "2"
 
-# The clipboard's image types, see src/clipboard/, and the quick picker,
-# see src/quick_picker/ and src/macos/
+# The clipboard's image types, see src/clipboard/, and the Quick Agent's
+# window, see src/quick_picker/ and src/macos/
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-plugin-global-shortcut = "2"
 tauri-nspanel = "2.1"
-core-graphics = "0.25"
-core-foundation = "0.10"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSData", "NSURL", "NSArray", "NSDictionary", "NSString"] }
-objc2-app-kit = { version = "0.3", features = ["NSImage", "NSImageRep", "NSBitmapImageRep", "NSPasteboard", "NSPasteboardItem", "NSWorkspace", "NSRunningApplication"] }
+objc2-app-kit = { version = "0.3", features = ["NSImage", "NSImageRep", "NSBitmapImageRep", "NSPasteboard", "NSPasteboardItem"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2 = "0.6"

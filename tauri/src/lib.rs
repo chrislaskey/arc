@@ -8,9 +8,10 @@
 //! `device_accounts`; the other commands read and write the active one
 //! as its user, see `user_auth` and `accounts`, and it syncs with the web
 //! server, see `sync`. A sign-in happens in the system browser, see
-//! `accounts`. On macOS ⌃⌘T anywhere opens the quick picker, a second
-//! window, see `quick_picker`. On iOS the bar above the keyboard is
-//! hidden, see `keyboard_accessory_bar`.
+//! `accounts`. On macOS a shortcut anywhere, ⌃⌘T unless changed, opens
+//! the Quick Agent's window, a second window, see `quick_picker`. On
+//! iOS the bar above the keyboard is hidden, see
+//! `keyboard_accessory_bar`.
 
 mod accounts;
 mod app;
@@ -174,6 +175,12 @@ pub fn run() {
             app::agents_prompt_files::agents_prompt_files_create,
             app::agents_terminal_windows::agents_terminal_windows_create,
             app::agents_terminals::agents_terminals_create,
+            app::quick_agent::quick_agent_get,
+            app::quick_agent::quick_agent_update,
+            app::quick_agent_messages::quick_agent_messages_list,
+            app::quick_agent_prompts::quick_agent_prompts_create,
+            app::quick_agent_prompt_files::quick_agent_prompt_files_create,
+            app::quick_agent_terminals::quick_agent_terminals_create,
             app::agents_statuses::agents_statuses_list,
             app::posts::posts_get,
             app::posts::posts_create,
@@ -234,11 +241,11 @@ pub fn run() {
             app::local_users::local_users_create,
             app::local_users::local_users_move,
             app::local_users::local_users_keep_separate,
-            quick_picker::quick_picker_files_list,
-            quick_picker::quick_picker_paste,
             quick_picker::quick_picker_close,
+            quick_picker::quick_picker_open,
             quick_picker::quick_picker_open_app,
-            quick_picker::quick_picker_accessibility_request,
+            quick_picker::quick_picker_shortcut_get,
+            quick_picker::quick_picker_shortcut_update,
             accounts::products::accounts_products_list,
             accounts::products::accounts_products_get,
             accounts::checkouts::accounts_checkouts_create,

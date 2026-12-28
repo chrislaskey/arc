@@ -1,31 +1,35 @@
-//! The quick picker where there is none: every platform but macOS.
+//! The Quick Agent's window where there is none: every platform but
+//! macOS.
 
-use app_core::app::files::{FileFilter, FileList};
 use tauri::AppHandle;
-use uuid::Uuid;
 
 use crate::command_error::CommandError;
 
-const UNAVAILABLE: &str = "The quick picker is not available on this device";
+use super::QuickPickerShortcut;
+
+const UNAVAILABLE: &str = "The Quick Agent's window is not available on this device";
 
 pub fn register(_app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-pub async fn files_list(_app: &AppHandle, _filter: FileFilter) -> Result<FileList, CommandError> {
-    Err(UNAVAILABLE.into())
-}
-
-pub async fn paste(_app: &AppHandle, _id: Uuid) -> Result<(), CommandError> {
-    Err(UNAVAILABLE.into())
-}
-
 pub fn close(_app: &AppHandle) {}
+
+pub fn open(_app: &AppHandle) -> Result<(), CommandError> {
+    Err(UNAVAILABLE.into())
+}
 
 pub fn open_app(_app: &AppHandle) -> Result<(), CommandError> {
     Err(UNAVAILABLE.into())
 }
 
-pub fn accessibility_request() -> bool {
-    false
+pub fn shortcut_get(_app: &AppHandle) -> Result<QuickPickerShortcut, CommandError> {
+    Err(UNAVAILABLE.into())
+}
+
+pub fn shortcut_update(
+    _app: &AppHandle,
+    _shortcut: &str,
+) -> Result<QuickPickerShortcut, CommandError> {
+    Err(UNAVAILABLE.into())
 }

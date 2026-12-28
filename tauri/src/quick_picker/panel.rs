@@ -1,6 +1,6 @@
-//! The quick picker's window: a non-activating `NSPanel` (through
+//! The Quick Agent's window: a non-activating `NSPanel` (through
 //! `tauri-nspanel`) that takes keystrokes while the app the person was
-//! typing in stays in front and receives the paste.
+//! working in stays in front, so closing it goes straight back there.
 
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Size, WebviewUrl, WindowEvent, Wry};
 use tauri_nspanel::{
@@ -10,8 +10,8 @@ use tauri_nspanel::{
 
 pub const LABEL: &str = "quick-picker";
 const PAGE: &str = "quick-picker.html";
-pub const WIDTH: f64 = 380.0;
-pub const HEIGHT: f64 = 392.0;
+pub const WIDTH: f64 = 560.0;
+pub const HEIGHT: f64 = 620.0;
 
 tauri_panel! {
     panel!(QuickPickerPanel {
@@ -30,7 +30,7 @@ pub fn create(app: &AppHandle) -> Result<(), String> {
     let data_store = crate::dev_directories::webview_data_store(&app.config().identifier);
     PanelBuilder::<_, QuickPickerPanel>::new(app, LABEL)
         .url(WebviewUrl::App(PAGE.into()))
-        .title("Quick picker")
+        .title("Quick agent")
         .size(Size::Logical(LogicalSize::new(WIDTH, HEIGHT)))
         .resizable(false)
         .level(PanelLevel::Floating)
@@ -63,10 +63,10 @@ pub fn create(app: &AppHandle) -> Result<(), String> {
         .build()
         .map_err(|error| error.to_string())?;
 
-    // Clicking anywhere else closes the picker
+    // Clicking anywhere else closes the window
     let window = app
         .get_webview_window(LABEL)
-        .ok_or("the quick picker's panel has no window")?;
+        .ok_or("the Quick Agent's panel has no window")?;
     let on_blur = app.clone();
     window.on_window_event(move |event| {
         if let WindowEvent::Focused(false) = event {
@@ -100,12 +100,12 @@ pub fn hide(app: &AppHandle) {
 /// top left.
 pub fn set_position(app: &AppHandle, position: LogicalPosition<f64>) -> Result<(), String> {
     app.get_webview_window(LABEL)
-        .ok_or("the quick picker's window is gone")?
+        .ok_or("the Quick Agent's window is gone")?
         .set_position(position)
         .map_err(|error| error.to_string())
 }
 
 fn panel(app: &AppHandle) -> Result<PanelHandle<Wry>, String> {
     app.get_webview_panel(LABEL)
-        .map_err(|error| format!("the quick picker's panel is gone: {error:?}"))
+        .map_err(|error| format!("the Quick Agent's panel is gone: {error:?}"))
 }
