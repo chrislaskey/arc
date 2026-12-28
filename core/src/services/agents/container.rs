@@ -375,11 +375,16 @@ mod tests {
         std::fs::create_dir_all(&day).expect("dated directory");
         let id = Uuid::now_v7().to_string();
         let name = format!("rollout-time-{id}.jsonl");
-        std::fs::write(day.join(&name), "").expect("rollout");
+        let metadata = serde_json::json!({"type":"session_meta",
+            "payload":{"id":id,"source":"cli"}});
+        std::fs::write(day.join(&name), format!("{metadata}\n")).expect("rollout");
         let session =
             codex::mounted_session(Some(folder.path()), &format!("2026/12/24/{name}")).await;
         let unmounted = codex::mounted_session(None, &format!("2026/12/24/{name}")).await;
-        assert_eq!(unmounted.session_id, session.session_id);
+        assert_eq!(
+            unmounted.session_id, None,
+            "no metadata to identify the main thread"
+        );
         assert_eq!(unmounted.updated_at, None);
         assert_eq!(session.session_id, Some(id));
         assert!(session.busy);

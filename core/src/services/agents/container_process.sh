@@ -8,7 +8,7 @@ for pid in $(ps -C codex -C "$3" -o pid=); do
         echo codex
         readlink "$proc"/fd/* | while IFS= read -r path; do
             case "$path" in
-                */sessions/*/rollout-*.jsonl) printf '%s\n' "${path##*/sessions/}"; break ;;
+                */sessions/*/rollout-*.jsonl) printf '%s\n' "${path##*/sessions/}" ;;
             esac
         done
         exit 0

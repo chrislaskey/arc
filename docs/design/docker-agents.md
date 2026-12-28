@@ -90,8 +90,12 @@ example. Arc translates the host Git metadata path for that session.
 For message history and busy status, share the container's Codex
 `sessions` directory with the host and point `ARC_CODEX_SESSIONS` at
 the host side. Keep this directory private and outside version control.
-Without that setting, Arc can still run the terminal and resume a session
-whose ID it read from an open rollout. Codex may create the
-rollout only after the first prompt.
+Codex can keep its main thread and subagents' rollouts open in the same
+process. Arc reads each rollout's session metadata and selects the sole
+main CLI thread, rather than the first open file. Reviewer messages in the
+main transcript show as notes with their sender and recipient.
+Without that setting, Arc can still run the terminal, but cannot identify
+the main thread's session ID from metadata. Codex may create the rollout
+only after the first prompt.
 
 To restore host launches, remove the `ARC_CODEX_*` settings and restart.

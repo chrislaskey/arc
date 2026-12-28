@@ -274,6 +274,7 @@ fn read_response_item(
 ) -> Option<TranscriptEntry> {
     match item.get("type")?.as_str()? {
         "message" => read_message(id, timestamp, item),
+        "agent_message" => read_agent_message(id, timestamp, item),
         "reasoning" => {
             let text = reasoning_text(item);
             (!text.is_empty()).then_some(TranscriptEntry::AssistantPart(MessagePart::Thinking {
@@ -324,6 +325,24 @@ fn read_response_item(
         }
         _ => None,
     }
+}
+
+fn read_agent_message(
+    id: &str,
+    timestamp: Option<String>,
+    item: &Value,
+) -> Option<TranscriptEntry> {
+    let author = item.get("author")?.as_str()?;
+    let recipient = item.get("recipient")?.as_str()?;
+    let text = message_text(item.get("content")?);
+    let mut message = note_message(id, timestamp, MessageNoteKind::Other, &text)?;
+    let note = message.note.as_mut()?;
+    note.summary = shorten(
+        &format!("{author} → {recipient}: {}", note.summary),
+        MAX_TOOL_SUMMARY_CHARS,
+    );
+    message.parts = vec![text_part(&text)?];
+    Some(TranscriptEntry::Message(message))
 }
 
 fn read_message(id: &str, timestamp: Option<String>, item: &Value) -> Option<TranscriptEntry> {
@@ -653,6 +672,52 @@ mod tests {
         assert_eq!(messages.len(), 2);
         assert!(messages[0].is_prompt());
         assert_eq!(messages[1].role, MessageRole::Assistant);
+    }
+
+    #[test]
+    fn codex_transcript_keeps_main_progress_and_attributed_reviewer_messages() {
+        let rollout = r#"{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Reuse the shared helper"}]}}
+{"type":"response_item","payload":{"type":"function_call","name":"shell","arguments":"{}","call_id":"call_1"}}
+{"timestamp":"2026-12-28T16:37:02Z","type":"response_item","payload":{"type":"agent_message","id":"amsg_review","author":"/root/review","recipient":"/root","content":[{"type":"input_text","text":"No findings. The helper matches the other pages."}]}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"call_1","output":"Exit code: 0\nOutput:\nPassed"}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"The page now uses the shared helper."}]}}
+{"type":"event_msg","payload":{"type":"agent_message","message":"The page now uses the shared helper."}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Verification passed."}]}}
+{"type":"event_msg","payload":{"type":"task_complete","last_agent_message":"Verification passed."}}"#;
+        let messages = parse_rollout(rollout);
+        assert_eq!(messages.len(), 5);
+        assert!(messages[0].is_prompt());
+        assert!(matches!(&messages[1].parts[0], MessagePart::ToolUse {
+            result: Some(result), .. } if !result.is_error && result.output.text.contains("Passed")));
+        let review = &messages[2];
+        assert_eq!(review.role, MessageRole::Note);
+        assert!(!review.is_prompt());
+        assert_eq!(review.timestamp.as_deref(), Some("2026-12-28T16:37:02Z"));
+        let note = review.note.as_ref().expect("review attribution");
+        assert_eq!(note.kind, MessageNoteKind::Other);
+        assert_eq!(
+            note.summary,
+            "/root/review → /root: No findings. The helper matches the other pages."
+        );
+        assert!(matches!(&review.parts[0], MessagePart::Text {markdown, ..}
+            if markdown == "No findings. The helper matches the other pages."));
+        for (message, expected) in [
+            (&messages[3], "The page now uses the shared helper."),
+            (&messages[4], "Verification passed."),
+        ] {
+            assert_eq!(message.role, MessageRole::Assistant);
+            assert!(
+                matches!(&message.parts[0], MessagePart::Text {markdown, ..} if markdown == expected)
+            );
+        }
+        assert_eq!(summarize_messages(&messages).prompts, 1);
+    }
+
+    #[test]
+    fn codex_transcript_skips_incomplete_reviewer_messages() {
+        let rollout = r#"{"type":"response_item","payload":{"type":"agent_message","author":"/root/review","recipient":"/root","content":[]}}
+{"type":"response_item","payload":{"type":"agent_message","content":[{"type":"input_text","text":"Missing sender"}]}}"#;
+        assert!(parse_rollout(rollout).is_empty());
     }
 
     #[test]
