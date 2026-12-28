@@ -199,7 +199,9 @@ pub async fn merge(
 }
 
 /// Removes the project's worktree and stops its agents, on the server's
-/// machine, keeping its branch. The project stays, closed.
+/// machine, keeping its branch. The project stays, closed. When the
+/// worktree's folder is already gone, as when it was removed outside
+/// Arc, git forgets it and nothing else on disk changes.
 pub async fn close(
     deployment: &Deployment,
     user: &User,
@@ -453,7 +455,9 @@ async fn apply_in(
 /// Applies a merge or a close, the one change a project takes: its
 /// status, from active. Runs git on the worktree first, then stops the
 /// project's agents, then writes the status. Git refuses a worktree
-/// with uncommitted changes, and a merge that is not a fast-forward.
+/// with uncommitted changes, and a merge that is not a fast-forward. A
+/// close of a worktree whose folder is gone prunes it instead: a
+/// repository that is gone too is no reason to keep the project open.
 async fn finished_in(
     tx: &mut Transaction,
     role: Role,
@@ -483,6 +487,12 @@ async fn finished_in(
         ProjectStatus::Merged => {
             git_worktrees::merge(repository, worktree, &project.branch, &project.base_branch).await
         }
+        _ if worktree_missing(worktree).await => {
+            if let Err(error) = git_worktrees::prune(repository).await {
+                tracing::warn!(project = %project.id, %error, "worktree prune failed");
+            }
+            Ok(())
+        }
         _ => git_worktrees::remove(repository, worktree, &project.branch).await,
     };
     if let Err(error) = finished {
@@ -504,6 +514,12 @@ async fn finished_in(
         answer,
         project: Some(project),
     })
+}
+
+/// Whether the worktree's folder is gone. When the disk can't tell, it
+/// is taken as there, so git is asked.
+pub(crate) async fn worktree_missing(worktree: &Path) -> bool {
+    matches!(tokio::fs::try_exists(worktree).await, Ok(false))
 }
 
 fn rejected(
@@ -903,6 +919,31 @@ mod tests {
                 get(&deployment, &alice, project.id).await.expect("shown"),
                 closed
             );
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn projects_close_of_a_worktree_removed_outside_arc_prunes_it() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let deployment = server(database);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let repository = Path::new(&project.repository_path);
+            let listed_branch = format!("branch refs/heads/{}", project.branch);
+            let worktrees = git(repository, &["worktree", "list", "--porcelain"]).await;
+            assert!(worktrees.contains(&listed_branch), "listed at first");
+            std::fs::remove_dir_all(&project.worktree_path).expect("removed");
+
+            let closed = close(&deployment, &alice, project.id)
+                .await
+                .expect("closed");
+            assert_eq!(closed.status, ProjectStatus::Closed);
+            let worktrees = git(repository, &["worktree", "list", "--porcelain"]).await;
+            assert!(!worktrees.contains(&listed_branch), "pruned");
+            let branches = git(repository, &["branch", "--list", &project.branch]).await;
+            assert!(!branches.trim().is_empty(), "the branch is kept");
         })
         .await;
     }

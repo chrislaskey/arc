@@ -1,9 +1,13 @@
-<!-- The Code page's Git menu, from Code Reviewer's: with uncommitted
+<!-- The Code page's Git menu, from Code Reviewer's, also the project
+     page's Actions menu: with uncommitted
      changes, their counts and Commit; when clean, Rebase onto and Merge
      into the base branch, and Turn into branch. Each asks first in a
      ConfirmDialog, which shows git's refusal if there is one. Merge and
      Turn into branch end the project: its worktree is removed and its
-     agents are stopped. -->
+     agents are stopped. When the worktree's folder is gone, as when it
+     was removed outside Arc, git can't run, so the menu says so and
+     offers Close in Arc only: the server's close, which then only has
+     git forget the worktree. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
   import { projectsClose, projectsCommitsCreate, projectsMerge, projectsRebasesCreate } from "../../../lib/core/index.js";
@@ -16,17 +20,20 @@
    * @typedef {import("../../../lib/core/http-api.js").Project} Project
    * @typedef {Object} Props
    * @property {string} projectId
-   * @property {import("../../../lib/core/http-api.js").GitStatus} git
+   * @property {string} [label] the menu's name, Git unless given
+   * @property {import("../../../lib/core/http-api.js").GitStatus | null} git null when the worktree is missing
+   * @property {{name: string, path: string} | null} [missingWorktree] the project's name and worktree path, when its folder is gone
    * @property {string} baseBranch
    * @property {(message: string) => void} onchanged after a commit or a rebase, with what it did
    * @property {(project: Project) => void} onfinished after a merge or a close, with the project as it now is
    */
 
   /** @type {Props} */
-  let { projectId, git, baseBranch, onchanged, onfinished } = $props();
+  let { projectId, label = t`Git`, git, missingWorktree = null, baseBranch, onchanged, onfinished } = $props();
 
   /** `3 unstaged changes`, for the most important kind of change. */
   let summary = $derived.by(() => {
+    if (!git) return t`worktree missing`;
     const key = git.most_important_change;
     if (key === "conflicted") return ngettext(msgid`${git.conflicted} conflicted file`, `${git.conflicted} conflicted files`, git.conflicted);
     if (key === "unstaged") return ngettext(msgid`${git.unstaged} unstaged change`, `${git.unstaged} unstaged changes`, git.unstaged);
@@ -34,13 +41,13 @@
     if (key === "staged") return ngettext(msgid`${git.staged} staged change`, `${git.staged} staged changes`, git.staged);
     return t`no changes`;
   });
-  let branch = $derived(git.branch ?? (git.commit ? t`detached at ${git.commit}` : ""));
+  let branch = $derived(git?.branch ?? (git?.commit ? t`detached at ${git.commit}` : ""));
 
   let changeCounts = $derived([
-    [t`Conflicted`, git.conflicted],
-    [t`Unstaged`, git.unstaged],
-    [t`Untracked`, git.untracked],
-    [t`Staged`, git.staged],
+    [t`Conflicted`, git?.conflicted ?? 0],
+    [t`Unstaged`, git?.unstaged ?? 0],
+    [t`Untracked`, git?.untracked ?? 0],
+    [t`Staged`, git?.staged ?? 0],
   ]);
 
   /**
@@ -126,11 +133,41 @@
       run: async () => onfinished(await projectsClose(projectId)),
     });
   }
+
+  /** @param {{name: string, path: string}} missing */
+  function askToCloseInArcOnly(missing) {
+    const name = missing.name;
+    ask({
+      title: t`Close ${name} in Arc only?`,
+      body: t`This marks the project closed in Arc and stops its agents. Nothing on disk changes. Whatever is left of its branch stays as it is.`,
+      confirmLabel: t`Close in Arc only`,
+      variant: "danger",
+      withMessage: false,
+      run: async () => onfinished(await projectsClose(projectId)),
+    });
+  }
 </script>
 
-<ChoiceMenu label={t`Git`} title={t`Git: ${summary}`}>
+<ChoiceMenu {label} title={t`${label}: ${summary}`}>
   {#snippet children({ close })}
-    {#if git.dirty}
+    {#if missingWorktree}
+      {@const path = missingWorktree.path}
+      <li class="menu-title font-normal whitespace-normal text-base-content/70">
+        <span>{t`The worktree at ${path} is gone. It may have been removed outside Arc, so git can't remove it.`}</span>
+      </li>
+      <MenuChoice
+        label={t`Close in Arc only`}
+        explanation={t`Marks the project closed in Arc and stops its agents. Nothing on disk changes. Whatever is left of its branch stays as it is.`}
+        onclick={() => {
+          close();
+          askToCloseInArcOnly(missingWorktree);
+        }}
+      />
+    {:else if !git}
+      <li class="menu-title font-normal whitespace-normal text-base-content/70">
+        <span>{t`Git couldn't read the worktree's status.`}</span>
+      </li>
+    {:else if git.dirty}
       <li class="menu-title font-normal whitespace-normal text-base-content/70">
         <span class="mb-1.5 font-semibold">{summary}</span>
         <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">

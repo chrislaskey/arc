@@ -7,15 +7,18 @@
      panel lists the agents with their live status, asked again every 2
      seconds while the page is visible, and New opens the New agent
      page. The Artifacts panel lists the newest files, asked again every
-     few seconds. The project's actions, Merge and Close, come here
-     later. -->
+     few seconds. Beside the description, the Actions menu: the Code
+     page's Git menu, read from the worktree's git status
+     (core/src/app/projects_git_statuses.rs), or Close in Arc only when
+     the worktree's folder is gone. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
   import { pathParams } from "../lib/router.js";
   import { loaded } from "../lib/loaded.svelte.js";
   import { currentProjectLoad } from "../lib/arc/current_project.svelte.js";
   import { projectSections } from "../lib/arc/project_sections.js";
-  import { Badge, Button, ErrorMessage, Heading, Icon, Panel, Text } from "../lib/components/index.js";
+  import { Alert, Badge, Button, ErrorMessage, Heading, Icon, Panel, Text } from "../lib/components/index.js";
+  import GitMenu from "./code/components/GitMenu.svelte";
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
@@ -27,7 +30,7 @@
     projectsPlansNewUrl,
     projectsPlansShowUrl,
   } from "../lib/routes.js";
-  import { artifactsList, plansList } from "../lib/core/index.js";
+  import { artifactsList, plansList, projectsGitStatusesGet } from "../lib/core/index.js";
   import { AGENTS_REFRESH_MS, agentsWithStatusesList } from "../lib/arc/agents_with_statuses.js";
   import { repeatWhileVisible } from "../lib/arc/repeat_while_visible.js";
   import AgentStatusBadge from "./agents/components/AgentStatusBadge.svelte";
@@ -45,6 +48,10 @@
 
   const artifacts = loaded(() => artifactsList(id), { table: "app_projects" });
   const plans = loaded(() => plansList(id), { table: "app_projects" });
+  const gitStatus = loaded(() => projectsGitStatusesGet(id), { table: "app_projects" });
+
+  /** What the last commit or rebase did. */
+  let actionMessage = $state("");
 
   $effect(() => repeatWhileVisible(agents.reload, AGENTS_REFRESH_MS));
   $effect(() => repeatWhileVisible(artifacts.reload, ARTIFACTS_REFRESH_MS));
@@ -55,6 +62,17 @@
   /** @param {string} status */
   function statusLabel(status) {
     return status === "active" ? t`Active` : status;
+  }
+
+  /** @param {string} message */
+  async function actionChanged(message) {
+    actionMessage = message;
+    await gitStatus.reload();
+  }
+
+  async function actionFinished() {
+    actionMessage = "";
+    await Promise.all([project.reload(), gitStatus.reload(), agents.reload()]);
   }
 
 </script>
@@ -79,7 +97,24 @@
           <span class="font-mono text-sm text-base-content/60">{shown.worktree_path}</span>
         </span>
       {/snippet}
+      {#snippet actions()}
+        {#if shown.status === "active" && gitStatus.value}
+          <GitMenu
+            projectId={id}
+            label={t`Actions`}
+            git={gitStatus.value.git}
+            missingWorktree={gitStatus.value.worktree_missing ? { name: shown.name, path: shown.worktree_path } : null}
+            baseBranch={shown.base_branch}
+            onchanged={actionChanged}
+            onfinished={actionFinished}
+          />
+        {/if}
+      {/snippet}
     </PageHeader>
+    <ErrorMessage message={gitStatus.error} />
+    {#if actionMessage}
+      <Alert tone="success" class="mb-3">{actionMessage}</Alert>
+    {/if}
 
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <Panel as="section">

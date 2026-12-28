@@ -149,7 +149,7 @@ msgid "Presets"
 msgstr "Predefinidos"
 
 #: src/lib/layouts/BottomBar.svelte:52
-#: src/quick-picker/QuickPickerPage.svelte:154
+#: src/quick-picker/QuickPickerPage.svelte:163
 #: src/settings/SettingsIndexPage.svelte:46
 #: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:107
 msgid "Quick agent"
@@ -400,84 +400,93 @@ msgstr "Quitar"
 msgid "Add a preset"
 msgstr "Añadir un predefinido"
 
-#: src/quick-picker/QuickPickerPage.svelte:48
+#: src/quick-picker/QuickPickerPage.svelte:53
 msgid "The Quick Agent's terminal is gone. It starts again in a few seconds."
 msgstr ""
 "La terminal del agente rápido ya no existe. Vuelve a empezar en unos "
 "segundos."
 
-#: src/quick-picker/QuickPickerPage.svelte:50
+#: src/quick-picker/QuickPickerPage.svelte:55
 msgid "The Quick Agent isn't running in its terminal. Restart it in Settings."
 msgstr ""
 "El agente rápido no se está ejecutando en su terminal. Reinícialo en Ajustes."
 
-#: src/quick-picker/QuickPickerPage.svelte:157
+#: src/quick-picker/QuickPickerPage.svelte:166
 msgid "Brings its terminal to the front, as when it asks something there"
 msgstr "Trae su terminal al frente, como cuando pregunta algo allí"
 
-#: src/quick-picker/QuickPickerPage.svelte:159
-#: src/quick-picker/QuickPickerPage.svelte:162
+#: src/quick-picker/QuickPickerPage.svelte:168
+#: src/quick-picker/QuickPickerPage.svelte:174
 msgid "Show terminal"
 msgstr "Mostrar terminal"
 
-#: src/quick-picker/QuickPickerPage.svelte:160
+#: src/quick-picker/QuickPickerPage.svelte:169
+msgid "Brings the Arc window to the front"
+msgstr "Trae la ventana de Arc al frente"
+
+#: src/quick-picker/QuickPickerPage.svelte:171
+#: src/quick-picker/QuickPickerPage.svelte:192
+msgid "Open Arc"
+msgstr "Abrir Arc"
+
+#: src/quick-picker/QuickPickerPage.svelte:172
 msgid ""
 "The Quick Agent isn't reporting a status. It may be waiting for an answer in "
 "its terminal, as when Claude Code asks whether to trust a folder."
 msgstr ""
 "El Agente rápido no informa de su estado. Puede que esté esperando una "
-"respuesta en su terminal, como cuando Claude Code pregunta si confiar en "
-"una carpeta."
+"respuesta en su terminal, como cuando Claude Code pregunta si confiar en una "
+"carpeta."
 
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:111
-#: src/quick-picker/QuickPickerPage.svelte:165
+#: src/quick-picker/QuickPickerPage.svelte:177
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
-#: src/quick-picker/QuickPickerPage.svelte:166
+#: src/quick-picker/QuickPickerPage.svelte:178
 msgid "Ask anything. The Quick Agent keeps running when this window closes."
 msgstr ""
 "Pregunta lo que quieras. El agente rápido sigue en ejecución cuando se "
 "cierra esta ventana."
 
-#: src/quick-picker/QuickPickerPage.svelte:174
+#: src/quick-picker/QuickPickerPage.svelte:186
 msgid "Sends /clear: the agent starts a new conversation."
 msgstr "Envía /clear: el agente empieza una conversación nueva."
 
-#: src/quick-picker/QuickPickerPage.svelte:177
+#: src/quick-picker/QuickPickerPage.svelte:189
 msgid "Clearing…"
 msgstr "Limpiando…"
 
-#: src/quick-picker/QuickPickerPage.svelte:177
+#: src/quick-picker/QuickPickerPage.svelte:189
 msgid "Clear"
 msgstr "Limpiar"
 
-#: src/quick-picker/QuickPickerPage.svelte:178
+#: src/quick-picker/QuickPickerPage.svelte:190
 msgid "Log in to Arc to ask the Quick Agent."
 msgstr "Inicia sesión en Arc para preguntar al agente rápido."
 
-#: src/quick-picker/QuickPickerPage.svelte:180
-msgid "Open Arc"
-msgstr "Abrir Arc"
-
 #: src/accounts/AccountsIndexPage.svelte:230
 #: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:46
+#: src/projects/ProjectsShowPage.svelte:51
 msgid "Active"
 msgstr "Activo"
 
-#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:50
+#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:66
 #: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
+#: src/projects/ProjectsShowPage.svelte:76
+msgid "Actions"
+msgstr "Acciones"
+
 #: src/lib/feeds/FeedsList.svelte:81 src/lib/layouts/AppNav.svelte:59
-#: src/projects/ProjectsShowPage.svelte:62
-#: src/projects/ProjectsShowPage.svelte:74
+#: src/projects/ProjectsShowPage.svelte:87
+#: src/projects/ProjectsShowPage.svelte:99
 msgid "New"
 msgstr "Nuevo"
 
-#: src/projects/ProjectsShowPage.svelte:67
+#: src/projects/ProjectsShowPage.svelte:92
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 #, javascript-format
 msgid "${ count } open"
@@ -485,45 +494,45 @@ msgid_plural "${ count } open"
 msgstr[0] "${ count } abierta"
 msgstr[1] "${ count } abiertas"
 
-#: src/projects/ProjectsShowPage.svelte:67
+#: src/projects/ProjectsShowPage.svelte:92
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 msgid "Nothing open"
 msgstr "Nada abierto"
 
-#: src/projects/ProjectsShowPage.svelte:68
+#: src/projects/ProjectsShowPage.svelte:93
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:27
 msgid "No plans yet."
 msgstr "Todavía no hay planes."
 
-#: src/projects/ProjectsShowPage.svelte:70
+#: src/projects/ProjectsShowPage.svelte:95
 msgid "All plans"
 msgstr "Todos los planes"
 
-#: src/projects/ProjectsShowPage.svelte:78
+#: src/projects/ProjectsShowPage.svelte:103
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:80
+#: src/projects/ProjectsShowPage.svelte:105
 msgid "All agents"
 msgstr "Todos los agentes"
 
-#: src/projects/ProjectsShowPage.svelte:83
+#: src/projects/ProjectsShowPage.svelte:108
 #: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
-#: src/projects/ProjectsShowPage.svelte:85
+#: src/projects/ProjectsShowPage.svelte:110
 msgid "Open diff"
 msgstr "Abrir diff"
 
-#: src/projects/ProjectsShowPage.svelte:94
+#: src/projects/ProjectsShowPage.svelte:119
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
 msgid "No artifacts yet."
 msgstr "Todavía no hay artefactos."
 
-#: src/projects/ProjectsShowPage.svelte:96
+#: src/projects/ProjectsShowPage.svelte:121
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
@@ -565,7 +574,7 @@ msgid "Sign-in providers"
 msgstr "Proveedores de inicio de sesión"
 
 #: src/projects/ProjectsNewPage.svelte:100
-#: src/projects/code/components/GitMenu.svelte:127
+#: src/projects/code/components/GitMenu.svelte:150
 msgid "Branch"
 msgstr "Rama"
 
@@ -1052,85 +1061,105 @@ msgid "${ git.ahead } ahead of, ${ git.behind } behind ${ git.upstream }"
 msgstr ""
 "${ git.ahead } por delante y ${ git.behind } por detrás de ${ git.upstream }"
 
-#: src/projects/code/components/GitMenu.svelte:25
+#. *
+#.    * @typedef {import("../../../lib/core/http-api.js").Project} Project
+#.    * @typedef {Object} Props
+#.    * @property {string} projectId
+#.    * @property {string} [label] the menu's name, Git unless given
+#.    * @property {import("../../../lib/core/http-api.js").GitStatus | null} git null when the worktree is missing
+#.    * @property {{name: string, path: string} | null} [missingWorktree] the project's name and worktree path, when its folder is gone
+#.    * @property {string} baseBranch
+#.    * @property {(message: string) => void} onchanged after a commit or a rebase, with what it did
+#.    * @property {(project: Project) => void} onfinished after a merge or a close, with the project as it now is
+#.    
+#. * @type {Props} 
+#: src/projects/code/components/GitMenu.svelte:22
+msgid "Git"
+msgstr "Git"
+
+#: src/projects/code/components/GitMenu.svelte:26
+msgid "worktree missing"
+msgstr "falta el worktree"
+
+#: src/projects/code/components/GitMenu.svelte:28
 #, javascript-format
 msgid "${ git.conflicted } conflicted file"
 msgid_plural "${ git.conflicted } conflicted files"
 msgstr[0] "${ git.conflicted } archivo en conflicto"
 msgstr[1] "${ git.conflicted } archivos en conflicto"
 
-#: src/projects/code/components/GitMenu.svelte:26
+#: src/projects/code/components/GitMenu.svelte:29
 #, javascript-format
 msgid "${ git.unstaged } unstaged change"
 msgid_plural "${ git.unstaged } unstaged changes"
 msgstr[0] "${ git.unstaged } cambio sin preparar"
 msgstr[1] "${ git.unstaged } cambios sin preparar"
 
-#: src/projects/code/components/GitMenu.svelte:27
+#: src/projects/code/components/GitMenu.svelte:30
 #, javascript-format
 msgid "${ git.untracked } untracked file"
 msgid_plural "${ git.untracked } untracked files"
 msgstr[0] "${ git.untracked } archivo sin seguimiento"
 msgstr[1] "${ git.untracked } archivos sin seguimiento"
 
-#: src/projects/code/components/GitMenu.svelte:28
+#: src/projects/code/components/GitMenu.svelte:31
 #, javascript-format
 msgid "${ git.staged } staged change"
 msgid_plural "${ git.staged } staged changes"
 msgstr[0] "${ git.staged } cambio preparado"
 msgstr[1] "${ git.staged } cambios preparados"
 
-#: src/projects/code/components/GitMenu.svelte:29
+#: src/projects/code/components/GitMenu.svelte:32
 msgid "no changes"
 msgstr "sin cambios"
 
-#: src/projects/code/components/GitMenu.svelte:31
+#: src/projects/code/components/GitMenu.svelte:34
 #, javascript-format
 msgid "detached at ${ git.commit }"
 msgstr "separado en ${ git.commit }"
 
-#: src/projects/code/components/GitMenu.svelte:34
+#: src/projects/code/components/GitMenu.svelte:37
 msgid "Conflicted"
 msgstr "En conflicto"
 
-#: src/projects/code/components/GitMenu.svelte:35
+#: src/projects/code/components/GitMenu.svelte:38
 msgid "Unstaged"
 msgstr "Sin preparar"
 
-#: src/projects/code/components/GitMenu.svelte:36
+#: src/projects/code/components/GitMenu.svelte:39
 msgid "Untracked"
 msgstr "Sin seguimiento"
 
-#: src/projects/code/components/GitMenu.svelte:37
+#: src/projects/code/components/GitMenu.svelte:40
 msgid "Staged"
 msgstr "Preparados"
 
-#: src/projects/code/components/GitMenu.svelte:71
+#: src/projects/code/components/GitMenu.svelte:74
 #, javascript-format
 msgid "Commit the changes of ${ branch }?"
 msgstr "¿Hacer commit de los cambios de ${ branch }?"
 
-#: src/projects/code/components/GitMenu.svelte:72
+#: src/projects/code/components/GitMenu.svelte:75
 #, javascript-format
 msgid "This commits every change in the worktree: ${ summary }."
 msgstr "Esto hace commit de todos los cambios del worktree: ${ summary }."
 
-#: src/projects/code/components/GitMenu.svelte:73
-#: src/projects/code/components/GitMenu.svelte:136
+#: src/projects/code/components/GitMenu.svelte:76
+#: src/projects/code/components/GitMenu.svelte:159
 msgid "Commit"
 msgstr "Hacer commit"
 
-#: src/projects/code/components/GitMenu.svelte:79
+#: src/projects/code/components/GitMenu.svelte:82
 #, javascript-format
 msgid "Committed ${ commit }."
 msgstr "Commit ${ commit } hecho."
 
-#: src/projects/code/components/GitMenu.svelte:86
+#: src/projects/code/components/GitMenu.svelte:89
 #, javascript-format
 msgid "Rebase ${ branch } onto ${ baseBranch }?"
 msgstr "¿Hacer rebase de ${ branch } sobre ${ baseBranch }?"
 
-#: src/projects/code/components/GitMenu.svelte:87
+#: src/projects/code/components/GitMenu.svelte:90
 #, javascript-format
 msgid ""
 "This replays the commits of ${ branch } on top of the latest $"
@@ -1139,28 +1168,28 @@ msgstr ""
 "Esto vuelve a aplicar los commits de ${ branch } sobre lo último de $"
 "{ baseBranch }. Si hay conflictos, el rebase se cancela y nada cambia."
 
-#: src/projects/code/components/GitMenu.svelte:88
-#: src/projects/code/components/GitMenu.svelte:142
+#: src/projects/code/components/GitMenu.svelte:91
+#: src/projects/code/components/GitMenu.svelte:165
 #, javascript-format
 msgid "Rebase onto ${ baseBranch }"
 msgstr "Rebase sobre ${ baseBranch }"
 
-#: src/projects/code/components/GitMenu.svelte:95
+#: src/projects/code/components/GitMenu.svelte:98
 #, javascript-format
 msgid "Rebased ${ branch } onto ${ baseBranch }."
 msgstr "Rebase de ${ branch } sobre ${ baseBranch } hecho."
 
-#: src/projects/code/components/GitMenu.svelte:96
+#: src/projects/code/components/GitMenu.svelte:99
 #, javascript-format
 msgid "${ branch } already has every commit of ${ baseBranch }."
 msgstr "${ branch } ya tiene todos los commits de ${ baseBranch }."
 
-#: src/projects/code/components/GitMenu.svelte:104
+#: src/projects/code/components/GitMenu.svelte:107
 #, javascript-format
 msgid "Merge ${ branch } into ${ baseBranch }?"
 msgstr "¿Fusionar ${ branch } en ${ baseBranch }?"
 
-#: src/projects/code/components/GitMenu.svelte:105
+#: src/projects/code/components/GitMenu.svelte:108
 #, javascript-format
 msgid ""
 "This fast-forwards ${ baseBranch } with ${ branch }, then removes the "
@@ -1169,18 +1198,18 @@ msgstr ""
 "Esto avanza ${ baseBranch } hasta ${ branch } (fast-forward) y luego quita "
 "el worktree, borra la rama y detiene los agentes del proyecto."
 
-#: src/projects/code/components/GitMenu.svelte:106
-#: src/projects/code/components/GitMenu.svelte:148
+#: src/projects/code/components/GitMenu.svelte:109
+#: src/projects/code/components/GitMenu.svelte:171
 #, javascript-format
 msgid "Merge into ${ baseBranch }"
 msgstr "Fusionar en ${ baseBranch }"
 
-#: src/projects/code/components/GitMenu.svelte:115
+#: src/projects/code/components/GitMenu.svelte:118
 #, javascript-format
 msgid "Turn ${ branch } into a branch?"
 msgstr "¿Convertir ${ branch } en una rama?"
 
-#: src/projects/code/components/GitMenu.svelte:116
+#: src/projects/code/components/GitMenu.svelte:119
 #, javascript-format
 msgid ""
 "This removes the worktree and stops the project's agents. The branch $"
@@ -1189,34 +1218,63 @@ msgstr ""
 "Esto quita el worktree y detiene los agentes del proyecto. La rama $"
 "{ branch } se conserva."
 
-#: src/projects/code/components/GitMenu.svelte:117
-#: src/projects/code/components/GitMenu.svelte:154
+#: src/projects/code/components/GitMenu.svelte:120
+#: src/projects/code/components/GitMenu.svelte:177
 msgid "Turn into branch"
 msgstr "Convertir en rama"
 
-#: src/projects/code/components/GitMenu.svelte:124
-msgid "Git"
-msgstr "Git"
-
-#: src/projects/code/components/GitMenu.svelte:125
+#: src/projects/code/components/GitMenu.svelte:131
 #, javascript-format
-msgid "Git: ${ summary }"
-msgstr "Git: ${ summary }"
+msgid "Close ${ name } in Arc only?"
+msgstr "¿Cerrar ${ name } solo en Arc?"
 
-#: src/projects/code/components/GitMenu.svelte:129
+#: src/projects/code/components/GitMenu.svelte:132
+msgid ""
+"This marks the project closed in Arc and stops its agents. Nothing on disk "
+"changes. Whatever is left of its branch stays as it is."
+msgstr "Esto marca el proyecto como cerrado en Arc y detiene sus agentes. Nada cambia en el disco. Lo que quede de su rama sigue como está."
+
+#: src/projects/code/components/GitMenu.svelte:133
+#: src/projects/code/components/GitMenu.svelte:142
+msgid "Close in Arc only"
+msgstr "Cerrar solo en Arc"
+
+#: src/projects/code/components/GitMenu.svelte:140
+#, javascript-format
+msgid "${ label }: ${ summary }"
+msgstr "${ label }: ${ summary }"
+
+#: src/projects/code/components/GitMenu.svelte:141
+#, javascript-format
+msgid ""
+"The worktree at ${ path } is gone. It may have been removed outside Arc, so "
+"git can't remove it."
+msgstr "El worktree en ${ path } ya no está. Puede que se eliminara fuera de Arc, así que git no puede eliminarlo."
+
+#: src/projects/code/components/GitMenu.svelte:143
+msgid ""
+"Marks the project closed in Arc and stops its agents. Nothing on disk "
+"changes. Whatever is left of its branch stays as it is."
+msgstr "Marca el proyecto como cerrado en Arc y detiene sus agentes. Nada cambia en el disco. Lo que quede de su rama sigue como está."
+
+#: src/projects/code/components/GitMenu.svelte:148
+msgid "Git couldn't read the worktree's status."
+msgstr "Git no pudo leer el estado del worktree."
+
+#: src/projects/code/components/GitMenu.svelte:152
 msgid "Upstream"
 msgstr "Upstream"
 
-#: src/projects/code/components/GitMenu.svelte:131
+#: src/projects/code/components/GitMenu.svelte:154
 msgid "Commits"
 msgstr "Commits"
 
-#: src/projects/code/components/GitMenu.svelte:132
+#: src/projects/code/components/GitMenu.svelte:155
 #, javascript-format
 msgid "${ git.ahead } ahead, ${ git.behind } behind"
 msgstr "${ git.ahead } por delante, ${ git.behind } por detrás"
 
-#: src/projects/code/components/GitMenu.svelte:135
+#: src/projects/code/components/GitMenu.svelte:158
 msgid ""
 "Commit or remove the changes before rebasing, merging or turning it into a "
 "branch."
@@ -1224,7 +1282,7 @@ msgstr ""
 "Haz commit de los cambios o quítalos antes de hacer rebase, fusionar o "
 "convertirlo en una rama."
 
-#: src/projects/code/components/GitMenu.svelte:137
+#: src/projects/code/components/GitMenu.svelte:160
 msgid ""
 "Commits every change in the worktree with a message you write, without "
 "asking an agent."
@@ -1232,7 +1290,7 @@ msgstr ""
 "Hace commit de todos los cambios del worktree con un mensaje que escribes "
 "tú, sin pedírselo a un agente."
 
-#: src/projects/code/components/GitMenu.svelte:143
+#: src/projects/code/components/GitMenu.svelte:166
 #, javascript-format
 msgid ""
 "Replays the commits of ${ branch } on top of the latest ${ baseBranch }, so "
@@ -1243,7 +1301,7 @@ msgstr ""
 "{ baseBranch }, para poder avanzarla. Un conflicto cancela el rebase y deja "
 "el worktree como estaba."
 
-#: src/projects/code/components/GitMenu.svelte:149
+#: src/projects/code/components/GitMenu.svelte:172
 #, javascript-format
 msgid ""
 "Fast-forwards ${ baseBranch } with ${ branch }, then removes the worktree, "
@@ -1254,7 +1312,7 @@ msgstr ""
 "worktree, borra la rama y detiene los agentes del proyecto. El trabajo sigue "
 "en ${ baseBranch }."
 
-#: src/projects/code/components/GitMenu.svelte:155
+#: src/projects/code/components/GitMenu.svelte:178
 #, javascript-format
 msgid ""
 "Removes the worktree and stops the project's agents but keeps the branch $"
@@ -1263,7 +1321,7 @@ msgstr ""
 "Quita el worktree y detiene los agentes del proyecto, pero conserva la rama $"
 "{ branch } para hacer checkout, fusionarla o borrarla después."
 
-#: src/projects/code/components/GitMenu.svelte:166
+#: src/projects/code/components/GitMenu.svelte:189
 msgid "Commit message"
 msgstr "Mensaje del commit"
 
@@ -2544,24 +2602,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1387
+#: src/lib/core/http-api.js:1399
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1816
+#: src/lib/core/http-api.js:1828
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1820
+#: src/lib/core/http-api.js:1832
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1824
+#: src/lib/core/http-api.js:1836
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1406
+#: src/lib/core/http-api.js:1418
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 

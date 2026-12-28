@@ -835,6 +835,18 @@ export function projectsCommitsCreate(projectId, commit) {
 }
 
 /**
+ * The project's worktree, read on the server: whether its folder is
+ * gone, and its git status, null when git could not tell. Null when the
+ * project is merged or closed.
+ * @typedef {{worktree_missing: boolean, git: GitStatus | null}} ProjectGitStatus
+ * @param {string} projectId
+ * @returns {Promise<ProjectGitStatus | null>}
+ */
+export function projectsGitStatusesGet(projectId) {
+  return invoke("projects_git_statuses_get", { projectId });
+}
+
+/**
  * Rebases the project's branch onto its base branch, on the server.
  * @param {string} projectId
  * @returns {Promise<RebaseCreated>}

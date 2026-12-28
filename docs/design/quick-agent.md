@@ -75,7 +75,10 @@ stays in front.
   scrolled to the newest) and the Agents page's prompt form, without
   presets.
 - **Send** types the prompt into the terminal and keeps the window
-  open. **Clear** sends `/clear`, for every start command.
+  open. **Clear** sends `/clear`, for every start command. The window
+  then hides the messages it showed. Claude Code reports its new session
+  id in its status file, and the server then reads the new transcript.
+  Until then, the old messages would come back without this.
 - The messages are asked for at each opening and every 2 seconds while
   it is open.
 - Signed out, it says so, and Open Arc brings the app's window to the

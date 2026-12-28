@@ -108,6 +108,7 @@ export const reviewsCommentsResolve = core.reviewsCommentsResolve;
 export const projectsCreate = core.projectsCreate;
 export const projectsCommitsCreate = core.projectsCommitsCreate;
 export const projectsRebasesCreate = core.projectsRebasesCreate;
+export const projectsGitStatusesGet = core.projectsGitStatusesGet;
 export const projectsMerge = core.projectsMerge;
 export const projectsClose = core.projectsClose;
 export const githubCliGet = core.githubCliGet;

@@ -1645,6 +1645,14 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(changes["files"], json!([]), "a new branch changed nothing");
     assert_eq!(changes["git"]["branch"], json!("sign-in-providers"));
+    let (status, git_status) = get(&router, &format!("{path}/git_status")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(git_status["worktree_missing"], json!(false));
+    assert_eq!(git_status["git"]["branch"], json!("sign-in-providers"));
+    assert_eq!(git_status["git"]["dirty"], json!(false));
+    let missing = format!("/api/projects/{MISSING_ID}/git_status");
+    let (status, _) = get(&router, &missing).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
     let missing = format!("/api/projects/{MISSING_ID}/code_changes");
     let (status, _) = get(&router, &missing).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -1856,6 +1864,9 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
     assert!(!worktree.exists());
     let (status, _) = get(&router, &format!("{path}/code_changes")).await;
     assert_eq!(status, StatusCode::CONFLICT, "no worktree to compare");
+    let (status, git_status) = get(&router, &format!("{path}/git_status")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(git_status, json!(null), "no worktree to read");
     let (status, _) = send(&router, Method::POST, &format!("{path}/close"), None).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "merged already");
     std::fs::remove_dir_all(&folder).expect("removed");

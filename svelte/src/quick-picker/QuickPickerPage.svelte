@@ -3,9 +3,12 @@
      (../../../tauri/src/quick_picker/): the Quick Agent's status, its
      model and messages, read from its transcript on the server's machine
      (core/src/app/quick_agent_messages.rs), and below them the prompt
-     form, the Agents page's, without its presets. Show terminal brings
+     form, the Agents page's, without its presets. Clear hides the messages
+     shown, until the server reads the new conversation. Show terminal brings
      its terminal to the front, as when it waits for an answer there,
-     which the window suggests while it reports no status. Send types the prompt
+     which the window suggests while it reports no status, and Open Arc
+     brings the app's window forward. The theme is the signed-in person's,
+     taken again at each load. Send types the prompt
      into the agent's terminal and keeps the window open; Clear sends
      /clear, which starts a new conversation. Files pasted, dropped or
      attached are saved in its files directory on the server. The
@@ -27,6 +30,7 @@
     quickPickerOpenApp,
   } from "../lib/core/index.js";
   import { errorMessageOf } from "../lib/error_message.js";
+  import { currentTheme, themesFollow } from "../lib/layouts/themes.js";
   import { Badge, Button, ErrorMessage, Heading, Link, Text } from "../lib/components/index.js";
   import AgentMessage from "../projects/agents/components/AgentMessage.svelte";
   import AgentStatusBadge from "../projects/agents/components/AgentStatusBadge.svelte";
@@ -54,7 +58,11 @@
   /** @type {HTMLDivElement | undefined} */
   let signedOutArea = $state();
 
+  /** The ids of the messages shown when Clear was sent, hidden from then on. */
+  let clearedMessageIds = $state(new Set());
+
   let transcript = $derived(messages?.transcript ?? null);
+  let shownMessages = $derived((transcript?.messages ?? []).filter((message) => !clearedMessageIds.has(message.id)));
   let liveStatus = $derived(messages?.status.status);
   /** Claude Code reports no status while a question in its terminal waits. */
   let mayBeWaiting = $derived(liveStatus === "running" || liveStatus === "no_agent");
@@ -68,8 +76,11 @@
 
   async function load() {
     try {
-      signedIn = Boolean(await currentUserGet());
-      if (!signedIn) return;
+      const user = await currentUserGet();
+      signedIn = Boolean(user);
+      if (!user) return;
+      const theme = user.preferences?.theme ?? "system";
+      if (theme !== currentTheme()) themesFollow(theme);
       const wasAtBottom = atBottom();
       const before = messages?.transcript?.messages.length ?? 0;
       messages = await quickAgentMessagesList();
@@ -114,7 +125,8 @@
 
   async function clear() {
     clearing = true;
-    await sendPrompt(CLEAR_PROMPT);
+    const shownIds = shownMessages.map((message) => message.id);
+    if (await sendPrompt(CLEAR_PROMPT)) clearedMessageIds = new Set([...clearedMessageIds, ...shownIds]);
     clearing = false;
   }
 
@@ -178,6 +190,9 @@
       <Button variant="ghost" size="sm" class="ml-auto" title={t`Brings its terminal to the front, as when it asks something there`} onclick={showTerminal}>
         {t`Show terminal`}
       </Button>
+      <Button variant="ghost" size="sm" title={t`Brings the Arc window to the front`} onclick={openApp}>
+        {t`Open Arc`}
+      </Button>
     </header>
     {#if mayBeWaiting}
       <Text tone="muted" size="sm">
@@ -187,10 +202,10 @@
     {/if}
     <div class="quick-agent-messages" bind:this={scroller}>
       <ErrorMessage message={loadError} />
-      {#if transcript?.messages.length}
+      {#if shownMessages.length}
         <div class="flex flex-col gap-3">
-          {#each transcript.messages as message (message.id)}
-            <AgentMessage {message} hasToolResults={transcript.has_tool_results} />
+          {#each shownMessages as message (message.id)}
+            <AgentMessage {message} hasToolResults={transcript?.has_tool_results ?? false} />
           {/each}
         </div>
       {:else if messages}

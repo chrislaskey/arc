@@ -309,6 +309,15 @@ pub async fn remove(
     remove_worktree(repository, worktree).await
 }
 
+/// Forgets the repository's worktrees whose folders are gone, as one
+/// removed outside Arc.
+pub async fn prune(repository: &Path) -> Result<(), GitWorktreeError> {
+    run_git(repository, &["worktree", "prune"])
+        .await?
+        .map(|_| ())
+        .map_err(|stderr| GitWorktreeError::Failed("worktree prune", stderr))
+}
+
 /// Ignored files in the worktree, like build output, go with it.
 async fn remove_worktree(repository: &Path, worktree: &Path) -> Result<(), GitWorktreeError> {
     let worktree = worktree.display().to_string();

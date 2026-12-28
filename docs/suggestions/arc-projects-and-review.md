@@ -51,6 +51,14 @@ does sessions and artifacts is summarized at the end.
 - **Repositories from the server**: New project's repositories, and the
   directories in Settings with their counts, are found on the server's
   disk; a device asks `GET /api/repositories`.
+- **Actions menu on a project's page** (2026-12-28): the Code page's Git
+  menu, named Actions, beside the description, read from
+  `GET /api/projects/:id/git_status` rather than the whole diff. When
+  the worktree's folder is gone, as when it was removed outside Arc, the
+  menu says so and offers Close in Arc only alone. That is the same
+  close: the server sees the folder is gone, runs `git worktree prune`
+  in place of `git worktree remove`, stops the agents and marks the
+  project closed. Nothing else on disk changes.
 
 ## Decided
 

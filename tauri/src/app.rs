@@ -36,6 +36,7 @@ pub mod posts_communities;
 pub mod posts_reactions;
 pub mod projects;
 pub mod projects_commits;
+pub mod projects_git_statuses;
 pub mod projects_rebases;
 pub mod pull_requests;
 pub mod quick_agent;
