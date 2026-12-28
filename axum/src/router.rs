@@ -28,8 +28,9 @@ use crate::app::{
     comments, communities, communities_feed, current_community, current_user, feeds_viewed, files,
     files_reactions, github_cli, invites, join_requests, memberships, personal_feed, plans,
     plans_editor_windows, plans_files, posts, posts_communities, posts_reactions, projects,
-    projects_commits, projects_rebases, pull_requests, repositories, reviews, reviews_answers,
-    reviews_comments, reviews_messages,
+    projects_commits, projects_rebases, pull_requests, quick_agent, quick_agent_messages,
+    quick_agent_prompt_files, quick_agent_prompts, quick_agent_terminals, repositories, reviews,
+    reviews_answers, reviews_comments, reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -180,6 +181,25 @@ fn app_api() -> Router<AppState> {
             post(agents_terminal_windows::create),
         )
         .route("/api/agents/{id}/terminal", post(agents_terminals::create))
+        .route(
+            "/api/quick_agent",
+            get(quick_agent::get).put(quick_agent::update),
+        )
+        .route("/api/quick_agent/messages", get(quick_agent_messages::list))
+        .route(
+            "/api/quick_agent/prompts",
+            post(quick_agent_prompts::create),
+        )
+        .route(
+            "/api/quick_agent/prompt_files",
+            post(quick_agent_prompt_files::create).layer(DefaultBodyLimit::max(
+                app_core::app::agents_prompt_files::MAX_REQUEST_BYTES,
+            )),
+        )
+        .route(
+            "/api/quick_agent/terminal",
+            post(quick_agent_terminals::create),
+        )
         .route(
             "/api/projects/{id}/agents",
             get(agents::list).post(agents::create),

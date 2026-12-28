@@ -1019,6 +1019,72 @@ export function agentsTerminalsCreate(agentId) {
 }
 
 /**
+ * @typedef {"claude" | "codex" | "custom"} QuickAgentCommand
+ * @typedef {{command: QuickAgentCommand, custom_command: string, working_directory: string, files_directory: string}} QuickAgentSettings
+ * @typedef {{command: QuickAgentCommand, program: "claude" | "codex", terminal: "tmux" | "rex", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, started_at: string}} QuickAgentTerminal
+ * @typedef {{settings: QuickAgentSettings, terminal: QuickAgentTerminal | null, status: AgentLiveStatus | null}} QuickAgent
+ */
+
+// The Quick Agent, one agent always running on the server, which the
+// desktop app's window shows. Each call asks the server at once, by the
+// bearer token alone.
+
+/**
+ * The Quick Agent's settings, and the terminal it runs in with its status
+ * once it has started.
+ * @returns {Promise<QuickAgent>}
+ */
+export function quickAgentGet() {
+  return invoke("quick_agent_get");
+}
+
+/**
+ * Saves the Quick Agent's settings on the server; Restart uses them.
+ * @param {QuickAgentSettings} settings
+ * @returns {Promise<QuickAgent>}
+ */
+export function quickAgentUpdate(settings) {
+  return invoke("quick_agent_update", { settings });
+}
+
+/**
+ * The Quick Agent's live status and messages. The server starts it first
+ * when it isn't running.
+ * @returns {Promise<AgentMessages>}
+ */
+export function quickAgentMessagesList() {
+  return invoke("quick_agent_messages_list");
+}
+
+/**
+ * Types the prompt into the Quick Agent's terminal. Clear sends `/clear`.
+ * @param {PromptNew} prompt
+ * @returns {Promise<void>}
+ */
+export function quickAgentPromptsCreate(prompt) {
+  return invoke("quick_agent_prompts_create", { prompt });
+}
+
+/**
+ * Saves a file pasted, dropped or attached in a prompt to the Quick Agent
+ * in its files directory on the server, and answers its path.
+ * @param {PromptFileNew} file
+ * @returns {Promise<PromptFile>}
+ */
+export function quickAgentPromptFilesCreate(file) {
+  return invoke("quick_agent_prompt_files_create", { file });
+}
+
+/**
+ * Restart: ends the Quick Agent's terminal and starts a new one, as a new
+ * session, with the settings saved.
+ * @returns {Promise<QuickAgent>}
+ */
+export function quickAgentTerminalsCreate() {
+  return invoke("quick_agent_terminals_create");
+}
+
+/**
  * Show in terminal: brings the agent's terminal to the front on the
  * server's machine.
  * @param {string} agentId
@@ -1550,50 +1616,50 @@ export function conflictsDelete(id) {
   return invoke("conflicts_delete", { id });
 }
 
-// The quick picker, the desktop app's second window (../../quick-picker/).
+// The Quick Agent's window, the desktop app's second window
+// (../../quick-picker/), on macOS.
 
-/**
- * A page of the signed-in person's images the clipboard takes whose
- * names contain `name` in any case, newest first: `{total, files}`, as
- * `filesList` answers.
- * @param {{community_id: string, name?: string, offset?: number, limit: number}} filter in the community, at most 500 at once
- */
-export function quickPickerFilesList(filter) {
-  return invoke("quick_picker_files_list", { filter });
-}
-
-/**
- * Copies the file's image, closes the picker and pastes where the person was typing.
- * @param {string} id
- */
-export function quickPickerPaste(id) {
-  return invoke("quick_picker_paste", { id });
-}
-
+/** Closes the Quick Agent's window. */
 export function quickPickerClose() {
   return invoke("quick_picker_close");
 }
 
-/** Closes the picker and brings the app's window to the front, where a sign-in starts. */
+/** Opens the Quick Agent's window near the top of the screen, as its shortcut does. */
+export function quickPickerOpen() {
+  return invoke("quick_picker_open");
+}
+
+/** Closes the window and brings the app's window to the front, where a sign-in starts. */
 export function quickPickerOpenApp() {
   return invoke("quick_picker_open_app");
 }
 
 /**
- * Asks macOS for the Accessibility access pasting needs.
- * @returns {Promise<boolean>} whether it is granted now
+ * The shortcut that opens the Quick Agent's window on this device.
+ * @typedef {{shortcut: string, label: string, error: string | null}} QuickPickerShortcut
+ * @returns {Promise<QuickPickerShortcut>}
  */
-export function quickPickerAccessibilityRequest() {
-  return invoke("quick_picker_accessibility_request");
+export function quickPickerShortcutGet() {
+  return invoke("quick_picker_shortcut_get");
 }
 
 /**
- * Calls back each time the picker opens, with `{accessibility_trusted}`.
- * @param {(opened: {accessibility_trusted: boolean}) => void} callback
+ * Opens the window with another shortcut on this device, like
+ * `control+super+KeyT`.
+ * @param {string} shortcut
+ * @returns {Promise<QuickPickerShortcut>}
+ */
+export function quickPickerShortcutUpdate(shortcut) {
+  return invoke("quick_picker_shortcut_update", { shortcut });
+}
+
+/**
+ * Calls back each time the Quick Agent's window opens.
+ * @param {() => void} callback
  * @returns {() => void} stops listening
  */
 export function onQuickPickerOpened(callback) {
-  const stopping = listen("quick-picker-opened", (event) => callback(event.payload));
+  const stopping = listen("quick-picker-opened", () => callback());
   return () => {
     stopping.then((stop) => stop());
   };

@@ -1945,6 +1945,54 @@ async fn agents_create_with_the_bearer_token_alone_and_list() {
     }
 }
 
+/// Never sends the routes that start the Quick Agent with the bearer
+/// token: they would start a real terminal.
+#[tokio::test]
+async fn quick_agent_routes_take_the_bearer_token_alone_and_save_its_settings() {
+    let router = test_router().await;
+    let cookie = format!("token={}", router.token);
+    for (method, path) in [
+        (Method::GET, "/api/quick_agent"),
+        (Method::PUT, "/api/quick_agent"),
+        (Method::GET, "/api/quick_agent/messages"),
+        (Method::POST, "/api/quick_agent/prompts"),
+        (Method::POST, "/api/quick_agent/prompt_files"),
+        (Method::POST, "/api/quick_agent/terminal"),
+    ] {
+        let body = (method != Method::GET).then(|| json!({ "prompt": "/clear" }));
+        let (status, _, _) =
+            send_with(&router.router, None, Some(&cookie), method, path, body).await;
+        assert_eq!(
+            status,
+            StatusCode::UNAUTHORIZED,
+            "{path}: the cookie is not read"
+        );
+    }
+
+    let (status, quick_agent) = get(&router, "/api/quick_agent").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(quick_agent["settings"]["command"], json!("claude"));
+    assert_eq!(
+        quick_agent["settings"]["files_directory"],
+        json!("~/.arc/quick-agent")
+    );
+    assert_eq!(quick_agent["terminal"], Value::Null);
+
+    let custom = json!({ "command": "custom", "custom_command": " ", "working_directory": "~", "files_directory": "~/q" });
+    let (status, _) = send(&router, Method::PUT, "/api/quick_agent", Some(custom)).await;
+    assert_eq!(
+        status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "a blank custom command"
+    );
+    let codex =
+        json!({ "command": "codex", "working_directory": "/tmp", "files_directory": "~/q" });
+    let (status, saved) = send(&router, Method::PUT, "/api/quick_agent", Some(codex)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(saved["settings"]["command"], json!("codex"));
+    assert_eq!(saved["settings"]["working_directory"], json!("/tmp"));
+}
+
 #[tokio::test]
 async fn pull_requests_match_a_repository_and_fetch_with_the_bearer_token_alone() {
     let router = test_router().await;

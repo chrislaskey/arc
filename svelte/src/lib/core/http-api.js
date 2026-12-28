@@ -1024,6 +1024,72 @@ export function agentsTerminalsCreate(agentId) {
 }
 
 /**
+ * @typedef {"claude" | "codex" | "custom"} QuickAgentCommand
+ * @typedef {{command: QuickAgentCommand, custom_command: string, working_directory: string, files_directory: string}} QuickAgentSettings
+ * @typedef {{command: QuickAgentCommand, program: "claude" | "codex", terminal: "tmux" | "rex", terminal_session_id: string, terminal_block_id: string | null, agent_session_id: string | null, started_at: string}} QuickAgentTerminal
+ * @typedef {{settings: QuickAgentSettings, terminal: QuickAgentTerminal | null, status: AgentLiveStatus | null}} QuickAgent
+ */
+
+// The Quick Agent, one agent always running on the server, which the
+// desktop app's window shows. Each call asks the server at once, by the
+// bearer token alone.
+
+/**
+ * The Quick Agent's settings, and the terminal it runs in with its status
+ * once it has started.
+ * @returns {Promise<QuickAgent>}
+ */
+export function quickAgentGet() {
+  return send("GET", "/api/quick_agent");
+}
+
+/**
+ * Saves the Quick Agent's settings on the server; Restart uses them.
+ * @param {QuickAgentSettings} settings
+ * @returns {Promise<QuickAgent>}
+ */
+export function quickAgentUpdate(settings) {
+  return send("PUT", "/api/quick_agent", settings);
+}
+
+/**
+ * The Quick Agent's live status and messages. The server starts it first
+ * when it isn't running.
+ * @returns {Promise<AgentMessages>}
+ */
+export function quickAgentMessagesList() {
+  return send("GET", "/api/quick_agent/messages");
+}
+
+/**
+ * Types the prompt into the Quick Agent's terminal. Clear sends `/clear`.
+ * @param {PromptNew} prompt
+ * @returns {Promise<void>}
+ */
+export function quickAgentPromptsCreate(prompt) {
+  return send("POST", "/api/quick_agent/prompts", prompt);
+}
+
+/**
+ * Saves a file pasted, dropped or attached in a prompt to the Quick Agent
+ * in its files directory on the server, and answers its path.
+ * @param {PromptFileNew} file
+ * @returns {Promise<PromptFile>}
+ */
+export function quickAgentPromptFilesCreate(file) {
+  return send("POST", "/api/quick_agent/prompt_files", file);
+}
+
+/**
+ * Restart: ends the Quick Agent's terminal and starts a new one, as a new
+ * session, with the settings saved.
+ * @returns {Promise<QuickAgent>}
+ */
+export function quickAgentTerminalsCreate() {
+  return send("POST", "/api/quick_agent/terminal");
+}
+
+/**
  * Show in terminal: brings the agent's terminal to the front on the
  * server's machine.
  * @param {string} agentId
@@ -1598,32 +1664,31 @@ export function conflictsDelete(_id) {
   return Promise.reject(new Error("nothing to let go on the web"));
 }
 
-// The quick picker is the desktop app's: a browser has none.
-
-/** @param {{community_id: string, name?: string, offset?: number, limit: number}} _filter */
-export function quickPickerFilesList(_filter) {
-  return Promise.reject(new Error("the quick picker is the desktop app's"));
-}
-
-/** @param {string} _id */
-export function quickPickerPaste(_id) {
-  return Promise.reject(new Error("the quick picker is the desktop app's"));
-}
+// The Quick Agent's window is the desktop app's: a browser has none.
 
 export function quickPickerClose() {
   return Promise.resolve();
 }
 
-export function quickPickerOpenApp() {
-  return Promise.reject(new Error("the quick picker is the desktop app's"));
+export function quickPickerOpen() {
+  return Promise.reject(new Error("the Quick Agent's window is the desktop app's"));
 }
 
-export function quickPickerAccessibilityRequest() {
-  return Promise.resolve(false);
+export function quickPickerOpenApp() {
+  return Promise.reject(new Error("the Quick Agent's window is the desktop app's"));
+}
+
+export function quickPickerShortcutGet() {
+  return Promise.reject(new Error("the Quick Agent's window is the desktop app's"));
+}
+
+/** @param {string} _shortcut */
+export function quickPickerShortcutUpdate(_shortcut) {
+  return Promise.reject(new Error("the Quick Agent's window is the desktop app's"));
 }
 
 /**
- * @param {(opened: {accessibility_trusted: boolean}) => void} _callback
+ * @param {() => void} _callback
  * @returns {() => void} stops listening
  */
 export function onQuickPickerOpened(_callback) {
