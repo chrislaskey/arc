@@ -128,10 +128,9 @@ mod tests {
             "codex"
         );
         let told = settings.resume_command(AgentProgram::Codex, Some("abc"), "/a b/artifacts");
-        assert!(
-            told.starts_with("codex -c 'developer_instructions=\"The artifacts directory")
-                && told.ends_with(" resume abc"),
-            "{told}"
+        assert_eq!(
+            told,
+            "codex -c \"developer_instructions=$ARC_AGENT_INSTRUCTIONS\" resume abc"
         );
     }
 
