@@ -20,15 +20,16 @@
    * @property {string} description what the page shows, in a sentence or two
    * @property {import("svelte").Snippet<[import("../../lib/core/http-api.js").Project]>} children the section, given the project
    * @property {import("svelte").Snippet} [actions] the section's buttons, beside its title
+   * @property {any} [class] the page's, such as a wider column
    */
 
   /** @type {Props} */
-  let { title, backHref, description: descriptionText, children, actions } = $props();
+  let { title, backHref, description: descriptionText, children, actions, class: class_ } = $props();
 
   const project = loaded(() => currentProjectLoad(pathParams().id), { table: "app_projects" });
 </script>
 
-<PageWithBackground>
+<PageWithBackground class={class_}>
   <PageHeader {actions} {backHref}>
     {title}
     {#snippet description()}{descriptionText}{/snippet}

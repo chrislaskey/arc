@@ -1,32 +1,26 @@
 <!-- The changed files, a rounded section on the right of the Code page,
-     in its sticky column:
-     each file's status, name and line counts. A
-     click scrolls to the file's code. Close hides the panel. -->
+     in its sticky column: a tree of their folders, as GitHub's, with each
+     file's status, name and line counts. A click on a file scrolls to its
+     code; on a folder, hides or shows it. Close hides the panel. -->
 <script>
   import { t } from "ttag";
   import { Icon } from "../../../lib/components/index.js";
+  import FileTree from "../../../lib/arc/components/FileTree.svelte";
+  import { fileTreeBuild } from "../../../lib/arc/file_tree.js";
   import { CHANGE_STYLES, changeLabel, codeFileElementId } from "./change_styles.js";
   import LineCounts from "./LineCounts.svelte";
 
   /**
    * @typedef {Object} Props
-   * @property {import("../../../lib/core/http-api.js").FileChange[]} files
+   * @property {import("../../../lib/core/http-api.js").FileChange[]} files in the order the page draws them
    * @property {() => void} onclose
    */
 
   /** @type {Props} */
   let { files, onclose } = $props();
 
-  /** @param {string} path */
-  function fileName(path) {
-    return path.split("/").pop() ?? path;
-  }
-
-  /** @param {string} path */
-  function directory(path) {
-    const slash = path.lastIndexOf("/");
-    return slash < 0 ? "" : path.slice(0, slash);
-  }
+  let tree = $derived(fileTreeBuild(files, (file) => file.path));
+  let indexByPath = $derived(new Map(files.map((file, index) => [file.path, index])));
 
   /** @param {number} index */
   function scrollToFile(index) {
@@ -48,25 +42,22 @@
       <Icon name="hero-chevron-double-right-micro" class="size-4" />
     </button>
   </div>
-  <ul class="overflow-y-auto p-1.5">
-    {#each files as file, index (file.path)}
-      <li>
+  <div class="overflow-y-auto p-1.5">
+    <FileTree nodes={tree}>
+      {#snippet file(node)}
+        {@const change = node.item}
         <button
           type="button"
-          onclick={() => scrollToFile(index)}
-          title={file.path}
+          onclick={() => scrollToFile(indexByPath.get(change.path) ?? 0)}
+          title={change.path}
           class="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-base-content/5"
         >
-          <span class={["size-2 shrink-0 rounded-full", CHANGE_STYLES[file.status].dot]} title={changeLabel(file.status)}></span>
-          <span class="min-w-0 flex-1 leading-4">
-            <span class="block truncate font-mono text-xs">{fileName(file.path)}</span>
-            {#if directory(file.path)}
-              <span class="block truncate font-mono text-[10px] text-base-content/50">{directory(file.path)}</span>
-            {/if}
-          </span>
-          <LineCounts added={file.added_line_count} removed={file.removed_line_count} />
+          <span class={["size-2 shrink-0 rounded-full", CHANGE_STYLES[change.status].dot]} title={changeLabel(change.status)}></span>
+          <!-- untranslated: a file's name -->
+          <span class="min-w-0 flex-1 truncate font-mono text-xs">{node.name}</span>
+          <LineCounts added={change.added_line_count} removed={change.removed_line_count} />
         </button>
-      </li>
-    {/each}
-  </ul>
+      {/snippet}
+    </FileTree>
+  </div>
 </aside>

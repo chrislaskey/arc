@@ -34,8 +34,8 @@ msgstr ""
 msgid "This step has no page: ${ key }"
 msgstr ""
 
+#: src/lib/layouts/AppHeader.svelte:22
 #: src/lib/layouts/AppHeader.svelte:23
-#: src/lib/layouts/AppHeader.svelte:24
 #: src/lib/layouts/BottomBar.svelte:62
 #: src/settings/presets/SettingsPresetsEditPage.svelte:97
 #: src/settings/projects/SettingsProjectsEditPage.svelte:79
@@ -445,7 +445,7 @@ msgstr ""
 
 #: src/home/HomePage.svelte:41
 #: src/projects/ProjectsShowPage.svelte:62
-#: src/projects/components/ProjectsSectionPage.svelte:26
+#: src/projects/components/ProjectsSectionPage.svelte:28
 msgid "Projects need a connection to the server."
 msgstr ""
 
@@ -521,7 +521,7 @@ msgid "All agents"
 msgstr ""
 
 #: src/projects/ProjectsShowPage.svelte:112
-#: src/projects/code/ProjectsCodeShowPage.svelte:177
+#: src/projects/code/ProjectsCodeShowPage.svelte:187
 msgid "No changes yet."
 msgstr ""
 
@@ -530,7 +530,7 @@ msgid "Open diff"
 msgstr ""
 
 #: src/projects/ProjectsShowPage.svelte:123
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:60
 msgid "No artifacts yet."
 msgstr ""
 
@@ -711,7 +711,7 @@ msgstr ""
 msgid "Resolves its comments and stops its agent"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:182
+#: src/projects/code/ProjectsCodeShowPage.svelte:192
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
 #: src/projects/plans/components/PlanDocument.svelte:161
 #: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:89
@@ -771,13 +771,13 @@ msgid "Ask"
 msgstr ""
 
 #: src/lib/arc/reviews/reviews.js:16
-#: src/projects/code/ProjectsCodeShowPage.svelte:91
+#: src/projects/code/ProjectsCodeShowPage.svelte:92
 #: src/projects/plans/components/PlanDocument.svelte:98
 #, javascript-format
 msgid "Review ${ number }"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:180
+#: src/projects/code/ProjectsCodeShowPage.svelte:190
 #: src/projects/plans/components/PlanDocument.svelte:159
 #, javascript-format
 msgid "Sent ${ name } to its agent. Its answers will show under each comment."
@@ -890,56 +890,56 @@ msgstr[1] ""
 #: src/lib/arc/project_sections.js:61
 #: src/lib/arc/prompt_presets.js:27
 #: src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:157
+#: src/projects/code/ProjectsCodeShowPage.svelte:167
 msgid "Code"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:159
+#: src/projects/code/ProjectsCodeShowPage.svelte:169
 msgid ""
 "What the project's branch changed against its base branch, commits and "
 "uncommitted changes alike. A comment on a line starts a review."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:164
+#: src/projects/code/ProjectsCodeShowPage.svelte:174
 #, javascript-format
 msgid "This project was merged into ${ baseBranch }."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:165
+#: src/projects/code/ProjectsCodeShowPage.svelte:175
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:166
+#: src/projects/code/ProjectsCodeShowPage.svelte:176
 msgid "This project was turned into a branch."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:167
+#: src/projects/code/ProjectsCodeShowPage.svelte:177
 #, javascript-format
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
 "changes to show."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:170
+#: src/projects/code/ProjectsCodeShowPage.svelte:180
 msgid "Reading the changes…"
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:172
+#: src/projects/code/ProjectsCodeShowPage.svelte:182
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:178
+#: src/projects/code/ProjectsCodeShowPage.svelte:188
 #, javascript-format
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr ""
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:198
-#: src/projects/code/ProjectsCodeShowPage.svelte:199
+#: src/projects/code/ProjectsCodeShowPage.svelte:208
+#: src/projects/code/ProjectsCodeShowPage.svelte:209
 msgid "Show the files"
 msgstr ""
 
@@ -1279,12 +1279,12 @@ msgstr ""
 
 #: src/files/FilesIndexPage.svelte:76
 #: src/files/FilesNewPage.svelte:334
-#: src/projects/code/components/CodeFilesPanel.svelte:32
+#: src/projects/code/components/CodeFilesPanel.svelte:26
 msgid "Files"
 msgstr ""
 
-#: src/projects/code/components/CodeFilesPanel.svelte:35
-#: src/projects/code/components/CodeFilesPanel.svelte:36
+#: src/projects/code/components/CodeFilesPanel.svelte:29
+#: src/projects/code/components/CodeFilesPanel.svelte:30
 msgid "Hide the files"
 msgstr ""
 
@@ -1313,24 +1313,36 @@ msgstr ""
 
 #: src/lib/arc/project_sections.js:68
 #: src/lib/arc/prompt_presets.js:28
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:20
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:31
 msgid "Artifacts"
 msgstr ""
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:22
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:33
 msgid ""
 "The plans, screenshots and pages the agents make, in the project's "
 "artifacts directory."
 msgstr ""
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:35
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
+msgid "Folders"
+msgstr ""
+
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:40
+msgid "All files"
+msgstr ""
+
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:58
+msgid "No files in this folder."
+msgstr ""
+
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:59
 #, javascript-format
 msgid "Only the newest ${ count } file is shown."
 msgid_plural "Only the newest ${ count } files are shown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:37
+#: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:61
 msgid "Plans, screenshots and pages the agents make go in:"
 msgstr ""
 
@@ -2351,8 +2363,8 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
+#: src/lib/layouts/AppHeader.svelte:26
 #: src/lib/layouts/AppHeader.svelte:27
-#: src/lib/layouts/AppHeader.svelte:28
 #: src/lib/layouts/BottomBar.svelte:65
 msgid "Forward"
 msgstr ""
@@ -2426,42 +2438,42 @@ msgstr ""
 msgid "Could not switch accounts: ${ reason }"
 msgstr ""
 
-#: src/lib/feeds/feeds_kinds.js:26
+#: src/lib/feeds/feeds_kinds.js:27
 msgid "Someone"
 msgstr ""
 
-#: src/lib/feeds/feeds_kinds.js:27
+#: src/lib/feeds/feeds_kinds.js:28
 msgid "something deleted"
 msgstr ""
 
-#: src/lib/feeds/feeds_kinds.js:31
+#: src/lib/feeds/feeds_kinds.js:32
 #, javascript-format
 msgid "${ name } posted “${ label }”"
 msgstr ""
 
-#: src/lib/feeds/feeds_kinds.js:33
+#: src/lib/feeds/feeds_kinds.js:34
 #, javascript-format
 msgid "${ name } added the file ${ label }"
 msgstr ""
 
-#: src/lib/feeds/feeds_kinds.js:37
+#: src/lib/feeds/feeds_kinds.js:38
 #, javascript-format
 msgid "${ name } and ${ others } other reacted ${ reactions } to “${ label }”"
 msgid_plural "${ name } and ${ others } others reacted ${ reactions } to “${ label }”"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lib/feeds/feeds_kinds.js:43
+#: src/lib/feeds/feeds_kinds.js:44
 #, javascript-format
 msgid "${ name } reacted ${ reactions } to “${ label }”"
 msgstr ""
 
-#: src/lib/feeds/feeds_kinds.js:47
+#: src/lib/feeds/feeds_kinds.js:48
 #, javascript-format
 msgid "${ name } commented on “${ label }”: ${ body }"
 msgstr ""
 
-#: src/lib/feeds/feeds_kinds.js:50
+#: src/lib/feeds/feeds_kinds.js:51
 #, javascript-format
 msgid "${ name } did something new"
 msgstr ""

@@ -28,6 +28,7 @@
   import ReviewsPanel from "../../lib/arc/reviews/ReviewsPanel.svelte";
   import ReviewsSubmitBar from "../../lib/arc/reviews/ReviewsSubmitBar.svelte";
   import { reviewCommentElementId, reviewName } from "../../lib/arc/reviews/reviews.js";
+  import { fileTreeBuild, fileTreeFiles } from "../../lib/arc/file_tree.js";
 
   const projectId = pathParams().id;
   const changes = loaded(() => codeChangesList(projectId), { table: "app_projects" });
@@ -158,6 +159,15 @@
     await changes.reload();
   }
 
+  /**
+   * The files in the order of the files panel's tree, so its files and
+   * the code read in the same order.
+   * @param {import("../../lib/core/http-api.js").FileChange[]} files
+   */
+  function filesInTreeOrder(files) {
+    return fileTreeFiles(fileTreeBuild(files, (file) => file.path)).map((node) => node.item);
+  }
+
   /** @param {import("../../lib/core/http-api.js").Project} project */
   function gitFinished(project) {
     gitMessage = "";
@@ -167,6 +177,7 @@
 </script>
 
 <ProjectsSectionPage
+  class="max-w-[1280px]"
   title={t`Code`}
   backHref={projectsShowUrl(pathParams().id)}
   description={t`What the project's branch changed against its base branch, commits and uncommitted changes alike. A comment on a line starts a review.`}
@@ -204,7 +215,7 @@
       {#if changes.loading}
         <Text tone="muted">{t`Reading the changes…`}</Text>
       {:else if changes.value}
-        {@const files = changes.value.files}
+        {@const files = filesInTreeOrder(changes.value.files)}
         <div class="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           {#if changes.value.git}<GitStatusLine git={changes.value.git} />{/if}
           {#if files.length > 0}
@@ -265,7 +276,7 @@
             </div>
             {#if filesOpen}
               <div
-                class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-64 shrink-0 flex-col gap-4 max-sm:static max-sm:order-first max-sm:max-h-none max-sm:w-full"
+                class="sticky top-4 flex max-h-[calc(100vh-2rem)] w-72 shrink-0 flex-col gap-4 max-sm:static max-sm:order-first max-sm:max-h-none max-sm:w-full"
               >
                 <CodeFilesPanel {files} onclose={() => (filesOpen = false)} />
                 {#if shownReviews.length > 0}
