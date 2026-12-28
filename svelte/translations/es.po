@@ -149,7 +149,7 @@ msgid "Presets"
 msgstr "Predefinidos"
 
 #: src/lib/layouts/BottomBar.svelte:52
-#: src/quick-picker/QuickPickerPage.svelte:142
+#: src/quick-picker/QuickPickerPage.svelte:154
 #: src/settings/SettingsIndexPage.svelte:46
 #: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:107
 msgid "Quick agent"
@@ -249,9 +249,14 @@ msgid "Working directory"
 msgstr "Directorio de trabajo"
 
 #: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:130
-msgid "Where it starts, on the server. A full path, starting with / or ~/."
+msgid ""
+"Where it starts, on the server, created when missing. A full path, starting "
+"with / or ~/. Not ~ itself: Claude Code asks again at each start whether to "
+"trust the home folder."
 msgstr ""
-"Dónde empieza, en el servidor. Una ruta completa, que empiece por / o ~/."
+"Dónde empieza, en el servidor; se crea si no existe. Una ruta completa, que "
+"empiece por / o ~/. No ~ en sí: Claude Code pregunta de nuevo en cada inicio "
+"si confiar en la carpeta personal."
 
 #: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:131
 msgid "Files directory"
@@ -395,45 +400,63 @@ msgstr "Quitar"
 msgid "Add a preset"
 msgstr "Añadir un predefinido"
 
-#: src/quick-picker/QuickPickerPage.svelte:45
+#: src/quick-picker/QuickPickerPage.svelte:48
 msgid "The Quick Agent's terminal is gone. It starts again in a few seconds."
 msgstr ""
 "La terminal del agente rápido ya no existe. Vuelve a empezar en unos "
 "segundos."
 
-#: src/quick-picker/QuickPickerPage.svelte:47
+#: src/quick-picker/QuickPickerPage.svelte:50
 msgid "The Quick Agent isn't running in its terminal. Restart it in Settings."
 msgstr ""
 "El agente rápido no se está ejecutando en su terminal. Reinícialo en Ajustes."
 
+#: src/quick-picker/QuickPickerPage.svelte:157
+msgid "Brings its terminal to the front, as when it asks something there"
+msgstr "Trae su terminal al frente, como cuando pregunta algo allí"
+
+#: src/quick-picker/QuickPickerPage.svelte:159
+#: src/quick-picker/QuickPickerPage.svelte:162
+msgid "Show terminal"
+msgstr "Mostrar terminal"
+
+#: src/quick-picker/QuickPickerPage.svelte:160
+msgid ""
+"The Quick Agent isn't reporting a status. It may be waiting for an answer in "
+"its terminal, as when Claude Code asks whether to trust a folder."
+msgstr ""
+"El Agente rápido no informa de su estado. Puede que esté esperando una "
+"respuesta en su terminal, como cuando Claude Code pregunta si confiar en "
+"una carpeta."
+
 #: src/projects/agents/ProjectsAgentsShowPage.svelte:111
-#: src/quick-picker/QuickPickerPage.svelte:146
+#: src/quick-picker/QuickPickerPage.svelte:165
 msgid "No messages yet."
 msgstr "Aún no hay mensajes."
 
-#: src/quick-picker/QuickPickerPage.svelte:147
+#: src/quick-picker/QuickPickerPage.svelte:166
 msgid "Ask anything. The Quick Agent keeps running when this window closes."
 msgstr ""
 "Pregunta lo que quieras. El agente rápido sigue en ejecución cuando se "
 "cierra esta ventana."
 
-#: src/quick-picker/QuickPickerPage.svelte:155
+#: src/quick-picker/QuickPickerPage.svelte:174
 msgid "Sends /clear: the agent starts a new conversation."
 msgstr "Envía /clear: el agente empieza una conversación nueva."
 
-#: src/quick-picker/QuickPickerPage.svelte:158
+#: src/quick-picker/QuickPickerPage.svelte:177
 msgid "Clearing…"
 msgstr "Limpiando…"
 
-#: src/quick-picker/QuickPickerPage.svelte:158
+#: src/quick-picker/QuickPickerPage.svelte:177
 msgid "Clear"
 msgstr "Limpiar"
 
-#: src/quick-picker/QuickPickerPage.svelte:159
+#: src/quick-picker/QuickPickerPage.svelte:178
 msgid "Log in to Arc to ask the Quick Agent."
 msgstr "Inicia sesión en Arc para preguntar al agente rápido."
 
-#: src/quick-picker/QuickPickerPage.svelte:161
+#: src/quick-picker/QuickPickerPage.svelte:180
 msgid "Open Arc"
 msgstr "Abrir Arc"
 
@@ -477,7 +500,7 @@ msgid "All plans"
 msgstr "Todos los planes"
 
 #: src/projects/ProjectsShowPage.svelte:78
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:30
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
@@ -1480,7 +1503,7 @@ msgstr ""
 "uno en su propia terminal, con lo que hace cada uno ahora. Se actualiza cada "
 "2 segundos."
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:32
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 "Un agente trabaja en el worktree de este proyecto, en su propia terminal."
@@ -2521,24 +2544,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1378
+#: src/lib/core/http-api.js:1387
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1807
+#: src/lib/core/http-api.js:1816
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1811
+#: src/lib/core/http-api.js:1820
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1815
+#: src/lib/core/http-api.js:1824
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1397
+#: src/lib/core/http-api.js:1406
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -4462,6 +4485,10 @@ msgstr "Todos"
 msgctxt "verb"
 msgid "Post"
 msgstr "Publicar"
+
+#~ msgid "Where it starts, on the server. A full path, starting with / or ~/."
+#~ msgstr ""
+#~ "Dónde empieza, en el servidor. Una ruta completa, que empiece por / o ~/."
 
 #~ msgid "Search images by name…"
 #~ msgstr "Buscar imágenes por nombre…"

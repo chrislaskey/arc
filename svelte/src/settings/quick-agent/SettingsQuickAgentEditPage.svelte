@@ -16,7 +16,7 @@
   import { Button, ConfirmDialog, ErrorMessage, Heading, Input, Label, Page, Select, Text } from "../../lib/components/index.js";
 
   /** @type {import("../../lib/core/http-api.js").QuickAgentSettings} */
-  let settings = $state({ command: "claude", custom_command: "", working_directory: "~", files_directory: "~/.arc/quick-agent" });
+  let settings = $state({ command: "claude", custom_command: "", working_directory: "~/.arc", files_directory: "~/.arc/quick-agent" });
   let saving = $state(false);
   let saveError = $state("");
   let saved = $state(false);
@@ -165,8 +165,8 @@
       {/if}
       <Label text={t`Working directory`}>
         <!-- untranslated: a path -->
-        <Input bind:value={settings.working_directory} class="font-mono" placeholder="~" spellcheck="false" />
-        <Text tone="muted" size="sm">{t`Where it starts, on the server. A full path, starting with / or ~/.`}</Text>
+        <Input bind:value={settings.working_directory} class="font-mono" placeholder="~/.arc" spellcheck="false" />
+        <Text tone="muted" size="sm">{t`Where it starts, on the server, created when missing. A full path, starting with / or ~/. Not ~ itself: Claude Code asks again at each start whether to trust the home folder.`}</Text>
       </Label>
       <Label text={t`Files directory`}>
         <!-- untranslated: a path -->

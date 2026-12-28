@@ -49,6 +49,7 @@ pub mod quick_agent;
 pub mod quick_agent_messages;
 pub mod quick_agent_prompt_files;
 pub mod quick_agent_prompts;
+pub mod quick_agent_terminal_windows;
 pub mod quick_agent_terminals;
 pub mod reactions;
 pub mod repositories;

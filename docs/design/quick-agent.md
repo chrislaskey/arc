@@ -18,7 +18,9 @@ artifacts directory). Built 2026-12-27.
 - **Its terminal** is a Rex session labelled `Arc`, window `Quick
   agent`, when Rex is installed on the server. Otherwise it is a tmux
   session named `arc-quick-agent` (numbered when taken).
-- **It starts** in the working directory, by default `~`. Files pasted,
+- **It starts** in the working directory, by default `~/.arc`, created
+  when missing. Not `~`: Claude Code asks again at each start whether to
+  trust the home folder, and its Yes lasts one session. Files pasted,
   dropped or attached go in its files directory, by default
   `~/.arc/quick-agent/`: images in `prompt-images/`, other files in
   `prompt-files/`, as for project agents. The directory is in

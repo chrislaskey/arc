@@ -1085,6 +1085,15 @@ export function quickAgentTerminalsCreate() {
 }
 
 /**
+ * Show terminal: brings the Quick Agent's terminal to the front on the
+ * server's machine.
+ * @returns {Promise<TerminalWindow>}
+ */
+export function quickAgentTerminalWindowsCreate() {
+  return invoke("quick_agent_terminal_windows_create");
+}
+
+/**
  * Show in terminal: brings the agent's terminal to the front on the
  * server's machine.
  * @param {string} agentId

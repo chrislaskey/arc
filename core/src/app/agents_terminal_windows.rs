@@ -48,7 +48,12 @@ pub async fn create_on_device(
     Ok(serde_json::from_value(answer)?)
 }
 
-async fn create_for(agent: &Agent, settings: &AgentSettings) -> Result<TerminalWindow, AgentError> {
+/// Brings `agent`'s terminal to the front, with the terminal settings
+/// given. The Quick Agent's window uses it too.
+pub(crate) async fn create_for(
+    agent: &Agent,
+    settings: &AgentSettings,
+) -> Result<TerminalWindow, AgentError> {
     let terminal_error = |error: String| AgentError::Terminal(error);
     let outcome = match agent.terminal {
         AgentTerminal::Tmux => {

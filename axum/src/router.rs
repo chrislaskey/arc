@@ -29,8 +29,9 @@ use crate::app::{
     files_reactions, github_cli, invites, join_requests, memberships, personal_feed, plans,
     plans_editor_windows, plans_files, posts, posts_communities, posts_reactions, projects,
     projects_commits, projects_rebases, pull_requests, quick_agent, quick_agent_messages,
-    quick_agent_prompt_files, quick_agent_prompts, quick_agent_terminals, repositories, reviews,
-    reviews_answers, reviews_comments, reviews_messages,
+    quick_agent_prompt_files, quick_agent_prompts, quick_agent_terminal_windows,
+    quick_agent_terminals, repositories, reviews, reviews_answers, reviews_comments,
+    reviews_messages,
 };
 use crate::state::AppState;
 use crate::sync;
@@ -199,6 +200,10 @@ fn app_api() -> Router<AppState> {
         .route(
             "/api/quick_agent/terminal",
             post(quick_agent_terminals::create),
+        )
+        .route(
+            "/api/quick_agent/terminal_window",
+            post(quick_agent_terminal_windows::create),
         )
         .route(
             "/api/projects/{id}/agents",

@@ -152,7 +152,7 @@ msgid "Presets"
 msgstr ""
 
 #: src/lib/layouts/BottomBar.svelte:52
-#: src/quick-picker/QuickPickerPage.svelte:142
+#: src/quick-picker/QuickPickerPage.svelte:154
 #: src/settings/SettingsIndexPage.svelte:46
 #: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:107
 msgid "Quick agent"
@@ -247,7 +247,10 @@ msgid "Working directory"
 msgstr ""
 
 #: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:130
-msgid "Where it starts, on the server. A full path, starting with / or ~/."
+msgid ""
+"Where it starts, on the server, created when missing. A full path, starting "
+"with / or ~/. Not ~ itself: Claude Code asks again at each start whether to "
+"trust the home folder."
 msgstr ""
 
 #: src/settings/quick-agent/SettingsQuickAgentEditPage.svelte:131
@@ -383,40 +386,55 @@ msgstr ""
 msgid "Add a preset"
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:45
+#: src/quick-picker/QuickPickerPage.svelte:48
 msgid "The Quick Agent's terminal is gone. It starts again in a few seconds."
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:47
+#: src/quick-picker/QuickPickerPage.svelte:50
 msgid "The Quick Agent isn't running in its terminal. Restart it in Settings."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsShowPage.svelte:111
-#: src/quick-picker/QuickPickerPage.svelte:146
-msgid "No messages yet."
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:147
-msgid "Ask anything. The Quick Agent keeps running when this window closes."
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:155
-msgid "Sends /clear: the agent starts a new conversation."
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:158
-msgid "Clearing…"
-msgstr ""
-
-#: src/quick-picker/QuickPickerPage.svelte:158
-msgid "Clear"
+#: src/quick-picker/QuickPickerPage.svelte:157
+msgid "Brings its terminal to the front, as when it asks something there"
 msgstr ""
 
 #: src/quick-picker/QuickPickerPage.svelte:159
+#: src/quick-picker/QuickPickerPage.svelte:162
+msgid "Show terminal"
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:160
+msgid ""
+"The Quick Agent isn't reporting a status. It may be waiting for an answer "
+"in its terminal, as when Claude Code asks whether to trust a folder."
+msgstr ""
+
+#: src/projects/agents/ProjectsAgentsShowPage.svelte:111
+#: src/quick-picker/QuickPickerPage.svelte:165
+msgid "No messages yet."
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:166
+msgid "Ask anything. The Quick Agent keeps running when this window closes."
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:174
+msgid "Sends /clear: the agent starts a new conversation."
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:177
+msgid "Clearing…"
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:177
+msgid "Clear"
+msgstr ""
+
+#: src/quick-picker/QuickPickerPage.svelte:178
 msgid "Log in to Arc to ask the Quick Agent."
 msgstr ""
 
-#: src/quick-picker/QuickPickerPage.svelte:161
+#: src/quick-picker/QuickPickerPage.svelte:180
 msgid "Open Arc"
 msgstr ""
 
@@ -462,7 +480,7 @@ msgid "All plans"
 msgstr ""
 
 #: src/projects/ProjectsShowPage.svelte:78
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:30
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
 msgid "No agents yet."
 msgstr ""
 
@@ -1404,7 +1422,7 @@ msgid ""
 "its own, with what each is doing now. Refreshes every 2 seconds."
 msgstr ""
 
-#: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
+#: src/projects/agents/ProjectsAgentsIndexPage.svelte:32
 msgid "An agent works in this project's worktree, in a terminal of its own."
 msgstr ""
 
@@ -2420,24 +2438,24 @@ msgstr ""
 msgid "Connect a new way to log in on the website. It then works in the app too."
 msgstr ""
 
-#: src/lib/core/http-api.js:1378
+#: src/lib/core/http-api.js:1387
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr ""
 
-#: src/lib/core/http-api.js:1807
+#: src/lib/core/http-api.js:1816
 msgid "On the web, plans and products are bought through Stripe"
 msgstr ""
 
-#: src/lib/core/http-api.js:1811
+#: src/lib/core/http-api.js:1820
 msgid "Restoring purchases is in the iPhone app"
 msgstr ""
 
-#: src/lib/core/http-api.js:1815
+#: src/lib/core/http-api.js:1824
 msgid "A plan from a phone's store is managed on the phone"
 msgstr ""
 
-#: src/lib/core/http-api.js:1397
+#: src/lib/core/http-api.js:1406
 msgid "Could not copy the image"
 msgstr ""
 

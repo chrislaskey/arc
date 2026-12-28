@@ -180,6 +180,7 @@ pub fn run() {
             app::quick_agent_messages::quick_agent_messages_list,
             app::quick_agent_prompts::quick_agent_prompts_create,
             app::quick_agent_prompt_files::quick_agent_prompt_files_create,
+            app::quick_agent_terminal_windows::quick_agent_terminal_windows_create,
             app::quick_agent_terminals::quick_agent_terminals_create,
             app::agents_statuses::agents_statuses_list,
             app::posts::posts_get,

@@ -1,9 +1,11 @@
 <!-- The Quick Agent's window in the desktop app, opened by its shortcut,
      ⌃⌘T unless changed, or the header's link
-     (../../../tauri/src/quick_picker/): the Quick Agent's status and
-     messages, read from its transcript on the server's machine
+     (../../../tauri/src/quick_picker/): the Quick Agent's status, its
+     model and messages, read from its transcript on the server's machine
      (core/src/app/quick_agent_messages.rs), and below them the prompt
-     form, the Agents page's, without its presets. Send types the prompt
+     form, the Agents page's, without its presets. Show terminal brings
+     its terminal to the front, as when it waits for an answer there,
+     which the window suggests while it reports no status. Send types the prompt
      into the agent's terminal and keeps the window open; Clear sends
      /clear, which starts a new conversation. Files pasted, dropped or
      attached are saved in its files directory on the server. The
@@ -20,11 +22,12 @@
     quickAgentMessagesList,
     quickAgentPromptFilesCreate,
     quickAgentPromptsCreate,
+    quickAgentTerminalWindowsCreate,
     quickPickerClose,
     quickPickerOpenApp,
   } from "../lib/core/index.js";
   import { errorMessageOf } from "../lib/error_message.js";
-  import { Button, ErrorMessage, Heading, Text } from "../lib/components/index.js";
+  import { Badge, Button, ErrorMessage, Heading, Link, Text } from "../lib/components/index.js";
   import AgentMessage from "../projects/agents/components/AgentMessage.svelte";
   import AgentStatusBadge from "../projects/agents/components/AgentStatusBadge.svelte";
   import PromptForm from "../projects/agents/components/PromptForm.svelte";
@@ -53,6 +56,8 @@
 
   let transcript = $derived(messages?.transcript ?? null);
   let liveStatus = $derived(messages?.status.status);
+  /** Claude Code reports no status while a question in its terminal waits. */
+  let mayBeWaiting = $derived(liveStatus === "running" || liveStatus === "no_agent");
   let promptDisabledReason = $derived(
     liveStatus === "stopped"
       ? t`The Quick Agent's terminal is gone. It starts again in a few seconds.`
@@ -123,6 +128,15 @@
     return saved.path;
   }
 
+  async function showTerminal() {
+    try {
+      await quickAgentTerminalWindowsCreate();
+      loadError = "";
+    } catch (problem) {
+      loadError = errorMessageOf(problem);
+    }
+  }
+
   async function openApp() {
     try {
       await quickPickerOpenApp();
@@ -157,7 +171,20 @@
     <header class="flex items-center gap-2">
       <Heading level={1} class="text-base">{t`Quick agent`}</Heading>
       <AgentStatusBadge status={messages?.status ?? null} />
+      {#if transcript?.model}
+        <!-- untranslated: a model's id or name -->
+        <Badge tone="ghost" class="font-mono">{transcript.model}</Badge>
+      {/if}
+      <Button variant="ghost" size="sm" class="ml-auto" title={t`Brings its terminal to the front, as when it asks something there`} onclick={showTerminal}>
+        {t`Show terminal`}
+      </Button>
     </header>
+    {#if mayBeWaiting}
+      <Text tone="muted" size="sm">
+        {t`The Quick Agent isn't reporting a status. It may be waiting for an answer in its terminal, as when Claude Code asks whether to trust a folder.`}
+        <Link size="sm" onclick={showTerminal}>{t`Show terminal`}</Link>
+      </Text>
+    {/if}
     <div class="quick-agent-messages" bind:this={scroller}>
       <ErrorMessage message={loadError} />
       {#if transcript?.messages.length}

@@ -5,9 +5,11 @@
 //! settings and its terminal's ids are kept in the server's own
 //! `device_settings`, under keys of its own. It runs in a Rex session
 //! labelled `Arc` when Rex is installed, else in a tmux session named
-//! `arc-quick-agent`. It starts in the working directory, by default the
-//! home directory, and keeps the files pasted to it in its files
-//! directory, by default `~/.arc/quick-agent`, which it is told of.
+//! `arc-quick-agent`. It starts in the working directory, by default
+//! `~/.arc`, not the home directory, where Claude Code asks again at each
+//! start whether to trust the folder. It keeps the files pasted to it in
+//! its files directory, by default `~/.arc/quick-agent`, which it is told
+//! of. Both are created when missing.
 //!
 //! The server starts it the first time the window asks for it, and from
 //! then on `QuickAgentKeeper` starts it again whenever its terminal is
@@ -49,7 +51,7 @@ pub const TMUX_SESSION_NAME: &str = "arc-quick-agent";
 /// The variable its files directory is set in.
 const FILES_DIRECTORY_VARIABLE: &str = "ARC_QUICK_AGENT_DIRECTORY";
 /// The working directory it starts in when none is set.
-const DEFAULT_WORKING_DIRECTORY: &str = "~";
+const DEFAULT_WORKING_DIRECTORY: &str = "~/.arc";
 /// The files directory it keeps when none is set.
 const DEFAULT_FILES_DIRECTORY: &str = "~/.arc/quick-agent";
 /// How often the keeper looks for its terminal.
@@ -256,7 +258,9 @@ pub(crate) async fn settings_get(
 }
 
 /// The terminal it was last started in, if it ever was.
-async fn terminal_get(deployment: &Deployment) -> Result<Option<QuickAgentTerminal>, AgentError> {
+pub(crate) async fn terminal_get(
+    deployment: &Deployment,
+) -> Result<Option<QuickAgentTerminal>, AgentError> {
     let mut tx = deployment.begin().await?;
     let stored = device_settings::get_stored(&mut tx, TERMINAL_KEY).await?;
     tx.commit().await?;
@@ -397,14 +401,14 @@ async fn start(
         _ => None,
     };
     let files_directory = expanded(&settings.files_directory);
-    tokio::fs::create_dir_all(&files_directory)
-        .await
-        .map_err(|error| {
-            AgentError::Terminal(format!(
-                "could not create {}: {error}",
-                files_directory.display()
-            ))
-        })?;
+    let working_directory = expanded(&settings.working_directory);
+    for directory in [&files_directory, &working_directory] {
+        tokio::fs::create_dir_all(directory)
+            .await
+            .map_err(|error| {
+                AgentError::Terminal(format!("could not create {}: {error}", directory.display()))
+            })?;
+    }
     let command = command_of(
         settings,
         agent_settings,
@@ -418,7 +422,6 @@ async fn start(
             &instructions(&files_directory),
         )),
     };
-    let working_directory = expanded(&settings.working_directory);
     let started = start_terminal(
         agent_settings,
         &working_directory,

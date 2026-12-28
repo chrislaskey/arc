@@ -131,6 +131,7 @@ export const quickAgentUpdate = core.quickAgentUpdate;
 export const quickAgentMessagesList = core.quickAgentMessagesList;
 export const quickAgentPromptsCreate = core.quickAgentPromptsCreate;
 export const quickAgentPromptFilesCreate = core.quickAgentPromptFilesCreate;
+export const quickAgentTerminalWindowsCreate = core.quickAgentTerminalWindowsCreate;
 export const quickAgentTerminalsCreate = core.quickAgentTerminalsCreate;
 export const postsList = core.postsList;
 export const postsGet = core.postsGet;
