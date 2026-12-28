@@ -383,15 +383,49 @@ pub(crate) async fn close_with(
         .iter()
         .filter(|comment| comment.resolved_at.is_none())
     {
-        reviews_comments::resolve(deployment, user, comment.id, true).await?;
+        reviews_comments::resolve_with(deployment, user, comment.id, true, settings.clone())
+            .await?;
     }
     if let Some(agent_id) = shown.review.agent_id {
-        match agents::delete_with(deployment, user, agent_id, settings).await {
-            Ok(()) | Err(AgentError::NotFound { .. }) => {}
-            Err(error) => return Err(error.into()),
-        }
+        agent_stopped(deployment, user, agent_id, settings).await?;
     }
     get(deployment, user, id).await
+}
+
+/// Stops the agent of the user's sent plan review once its comments are
+/// all resolved: the review is then closed.
+pub(crate) async fn stop_plan_agent_when_resolved(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+    settings: Option<AgentSettings>,
+) -> Result<(), ReviewError> {
+    let shown = get(deployment, user, id).await?;
+    let review = &shown.review;
+    let closed = review.plan.is_some()
+        && review.user_id == user.id
+        && review.submitted_at.is_some()
+        && shown
+            .comments
+            .iter()
+            .all(|comment| comment.resolved_at.is_some());
+    match review.agent_id {
+        Some(agent_id) if closed => agent_stopped(deployment, user, agent_id, settings).await,
+        _ => Ok(()),
+    }
+}
+
+/// Stops the agent, when it still runs.
+async fn agent_stopped(
+    deployment: &Deployment,
+    user: &User,
+    agent_id: Uuid,
+    settings: Option<AgentSettings>,
+) -> Result<(), ReviewError> {
+    match agents::delete_with(deployment, user, agent_id, settings).await {
+        Ok(()) | Err(AgentError::NotFound { .. }) => Ok(()),
+        Err(error) => Err(error.into()),
+    }
 }
 
 /// The review as it travels on the wire.
@@ -844,6 +878,60 @@ mod tests {
                 .await
                 .expect("listed");
             assert_eq!(agents.len(), 1, "one agent, for the one review sent");
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn reviews_resolving_a_plan_review_s_last_comment_stops_its_agent() {
+        if !tmux_installed().await {
+            return;
+        }
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("a folder");
+            let terminals = TestServer::start("reviews-plan-resolved");
+            let deployment = server(database);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = changed_project(&deployment, &alice, folder.path()).await;
+            let plan_folder =
+                std::path::Path::new(&project.artifacts_directory).join("plans/plans-in-arc");
+            std::fs::create_dir_all(&plan_folder).expect("a folder");
+            std::fs::write(
+                plan_folder.join("plan.md"),
+                "# Plan\n\n- [ ] One\n- [ ] Two\n",
+            )
+            .expect("written");
+            let on_plan = |line: i32| reviews_comments::ReviewCommentNew {
+                plan: Some("plans-in-arc".to_string()),
+                path: "plan.md".to_string(),
+                line,
+                end_line: None,
+                body: "Why?".to_string(),
+            };
+            let first = reviews_comments::create(&deployment, &alice, project.id, &on_plan(3))
+                .await
+                .expect("a comment");
+            let last = reviews_comments::create(&deployment, &alice, project.id, &on_plan(4))
+                .await
+                .expect("another");
+            let settings = || Some(test_settings(&terminals));
+            let sent = submit_with(&deployment, &alice, first.review_id, &note(""), settings())
+                .await
+                .expect("submitted");
+            let agent_id = sent.review.agent_id.expect("an agent");
+
+            reviews_comments::resolve_with(&deployment, &alice, first.id, true, settings())
+                .await
+                .expect("one resolved");
+            assert!(agents::get(&deployment, &alice, agent_id).await.is_ok());
+            reviews_comments::resolve_with(&deployment, &alice, last.id, true, settings())
+                .await
+                .expect("the last resolved");
+
+            assert!(matches!(
+                agents::get(&deployment, &alice, agent_id).await,
+                Err(AgentError::NotFound { .. })
+            ));
         })
         .await;
     }

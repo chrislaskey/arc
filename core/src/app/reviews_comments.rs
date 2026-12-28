@@ -17,10 +17,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use crate::app::agents::AgentSettings;
 use crate::app::artifacts;
 use crate::app::plans;
 use crate::app::projects;
-use crate::app::reviews::{GIT_REFUSAL, ReviewError, refused};
+use crate::app::reviews::{self, GIT_REFUSAL, ReviewError, refused};
 use crate::data::app_events::{self, Conflicts, Event, EventKind, Fields};
 use crate::data::app_projects::{self, ProjectStatus};
 use crate::data::app_reviews::{self, AcceptedReview, Review};
@@ -132,12 +133,25 @@ pub async fn delete(deployment: &Deployment, user: &User, id: Uuid) -> Result<()
 }
 
 /// Marks the user's comment resolved, or not resolved again, once its
-/// review was submitted.
+/// review was submitted. Resolving the last comment of the user's plan
+/// review stops its agent.
 pub async fn resolve(
     deployment: &Deployment,
     user: &User,
     id: Uuid,
     resolved: bool,
+) -> Result<ReviewComment, ReviewError> {
+    resolve_with(deployment, user, id, resolved, None).await
+}
+
+/// `resolve`, with the terminal settings given, or detected on the
+/// server when none are.
+pub(crate) async fn resolve_with(
+    deployment: &Deployment,
+    user: &User,
+    id: Uuid,
+    resolved: bool,
+    settings: Option<AgentSettings>,
 ) -> Result<ReviewComment, ReviewError> {
     let comment = get(deployment, user, id).await?;
     if comment.resolved_at.is_some() == resolved {
@@ -149,7 +163,12 @@ pub async fn resolve(
         json!({ "resolved_at": comment.resolved_at }),
         json!({ "resolved_at": resolved_at }),
     );
-    written(deployment, user, event).await?.comment()
+    let changed = written(deployment, user, event).await?.comment()?;
+    if resolved {
+        reviews::stop_plan_agent_when_resolved(deployment, user, comment.review_id, settings)
+            .await?;
+    }
+    Ok(changed)
 }
 
 /// The event that changes the comment from `base` to `changes`.
