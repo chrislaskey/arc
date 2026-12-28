@@ -1,14 +1,15 @@
-<!-- A project's overview, at /projects/:id: its name, repository, branch
-     and the branch it started from, status and worktree, then a panel
-     each for its Plans, Agents, Code and Artifacts, linking to their pages
+<!-- A project's overview, at /projects/:id: its name and a sentence
+     about the page, then a Details panel with its repository, branch and
+     the branch it started from, status and worktree, then a panel each
+     for its Plans, Agents, Code and Artifacts, linking to their pages
      (see mockup 8 in docs/suggestions/arc-projects-and-review.md). The
      Plans panel lists the last changed plans with their open counts, and
      New opens the New plan page, asked again as artifacts are. The Agents
      panel lists the agents with their live status, asked again every 2
      seconds while the page is visible, and New opens the New agent
      page. The Artifacts panel lists the newest files, asked again every
-     few seconds. Beside the description, the Actions menu: the Code
-     page's Git menu, read from the worktree's git status
+     few seconds. Beside the title, the Actions menu: the Code page's Git
+     menu, read from the worktree's git status
      (core/src/app/projects_git_statuses.rs), or Close in Arc only when
      the worktree's folder is gone. -->
 <script>
@@ -22,6 +23,7 @@
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
+  import { projectStatusLabel } from "../lib/arc/project_statuses.js";
   import {
     homeUrl,
     projectsAgentsNewUrl,
@@ -59,11 +61,6 @@
 
   let sections = $derived(Object.fromEntries(projectSections(id).map((section) => [section.id, section])));
 
-  /** @param {string} status */
-  function statusLabel(status) {
-    return status === "active" ? t`Active` : status;
-  }
-
   /** @param {string} message */
   async function actionChanged(message) {
     actionMessage = message;
@@ -87,15 +84,7 @@
     <PageHeader backHref={homeUrl()}>
       {shown.name}
       {#snippet description()}
-        <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <!-- untranslated: a repository, branch names and a path -->
-          <span class="inline-flex items-center gap-1 font-mono text-sm">
-            <Icon name="hero-arrows-right-left-micro" class="size-4" />
-            {folderNameOf(shown.repository_path)} · {shown.branch} → {shown.base_branch}
-          </span>
-          <Badge tone="primary">{statusLabel(shown.status)}</Badge>
-          <span class="font-mono text-sm text-base-content/60">{shown.worktree_path}</span>
-        </span>
+        {t`One feature on a branch of its own: its plans, agents, code and artifacts.`}
       {/snippet}
       {#snippet actions()}
         {#if shown.status === "active" && gitStatus.value}
@@ -115,6 +104,27 @@
     {#if actionMessage}
       <Alert tone="success" class="mb-3">{actionMessage}</Alert>
     {/if}
+
+    <Panel as="section" class="mb-4">
+      <Heading>{t`Details`}</Heading>
+      <dl class="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-6 gap-y-2">
+        <dt><Text tone="muted" size="sm">{t`Status`}</Text></dt>
+        <dd><Badge>{projectStatusLabel(shown.status)}</Badge></dd>
+        <dt><Text tone="muted" size="sm">{t`Repository`}</Text></dt>
+        <!-- untranslated: a repository, branch names and a path -->
+        <dd><Text size="sm" class="truncate font-mono" title={shown.repository_path}>{folderNameOf(shown.repository_path)}</Text></dd>
+        <dt><Text tone="muted" size="sm">{t`Branch`}</Text></dt>
+        <dd>
+          <Text size="sm" class="inline-flex items-center gap-1 font-mono">
+            {shown.branch}
+            <Icon name="hero-arrow-right-micro" class="size-4 flex-none text-base-content/50" />
+            {shown.base_branch}
+          </Text>
+        </dd>
+        <dt><Text tone="muted" size="sm">{t`Worktree`}</Text></dt>
+        <dd><Text size="sm" class="truncate font-mono" title={shown.worktree_path}>{shown.worktree_path}</Text></dd>
+      </dl>
+    </Panel>
 
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <Panel as="section">

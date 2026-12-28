@@ -1,6 +1,7 @@
 <!-- Arc's home page, at /home (and / in the apps): the projects in the
      current community, newest first, each one feature in a worktree of
-     its own, and New project. Signed out, Log in. -->
+     its own, with its status, and New project. Closed and merged projects
+     are hidden until Show closed is switched on. Signed out, Log in. -->
 <script>
   import { t } from "ttag";
   import { hasDeviceAccounts, projectsList } from "../lib/core/index.js";
@@ -8,10 +9,11 @@
   import { currentCommunityIdGet } from "../lib/current_community.svelte.js";
   import { loaded } from "../lib/loaded.svelte.js";
   import { accountsIndexUrl, accountsSignInUrl, projectsNewUrl, projectsShowUrl } from "../lib/routes.js";
-  import { Button, ErrorMessage, Icon, Panel, Text } from "../lib/components/index.js";
+  import { Badge, Button, Checkbox, ErrorMessage, Icon, Panel, Text } from "../lib/components/index.js";
   import PageHeader from "../lib/arc/components/PageHeader.svelte";
   import PageWithBackground from "../lib/arc/components/PageWithBackground.svelte";
   import { folderNameOf } from "../lib/arc/paths.js";
+  import { projectStatusLabel } from "../lib/arc/project_statuses.js";
 
   const projects = loaded(
     async () => {
@@ -21,6 +23,10 @@
     },
     { table: "app_projects" },
   );
+  let closedShown = $state(false);
+  let shownProjects = $derived(projects.value?.filter((project) => closedShown || project.status === "active"));
+  let closedCount = $derived(projects.value?.filter((project) => project.status !== "active").length ?? 0);
+
   // Home is open to anyone, so the person may be known only after it opens
   let userId = $derived(currentUser.value?.id);
   let listedFor = currentUser.value?.id;
@@ -54,9 +60,12 @@
       <Text tone="muted">{t`Projects need a connection to the server.`}</Text>
     {/if}
     <ErrorMessage message={projects.error} />
-    {#if projects.value?.length}
+    {#if closedCount}
+      <Checkbox toggle size="sm" tone="muted" class="mb-3 w-fit" bind:checked={closedShown}>{t`Show closed`}</Checkbox>
+    {/if}
+    {#if shownProjects?.length}
       <ul class="flex flex-col gap-2">
-        {#each projects.value as project (project.id)}
+        {#each shownProjects as project (project.id)}
           <li>
             <a href={projectsShowUrl(project.id)} class="block rounded-box hover:bg-base-content/5">
               <Panel layout="row" class="items-center justify-between gap-4">
@@ -67,12 +76,20 @@
                     {folderNameOf(project.repository_path)} · {project.branch}
                   </Text>
                 </div>
-                <Icon name="hero-chevron-right-micro" class="size-4 flex-none text-base-content/40" />
+                <div class="flex flex-none items-center gap-3">
+                  <Badge>{projectStatusLabel(project.status)}</Badge>
+                  <Icon name="hero-chevron-right-micro" class="size-4 text-base-content/40" />
+                </div>
               </Panel>
             </a>
           </li>
         {/each}
       </ul>
+    {:else if projects.value?.length}
+      <Panel class="items-center py-10 text-center">
+        <Text>{t`No open projects.`}</Text>
+        <Text tone="muted">{t`Show closed lists the closed ones.`}</Text>
+      </Panel>
     {:else if projects.value}
       <Panel class="items-center py-10 text-center">
         <Text>{t`No projects yet.`}</Text>

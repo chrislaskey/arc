@@ -133,7 +133,7 @@ msgstr "Guía de configuración"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/home/HomePage.svelte:30 src/lib/arc/breadcrumbs.js:42
+#: src/home/HomePage.svelte:35 src/lib/arc/breadcrumbs.js:42
 #: src/settings/SettingsIndexPage.svelte:40
 msgid "Projects"
 msgstr "Proyectos"
@@ -465,28 +465,53 @@ msgstr "Limpiar"
 msgid "Log in to Arc to ask the Quick Agent."
 msgstr "Inicia sesión en Arc para preguntar al agente rápido."
 
-#: src/accounts/AccountsIndexPage.svelte:230
-#: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:51
-msgid "Active"
-msgstr "Activo"
-
-#: src/home/HomePage.svelte:36 src/projects/ProjectsShowPage.svelte:66
+#: src/home/HomePage.svelte:41 src/projects/ProjectsShowPage.svelte:62
 #: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr "Los proyectos necesitan conexión con el servidor."
 
-#: src/projects/ProjectsShowPage.svelte:76
+#: src/projects/ProjectsShowPage.svelte:66
+msgid ""
+"One feature on a branch of its own: its plans, agents, code and artifacts."
+msgstr ""
+"Una funcionalidad en su propia rama: sus planes, agentes, código y "
+"artefactos."
+
+#: src/projects/ProjectsShowPage.svelte:68
 msgid "Actions"
 msgstr "Acciones"
 
+#: src/projects/ProjectsShowPage.svelte:76
+msgid "Details"
+msgstr "Detalles"
+
+#: src/projects/ProjectsShowPage.svelte:77
+msgid "Status"
+msgstr "Estado"
+
+#: src/projects/ProjectsNewPage.svelte:91
+#: src/projects/ProjectsShowPage.svelte:79
+#: src/projects/components/ProjectsFromPullRequest.svelte:161
+msgid "Repository"
+msgstr "Repositorio"
+
+#: src/projects/ProjectsNewPage.svelte:100
+#: src/projects/ProjectsShowPage.svelte:82
+#: src/projects/code/components/GitMenu.svelte:150
+msgid "Branch"
+msgstr "Rama"
+
+#: src/projects/ProjectsShowPage.svelte:85
+msgid "Worktree"
+msgstr "Worktree"
+
 #: src/lib/feeds/FeedsList.svelte:81 src/lib/layouts/AppNav.svelte:59
-#: src/projects/ProjectsShowPage.svelte:87
-#: src/projects/ProjectsShowPage.svelte:99
+#: src/projects/ProjectsShowPage.svelte:91
+#: src/projects/ProjectsShowPage.svelte:103
 msgid "New"
 msgstr "Nuevo"
 
-#: src/projects/ProjectsShowPage.svelte:92
+#: src/projects/ProjectsShowPage.svelte:96
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 #, javascript-format
 msgid "${ count } open"
@@ -494,49 +519,49 @@ msgid_plural "${ count } open"
 msgstr[0] "${ count } abierta"
 msgstr[1] "${ count } abiertas"
 
-#: src/projects/ProjectsShowPage.svelte:92
+#: src/projects/ProjectsShowPage.svelte:96
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 msgid "Nothing open"
 msgstr "Nada abierto"
 
-#: src/projects/ProjectsShowPage.svelte:93
+#: src/projects/ProjectsShowPage.svelte:97
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:27
 msgid "No plans yet."
 msgstr "Todavía no hay planes."
 
-#: src/projects/ProjectsShowPage.svelte:95
+#: src/projects/ProjectsShowPage.svelte:99
 msgid "All plans"
 msgstr "Todos los planes"
 
-#: src/projects/ProjectsShowPage.svelte:103
+#: src/projects/ProjectsShowPage.svelte:107
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
 msgid "No agents yet."
 msgstr "Todavía no hay agentes."
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:105
+#: src/projects/ProjectsShowPage.svelte:109
 msgid "All agents"
 msgstr "Todos los agentes"
 
-#: src/projects/ProjectsShowPage.svelte:108
+#: src/projects/ProjectsShowPage.svelte:112
 #: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
-#: src/projects/ProjectsShowPage.svelte:110
+#: src/projects/ProjectsShowPage.svelte:114
 msgid "Open diff"
 msgstr "Abrir diff"
 
-#: src/projects/ProjectsShowPage.svelte:119
+#: src/projects/ProjectsShowPage.svelte:123
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
 msgid "No artifacts yet."
 msgstr "Todavía no hay artefactos."
 
-#: src/projects/ProjectsShowPage.svelte:121
+#: src/projects/ProjectsShowPage.svelte:125
 msgid "All artifacts"
 msgstr "Todos los artefactos"
 
-#: src/home/HomePage.svelte:33 src/lib/arc/breadcrumbs.js:48
+#: src/home/HomePage.svelte:38 src/lib/arc/breadcrumbs.js:48
 #: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:86
 msgid "New project"
@@ -549,11 +574,6 @@ msgstr "Un proyecto es una funcionalidad: una rama en un worktree propio."
 #: src/projects/ProjectsNewPage.svelte:89
 msgid "or start a new branch"
 msgstr "o empieza una rama nueva"
-
-#: src/projects/ProjectsNewPage.svelte:91
-#: src/projects/components/ProjectsFromPullRequest.svelte:161
-msgid "Repository"
-msgstr "Repositorio"
 
 #: src/projects/ProjectsNewPage.svelte:93
 #: src/projects/components/ProjectsFromPullRequest.svelte:163
@@ -572,11 +592,6 @@ msgstr ""
 #: src/projects/ProjectsNewPage.svelte:99
 msgid "Sign-in providers"
 msgstr "Proveedores de inicio de sesión"
-
-#: src/projects/ProjectsNewPage.svelte:100
-#: src/projects/code/components/GitMenu.svelte:150
-msgid "Branch"
-msgstr "Rama"
 
 #: src/projects/ProjectsNewPage.svelte:102
 msgid "From"
@@ -1232,7 +1247,9 @@ msgstr "¿Cerrar ${ name } solo en Arc?"
 msgid ""
 "This marks the project closed in Arc and stops its agents. Nothing on disk "
 "changes. Whatever is left of its branch stays as it is."
-msgstr "Esto marca el proyecto como cerrado en Arc y detiene sus agentes. Nada cambia en el disco. Lo que quede de su rama sigue como está."
+msgstr ""
+"Esto marca el proyecto como cerrado en Arc y detiene sus agentes. Nada "
+"cambia en el disco. Lo que quede de su rama sigue como está."
 
 #: src/projects/code/components/GitMenu.svelte:133
 #: src/projects/code/components/GitMenu.svelte:142
@@ -1249,13 +1266,17 @@ msgstr "${ label }: ${ summary }"
 msgid ""
 "The worktree at ${ path } is gone. It may have been removed outside Arc, so "
 "git can't remove it."
-msgstr "El worktree en ${ path } ya no está. Puede que se eliminara fuera de Arc, así que git no puede eliminarlo."
+msgstr ""
+"El worktree en ${ path } ya no está. Puede que se eliminara fuera de Arc, "
+"así que git no puede eliminarlo."
 
 #: src/projects/code/components/GitMenu.svelte:143
 msgid ""
 "Marks the project closed in Arc and stops its agents. Nothing on disk "
 "changes. Whatever is left of its branch stays as it is."
-msgstr "Marca el proyecto como cerrado en Arc y detiene sus agentes. Nada cambia en el disco. Lo que quede de su rama sigue como está."
+msgstr ""
+"Marca el proyecto como cerrado en Arc y detiene sus agentes. Nada cambia en "
+"el disco. Lo que quede de su rama sigue como está."
 
 #: src/projects/code/components/GitMenu.svelte:148
 msgid "Git couldn't read the worktree's status."
@@ -2492,7 +2513,7 @@ msgstr "Cuenta, como invitado"
 #: src/accounts/AccountsSignInPage.svelte:104
 #: src/accounts/AccountsSignInPage.svelte:114
 #: src/accounts/components/AccountsSignInSteps.svelte:30
-#: src/home/HomePage.svelte:35 src/lib/layouts/AccountMenu.svelte:42
+#: src/home/HomePage.svelte:40 src/lib/layouts/AccountMenu.svelte:42
 msgid "Log in"
 msgstr "Iniciar sesión"
 
@@ -2755,6 +2776,20 @@ msgstr ""
 "contradice o falta, con el archivo y la línea de cada cosa. No cambies los "
 "archivos."
 
+#: src/accounts/AccountsIndexPage.svelte:230
+#: src/accounts/subscriptions/subscription_status.js:8
+#: src/lib/arc/project_statuses.js:9
+msgid "Active"
+msgstr "Activo"
+
+#: src/lib/arc/project_statuses.js:10
+msgid "Merged"
+msgstr "Fusionado"
+
+#: src/lib/arc/project_statuses.js:11
+msgid "Closed"
+msgstr "Cerrado"
+
 #: src/lib/arc/breadcrumbs.js:54 src/lib/arc/project_sections.js:40
 msgid "Project"
 msgstr "Proyecto"
@@ -2965,7 +3000,7 @@ msgstr "Unirse"
 msgid "Back to communities"
 msgstr "Volver a las comunidades"
 
-#: src/home/HomePage.svelte:31
+#: src/home/HomePage.svelte:36
 msgid ""
 "Each project is one feature: a branch in a worktree of its own, with its "
 "agents, code and artifacts."
@@ -2973,11 +3008,23 @@ msgstr ""
 "Cada proyecto es una funcionalidad: una rama en su propio worktree, con sus "
 "agentes, código y artefactos."
 
-#: src/home/HomePage.svelte:42
+#: src/home/HomePage.svelte:43
+msgid "Show closed"
+msgstr "Mostrar cerrados"
+
+#: src/home/HomePage.svelte:49
+msgid "No open projects."
+msgstr "No hay proyectos abiertos."
+
+#: src/home/HomePage.svelte:50
+msgid "Show closed lists the closed ones."
+msgstr "Mostrar cerrados muestra los cerrados."
+
+#: src/home/HomePage.svelte:51
 msgid "No projects yet."
 msgstr "Todavía no hay proyectos."
 
-#: src/home/HomePage.svelte:43
+#: src/home/HomePage.svelte:52
 msgid ""
 "New project makes a worktree on a new branch, ready for its first agent."
 msgstr ""

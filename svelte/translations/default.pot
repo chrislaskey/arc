@@ -135,7 +135,7 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
-#: src/home/HomePage.svelte:30
+#: src/home/HomePage.svelte:35
 #: src/lib/arc/breadcrumbs.js:42
 #: src/settings/SettingsIndexPage.svelte:40
 msgid "Projects"
@@ -443,30 +443,52 @@ msgstr ""
 msgid "Log in to Arc to ask the Quick Agent."
 msgstr ""
 
-#: src/accounts/AccountsIndexPage.svelte:230
-#: src/accounts/subscriptions/subscription_status.js:8
-#: src/projects/ProjectsShowPage.svelte:51
-msgid "Active"
-msgstr ""
-
-#: src/home/HomePage.svelte:36
-#: src/projects/ProjectsShowPage.svelte:66
+#: src/home/HomePage.svelte:41
+#: src/projects/ProjectsShowPage.svelte:62
 #: src/projects/components/ProjectsSectionPage.svelte:26
 msgid "Projects need a connection to the server."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:76
+#: src/projects/ProjectsShowPage.svelte:66
+msgid "One feature on a branch of its own: its plans, agents, code and artifacts."
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:68
 msgid "Actions"
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:76
+msgid "Details"
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:77
+msgid "Status"
+msgstr ""
+
+#: src/projects/ProjectsNewPage.svelte:91
+#: src/projects/ProjectsShowPage.svelte:79
+#: src/projects/components/ProjectsFromPullRequest.svelte:161
+msgid "Repository"
+msgstr ""
+
+#: src/projects/ProjectsNewPage.svelte:100
+#: src/projects/ProjectsShowPage.svelte:82
+#: src/projects/code/components/GitMenu.svelte:150
+msgid "Branch"
+msgstr ""
+
+#: src/projects/ProjectsShowPage.svelte:85
+msgid "Worktree"
 msgstr ""
 
 #: src/lib/feeds/FeedsList.svelte:81
 #: src/lib/layouts/AppNav.svelte:59
-#: src/projects/ProjectsShowPage.svelte:87
-#: src/projects/ProjectsShowPage.svelte:99
+#: src/projects/ProjectsShowPage.svelte:91
+#: src/projects/ProjectsShowPage.svelte:103
 msgid "New"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:92
+#: src/projects/ProjectsShowPage.svelte:96
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 #, javascript-format
 msgid "${ count } open"
@@ -474,49 +496,49 @@ msgid_plural "${ count } open"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/projects/ProjectsShowPage.svelte:92
+#: src/projects/ProjectsShowPage.svelte:96
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:25
 msgid "Nothing open"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:93
+#: src/projects/ProjectsShowPage.svelte:97
 #: src/projects/plans/ProjectsPlansIndexPage.svelte:27
 msgid "No plans yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:95
+#: src/projects/ProjectsShowPage.svelte:99
 msgid "All plans"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:103
+#: src/projects/ProjectsShowPage.svelte:107
 #: src/projects/agents/ProjectsAgentsIndexPage.svelte:31
 msgid "No agents yet."
 msgstr ""
 
 #: src/lib/arc/components/AgentsSwitcher.svelte:38
-#: src/projects/ProjectsShowPage.svelte:105
+#: src/projects/ProjectsShowPage.svelte:109
 msgid "All agents"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:108
+#: src/projects/ProjectsShowPage.svelte:112
 #: src/projects/code/ProjectsCodeShowPage.svelte:177
 msgid "No changes yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:110
+#: src/projects/ProjectsShowPage.svelte:114
 msgid "Open diff"
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:119
+#: src/projects/ProjectsShowPage.svelte:123
 #: src/projects/artifacts/ProjectsArtifactsIndexPage.svelte:36
 msgid "No artifacts yet."
 msgstr ""
 
-#: src/projects/ProjectsShowPage.svelte:121
+#: src/projects/ProjectsShowPage.svelte:125
 msgid "All artifacts"
 msgstr ""
 
-#: src/home/HomePage.svelte:33
+#: src/home/HomePage.svelte:38
 #: src/lib/arc/breadcrumbs.js:48
 #: src/lib/arc/components/ProjectsSwitcher.svelte:59
 #: src/projects/ProjectsNewPage.svelte:86
@@ -529,11 +551,6 @@ msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:89
 msgid "or start a new branch"
-msgstr ""
-
-#: src/projects/ProjectsNewPage.svelte:91
-#: src/projects/components/ProjectsFromPullRequest.svelte:161
-msgid "Repository"
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:93
@@ -550,11 +567,6 @@ msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:99
 msgid "Sign-in providers"
-msgstr ""
-
-#: src/projects/ProjectsNewPage.svelte:100
-#: src/projects/code/components/GitMenu.svelte:150
-msgid "Branch"
 msgstr ""
 
 #: src/projects/ProjectsNewPage.svelte:102
@@ -2395,7 +2407,7 @@ msgstr ""
 #: src/accounts/AccountsSignInPage.svelte:104
 #: src/accounts/AccountsSignInPage.svelte:114
 #: src/accounts/components/AccountsSignInSteps.svelte:30
-#: src/home/HomePage.svelte:35
+#: src/home/HomePage.svelte:40
 #: src/lib/layouts/AccountMenu.svelte:42
 msgid "Log in"
 msgstr ""
@@ -2623,6 +2635,20 @@ msgid ""
 "files."
 msgstr ""
 
+#: src/accounts/AccountsIndexPage.svelte:230
+#: src/accounts/subscriptions/subscription_status.js:8
+#: src/lib/arc/project_statuses.js:9
+msgid "Active"
+msgstr ""
+
+#: src/lib/arc/project_statuses.js:10
+msgid "Merged"
+msgstr ""
+
+#: src/lib/arc/project_statuses.js:11
+msgid "Closed"
+msgstr ""
+
 #: src/lib/arc/breadcrumbs.js:54
 #: src/lib/arc/project_sections.js:40
 msgid "Project"
@@ -2830,17 +2856,29 @@ msgstr ""
 msgid "Back to communities"
 msgstr ""
 
-#: src/home/HomePage.svelte:31
+#: src/home/HomePage.svelte:36
 msgid ""
 "Each project is one feature: a branch in a worktree of its own, with its "
 "agents, code and artifacts."
 msgstr ""
 
-#: src/home/HomePage.svelte:42
+#: src/home/HomePage.svelte:43
+msgid "Show closed"
+msgstr ""
+
+#: src/home/HomePage.svelte:49
+msgid "No open projects."
+msgstr ""
+
+#: src/home/HomePage.svelte:50
+msgid "Show closed lists the closed ones."
+msgstr ""
+
+#: src/home/HomePage.svelte:51
 msgid "No projects yet."
 msgstr ""
 
-#: src/home/HomePage.svelte:43
+#: src/home/HomePage.svelte:52
 msgid "New project makes a worktree on a new branch, ready for its first agent."
 msgstr ""
 
