@@ -41,11 +41,19 @@ ARC_CODEX_LAUNCH = '{"command":["codex"],"resume_args":["resume"]}'
 The launch setting is JSON. Each element of `command` is one argument.
 The first is the executable inside the container. Arc passes the list
 directly to Docker. To continue a saved session, Arc appends
-`resume_args` and the session UUID. A wrapper can supply its own flags
-and argument separator. The optional `environment` object maps variable
+`resume_args` and the session UUID. Arc then appends Codex's artifact
+and plan instructions, and the initial prompt when starting a plan.
+A wrapper can supply its own flags and argument separator. Put the
+separator at the end of `command`, so it applies to fresh sessions too.
+For example, a wrapper that takes `--` before Codex's arguments uses
+`"command": ["/bin/wrapper", "--"]` with `"resume_args": ["resume"]`.
+
+The optional `environment` object maps variable
 names to strings. In those values, `{worktree}` expands to the project's
 absolute path inside the container. Arc supplies `GIT_DIR`,
 `GIT_WORK_TREE` and `ARC_AGENT_ID` itself.
+It also supplies the project's `PORT`, `ARC_ARTIFACTS_DIRECTORY`, and
+`ARC_AGENT_INSTRUCTIONS`; local overrides cannot replace these values.
 
 For example, to select a Codex profile, replace only the launch setting.
 
@@ -87,6 +95,13 @@ repository's Codex agents returns an error.
 
 A branch named `topic` runs under `/workspace/.worktrees/topic` in this
 example. Arc translates the host Git metadata path for that session.
+The artifacts directory must be inside the configured checkout; Arc
+translates its path and checkout paths in the saved initial prompt to
+the container mount. Host launches keep their host paths and need no
+Docker configuration. An unreadable initial prompt fails before a
+terminal is created. A successful terminal launch means its command
+was accepted; handle trust or authentication prompts in Rex if Codex
+has not started processing the prompt yet.
 For message history and busy status, share the container's Codex
 `sessions` directory with the host and point `ARC_CODEX_SESSIONS` at
 the host side. Keep this directory private and outside version control.

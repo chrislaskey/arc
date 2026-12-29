@@ -20,6 +20,15 @@ pub struct Container {
     name: String,
     mount: PathBuf,
     launch: Result<Launch, String>,
+    docker_program: PathBuf,
+}
+
+/// Per-agent launch arguments and environment, supplied by the application.
+pub(crate) struct AgentCommand<'a> {
+    pub agent: Uuid,
+    pub resume: Option<&'a str>,
+    pub environment: &'a [(&'a str, &'a str)],
+    pub arguments: &'a [String],
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -78,13 +87,14 @@ impl Container {
             name: get("ARC_CODEX_CONTAINER").unwrap_or_default(),
             mount: get("ARC_CODEX_MOUNT").unwrap_or_default().into(),
             launch: Launch::parse(&get("ARC_CODEX_LAUNCH").unwrap_or_default()),
+            docker_program: "docker".into(),
         })
     }
 
     async fn docker(&self, args: &[&str]) -> Result<String, String> {
         let output = tokio::time::timeout(
             Duration::from_secs(3),
-            Command::new("docker")
+            Command::new(&self.docker_program)
                 .args(args)
                 .kill_on_drop(true)
                 .output(),
@@ -137,11 +147,10 @@ impl Container {
     }
 
     /// Run in the linked worktree with Git's absolute paths translated for Linux.
-    pub async fn command(
+    pub(crate) async fn command(
         &self,
         worktree: &Path,
-        agent: Uuid,
-        resume: Option<&str>,
+        command: &AgentCommand<'_>,
     ) -> Result<Vec<String>, String> {
         let id = self.running_id().await?;
         let path = tokio::fs::canonicalize(worktree)
@@ -154,7 +163,29 @@ impl Container {
             .trim_end()
             .strip_prefix("gitdir: ")
             .ok_or("Expected a linked Git worktree")?;
-        self.arguments(&id, &path, Path::new(git_dir), agent, resume)
+        self.arguments(&id, &path, Path::new(git_dir), command)
+    }
+
+    /// Maps a path inside the checkout to its bind mount in the container.
+    pub(crate) fn path(&self, path: &Path) -> Result<PathBuf, String> {
+        let relative = path.strip_prefix(&self.repository).map_err(|_| {
+            "The artifacts directory must be inside the container's configured checkout".to_string()
+        })?;
+        if relative
+            .components()
+            .any(|part| matches!(part, std::path::Component::ParentDir))
+        {
+            return Err("The artifacts directory cannot contain parent path components".into());
+        }
+        Ok(self.mount.join(relative))
+    }
+
+    /// Translates checkout paths in a saved prompt without interpreting its text.
+    pub(crate) fn prompt(&self, prompt: &str) -> String {
+        prompt.replace(
+            &format!("{}/", self.repository.display()),
+            &format!("{}/", self.mount.display()),
+        )
     }
 
     fn arguments(
@@ -162,8 +193,7 @@ impl Container {
         id: &str,
         path: &Path,
         git_dir: &Path,
-        agent: Uuid,
-        resume: Option<&str>,
+        command: &AgentCommand<'_>,
     ) -> Result<Vec<String>, String> {
         let branch = relative(path, &self.repository.join(".worktrees"))?;
         let metadata = relative(git_dir, &self.repository.join(".git/worktrees"))?;
@@ -172,7 +202,10 @@ impl Container {
         let worktree = worktree.to_str().ok_or("Invalid worktree path")?;
         let git_dir = self.mount.join(".git/worktrees").join(metadata);
         let mut args = vec![
-            "docker".into(),
+            self.docker_program
+                .to_str()
+                .ok_or("Invalid Docker executable path")?
+                .into(),
             "exec".into(),
             "-it".into(),
             "-w".into(),
@@ -180,23 +213,30 @@ impl Container {
             "-e".into(),
             "TERM=xterm-256color".into(),
             "-e".into(),
-            format!("ARC_AGENT_ID={agent}"),
+            format!("ARC_AGENT_ID={}", command.agent),
             "-e".into(),
             format!("GIT_DIR={}", git_dir.display()),
             "-e".into(),
             format!("GIT_WORK_TREE={worktree}"),
         ];
         for (key, value) in &launch.environment {
+            if command.environment.iter().any(|(name, _)| *name == key) {
+                return Err(format!("{key} is supplied by Arc and cannot be overridden"));
+            }
             let value = value.replace("{worktree}", worktree);
+            args.extend(["-e".into(), format!("{key}={value}")]);
+        }
+        for (key, value) in command.environment {
             args.extend(["-e".into(), format!("{key}={value}")]);
         }
         args.push(id.into());
         args.extend_from_slice(&launch.command);
-        if let Some(session) = resume {
+        if let Some(session) = command.resume {
             let session = Uuid::parse_str(session).map_err(|_| "Invalid Codex session ID")?;
             args.extend_from_slice(&launch.resume_args);
             args.push(session.to_string());
         }
+        args.extend_from_slice(command.arguments);
         Ok(args)
     }
 
@@ -245,7 +285,7 @@ fn relative<'a>(path: &'a Path, parent: &Path) -> Result<&'a str, String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn container() -> Container {
@@ -281,8 +321,12 @@ mod tests {
                 "container-id",
                 Path::new("/code/example/.worktrees/team/branch"),
                 Path::new("/code/example/.git/worktrees/branch2"),
-                agent,
-                Some(&resume),
+                &AgentCommand {
+                    agent,
+                    resume: Some(&resume),
+                    environment: &[],
+                    arguments: &[],
+                },
             )
             .expect("launch command");
         assert!(args.contains(&format!("ARC_AGENT_ID={agent}")));
@@ -352,8 +396,12 @@ mod tests {
                 "id",
                 Path::new(path),
                 Path::new("/code/example/.git/worktrees/main"),
-                Uuid::nil(),
-                session,
+                &AgentCommand {
+                    agent: Uuid::nil(),
+                    resume: session,
+                    environment: &[],
+                    arguments: &[],
+                },
             )
         };
         for bad in [
@@ -366,6 +414,106 @@ mod tests {
         assert!(args("/code/example/.worktrees/branch", Some("bad;id")).is_err());
         let fresh = args("/code/example/.worktrees/topic", None).expect("fresh session");
         assert!(fresh.ends_with(&["id", "codex"].map(String::from)));
+    }
+
+    /// A Docker stand-in that reports the repository's bind mount.
+    pub(crate) fn test_container(repository: &Path, folder: &Path) -> Container {
+        use std::os::unix::fs::PermissionsExt;
+        let mut configured = container();
+        configured.repository = repository.to_path_buf();
+        configured.launch =
+            Launch::parse(r#"{"command":["/bin/wrapper","--"],"resume_args":["resume"]}"#);
+        let script = folder.join("docker");
+        let mounts =
+            serde_json::json!([{"Type":"bind", "Source": repository, "Destination":"/work space"}]);
+        std::fs::write(
+            &script,
+            format!(
+                "#!/bin/sh\nprintf '%s\\n' '{}'\n",
+                format!("container-id {mounts}").replace('\'', "'\\''")
+            ),
+        )
+        .expect("Docker stand-in");
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755))
+            .expect("executable");
+        configured.docker_program = script;
+        configured
+    }
+
+    #[test]
+    fn container_codex_preserves_agent_arguments_for_fresh_and_resumed_sessions() {
+        let config = container();
+        let prompt =
+            "Interview me about café.\nKeep \"quotes\", $HOME and $(touch /tmp/never) literal.\n"
+                .repeat(1_000);
+        let arguments = vec![
+            "-c".into(),
+            "developer_instructions=\"Write plans in /work space/artifacts\"".into(),
+            prompt,
+        ];
+        let environment = [
+            ("PORT", "4003"),
+            ("ARC_ARTIFACTS_DIRECTORY", "/work space/artifacts"),
+        ];
+        let session = Uuid::now_v7().to_string();
+        for resume in [None, Some(session.as_str())] {
+            let args = config
+                .arguments(
+                    "id",
+                    Path::new("/code/example/.worktrees/branch"),
+                    Path::new("/code/example/.git/worktrees/branch"),
+                    &AgentCommand {
+                        agent: Uuid::nil(),
+                        resume,
+                        environment: &environment,
+                        arguments: &arguments,
+                    },
+                )
+                .expect("arguments");
+            assert!(args.ends_with(&arguments), "the prompt stays one argument");
+            assert!(args.contains(&"PORT=4003".into()));
+            assert!(args.contains(&"ARC_ARTIFACTS_DIRECTORY=/work space/artifacts".into()));
+            assert_eq!(args.contains(&"resume".into()), resume.is_some());
+        }
+    }
+
+    #[test]
+    fn container_codex_maps_artifacts_and_prompt_paths() {
+        let config = container();
+        assert_eq!(
+            config
+                .path(Path::new("/code/example/artifacts/plan"))
+                .expect("mapped"),
+            Path::new("/work space/artifacts/plan")
+        );
+        assert!(config.path(Path::new("/code/example2/artifacts")).is_err());
+        assert!(config.path(Path::new("/code/example/../other")).is_err());
+        assert_eq!(
+            config.prompt("Plan in /code/example/artifacts.\nCompare /code/example2/other."),
+            "Plan in /work space/artifacts.\nCompare /code/example2/other."
+        );
+    }
+
+    #[test]
+    fn container_codex_rejects_overriding_the_projects_environment() {
+        let mut config = container();
+        config.launch = Launch::parse(
+            r#"{"command":["codex"],"resume_args":[],"environment":{"PORT":"9999"}}"#,
+        );
+        let error = config
+            .arguments(
+                "id",
+                Path::new("/code/example/.worktrees/branch"),
+                Path::new("/code/example/.git/worktrees/branch"),
+                &AgentCommand {
+                    agent: Uuid::nil(),
+                    resume: None,
+                    environment: &[("PORT", "4003")],
+                    arguments: &[],
+                },
+            )
+            .expect_err("PORT belongs to this agent");
+        assert!(error.contains("PORT is supplied by Arc"));
     }
 
     #[tokio::test]

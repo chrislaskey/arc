@@ -651,6 +651,7 @@ pub(crate) async fn start_terminal(
     agent: &Agent,
     project: &Project,
     command: &str,
+    first_prompt: Option<&str>,
 ) -> Result<StartedTerminal, StartError> {
     let port = agent.port.to_string();
     let mut environment = vec![(PORT_VARIABLE, port.as_str())];
@@ -666,6 +667,30 @@ pub(crate) async fn start_terminal(
             ));
         }
         let rex = settings.rex.as_ref().ok_or(StartError::RexMissing)?;
+        let artifacts_directory = if project.artifacts_directory.trim().is_empty() {
+            String::new()
+        } else {
+            container
+                .path(Path::new(project.artifacts_directory.trim()))
+                .map_err(StartError::Container)?
+                .display()
+                .to_string()
+        };
+        if !artifacts_directory.is_empty() {
+            environment.push((ARTIFACTS_DIRECTORY_VARIABLE, &artifacts_directory));
+        }
+        let instructions = agent_instructions_value(agent.agent, &artifacts_directory);
+        let mut arguments = Vec::new();
+        if let Some(instructions) = &instructions {
+            environment.push((AGENT_INSTRUCTIONS_VARIABLE, instructions));
+            arguments.extend([
+                "-c".into(),
+                format!("developer_instructions={instructions}"),
+            ]);
+        }
+        if let Some(prompt) = first_prompt {
+            arguments.push(container.prompt(prompt));
+        }
         // A closed Rex window can leave the old Docker command alive.
         if !agent.terminal_session_id.is_empty() {
             container
@@ -676,8 +701,12 @@ pub(crate) async fn start_terminal(
         let args = container
             .command(
                 Path::new(worktree),
-                agent.id,
-                agent.agent_session_id.as_deref(),
+                &crate::services::agents::container::AgentCommand {
+                    agent: agent.id,
+                    resume: agent.agent_session_id.as_deref(),
+                    environment: &environment,
+                    arguments: &arguments,
+                },
             )
             .await
             .map_err(StartError::Container)?;
@@ -941,16 +970,29 @@ pub(crate) async fn start_in(
         agent.agent_session_id.as_deref(),
         &project.artifacts_directory,
     );
-    if let Some(file) = start.first_prompt_file {
+    let first_prompt = if let Some(file) = start.first_prompt_file {
+        let prompt = match tokio::fs::read_to_string(file).await {
+            Ok(prompt) => prompt,
+            Err(error) => {
+                return Ok(Err(StartRefusal::Terminal(format!(
+                    "The initial prompt could not be read from {}: {error}",
+                    file.display()
+                ))));
+            }
+        };
         command.push_str(&format!(
             " \"$(cat {})\"",
             shell_quoted(&file.display().to_string())
         ));
-    }
-    let started = match start_terminal(settings, &agent, project, &command).await {
-        Ok(started) => started,
-        Err(error) => return Ok(Err(StartRefusal::Terminal(error.to_string()))),
+        Some(prompt)
+    } else {
+        None
     };
+    let started =
+        match start_terminal(settings, &agent, project, &command, first_prompt.as_deref()).await {
+            Ok(started) => started,
+            Err(error) => return Ok(Err(StartRefusal::Terminal(error.to_string()))),
+        };
     agent.terminal_session_id = started.session_id;
     agent.terminal_block_id = started.block_id;
     let started_agent = agent.clone();
@@ -1298,6 +1340,150 @@ pub(crate) mod tests {
         assert_eq!(default_name(AgentProgram::Codex, 2), "codex 3");
         assert_eq!(lowest_free_port(&[]), 4001);
         assert_eq!(lowest_free_port(&[4001, 4003]), 4002);
+    }
+
+    #[tokio::test]
+    async fn agents_first_prompt_reaches_host_and_container_commands() {
+        with_each_database(|database| async move {
+            use std::os::unix::fs::PermissionsExt;
+            let folder = tempfile::tempdir().expect("folder");
+            let terminals = TestServer::start("agents-first-prompt");
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let canonical = std::fs::canonicalize(folder.path()).expect("canonical folder");
+            let project = project_in(&deployment, &alice, &canonical).await;
+            let prompt_file = folder.path().join("prompt 'quoted'.md");
+            let marker = folder.path().join("must-not-exist");
+            let prompt = format!(
+                "Plan in {}/plans/research.\nCafé: \"quotes\", $HOME, $(touch {}).\n",
+                project.repository_path,
+                marker.display()
+            )
+            .repeat(300);
+            std::fs::write(&prompt_file, &prompt).expect("saved prompt");
+            let received = folder.path().join("received");
+            let program = folder.path().join("agent");
+            std::fs::write(
+                &program,
+                format!(
+                    "#!/bin/sh\nprintf '%s\\0' \"$@\" > {}\n",
+                    shell_quoted(&received.display().to_string())
+                ),
+            )
+            .expect("argument recorder");
+            std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755))
+                .expect("executable");
+
+            for in_container in [false, true] {
+                let fake = FakeRex::start();
+                let settings = AgentSettings {
+                    rex: Some(fake.rex.clone()),
+                    codex_command: shell_quoted(&program.display().to_string()),
+                    codex_container: in_container.then(|| {
+                        crate::services::agents::container::tests::test_container(
+                            Path::new(&project.repository_path),
+                            folder.path(),
+                        )
+                    }),
+                    ..test_settings(&terminals)
+                };
+                let new = AgentNew {
+                    name: "Research".into(),
+                    agent: AgentProgram::Codex,
+                    terminal: AgentTerminal::Rex,
+                };
+                let agent = create_with_first_prompt(
+                    &deployment,
+                    &alice,
+                    project.id,
+                    &new,
+                    &prompt_file,
+                    &settings,
+                )
+                .await
+                .expect("started with a prompt");
+                let calls = fake.arguments();
+                if in_container {
+                    assert_eq!(calls.len(), 1, "Docker owns the terminal directly");
+                    let args = &calls[0];
+                    let container = settings.codex_container.as_ref().expect("container");
+                    assert_eq!(args.last(), Some(&container.prompt(&prompt)));
+                    assert!(args.windows(2).any(|args| args == ["/bin/wrapper", "--"]));
+                    assert!(args.contains(&format!("PORT={}", agent.port)));
+                    assert!(args.contains(
+                        &"ARC_ARTIFACTS_DIRECTORY=/work space/artifacts/sign-in-providers".into()
+                    ));
+                    let instructions = args
+                        .iter()
+                        .find(|arg| arg.starts_with("developer_instructions="))
+                        .expect("Codex instructions");
+                    assert!(instructions.contains("/work space/artifacts/sign-in-providers"));
+                    assert!(instructions.contains("A plan is a folder plans/"));
+                    assert!(!instructions.contains(&project.repository_path));
+                } else {
+                    let command = calls[1].last().expect("host shell command");
+                    assert!(
+                        command.len() < 1024,
+                        "the prompt stays out of typed shell input"
+                    );
+                    let environment = calls[0]
+                        .iter()
+                        .find_map(|arg| arg.strip_prefix("ARC_AGENT_INSTRUCTIONS="))
+                        .expect("host instructions");
+                    assert!(environment.contains(&project.artifacts_directory));
+                    let result = tokio::process::Command::new("/bin/sh")
+                        .args(["-c", command])
+                        .env(AGENT_INSTRUCTIONS_VARIABLE, environment)
+                        .output()
+                        .await
+                        .expect("run host command");
+                    assert!(result.status.success(), "{:?}", result.stderr);
+                    let arguments = std::fs::read_to_string(&received).expect("received arguments");
+                    assert_eq!(
+                        arguments.trim_end_matches('\0').split('\0').next_back(),
+                        Some(prompt.trim_end_matches('\n'))
+                    );
+                }
+                assert!(
+                    !marker.exists(),
+                    "prompt text is never executed as shell code"
+                );
+            }
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    async fn agents_first_prompt_read_failure_opens_no_terminal() {
+        with_each_database(|database| async move {
+            let folder = tempfile::tempdir().expect("folder");
+            let terminals = TestServer::start("agents-prompt-missing");
+            let fake = FakeRex::start();
+            let deployment = Deployment::new(database, Role::Server);
+            let alice = user(&deployment, "alice@example.com").await;
+            let project = project_in(&deployment, &alice, folder.path()).await;
+            let settings = AgentSettings {
+                rex: Some(fake.rex.clone()),
+                ..test_settings(&terminals)
+            };
+            let new = AgentNew {
+                terminal: AgentTerminal::Rex,
+                ..new_agent("Research", AgentProgram::Codex)
+            };
+            let missing = folder.path().join("missing.md");
+            let error =
+                create_with_first_prompt(&deployment, &alice, project.id, &new, &missing, &settings)
+                    .await
+                    .expect_err("missing prompt");
+            assert!(matches!(
+                error,
+                AgentError::Terminal(message) if message.contains("initial prompt could not be read")
+            ));
+            assert!(fake.calls().is_empty());
+            let agents = list(&deployment, &alice, project.id).await.expect("agents");
+            assert!(agents.is_empty());
+        })
+        .await;
     }
 
     #[test]

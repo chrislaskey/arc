@@ -70,7 +70,7 @@ pub(crate) async fn create_with(
         session_id.as_deref(),
         &project.artifacts_directory,
     );
-    let started = agents::start_terminal(settings, &agent, &project, &command)
+    let started = agents::start_terminal(settings, &agent, &project, &command, None)
         .await
         .map_err(|error| AgentError::Terminal(error.to_string()))?;
     let restarted = Agent {

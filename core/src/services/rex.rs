@@ -453,7 +453,8 @@ pub(crate) mod tests {
             let log = folder.path().join("calls.log");
             let script = folder.path().join("rex");
             let body = format!(
-                "#!/bin/sh\necho \"$*\" >> '{}'\ncase \"$*\" in\n  *' new '*) echo '{{\"session_id\":\"session-1\",\"initial_windows\":[{{\"block_ids\":[\"block-1\"]}}]}}' ;;\nesac\n",
+                "#!/bin/sh\nprintf '%s\\0' \"$@\" >> '{}'\nprintf '\\0' >> '{}'\ncase \"$*\" in\n  *' new '*) echo '{{\"session_id\":\"session-1\",\"initial_windows\":[{{\"block_ids\":[\"block-1\"]}}]}}' ;;\nesac\n",
+                log.display(),
                 log.display()
             );
             std::fs::write(&script, body).expect("the script");
@@ -468,10 +469,19 @@ pub(crate) mod tests {
 
         /// The calls made, one line each.
         pub(crate) fn calls(&self) -> Vec<String> {
+            self.arguments()
+                .into_iter()
+                .map(|args| args.join(" "))
+                .collect()
+        }
+
+        /// Each call's arguments, preserving multiline text and argument boundaries.
+        pub(crate) fn arguments(&self) -> Vec<Vec<String>> {
             std::fs::read_to_string(&self.log)
                 .unwrap_or_default()
-                .lines()
-                .map(str::to_string)
+                .split("\0\0")
+                .filter(|call| !call.is_empty())
+                .map(|call| call.split('\0').map(str::to_string).collect())
                 .collect()
         }
     }
