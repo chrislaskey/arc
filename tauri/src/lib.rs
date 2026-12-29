@@ -144,6 +144,7 @@ pub fn run() {
             app::pull_requests::pull_requests_fetch_stack,
             app::pull_requests::pull_requests_create_projects,
             app::code_changes::code_changes_list,
+            app::code_changes::code_changes_get,
             app::artifacts::artifacts_list,
             app::artifacts::artifacts_get,
             app::artifacts_links::artifacts_links_create,

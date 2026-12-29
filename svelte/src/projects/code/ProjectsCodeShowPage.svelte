@@ -7,7 +7,9 @@
      on a phone it is above the code. A line's + opens a new review comment
      under it, after its number selects it, or a range with shift-click;
      the comments show under their lines, and the Reviews panel, under
-     the files, lists them (core/src/app/reviews.rs). A merged or closed
+     the files, lists them (core/src/app/reviews.rs). The size of the
+     code's text is a choice of this device (components/code_view.js),
+     beside the count of changed files. A merged or closed
      project has no worktree, so its page says so instead. -->
 <script>
   import { msgid, ngettext, t } from "ttag";
@@ -29,8 +31,14 @@
   import ReviewsSubmitBar from "../../lib/arc/reviews/ReviewsSubmitBar.svelte";
   import { reviewCommentElementId, reviewName } from "../../lib/arc/reviews/reviews.js";
   import { fileTreeBuild, fileTreeFiles } from "../../lib/arc/file_tree.js";
+  import ChoiceMenu from "../../lib/arc/components/ChoiceMenu.svelte";
+  import MenuChoice from "../../lib/arc/components/MenuChoice.svelte";
+  import { codeFontSizes, codeViewGet, codeViewUpdate } from "./components/code_view.js";
 
   const projectId = pathParams().id;
+  const view = $state(codeViewGet());
+  $effect(() => codeViewUpdate($state.snapshot(view)));
+  let codeSize = $derived(codeFontSizes().find((size) => size.value === view.fontSize) ?? codeFontSizes()[1]);
   const changes = loaded(() => codeChangesList(projectId), { table: "app_projects" });
   const reviews = loaded(() => reviewsList(projectId), { table: "app_reviews_comments" });
   const answers = loaded(() => reviewsAnswersList(projectId), { table: "app_reviews_messages" });
@@ -219,13 +227,29 @@
         <div class="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           {#if changes.value.git}<GitStatusLine git={changes.value.git} />{/if}
           {#if files.length > 0}
-            <Text tone="muted" size="sm">
-              {ngettext(
-                msgid`${files.length} changed file against ${baseBranch}`,
-                `${files.length} changed files against ${baseBranch}`,
-                files.length,
-              )}
-            </Text>
+            <div class="flex items-center gap-1">
+              <Text tone="muted" size="sm">
+                {ngettext(
+                  msgid`${files.length} changed file against ${baseBranch}`,
+                  `${files.length} changed files against ${baseBranch}`,
+                  files.length,
+                )}
+              </Text>
+              <ChoiceMenu icon="lucide-a-large-small" caret={false} title={t`The size of the code's text`} class="btn btn-ghost btn-sm btn-square">
+                {#snippet children({ close })}
+                  {#each codeFontSizes() as size (size.value)}
+                    <MenuChoice
+                      label={size.label}
+                      explanation={size.value === view.fontSize ? t`The current size.` : t`Makes the code's text this size.`}
+                      onclick={() => {
+                        view.fontSize = /** @type {typeof view.fontSize} */ (size.value);
+                        close();
+                      }}
+                    />
+                  {/each}
+                {/snippet}
+              </ChoiceMenu>
+            </div>
           {/if}
         </div>
         {#if files.length === 0}
@@ -261,6 +285,8 @@
                   onselectline={selectLine}
                   oncancelcomment={() => (composer = null)}
                   onchanged={commentsChanged}
+                  fontSize={codeSize.fontSize}
+                  lineHeight={codeSize.lineHeight}
                 />
               {/each}
               {#if draft}

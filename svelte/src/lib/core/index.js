@@ -83,6 +83,7 @@ export const repositoriesList = core.repositoriesList;
 export const projectsList = core.projectsList;
 export const projectsGet = core.projectsGet;
 export const codeChangesList = core.codeChangesList;
+export const codeChangesGet = core.codeChangesGet;
 export const artifactsList = core.artifactsList;
 export const artifactsGet = core.artifactsGet;
 export const artifactsLinksCreate = core.artifactsLinksCreate;

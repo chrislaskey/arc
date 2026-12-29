@@ -109,6 +109,10 @@ fn app_api() -> Router<AppState> {
         )
         .route("/api/projects/{id}/code_changes", get(code_changes::list))
         .route(
+            "/api/projects/{id}/code_changes/file",
+            get(code_changes::get),
+        )
+        .route(
             "/api/projects/{id}/git_status",
             get(projects_git_statuses::get),
         )

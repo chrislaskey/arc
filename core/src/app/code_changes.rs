@@ -9,6 +9,7 @@
 
 pub mod function_ranges;
 
+use std::collections::HashSet;
 use std::path::Path;
 use std::time::Duration;
 
@@ -21,6 +22,7 @@ use crate::app::projects::{self, ProjectError};
 use crate::data::app_projects::ProjectStatus;
 use crate::data::app_users::User;
 use crate::deployment::Deployment;
+use crate::services::agents::markdown_html;
 use crate::services::git_diffs::{
     self, ChangedPath, ChangedPathStatus, FileContents, GitDiffError,
 };
@@ -33,8 +35,12 @@ const CONTEXT_LINE_COUNT: usize = 3;
 /// A file shows at most this many lines: a lock file should not freeze
 /// the page.
 pub const MAX_FILE_LINES: usize = 2000;
+/// A whole file shows at most this many lines.
+pub const MAX_WHOLE_FILE_LINES: usize = 10_000;
 /// How long one file's diff may take before it settles for a rougher one.
 const DIFF_TIMEOUT: Duration = Duration::from_secs(2);
+/// The extensions of a Markdown file, which also shows as HTML.
+const MARKDOWN_EXTENSIONS: [&str; 3] = ["md", "markdown", "mkd"];
 
 #[derive(Debug, Error)]
 pub enum CodeChangesError {
@@ -48,6 +54,17 @@ pub enum CodeChangesError {
     Compare(String),
     #[error("the project is {0}, so it has no worktree to compare")]
     NotActive(&'static str),
+    #[error("{0} is not one of the project's changed files")]
+    FileNotChanged(String),
+}
+
+/// Which lines of a changed file show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ShownLines {
+    /// The changed lines, the lines around them and their functions.
+    Changes,
+    /// Every line of both versions.
+    WholeFile,
 }
 
 /// The changes of a project's worktree against its base branch.
@@ -89,6 +106,11 @@ pub struct FileChange {
     pub lines: Vec<DiffLine>,
     /// Lines left out after `MAX_FILE_LINES`.
     pub omitted_line_count: usize,
+    /// For a Markdown file, the new version of each stretch of shown
+    /// lines as HTML, its added blocks marked `data-added`. Empty for
+    /// other files.
+    #[serde(default)]
+    pub html_hunks: Vec<String>,
 }
 
 /// How a line differs between the base and now.
@@ -128,6 +150,50 @@ pub async fn list(
     list_in(Path::new(&project.worktree_path), &project.base_branch).await
 }
 
+/// One of the project's changed files, with every line of it rather
+/// than its changes alone, for the Code page's Whole file.
+pub async fn get(
+    deployment: &Deployment,
+    user: &User,
+    project_id: Uuid,
+    path: &str,
+) -> Result<FileChange, CodeChangesError> {
+    if projects::asks_the_server(deployment).await? {
+        let query = url::form_urlencoded::Serializer::new(String::new())
+            .append_pair("path", path)
+            .finish();
+        let path = format!("/api/projects/{project_id}/code_changes/file?{query}");
+        return Ok(online_reads::get(deployment, &path).await?);
+    }
+    let project = projects::get(deployment, user, project_id).await?;
+    if project.status != ProjectStatus::Active {
+        return Err(CodeChangesError::NotActive(project.status.as_str()));
+    }
+    get_in(
+        Path::new(&project.worktree_path),
+        &project.base_branch,
+        path,
+    )
+    .await
+}
+
+/// The whole of the changed file at `path` in the worktree in
+/// `directory`, against `base_branch`. Only a path git lists as changed
+/// is read.
+pub(crate) async fn get_in(
+    directory: &Path,
+    base_branch: &str,
+    path: &str,
+) -> Result<FileChange, CodeChangesError> {
+    let base_commit = git_diffs::merge_base(directory, base_branch).await?;
+    let changed = git_diffs::changed_paths(directory, &base_commit)
+        .await?
+        .into_iter()
+        .find(|changed| changed.path == path)
+        .ok_or_else(|| CodeChangesError::FileNotChanged(path.to_string()))?;
+    file_change(directory, &base_commit, changed, ShownLines::WholeFile).await
+}
+
 /// The changes of the worktree in `directory` against `base_branch`.
 pub(crate) async fn list_in(
     directory: &Path,
@@ -136,7 +202,7 @@ pub(crate) async fn list_in(
     let base_commit = git_diffs::merge_base(directory, base_branch).await?;
     let mut files = Vec::new();
     for changed in git_diffs::changed_paths(directory, &base_commit).await? {
-        files.push(file_change(directory, &base_commit, changed).await?);
+        files.push(file_change(directory, &base_commit, changed, ShownLines::Changes).await?);
     }
     Ok(CodeChanges {
         base_branch: base_branch.to_string(),
@@ -152,6 +218,7 @@ async fn file_change(
     directory: &Path,
     base_commit: &str,
     changed: ChangedPath,
+    shown: ShownLines,
 ) -> Result<FileChange, CodeChangesError> {
     let old_path = match changed.status {
         ChangedPathStatus::Added => None,
@@ -191,12 +258,16 @@ async fn file_change(
             removed_line_count: 0,
             lines: Vec::new(),
             omitted_line_count: 0,
+            html_hunks: Vec::new(),
         });
     };
     let path = changed.path.clone();
-    let compared = tokio::task::spawn_blocking(move || file_lines(&path, &old, &new))
-        .await
-        .map_err(|error| CodeChangesError::Compare(error.to_string()))?;
+    let compared = tokio::task::spawn_blocking(move || match shown {
+        ShownLines::Changes => file_lines(&path, &old, &new),
+        ShownLines::WholeFile => whole_file_lines(&path, &old, &new),
+    })
+    .await
+    .map_err(|error| CodeChangesError::Compare(error.to_string()))?;
     Ok(FileChange {
         path: changed.path,
         previous_path: changed.previous_path,
@@ -206,6 +277,7 @@ async fn file_change(
         removed_line_count: compared.removed_line_count,
         lines: compared.lines,
         omitted_line_count: compared.omitted_line_count,
+        html_hunks: compared.html_hunks,
     })
 }
 
@@ -216,6 +288,7 @@ struct FileLines {
     removed_line_count: usize,
     lines: Vec<DiffLine>,
     omitted_line_count: usize,
+    html_hunks: Vec<String>,
 }
 
 /// Compares two versions of a file: every changed line, with
@@ -232,12 +305,84 @@ fn file_lines(path: &str, old: &str, new: &str) -> FileLines {
     let mut lines = shown_lines(all, &functions);
     let omitted_line_count = lines.len().saturating_sub(MAX_FILE_LINES);
     lines.truncate(MAX_FILE_LINES);
+    let html_hunks = if is_markdown_path(path) {
+        markdown_hunks(&lines)
+    } else {
+        Vec::new()
+    };
     FileLines {
         added_line_count,
         removed_line_count,
         lines,
         omitted_line_count,
+        html_hunks,
     }
+}
+
+/// Compares two versions of a file and keeps every line of both, up to
+/// `MAX_WHOLE_FILE_LINES`.
+fn whole_file_lines(path: &str, old: &str, new: &str) -> FileLines {
+    let mut lines = every_line(old, new);
+    let added_line_count = count_of(&lines, DiffLineKind::Added);
+    let removed_line_count = count_of(&lines, DiffLineKind::Removed);
+    let omitted_line_count = lines.len().saturating_sub(MAX_WHOLE_FILE_LINES);
+    lines.truncate(MAX_WHOLE_FILE_LINES);
+    let html_hunks = if is_markdown_path(path) {
+        markdown_hunks(&lines)
+    } else {
+        Vec::new()
+    };
+    FileLines {
+        added_line_count,
+        removed_line_count,
+        lines,
+        omitted_line_count,
+        html_hunks,
+    }
+}
+
+/// True when the path names a Markdown file, by its extension.
+fn is_markdown_path(path: &str) -> bool {
+    path.rsplit_once('.').is_some_and(|(_, extension)| {
+        MARKDOWN_EXTENSIONS.contains(&extension.to_lowercase().as_str())
+    })
+}
+
+/// True when lines were left out between the two, by their numbers.
+fn has_gap_between(previous: &DiffLine, line: &DiffLine) -> bool {
+    let jumped = |before: Option<usize>, after: Option<usize>| matches!((before, after), (Some(before), Some(after)) if after > before + 1);
+    jumped(previous.old_number, line.old_number) || jumped(previous.new_number, line.new_number)
+}
+
+/// The new version of each stretch of shown lines as HTML, the added
+/// blocks marked. Removed lines are left out, and a stretch with no new
+/// lines gives no HTML. From Code Reviewer's `render_new_version_hunks`.
+fn markdown_hunks(lines: &[DiffLine]) -> Vec<String> {
+    let mut hunks: Vec<Vec<&DiffLine>> = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        if index == 0 || has_gap_between(&lines[index - 1], line) {
+            hunks.push(Vec::new());
+        }
+        if line.kind != DiffLineKind::Removed
+            && let Some(hunk) = hunks.last_mut()
+        {
+            hunk.push(line);
+        }
+    }
+    hunks
+        .iter()
+        .filter(|hunk| !hunk.is_empty())
+        .map(|hunk| {
+            let text: Vec<&str> = hunk.iter().map(|line| line.text.as_str()).collect();
+            let added_lines: HashSet<usize> = hunk
+                .iter()
+                .enumerate()
+                .filter(|(_, line)| line.kind == DiffLineKind::Added)
+                .map(|(index, _)| index + 1)
+                .collect();
+            markdown_html::render_markdown_html_marking_added_lines(&text.join("\n"), &added_lines)
+        })
+        .collect()
 }
 
 /// Both versions as one sequence of lines, each marked unchanged, added
@@ -452,6 +597,32 @@ mod tests {
         assert_eq!(compared.added_line_count, MAX_FILE_LINES + 5);
     }
 
+    #[test]
+    fn code_changes_show_a_markdown_file_as_html_hunks_with_added_blocks_marked() {
+        let old: String = (1..=20).map(|n| format!("line {n}\n\n")).collect();
+        let new = old
+            .replace("line 2\n", "# changed\n")
+            .replace("line 18\n", "later\n");
+
+        let compared = file_lines("docs/Guide.MD", &old, &new);
+
+        assert_eq!(compared.html_hunks.len(), 2);
+        assert!(compared.html_hunks[0].contains("<h1 data-added=\"\">changed</h1>"));
+        assert!(compared.html_hunks[0].contains("<p>line 1</p>"));
+        assert!(!compared.html_hunks[0].contains("line 2<"));
+        assert!(compared.html_hunks[1].contains("<p data-added=\"\">later</p>"));
+    }
+
+    #[test]
+    fn code_changes_show_no_html_for_other_files_or_only_removed_lines() {
+        assert!(file_lines("notes.txt", "", "# one\n").html_hunks.is_empty());
+        assert!(
+            file_lines("notes.md", "one\ntwo\n", "")
+                .html_hunks
+                .is_empty()
+        );
+    }
+
     #[tokio::test]
     async fn code_changes_list_the_worktree_against_its_base_branch() {
         let folder = tempfile::tempdir().expect("a folder");
@@ -491,5 +662,34 @@ mod tests {
                 ('+', None, Some(2)),
             ]
         );
+    }
+
+    #[tokio::test]
+    async fn code_changes_get_a_changed_file_whole_and_refuse_an_unchanged_one() {
+        let folder = tempfile::tempdir().expect("a folder");
+        let root = init_repository(folder.path(), "repo").await;
+        std::fs::write(root.join("notes.txt"), numbered(20)).expect("written");
+        std::fs::write(root.join("same.txt"), "same\n").expect("written");
+        git(&root, &["add", "."]).await;
+        git(&root, &["commit", "-q", "-m", "Files"]).await;
+        git(&root, &["checkout", "-q", "-b", "feature"]).await;
+        std::fs::write(
+            root.join("notes.txt"),
+            numbered(20).replace("line 10\n", "ten\n"),
+        )
+        .expect("changed");
+
+        let file = get_in(&root, "main", "notes.txt").await.expect("got");
+
+        assert_eq!(file.lines.len(), 21, "every line, the removed one too");
+        assert_eq!(file.added_line_count, 1);
+        assert_eq!(file.removed_line_count, 1);
+        let unchanged = get_in(&root, "main", "same.txt").await;
+        assert!(matches!(
+            unchanged,
+            Err(CodeChangesError::FileNotChanged(_))
+        ));
+        let outside = get_in(&root, "main", "../secret").await;
+        assert!(matches!(outside, Err(CodeChangesError::FileNotChanged(_))));
     }
 }

@@ -1,10 +1,12 @@
 <!-- The changed files, a rounded section on the right of the Code page,
      in its sticky column: a tree of their folders, as GitHub's, with each
      file's status, name and line counts. A click on a file scrolls to its
-     code; on a folder, hides or shows it. Close hides the panel. -->
+     code; on a folder, hides or shows it. Close hides the panel. The
+     search box above the tree keeps the files whose path holds every
+     word typed, so a word can name a folder or a file. -->
 <script>
   import { t } from "ttag";
-  import { Icon } from "../../../lib/components/index.js";
+  import { Icon, Input, Text } from "../../../lib/components/index.js";
   import FileTree from "../../../lib/arc/components/FileTree.svelte";
   import { fileTreeBuild } from "../../../lib/arc/file_tree.js";
   import { CHANGE_STYLES, changeLabel, codeFileElementId } from "./change_styles.js";
@@ -19,7 +21,14 @@
   /** @type {Props} */
   let { files, onclose } = $props();
 
-  let tree = $derived(fileTreeBuild(files, (file) => file.path));
+  let search = $state("");
+  let searchWords = $derived(search.toLowerCase().split(/\s+/).filter(Boolean));
+  let foundFiles = $derived(
+    searchWords.length === 0
+      ? files
+      : files.filter((file) => searchWords.every((word) => file.path.toLowerCase().includes(word))),
+  );
+  let tree = $derived(fileTreeBuild(foundFiles, (file) => file.path));
   let indexByPath = $derived(new Map(files.map((file, index) => [file.path, index])));
 
   /** @param {number} index */
@@ -31,7 +40,9 @@
 <aside class="flex min-h-0 shrink flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
   <div class="flex h-11 shrink-0 items-center gap-2 border-b border-base-content/10 pr-1.5 pl-4">
     <span class="text-sm font-semibold">{t`Files`}</span>
-    <span class="font-mono text-[11px] text-base-content/50">{files.length}</span>
+    <span class="font-mono text-[11px] text-base-content/50">
+      {searchWords.length > 0 ? `${foundFiles.length} / ${files.length}` : files.length}
+    </span>
     <button
       type="button"
       onclick={onclose}
@@ -42,7 +53,22 @@
       <Icon name="hero-chevron-double-right-micro" class="size-4" />
     </button>
   </div>
+  <div class="shrink-0 border-b border-base-content/10 p-1.5">
+    <Input
+      type="search"
+      bind:value={search}
+      placeholder={t`Search the files`}
+      aria-label={t`Search the files by folder and name`}
+      class="input-sm"
+      onkeydown={(/** @type {KeyboardEvent} */ event) => {
+        if (event.key === "Escape") search = "";
+      }}
+    />
+  </div>
   <div class="overflow-y-auto p-1.5">
+    {#if foundFiles.length === 0}
+      <Text tone="muted" size="sm" class="px-2 py-1">{t`No files match.`}</Text>
+    {/if}
     <FileTree nodes={tree}>
       {#snippet file(node)}
         {@const change = node.item}

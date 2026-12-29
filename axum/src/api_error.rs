@@ -320,6 +320,9 @@ impl From<CodeChangesError> for ApiError {
             CodeChangesError::NotActive(_) => {
                 ApiError::new(StatusCode::CONFLICT, error.to_string())
             }
+            CodeChangesError::FileNotChanged(_) => {
+                ApiError::new(StatusCode::NOT_FOUND, error.to_string())
+            }
             // Online reads are a device's; the server answers its own
             error => ApiError::new(StatusCode::INTERNAL_SERVER_ERROR, error.to_string()),
         }

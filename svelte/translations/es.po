@@ -544,7 +544,7 @@ msgid "All agents"
 msgstr "Todos los agentes"
 
 #: src/projects/ProjectsShowPage.svelte:112
-#: src/projects/code/ProjectsCodeShowPage.svelte:187
+#: src/projects/code/ProjectsCodeShowPage.svelte:201
 msgid "No changes yet."
 msgstr "Todavía no hay cambios."
 
@@ -743,7 +743,7 @@ msgstr ""
 msgid "Resolves its comments and stops its agent"
 msgstr "Resuelve sus comentarios y detiene su agente"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:192
+#: src/projects/code/ProjectsCodeShowPage.svelte:206
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:98
 #: src/projects/plans/components/PlanDocument.svelte:161
 #: src/projects/plans/reviews/ProjectsPlansReviewsShowPage.svelte:89
@@ -803,13 +803,13 @@ msgid "Ask"
 msgstr "Preguntar"
 
 #: src/lib/arc/reviews/reviews.js:16
-#: src/projects/code/ProjectsCodeShowPage.svelte:92
+#: src/projects/code/ProjectsCodeShowPage.svelte:98
 #: src/projects/plans/components/PlanDocument.svelte:98
 #, javascript-format
 msgid "Review ${ number }"
 msgstr "Revisión ${ number }"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:190
+#: src/projects/code/ProjectsCodeShowPage.svelte:204
 #: src/projects/plans/components/PlanDocument.svelte:159
 #, javascript-format
 msgid "Sent ${ name } to its agent. Its answers will show under each comment."
@@ -928,11 +928,11 @@ msgstr[1] "Crear ${ newCount } proyectos"
 
 #: src/lib/arc/project_sections.js:61 src/lib/arc/prompt_presets.js:27
 #: src/lib/components/CodeInput.svelte:15
-#: src/projects/code/ProjectsCodeShowPage.svelte:167
+#: src/projects/code/ProjectsCodeShowPage.svelte:173
 msgid "Code"
 msgstr "Código"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:169
+#: src/projects/code/ProjectsCodeShowPage.svelte:175
 msgid ""
 "What the project's branch changed against its base branch, commits and "
 "uncommitted changes alike. A comment on a line starts a review."
@@ -940,12 +940,12 @@ msgstr ""
 "Lo que cambió la rama del proyecto frente a su rama base, tanto commits como "
 "cambios sin confirmar. Un comentario en una línea empieza una revisión."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:174
+#: src/projects/code/ProjectsCodeShowPage.svelte:180
 #, javascript-format
 msgid "This project was merged into ${ baseBranch }."
 msgstr "Este proyecto se fusionó en ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:175
+#: src/projects/code/ProjectsCodeShowPage.svelte:181
 msgid ""
 "Its worktree was removed and its branch deleted, so it has no changes to "
 "show."
@@ -953,11 +953,11 @@ msgstr ""
 "Se quitó su worktree y se borró su rama, así que no tiene cambios que "
 "mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:176
+#: src/projects/code/ProjectsCodeShowPage.svelte:182
 msgid "This project was turned into a branch."
 msgstr "Este proyecto se convirtió en una rama."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:177
+#: src/projects/code/ProjectsCodeShowPage.svelte:183
 #, javascript-format
 msgid ""
 "Its worktree was removed and the branch ${ branch } kept, so it has no "
@@ -966,24 +966,37 @@ msgstr ""
 "Se quitó su worktree y se conservó la rama ${ branch }, así que no tiene "
 "cambios que mostrar."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:180
+#: src/projects/code/ProjectsCodeShowPage.svelte:186
 msgid "Reading the changes…"
 msgstr "Leyendo los cambios…"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:182
+#: src/projects/code/ProjectsCodeShowPage.svelte:188
 #, javascript-format
 msgid "${ files.length } changed file against ${ baseBranch }"
 msgid_plural "${ files.length } changed files against ${ baseBranch }"
 msgstr[0] "${ files.length } archivo cambiado frente a ${ baseBranch }"
 msgstr[1] "${ files.length } archivos cambiados frente a ${ baseBranch }"
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:188
+#: src/projects/code/ProjectsCodeShowPage.svelte:194
+msgid "The size of the code's text"
+msgstr "El tamaño del texto del código"
+
+#: src/projects/agents/components/AgentMessagesControls.svelte:35
+#: src/projects/code/ProjectsCodeShowPage.svelte:196
+msgid "The current size."
+msgstr "El tamaño actual."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:196
+msgid "Makes the code's text this size."
+msgstr "Pone el texto del código de este tamaño."
+
+#: src/projects/code/ProjectsCodeShowPage.svelte:202
 #, javascript-format
 msgid "This branch has nothing new against ${ baseBranch }."
 msgstr "Esta rama no tiene nada nuevo frente a ${ baseBranch }."
 
-#: src/projects/code/ProjectsCodeShowPage.svelte:208
-#: src/projects/code/ProjectsCodeShowPage.svelte:209
+#: src/projects/code/ProjectsCodeShowPage.svelte:224
+#: src/projects/code/ProjectsCodeShowPage.svelte:225
 msgid "Show the files"
 msgstr "Mostrar los archivos"
 
@@ -994,6 +1007,26 @@ msgstr "Pulsa + en una línea de la página de código para comentar."
 #: src/projects/code/reviews/ProjectsCodeReviewsShowPage.svelte:112
 msgid "Show in Code"
 msgstr "Ver en el código"
+
+#: src/projects/agents/components/messages_view.js:26
+#: src/projects/code/components/code_view.js:19
+msgid "Small"
+msgstr "Pequeño"
+
+#: src/projects/agents/components/messages_view.js:27
+#: src/projects/code/components/code_view.js:20
+msgid "Medium"
+msgstr "Mediano"
+
+#: src/projects/agents/components/messages_view.js:28
+#: src/projects/code/components/code_view.js:21
+msgid "Large"
+msgstr "Grande"
+
+#: src/projects/agents/components/messages_view.js:29
+#: src/projects/code/components/code_view.js:22
+msgid "Extra large"
+msgstr "Muy grande"
 
 #: src/projects/code/components/change_styles.js:20
 msgid "added"
@@ -1347,29 +1380,69 @@ msgid "Commit message"
 msgstr "Mensaje del commit"
 
 #: src/files/FilesIndexPage.svelte:76 src/files/FilesNewPage.svelte:334
-#: src/projects/code/components/CodeFilesPanel.svelte:26
+#: src/projects/code/components/CodeFilesPanel.svelte:33
 msgid "Files"
 msgstr "Archivos"
 
-#: src/projects/code/components/CodeFilesPanel.svelte:29
-#: src/projects/code/components/CodeFilesPanel.svelte:30
+#: src/projects/code/components/CodeFilesPanel.svelte:36
+#: src/projects/code/components/CodeFilesPanel.svelte:37
 msgid "Hide the files"
 msgstr "Ocultar los archivos"
 
-#: src/projects/code/components/CodeFile.svelte:74
+#: src/projects/code/components/CodeFilesPanel.svelte:38
+msgid "Search the files"
+msgstr "Buscar en los archivos"
+
+#: src/projects/code/components/CodeFilesPanel.svelte:39
+msgid "Search the files by folder and name"
+msgstr "Buscar los archivos por carpeta y nombre"
+
+#: src/projects/code/components/CodeFilesPanel.svelte:43
+msgid "No files match."
+msgstr "Ningún archivo coincide."
+
+#: src/projects/code/components/CodeFile.svelte:84
+msgid "Changed lines"
+msgstr "Líneas cambiadas"
+
+#: src/projects/code/components/CodeFile.svelte:85
+msgid "Whole file"
+msgstr "Archivo entero"
+
+#: src/projects/code/components/CodeFile.svelte:92
+msgid "Raw"
+msgstr "Sin formato"
+
+#: src/projects/code/components/CodeFile.svelte:141
+msgid "Show the changed lines, or every line of the file"
+msgstr "Mostrar las líneas cambiadas, o todas las líneas del archivo"
+
+#: src/projects/code/components/CodeFile.svelte:148
+msgid "Show the file's lines, or its Markdown as HTML"
+msgstr "Mostrar las líneas del archivo, o su Markdown como HTML"
+
+#: src/projects/code/components/CodeFile.svelte:153
 msgid "The contents of a binary file are not shown."
 msgstr "El contenido de un archivo binario no se muestra."
 
-#: src/projects/code/components/CodeFile.svelte:75
+#: src/projects/code/components/CodeFile.svelte:155
+msgid "Reading the whole file…"
+msgstr "Leyendo el archivo entero…"
+
+#: src/projects/code/components/CodeFile.svelte:156
+msgid "The file is empty."
+msgstr "El archivo está vacío."
+
+#: src/projects/code/components/CodeFile.svelte:156
 msgid "No lines changed."
 msgstr "No cambió ninguna línea."
 
-#: src/projects/code/components/CodeFile.svelte:80
+#: src/projects/code/components/CodeFile.svelte:165
 #, javascript-format
-msgid "${ file.omitted_line_count } more line is not shown."
-msgid_plural "${ file.omitted_line_count } more lines are not shown."
-msgstr[0] "No se muestra ${ file.omitted_line_count } línea más."
-msgstr[1] "No se muestran ${ file.omitted_line_count } líneas más."
+msgid "${ omitted } more line is not shown."
+msgid_plural "${ omitted } more lines are not shown."
+msgstr[0] "No se muestra ${ omitted } línea más."
+msgstr[1] "No se muestran ${ omitted } líneas más."
 
 #: src/projects/artifacts/ProjectsArtifactsShowPage.svelte:56
 msgid "Open in browser"
@@ -1603,22 +1676,6 @@ msgstr ""
 #, javascript-format
 msgid "Reading ${ fileName } was cancelled"
 msgstr "Se canceló la lectura de ${ fileName }"
-
-#: src/projects/agents/components/messages_view.js:26
-msgid "Small"
-msgstr "Pequeño"
-
-#: src/projects/agents/components/messages_view.js:27
-msgid "Medium"
-msgstr "Mediano"
-
-#: src/projects/agents/components/messages_view.js:28
-msgid "Large"
-msgstr "Grande"
-
-#: src/projects/agents/components/messages_view.js:29
-msgid "Extra large"
-msgstr "Muy grande"
 
 #: src/projects/agents/components/messages_formats.js:15
 #, javascript-format
@@ -1909,10 +1966,6 @@ msgstr "Mostrar primero el mensaje más antiguo"
 #: src/projects/agents/components/AgentMessagesControls.svelte:33
 msgid "The size of the messages' text"
 msgstr "El tamaño del texto de los mensajes"
-
-#: src/projects/agents/components/AgentMessagesControls.svelte:35
-msgid "The current size."
-msgstr "El tamaño actual."
 
 #: src/projects/agents/components/AgentMessagesControls.svelte:35
 msgid "Makes the messages' text this size."
@@ -2635,24 +2688,24 @@ msgstr ""
 "Conecta una nueva forma de iniciar sesión en el sitio web. Después también "
 "funciona en la app."
 
-#: src/lib/core/http-api.js:1399
+#: src/lib/core/http-api.js:1413
 #, javascript-format
 msgid "Could not read the image (${ response.status })"
 msgstr "No se pudo leer la imagen (${ response.status })"
 
-#: src/lib/core/http-api.js:1828
+#: src/lib/core/http-api.js:1842
 msgid "On the web, plans and products are bought through Stripe"
 msgstr "En la web, los planes y productos se compran a través de Stripe"
 
-#: src/lib/core/http-api.js:1832
+#: src/lib/core/http-api.js:1846
 msgid "Restoring purchases is in the iPhone app"
 msgstr "Restaurar compras está en la app de iPhone"
 
-#: src/lib/core/http-api.js:1836
+#: src/lib/core/http-api.js:1850
 msgid "A plan from a phone's store is managed on the phone"
 msgstr "Un plan de la tienda de un teléfono se administra en el teléfono"
 
-#: src/lib/core/http-api.js:1418
+#: src/lib/core/http-api.js:1432
 msgid "Could not copy the image"
 msgstr "No se pudo copiar la imagen"
 
@@ -2966,16 +3019,16 @@ msgstr "No hay otros proyectos"
 msgid "All projects"
 msgstr "Todos los proyectos"
 
-#: src/lib/arc/components/CodeLines.svelte:40
+#: src/lib/arc/components/CodeLines.svelte:45
 msgid "Comment on this line"
 msgstr "Comentar esta línea"
 
-#: src/lib/arc/components/CodeLines.svelte:41
+#: src/lib/arc/components/CodeLines.svelte:46
 #, javascript-format
 msgid "Comment on line ${ number }"
 msgstr "Comentar la línea ${ number }"
 
-#: src/lib/arc/components/CodeLines.svelte:48
+#: src/lib/arc/components/CodeLines.svelte:53
 msgid "Select this line. Shift-click selects a range."
 msgstr "Selecciona esta línea. Mayús y clic selecciona un rango."
 
@@ -4606,9 +4659,6 @@ msgstr "Publicar"
 #~ msgid "Where it starts, on the server. A full path, starting with / or ~/."
 #~ msgstr ""
 #~ "Dónde empieza, en el servidor. Una ruta completa, que empiece por / o ~/."
-
-#~ msgid "Search images by name…"
-#~ msgstr "Buscar imágenes por nombre…"
 
 #~ msgid "No images have that in their name"
 #~ msgstr "Ninguna imagen tiene eso en su nombre"

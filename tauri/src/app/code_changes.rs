@@ -4,7 +4,7 @@
 use tauri::State;
 use uuid::Uuid;
 
-use app_core::app::code_changes::{self, CodeChanges};
+use app_core::app::code_changes::{self, CodeChanges, FileChange};
 
 use crate::command_error::CommandError;
 use crate::device_accounts::DeviceAccounts;
@@ -18,4 +18,15 @@ pub async fn code_changes_list(
 ) -> Result<CodeChanges, CommandError> {
     let (deployment, user) = signed_in(&device).await?;
     Ok(code_changes::list(&deployment, &user, project_id).await?)
+}
+
+/// One changed file with every line, see `code_changes::get`.
+#[tauri::command]
+pub async fn code_changes_get(
+    device: State<'_, DeviceAccounts>,
+    project_id: Uuid,
+    path: String,
+) -> Result<FileChange, CommandError> {
+    let (deployment, user) = signed_in(&device).await?;
+    Ok(code_changes::get(&deployment, &user, project_id, &path).await?)
 }

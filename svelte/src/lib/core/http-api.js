@@ -501,7 +501,7 @@ export function projectsGet(id) {
 
 /**
  * @typedef {{kind: "context" | "added" | "removed", old_number: number | null, new_number: number | null, text: string}} DiffLine
- * @typedef {{path: string, previous_path: string | null, status: "added" | "modified" | "removed" | "renamed", is_binary: boolean, added_line_count: number, removed_line_count: number, lines: DiffLine[], omitted_line_count: number}} FileChange
+ * @typedef {{path: string, previous_path: string | null, status: "added" | "modified" | "removed" | "renamed", is_binary: boolean, added_line_count: number, removed_line_count: number, lines: DiffLine[], omitted_line_count: number, html_hunks: string[]}} FileChange
  * @typedef {"conflicted" | "unstaged" | "untracked" | "staged"} GitChange
  * @typedef {{repository_name: string | null, branch: string | null, commit: string | null, upstream: string | null, ahead: number, behind: number, staged: number, unstaged: number, untracked: number, conflicted: number, dirty: boolean, most_important_change: GitChange | null}} GitStatus
  * @typedef {{base_branch: string, base_commit: string, files: FileChange[], git: GitStatus | null}} CodeChanges
@@ -521,6 +521,20 @@ export function projectsGet(id) {
  */
 export function codeChangesList(projectId) {
   return send("GET", `/api/projects/${encodeURIComponent(projectId)}/code_changes`);
+}
+
+/**
+ * One of the project's changed files with every line of it, not only
+ * its changes.
+ * @param {string} projectId
+ * @param {string} path
+ * @returns {Promise<FileChange>}
+ */
+export function codeChangesGet(projectId, path) {
+  return send(
+    "GET",
+    `/api/projects/${encodeURIComponent(projectId)}/code_changes/file?${new URLSearchParams({ path })}`,
+  );
 }
 
 /**

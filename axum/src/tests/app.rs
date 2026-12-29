@@ -1659,6 +1659,16 @@ async fn projects_create_with_the_bearer_token_alone_then_list_and_get() {
 
     let worktree = repository.join(".worktrees/sign-in-providers");
     std::fs::write(worktree.join("new.txt"), "new").expect("written");
+    let (status, whole) = get(&router, &format!("{path}/code_changes/file?path=new.txt")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(whole["path"], json!("new.txt"));
+    assert_eq!(whole["lines"].as_array().map(Vec::len), Some(1));
+    let (status, _) = get(
+        &router,
+        &format!("{path}/code_changes/file?path=missing.txt"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
     let reviews_comments = format!("{path}/reviews_comments");
     let new_comment = json!({ "path": "new.txt", "line": 1, "body": "Why new?" });
     let (status, comment) = send(&router, Method::POST, &reviews_comments, Some(new_comment)).await;
