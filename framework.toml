@@ -269,6 +269,9 @@ seams = [
     "svelte/src/lib/app_navigation.js",
     "svelte/src/lib/layouts/AppNav.svelte",
     "svelte/src/lib/layouts/BottomBar.svelte",
+    "svelte/src/lib/layouts/AppHeaderStart.svelte",
+    "svelte/src/lib/layouts/AppHeaderEnd.svelte",
+    "svelte/src/lib/layouts/app_header.js",
 ]
 
 examples = [
@@ -348,7 +351,3 @@ examples = [
 # [[divergence]]
 # path = "core/src/sync.rs"
 # reason = "Larger pull pages for big files; send upstream once settled"
-
-[[divergence]]
-path = "svelte/src/lib/layouts/AppHeader.svelte"
-reason = "Arc's name and the page's breadcrumbs (lib/arc/components/AppHeaderBreadcrumbs.svelte), and the Quick Agent's window link (lib/arc/components/QuickAgentWindowButton.svelte); a slot for an app's header items could go to the template once settled. No sync status menu (SyncMenu) and its Work offline: Arc has no offline mode, its server is the source of truth"

@@ -43,7 +43,7 @@ Two things decide whether that stays smooth:
 | Kind | What | An app |
 |---|---|---|
 | **framework** | machinery an app uses as is: sync, events, conflicts, users, communities and memberships, the bytes of synced rows, accounts, purchasing, ops, `database.rs`, `deployment.rs`, `services/`, `helpers/`, the Svelte atoms, `loaded()`, `CommandError` | extends it, or changes it upstream |
-| **seams** | files every app edits to add a feature: `tauri/src/lib.rs`'s command list, `axum/src/router.rs`, `svelte/src/lib/core/*`, the page list (`svelte/src/lib/pages.js`), the nav | edits them, a line per feature |
+| **seams** | files every app edits to add a feature: `tauri/src/lib.rs`'s command list, `axum/src/router.rs`, `svelte/src/lib/core/*`, the page list (`svelte/src/lib/pages.js`), the nav, the header's own items (`AppHeaderStart.svelte`, `AppHeaderEnd.svelte`) | edits them, a line per feature |
 | **examples** | features that show the patterns: posts, and files as a resource (its name, search, duplicates, pages) | replaces or deletes them |
 
 Ownership is recorded in a manifest, not in directory names. A
@@ -66,6 +66,14 @@ The framework keeps header, sidebar, bottom bar, menu and page sizing
 in `svelte/src/lib/layouts/app_layout.css`. An app's own styles stay in
 `svelte/src/styles.css`. The layout keeps the native title bar space,
 drag region and mobile safe-area insets in both modes.
+
+The header (`AppHeader.svelte`) is the framework's. An app's own items
+go in two seams: `AppHeaderStart.svelte`, after Back and Forward, for
+the app's name or breadcrumbs, and `AppHeaderEnd.svelte`, just left of
+the person's menu, for a link or an icon button. Both are empty in the
+template. The header's switches are a third seam, `app_header.js`:
+`SYNC_MENU_ENABLED` is false for an app with no offline mode, whose
+server is the source of truth, so its header has no sync status.
 
 ### Sync dispatches through a registry of synced tables
 

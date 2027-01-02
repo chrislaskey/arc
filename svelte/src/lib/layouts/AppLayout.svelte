@@ -15,9 +15,11 @@
   import RemountPageOnNavigation from "./RemountPageOnNavigation.svelte";
   import { currentConnectionFollow } from "../current_connection.svelte.js";
   import { onSynced } from "../core/index.js";
-  import { currentUser, currentUserLoad, currentUserReload } from "../current_user.svelte.js";
-  import { currentPathname } from "../router.js";
-  import { isSetupPath } from "../routes.js";
+  import { t } from "ttag";
+  import { flashMessageShow } from "../flash_messages.svelte.js";
+  import { currentUser, currentUserForget, currentUserLoad, currentUserReload } from "../current_user.svelte.js";
+  import { currentPathname, navigateToUrl } from "../router.js";
+  import { accountsIndexUrl, isSetupPath } from "../routes.js";
   import { syncModesLoad } from "../sync_modes.svelte.js";
 
   let { children } = $props();
@@ -33,9 +35,20 @@
   });
 
   // Asked again after each sync in the app, so roles and entitlements
-  // another device or the server changed show at once.
+  // another device or the server changed show at once. A sync that found
+  // the account deleted elsewhere has removed it from the device: the
+  // device's accounts open, saying so. Here rather than in the sync menu,
+  // so it happens whether the header shows that menu or not.
   $effect(() =>
-    onSynced(() => {
+    onSynced((outcome) => {
+      const { account_deleted: accountDeleted } = /** @type {{account_deleted?: boolean}} */ (outcome ?? {});
+      if (accountDeleted) {
+        currentUserForget();
+        navigateToUrl(accountsIndexUrl()).then(() =>
+          flashMessageShow(t`This account was deleted, and removed from this device.`),
+        );
+        return;
+      }
       if (currentUser.value) currentUserReload().catch(() => {});
     }),
   );

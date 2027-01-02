@@ -18,6 +18,48 @@ Each entry: the date and a title, the commits, **What changed**, and
 in the commit that makes such a change, naming the earlier commits it
 completes.
 
+## 2027-01-02: A switch for the header's sync menu
+
+Commits: this one.
+
+- **What changed**. `svelte/src/lib/layouts/app_header.js` is a new
+  seam with `SYNC_MENU_ENABLED`, true in the template. When false, the
+  header has no sync status (`SyncMenu`), for an app with no offline
+  mode, whose server is the source of truth. A deleted account is still
+  handled, by `AppLayout.svelte`.
+- **What an app does**.
+  - Optional: set `SYNC_MENU_ENABLED` to false to hide the sync menu.
+  - Required, only for an app with a `[[divergence]]` for
+    `svelte/src/lib/layouts/AppHeader.svelte` that removes `SyncMenu`:
+    set `SYNC_MENU_ENABLED` to false instead. Then restore
+    `AppHeader.svelte` to the template's, and remove its
+    `[[divergence]]` unless it changes the header in other ways.
+
+## 2027-01-02: The header's own items are two seams
+
+Commits: 39434cf and this one.
+
+- **What changed**.
+  - `svelte/src/lib/layouts/AppHeaderStart.svelte` and
+    `AppHeaderEnd.svelte` are new seams, empty in the template.
+    `AppHeader.svelte` shows the first after Back and Forward, and the
+    second just left of the person's menu. See "App navigation" in
+    `docs/design/template-and-apps.md`.
+  - 39434cf: a sync that finds the account deleted elsewhere is handled
+    by `AppLayout.svelte`, not `SyncMenu.svelte`. The device's accounts
+    open, saying so, even in an app whose header has no sync menu.
+- **What an app does**.
+  - Required, only for an app with a `[[divergence]]` for
+    `svelte/src/lib/layouts/AppHeader.svelte` that adds items of its
+    own: move them into `AppHeaderStart.svelte` or `AppHeaderEnd.svelte`,
+    with their conditions, such as `{#if currentUser.value}`. Then
+    restore `AppHeader.svelte` to the template's, and remove its
+    `[[divergence]]` unless it changes the header in other ways.
+  - Required, only for an app with a `[[divergence]]` for
+    `svelte/src/lib/layouts/SyncMenu.svelte` or `AppLayout.svelte`:
+    check that a deleted account is still handled once, in
+    `AppLayout.svelte`.
+
 ## 2026-12-20: Community settings keys of an app's own compile
 
 Commits: this one.
