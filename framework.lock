@@ -1,6 +1,6 @@
 # The SHA-256 of each framework file as the template ships it, see
 # framework.toml. Written by `cargo run -p framework_check -- lock`.
-d4bb0205a58fe33130614384b38501460f3de1c32db396b18bc43e9147bc7020  FRAMEWORK_CHANGELOG.md
+6026fd8fd9ae01eb989ff34b6be8050287fbc5debb8f9357e888bfe1c8cbd1ad  FRAMEWORK_CHANGELOG.md
 bcbd008d9b9fefdfc6bc7ce74a53efdacf5c01ffd371594a46a2a35758555fc3  axum/app_web.example.toml
 107074bbdfebd7acd23c6e53cb33e2e71375a1a7ecd84e4c3b01a874ca34e7ce  axum/src/accounts.rs
 dfdf353a942c730f3c0cea40c9e89a737bcf5fbf06960b91baab16578564a327  axum/src/accounts/app_store_notifications.rs
@@ -420,7 +420,7 @@ bbb59f220c674cc434386c51bb386224009a7b20a86421d23cfc736357f4f5a9  svelte/src/lib
 209feeb4947ce5c0cdbbfb26580d8423d0da41812d9e78a91c17b80ad01b4b46  svelte/src/lib/layouts/AccountMenu.svelte
 2feb454cdb9ad7f6682f780252ad8c1055de8e80dd45e0ffaf960d35404a2be7  svelte/src/lib/layouts/AccountMenuContent.svelte
 e55f1f7fb1726bdcb502bb8136b05b641fc5152d0936d50b87c74728ed0791ec  svelte/src/lib/layouts/AccountsPaymentFailedBanner.svelte
-34c95d05257214820d11c3ad8fd8f2c6d23682b71edfc3c764fd1ca19b597ed7  svelte/src/lib/layouts/AppHeader.svelte
+018ecaafd5f954f3570cadd00f1678a7324f807e8214856fc402d8abf27933fa  svelte/src/lib/layouts/AppHeader.svelte
 05815567476c183807989540e6f1b8c5796d2c2e28520ba6a356d76447f4416c  svelte/src/lib/layouts/AppLayout.svelte
 a1e1459baaf892dccf51fb2cd486102d62b470a401f8dc23db363611ba9c7167  svelte/src/lib/layouts/CurrentCommunityMenu.svelte
 5c82ef73608d555a73c995f8c881d231adf601ad486269c72bd05ff1d7ec121f  svelte/src/lib/layouts/FeedsMenu.svelte

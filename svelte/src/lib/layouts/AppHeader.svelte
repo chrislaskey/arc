@@ -1,14 +1,17 @@
 <!-- The app's header, across the window's top above the gutter (AppNav)
      and the page: in the desktop app Back and Forward beside the window
-     controls, which it has no browser's buttons for; the current
-     community to switch, for someone signed in on a server with more
-     than one community; then on the right the sync status (SyncMenu),
-     the person's own feed (FeedsMenu, when FEEDS_ENABLED) and the person
-     (AccountMenu). Its empty parts drag the window on the desktop. On small windows Back and Forward are
+     controls, which it has no browser's buttons for; the app's own items
+     (AppHeaderStart); the current community to switch, for someone
+     signed in on a server with more than one community; then on the
+     right the sync status (SyncMenu), the person's own feed (FeedsMenu,
+     when FEEDS_ENABLED), the app's own items (AppHeaderEnd) and the
+     person (AccountMenu). Its empty parts drag the window on the desktop. On small windows Back and Forward are
      the bottom bar's (BottomBar). -->
 <script>
   import { t } from "ttag";
   import AccountMenu from "./AccountMenu.svelte";
+  import AppHeaderEnd from "./AppHeaderEnd.svelte";
+  import AppHeaderStart from "./AppHeaderStart.svelte";
   import CurrentCommunityMenu from "./CurrentCommunityMenu.svelte";
   import FeedsMenu from "./FeedsMenu.svelte";
   import { FEEDS_ENABLED } from "../feeds/feeds_kinds.js";
@@ -53,6 +56,7 @@
       <Icon name="hero-chevron-right" class="size-5" />
     </Button>
   </div>
+  <AppHeaderStart />
   {#if currentUser.value && !currentServerHasSingleCommunity()}
     <CurrentCommunityMenu />
   {/if}
@@ -63,5 +67,6 @@
   {#if currentUser.value && FEEDS_ENABLED}
     <FeedsMenu />
   {/if}
+  <AppHeaderEnd />
   <AccountMenu />
 </header>
