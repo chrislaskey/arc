@@ -3,7 +3,8 @@
      controls, which it has no browser's buttons for; the app's own items
      (AppHeaderStart); the current community to switch, for someone
      signed in on a server with more than one community; then on the
-     right the sync status (SyncMenu), the person's own feed (FeedsMenu,
+     right the sync status (SyncMenu, when SYNC_MENU_ENABLED in
+     app_header.js), the person's own feed (FeedsMenu,
      when FEEDS_ENABLED), the app's own items (AppHeaderEnd) and the
      person (AccountMenu). Its empty parts drag the window on the desktop. On small windows Back and Forward are
      the bottom bar's (BottomBar). -->
@@ -16,6 +17,7 @@
   import FeedsMenu from "./FeedsMenu.svelte";
   import { FEEDS_ENABLED } from "../feeds/feeds_kinds.js";
   import SyncMenu from "./SyncMenu.svelte";
+  import { SYNC_MENU_ENABLED } from "./app_header.js";
   import { Button, Icon } from "../components/index.js";
   import {
     goBackInHistory,
@@ -61,7 +63,7 @@
     <CurrentCommunityMenu />
   {/if}
   <span class="grow self-stretch" data-tauri-drag-region></span>
-  {#if currentUser.value}
+  {#if currentUser.value && SYNC_MENU_ENABLED}
     <SyncMenu />
   {/if}
   {#if currentUser.value && FEEDS_ENABLED}

@@ -71,7 +71,9 @@ The header (`AppHeader.svelte`) is the framework's. An app's own items
 go in two seams: `AppHeaderStart.svelte`, after Back and Forward, for
 the app's name or breadcrumbs, and `AppHeaderEnd.svelte`, just left of
 the person's menu, for a link or an icon button. Both are empty in the
-template.
+template. The header's switches are a third seam, `app_header.js`:
+`SYNC_MENU_ENABLED` is false for an app with no offline mode, whose
+server is the source of truth, so its header has no sync status.
 
 ### Sync dispatches through a registry of synced tables
 

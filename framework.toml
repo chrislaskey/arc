@@ -271,6 +271,7 @@ seams = [
     "svelte/src/lib/layouts/BottomBar.svelte",
     "svelte/src/lib/layouts/AppHeaderStart.svelte",
     "svelte/src/lib/layouts/AppHeaderEnd.svelte",
+    "svelte/src/lib/layouts/app_header.js",
 ]
 
 examples = [

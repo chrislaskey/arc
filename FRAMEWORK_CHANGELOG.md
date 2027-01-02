@@ -18,6 +18,23 @@ Each entry: the date and a title, the commits, **What changed**, and
 in the commit that makes such a change, naming the earlier commits it
 completes.
 
+## 2027-01-02: A switch for the header's sync menu
+
+Commits: this one.
+
+- **What changed**. `svelte/src/lib/layouts/app_header.js` is a new
+  seam with `SYNC_MENU_ENABLED`, true in the template. When false, the
+  header has no sync status (`SyncMenu`), for an app with no offline
+  mode, whose server is the source of truth. A deleted account is still
+  handled, by `AppLayout.svelte`.
+- **What an app does**.
+  - Optional: set `SYNC_MENU_ENABLED` to false to hide the sync menu.
+  - Required, only for an app with a `[[divergence]]` for
+    `svelte/src/lib/layouts/AppHeader.svelte` that removes `SyncMenu`:
+    set `SYNC_MENU_ENABLED` to false instead. Then restore
+    `AppHeader.svelte` to the template's, and remove its
+    `[[divergence]]` unless it changes the header in other ways.
+
 ## 2027-01-02: The header's own items are two seams
 
 Commits: 39434cf and this one.
